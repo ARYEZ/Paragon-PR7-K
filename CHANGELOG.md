@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.13.1
+
+A speed pass: PR7-K does the same work with less of your computer, and **the sound is unchanged, bit for bit** (14 test renders, from the plain synth to the heavy effects, a sampled bank and three factory presets, came out byte-identical to 1.13.0's).
+
+- **Sampled presets (the Zampler banks, the libraries) are about 20% lighter.** A long sample streamed from disk was read through a careful function that checked, for every sample of every note, where the next piece of the file had landed. Now each note looks once a block and then reads the samples straight from where they wait. The same samples, the same order of sums.
+- **The LIMITER's true-peak meter is worked out only while you can see it** (the LIMITER page or the MASTER unit). It's a meter only: the limiting itself, true peak included, works exactly as before. Mastered Supersaw (with the LIMITER on) went from about 5.7% of a core to 3.5%.
+- **Settings are found faster.** Each block PR7-K looks up a few hundred of its settings; each lookup now remembers where it found its answer, so the next one is a single step. The plain synth is about 12% lighter.
+
+Measured here (a held four-note chord, % of one core): Mastered Supersaw 5.7 to 3.5, a sampled bank 3.9 to 3.1, plain synth 1.4 to 1.25, INFERNAL 4.3 to 4.0, SPECTRE 4.2 to 3.7, Unison Strings 1.7 to 1.5.
+
 ## 1.13.0
 
 **HELLFORGE rebuilt on your own copy of Zampler's Viral Injection.**

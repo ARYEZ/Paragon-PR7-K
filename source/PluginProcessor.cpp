@@ -847,6 +847,22 @@ juce::AudioProcessorParameter* ParagonX1AudioProcessor::getBypassParameter() con
 
 const ParagonX1AudioProcessor::ParamSlot* ParagonX1AudioProcessor::findParam (const char* id) const noexcept
 {
+    const auto address = reinterpret_cast<std::uintptr_t> (id);
+    auto& cached = paramCache[(size_t) ((address >> 3) ^ (address >> 13)) & (paramCache.size() - 1)];
+    if (cached.key.load (std::memory_order_relaxed) == id)
+        if (const auto* slot = cached.slot.load (std::memory_order_relaxed); slot != nullptr && std::strcmp (slot->id, id) == 0)
+            return slot;
+    const auto* found = findParamUncached (id);
+    if (found != nullptr)
+    {
+        cached.slot.store (found, std::memory_order_relaxed);
+        cached.key.store (id, std::memory_order_relaxed);
+    }
+    return found;
+}
+
+const ParagonX1AudioProcessor::ParamSlot* ParagonX1AudioProcessor::findParamUncached (const char* id) const noexcept
+{
     auto h = 2166136261u;
     for (const auto* c = id; *c != 0; ++c)
         h = (h ^ (std::uint8_t) *c) * 16777619u;

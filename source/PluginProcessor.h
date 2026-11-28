@@ -573,6 +573,17 @@ private:
         juce::RangedAudioParameter* parameter = nullptr;
     };
     const ParamSlot* findParam (const char* id) const noexcept;
+    const ParamSlot* findParamUncached (const char* id) const noexcept;
+    // (1.13.1, for speed) The last slot found for each ID's address: most lookups pass the same ParamIDs constant
+    // block after block, so the hash needn't be worked out again. A hit is still checked against the slot's own
+    // ID (a temporary string can reuse an address), so it can never give the wrong parameter; any thread may
+    // write it (relaxed atomics: a half-written entry just fails the check).
+    struct ParamCacheEntry
+    {
+        std::atomic<const char*> key { nullptr };
+        std::atomic<const ParamSlot*> slot { nullptr };
+    };
+    mutable std::array<ParamCacheEntry, 1024> paramCache;
     std::vector<juce::String> paramIds;
     std::vector<ParamSlot> paramTable;
     std::uint32_t paramMask = 0;

@@ -666,17 +666,27 @@ namespace effects
         const auto numChannels = (int) output.getNumChannels();
         const auto numSamples = (int) output.getNumSamples();
         float in = 0.0f, out = 0.0f, truePeak = 0.0f;
+        // (1.13.1) The true-peak meter only while a screen has read it in the last second (it was over a tenth of
+        // the plugin's work on presets with the LIMITER as a ceiling, with nobody looking). Coming back, its
+        // detectors start afresh.
+        const auto wanted = truePeakWanted.load() && juce::Time::getMillisecondCounter() - truePeakWantedAt.load() < 1000u;
+        if (wanted && ! truePeakMetering)
+            for (auto& d : outputDetectors)
+                d.reset();
+        truePeakMetering = wanted;
         for (int c = 0; c < numChannels; ++c)
             for (int i = 0; i < numSamples; ++i)
             {
                 in = juce::jmax (in, std::abs (input.getSample (c, i)));
                 const auto y = output.getSample (c, i);
                 out = juce::jmax (out, std::abs (y));
-                truePeak = juce::jmax (truePeak, outputDetectors[(size_t) c].push (y, truePeak));
+                if (wanted)
+                    truePeak = juce::jmax (truePeak, outputDetectors[(size_t) c].push (y, truePeak));
             }
         inputPeakDb.store (toDb (in));
         outputPeakDb.store (toDb (out));
-        outputTruePeakDb.store (toDb (truePeak));
+        if (wanted)
+            outputTruePeakDb.store (toDb (truePeak));
         for (int c = 0; c < 2; ++c)
             reductionDb[(size_t) c].store (reduction[(size_t) c]);
         loudness.process (output.getChannelPointer (0), numChannels == 2 ? output.getChannelPointer (1) : nullptr, numSamples);

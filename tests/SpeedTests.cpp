@@ -4,6 +4,7 @@
 #include "SynthTestUtils.h"
 
 #include "PluginProcessor.h"
+#include <juce_audio_formats/juce_audio_formats.h>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -15,7 +16,45 @@ namespace
     {
         const char* name;
         std::vector<std::pair<const char*, float>> params;
+        const char* preset = nullptr;   // (1.13.1) a factory preset loaded first
+        bool sampled = false;           // (1.13.1) oscillator 1 an SFZ like a Zampler bank's: 13 regions, 8 s stereo at 44.1 kHz
     };
+
+    // (1.13.1) The stand-in sampled bank: a note every four semitones C1-C5, each 8 s of a decaying stereo saw-ish
+    // tone at 44.1 kHz (so it resamples and streams, as Starwave's do), written once to the temp folder.
+    juce::File standInSfz()
+    {
+        const auto folder = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("pr7k-speed-sfz");
+        const auto sfz = folder.getChildFile ("bank.sfz");
+        if (sfz.existsAsFile())
+            return sfz;
+        folder.createDirectory();
+        juce::String text;
+        for (int k = 0; k < 13; ++k)
+        {
+            const int key = 36 + 4 * k;
+            const auto name = "n" + juce::String (key) + ".wav";
+            juce::WavAudioFormat wav;
+            std::unique_ptr<juce::OutputStream> out (folder.getChildFile (name).createOutputStream().release());
+            auto writer = wav.createWriterFor (out, juce::AudioFormatWriterOptions{}.withSampleRate (44100.0).withNumChannels (2).withBitsPerSample (24));
+            const int frames = 44100 * 8;
+            juce::AudioBuffer<float> buffer (2, frames);
+            const auto hz = 440.0 * std::pow (2.0, (key - 69) / 12.0);
+            for (int i = 0; i < frames; ++i)
+                for (int c = 0; c < 2; ++c)
+                {
+                    double v = 0.0;
+                    for (int h = 1; h <= 6; ++h)
+                        v += std::sin (juce::MathConstants<double>::twoPi * hz * h * (1.0 + 0.001 * c) * i / 44100.0) / h;
+                    buffer.setSample (c, i, (float) (0.3 * v * std::exp (-0.2 * i / 44100.0)));
+                }
+            writer->writeFromAudioSampleBuffer (buffer, 0, frames);
+            text << "<region> sample=" << name << " pitch_keycenter=" << key << " lokey=" << (k == 0 ? 0 : key - 1)
+                 << " hikey=" << (k == 12 ? 127 : key + 2) << "\n";
+        }
+        sfz.replaceWithText (text);
+        return sfz;
+    }
 
     // Renders `seconds` of a held A minor chord (saws, four voices of unison) with `params` set; returns left
     // then right, and the time it took.
@@ -31,8 +70,31 @@ namespace
             REQUIRE (parameter != nullptr);
             parameter->setValueNotifyingHost (parameter->convertTo0to1 (value));
         };
-        set (ParamIDs::osc (0, "UniVoices"), 4.0f);
-        set (ParamIDs::osc (0, "UniMix"), 0.6f);
+        if (scenario.preset != nullptr)
+        {
+            const auto* entry = processor.getRigLibrary().findFactory (scenario.preset);
+            REQUIRE (entry != nullptr);
+            processor.loadRig (*entry);
+            processor.waitForSfz();
+            processor.finishTableBuilds();
+            processor.prepareToPlay (sampleRate, blockSize);
+            processor.seedRandomForTest (1);
+        }
+        else if (! scenario.sampled)
+        {
+            set (ParamIDs::osc (0, "UniVoices"), 4.0f);
+            set (ParamIDs::osc (0, "UniMix"), 0.6f);
+        }
+        if (scenario.sampled)
+        {
+            processor.setNonRealtime (true);   // streamed samples wait for the disk: the same render every run
+            processor.loadSfz (0, standInSfz());
+            REQUIRE (processor.waitForSfz());
+            set (ParamIDs::osc (0, "Filter"), 0.0f);
+            set (ParamIDs::voices, 32.0f);
+            processor.prepareToPlay (sampleRate, blockSize);
+            processor.seedRandomForTest (1);
+        }
         for (const auto& [id, value] : scenario.params)
             set (id, value);
         for (const auto note : { 57, 60, 64, 69 })
@@ -63,11 +125,23 @@ TEST_CASE ("Speed-ups: renders of each heavy effect to compare before and after,
         { "infernal-nobloom", { { ParamIDs::infernalOn, 1.0f }, { ParamIDs::infernalMix, 1.0f }, { ParamIDs::infernalDrive, 0.7f }, { ParamIDs::infernalNoise, 0.5f }, { ParamIDs::infernalFeedback, 0.0f } } },
         { "spectre", { { ParamIDs::spectreOn, 1.0f }, { ParamIDs::spectreMix, 0.6f }, { ParamIDs::spectreDrift, 0.0f } } },
         { "spectre-drift", { { ParamIDs::spectreOn, 1.0f }, { ParamIDs::spectreMix, 0.6f }, { ParamIDs::spectreDrift, 0.7f } } },
+        // (1.13.1) What's played most now.
+        { "sends", { { ParamIDs::delayOn, 1.0f }, { ParamIDs::reverbOn, 1.0f } } },
+        { "resting-signatures", { { ParamIDs::trailOn, 1.0f }, { ParamIDs::infernalOn, 1.0f }, { ParamIDs::infernalMix, 0.0f },
+                                  { ParamIDs::blackholeOn, 1.0f }, { ParamIDs::blackholeMix, 0.0f }, { ParamIDs::hazeOn, 1.0f } } },
+        { "zampler-like", { { ParamIDs::delayOn, 1.0f }, { ParamIDs::reverbOn, 1.0f }, { ParamIDs::limitOn, 1.0f }, { ParamIDs::limitCeiling, -1.0f },
+                            { ParamIDs::infernalOn, 1.0f }, { ParamIDs::infernalMix, 0.0f } }, nullptr, true },
+        { "preset-supersaw", {}, "Mastered Supersaw" },
+        { "preset-strings", {}, "Unison Strings" },
+        { "preset-echo-pluck", {}, "Echo Pluck" },
     };
     const auto folder = juce::SystemStats::getEnvironmentVariable ("PARAGON_SPEED_DIR", {});
+    const auto only = juce::SystemStats::getEnvironmentVariable ("PARAGON_SPEED_ONLY", {});   // (1.13.1) one scenario, for profiling
     for (const auto& scenario : scenarios)
     {
-        const auto [out, seconds] = render (scenario, 10.0);
+        if (only.isNotEmpty() && only != scenario.name)
+            continue;
+        const auto [out, seconds] = render (scenario, only.isNotEmpty() ? 4.0 : 10.0);
         WARN (scenario.name << ": " << seconds / 10.0 * 100.0 << "% of a core");
         if (folder.isNotEmpty())
         {

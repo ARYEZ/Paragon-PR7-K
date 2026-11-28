@@ -3762,6 +3762,11 @@ namespace synth
                     return (channel == 0 ? headL : headR)[frame];
                 return streamer->sample (player.stream, channel, frame, waitForDisk);
             };
+            // (1.13.1, for speed) The streamed frames already in memory, read straight from the stream's ring (the
+            // same numbers sample() returns); anything else still goes through frameAt.
+            sfz::Streamer::View ringView;
+            const auto direct = player.stream >= 0 && ! looping && streamer->view (player.stream, ringView);
+            constexpr juce::int64 ringMask = sfz::Streamer::ringFrames - 1;
             // Heads only (no stream free): a 5 ms fade before the head runs out.
             const auto endFade = player.stream < 0 && readable < length ? 0.005 * sample.sampleRate : 0.0;
             auto pos = player.position;
@@ -3804,6 +3809,12 @@ namespace synth
                     {
                         const auto* h = (c == 0 ? headL : headR) + frame;
                         y0 = h[-1]; y1 = h[0]; y2 = h[1]; y3 = h[2];
+                    }
+                    else if (direct && frame - 1 >= ringView.headFrames && frame + 2 < ringView.ready
+                             && ((frame - 1 - ringView.headFrames) & ringMask) <= ringMask - 3)
+                    {
+                        const auto* r = ringView.ring[c] + ((frame - 1 - ringView.headFrames) & ringMask);
+                        y0 = r[0]; y1 = r[1]; y2 = r[2]; y3 = r[3];
                     }
                     else
                     {
