@@ -297,9 +297,26 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerPolarFox()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Polar Fox";
+            l.folder = "Zampler Polar Fox";
+            l.sfz = "LD Alpha Animal.sfz";
+            l.credit = "Polar Fox by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "POLAR FOX";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
-        return { &zamplerStarwave(), &zamplerViralInjection() };
+        return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox() };
     }
 
     juce::String refFor (const Library& library)

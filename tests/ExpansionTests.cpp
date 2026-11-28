@@ -200,6 +200,24 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 8);
             continue;
         }
+        if (x == 16)
+        {
+            // PSI STORM (1.14.0): the 28 Polar Fox patches the owner chose, not the 18-preset shape.
+            REQUIRE (rigs.size() == 28);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "PS" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("PSI STORM"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 11);
+            CHECK (perType["Pad"] == 5);
+            CHECK (perType["Bass"] == 5);
+            CHECK (perType["Keys"] == 7);
+            continue;
+        }
         if (x == 4)
         {
             // LIGHTCYCLE (1.12.0): the 34 Starwave patches the owner chose, not the 18-preset shape.
@@ -2089,7 +2107,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
     // to the last bit, and it must sound. With PARAGON_LIBRARIES holding the real banks, on the real samples.
     struct Bank { int expansion; const libraries::Library* library; const char* effectOn; };
     const Bank banks[] { { 1, &libraries::zamplerViralInjection(), ParamIDs::infernalOn },
-                         { 4, &libraries::zamplerStarwave(), ParamIDs::trailOn } };
+                         { 4, &libraries::zamplerStarwave(), ParamIDs::trailOn },
+                         { 16, &libraries::zamplerPolarFox(), ParamIDs::overchargeOn } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
@@ -2122,6 +2141,41 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                 loudest = juce::jmax (loudest, std::abs (v));
             CHECK (loudest > 0.01f);
         }
+}
+
+TEST_CASE ("PSI STORM: the owner's Polar Fox patches as sampled, no stand-ins, MACRO 3 POWER resting at its left", "[rigs][expansions][overcharge]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerPolarFox().folder);
+    const auto rigs = expansionRigs (16);
+    REQUIRE (rigs.size() == 28);
+    for (const auto& rig : rigs)
+    {
+        INFO (rig.name);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerPolarFox());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        CHECK (value (ParamIDs::overchargeOn) == 1.0f);
+        CHECK (value (ParamIDs::overchargeCharge) == 0.0f);   // at the macro's left, nothing added
+        CHECK (rig.modulation.macroNames[2] == "POWER");
+        int charge = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::overchargeCharge);   // MACRO 3 reaches nothing else
+                ++charge;
+            }
+        CHECK (charge == 1);
+        CHECK_FALSE (rig.name.containsIgnoreCase ("zelda"));
+    }
 }
 
 TEST_CASE ("LIGHTCYCLE: the owner's Starwave patches as sampled, no stand-ins, MACRO 3 DATASTREAM resting at its left", "[rigs][expansions][lighttrail]")

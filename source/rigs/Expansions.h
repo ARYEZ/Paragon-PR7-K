@@ -93,9 +93,9 @@ namespace expansions
           "refracted and copied: a quiet fingerpicked string, light bending into colours, sounds that mutate and double "
           "as you hold them, and a vast, wailing alien swell. Otherworldly. Our own sounds." },
         { "PSI STORM", "PS",
-          "Inspired by the score of a 1988 animated cyberpunk film about a biker gang and a boy whose psychic power "
-          "breaks loose: shimmering bronze gamelan and deep bamboo, hypnotic group chant and slow monks' chant, a neon "
-          "city at night, light trails, and power swelling out of control. Our own sounds." },
+          "Your own copy of Zampler's Polar Fox: the 28 patches you starred, each exactly as it was sampled, with the "
+          "DELAY and REVERB on. MACRO 3 is POWER: OVERCHARGE's crystal tones and overload, none at all at the left. "
+          "Needs the \"Zampler Polar Fox\" folder in PR7-K's Libraries folder." },
         { "BLOODWAVE", "BW",
           "Inspired by the soundtrack of a 2012 top-down action game set in a neon-soaked 1989 city: the dark, dirty "
           "side of the '80s, with driving distorted synths at club tempos, pumping basses, hazy, "

@@ -110,6 +110,8 @@ namespace libraries
     const Library& zamplerStarwave();
     // (1.13.0) Zampler's Viral Injection (bought by the owner; SampleRobot SFZ, 77 patches): HELLFORGE plays it.
     const Library& zamplerViralInjection();
+    // (1.14.0) Zampler's Polar Fox, the owner's own copy: PSI STORM's presets play it.
+    const Library& zamplerPolarFox();
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 

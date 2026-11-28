@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.14.0
+
+**PSI STORM rebuilt on your own copy of Zampler's Polar Fox.**
+
+- **PSI STORM** (PS01-PS28) is now the 28 Polar Fox patches you starred after playing all 74, each exactly as it was sampled, with the DELAY and REVERB on: 11 leads (Alpha Animal, Andy Calling, Direct Out, Dreaming Of Ambience, Facepalm, Fire Guitar, Instant Hardtrance, Nervesaw, Quirky, Stampede, Wave Of Clouds), 5 pads (Humanasia, Middlewarm Pad, Ninth Jungle, Pads Piazza, Taped Strings), 5 basses (Boosta, Fatneck, On Point, Pure Taurin, Zipfel) and 7 synths (Console Music, Lotos Flower, Plain Flute, Sunshiner, Ultra Drama, Z-Magic, Legend Flute). The old Akira-themed presets are gone.
+- **"Zeldas Flute" is called Legend Flute** on the plugin: the original name is a video-game series, and PR7-K keeps trademarked names off the plugin. The file is unchanged.
+- **MACRO 3 keeps the bank's old name, POWER**, now driven by OVERCHARGE: crystal tones over your notes and climbing repeats, then past halfway an overload's burn and bursts. At the macro's left OVERCHARGE rests and adds nothing at all, so each preset is the patch exactly as you starred it. The test that renders every Zampler preset with and without its MACRO 3 effect, and requires the two to match sample for sample, now covers PSI STORM too. MACRO 1 is ECHO, MACRO 2 SPACE.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler Polar Fox" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there the presets are silent and PR7-K says NEEDS POLAR FOX.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
 ## 1.13.1
 
 A speed pass: PR7-K does the same work with less of your computer, and **the sound is unchanged, bit for bit** (14 test renders, from the plain synth to the heavy effects, a sampled bank and three factory presets, came out byte-identical to 1.13.0's).

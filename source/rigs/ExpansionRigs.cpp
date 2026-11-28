@@ -234,7 +234,6 @@ namespace
             { "Prepared Strings", -1.9f },
             { "Prism Pluck", -4.5f },
             { "Probability Pluck", -6.5f },
-            { "Psychic Ping", -4.9f },
             { "Rage Stab", -8.1f },
             { "Rivet Gun", -1.4f },
             { "Rocket Ping", -3.3f },
@@ -5888,555 +5887,6 @@ namespace
         pkAdd (x, pkBloom);
     }
 
-    // PSI STORM: inspired by the score of a 1988 animated cyberpunk film about a biker gang and a boy whose psychic
-    // power breaks loose (Balinese gamelan with its shimmering paired metallophones and deep bamboo, rhythmic group
-    // chant and slow Buddhist-style chant, a neon city at night, light trails, power swelling out of control, a body
-    // mutating). No title, characters, the city, the band, terms or music from the film: our own sounds. MACRO 3 is
-    // POWER on every preset: the energy breaking loose.
-    void psiStorm (Expansion x)
-    {
-        using SP16 = synth::mod::ShapePoint;
-        using DM = effects::Drive::Model;
-        const auto oneShot = [] (Builder& b, int env, std::vector<SP16> points)
-        {
-            b.set (ParamIDs::env (env, "Mode"), (float) synth::mod::EnvelopeMode::oneShot);
-            b.rig.modulation.envelopes[(size_t) env] = { std::move (points), -1, -1, -1 };
-        };
-        const auto voice = [] (Builder& b, float vowel, float size, float sharp)
-        {
-            b.set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, vowel).set (ParamIDs::voiceSize, size).set (ParamIDs::voiceSharp, sharp);
-        };
-        const auto clean = [] (Builder& b, int o)   // off the filter, shapers, buses and VOICE
-        {
-            b.osc (o, "Filter", 0.0f).osc (o, "Insert", 0.0f).osc (o, "Voice", 0.0f);
-            for (const auto* shp : { "Shp1", "Shp2", "Shp3", "Shp4" })
-                b.osc (o, shp, 0.0f);
-        };
-        // A bronze metallophone the gamelan way: two sines a pair, one tuned a little flat and one a little sharp
-        // (so they beat: the shimmer the gamelan tunes in on purpose), both with FM from a sine at about 2.76 times
-        // the note (a struck bar's first overtone, not a harmonic: the bell-like clang), the FM bright at the strike
-        // and falling fast (ENV `env`). Oscillators o and o + 1 heard, o + 2 the modulator. `arp`: their ARP.
-        const auto bronze = [&oneShot] (Builder& b, int o, int env, float volume, float cents, float arp = 0.0f)
-        {
-            for (int k = 0; k < 2; ++k)
-                b.osc (o + k, "On", 1.0f).osc (o + k, "Wave", sine).osc (o + k, "Volume", volume).osc (o + k, "PhaseRand", 0.0f)
-                 .osc (o + k, "Fine", k == 0 ? -cents : cents).osc (o + k, "Pan", k == 0 ? -0.3f : 0.3f)
-                 .osc (o + k, "FmSource", (float) (synth::fmFirstOscillator + o + 2)).osc (o + k, "FmAmount", 0.05f)
-                 .osc (o + k, "Arp", arp);
-            b.osc (o + 2, "On", 1.0f).osc (o + 2, "Wave", sine).osc (o + 2, "Transpose", 18.0f).osc (o + 2, "Fine", -42.0f)
-             .osc (o + 2, "Volume", 1.0f).osc (o + 2, "PhaseRand", 0.0f).osc (o + 2, "Arp", arp);
-            oneShot (b, env, { SP16 { 0.0f, 1.0f, -0.6f }, SP16 { 0.5f, 0.15f, 0.0f } });
-            const auto source = "env" + juce::String (env + 1);
-            route (b, source.toRawUTF8(), ParamIDs::osc (o, "FmAmount"), 0.15f);
-            route (b, source.toRawUTF8(), ParamIDs::osc (o + 1, "FmAmount"), 0.15f);
-        };
-
-        // ---- LEADS -------------------------------------------------------------------------------------------
-        auto leader = x.make ("Chant Leader", 1, { "Lead", "Voice", "Chant", "LFO Shape" },
-            "A single male voice calling out the chant: a saw and a narrow pulse sung by the VOICE filter at a man's "
-            "size, its vowel stepping through syllables in time with your song (a drawn LFO shape on VOWEL, a quarter "
-            "note a cycle: \"ah-oh-eh-ah\"), each note pushed up into pitch from a little under, a slow, wide vibrato, a "
-            "breath of tube grit, a hall. MACROS: BRIGHT, SPACE, POWER (more grit and a sharper voice). MOD WHEEL: wider "
-            "vibrato.");
-        leader.osc (0, "Volume", 0.6f).osc (0, "VibAmount", 12.0f).osc (0, "VibRate", 4.0f).osc (0, "VibFade", 700.0f)
-              .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.2f).osc (1, "Fine", 4.0f).osc (1, "Volume", 0.3f)
-              .shaper (0, synth::ShaperModel::tube, 0.1f, true)
-              .ampEnvelope (40.0f, 600.0f, 0.9f, 500.0f)
-              .mono (40.0f)
-              .set (ParamIDs::pitchEnvOn, 1.0f).set (ParamIDs::pitchEnvRange, 1.0f)
-              .set (ParamIDs::lfo (0, "Wave"), (float) synth::mod::LfoWave::custom1)
-              .set (ParamIDs::lfo (0, "Sync"), (float) synth::mod::LfoSync::straight).set (ParamIDs::lfo (0, "Division"), 5.0f)   // 1/4
-              .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global);
-        leader.rig.modulation.pitchEnvelope = { { SP16 { 0.0f, 0.0f, -0.4f }, SP16 { 0.09f, 0.5f, 0.0f } }, -1, -1, -1 };
-        leader.rig.modulation.lfoShapes[0] = { { SP16 { 0.0f, 0.5f, -0.6f }, SP16 { 0.25f, 0.0f, -0.6f }, SP16 { 0.5f, 1.0f, -0.6f },
-                                                 SP16 { 0.75f, 0.5f, -0.6f } }, -1, -1, -1 };
-        voice (leader, 0.45f, 0.1f, 0.5f);
-        route (leader, "lfo1", ParamIDs::voiceVowel, 0.2f, 40.0f);
-        route (leader, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.2f);
-        route (leader, "macro1", ParamIDs::voiceSharp, 0.3f);
-        route (leader, "macro3", ParamIDs::shp (0, "Drive"), 0.35f);
-        route (leader, "macro3", ParamIDs::voiceSharp, 0.2f);
-        macros (leader, "BRIGHT", "SPACE", "POWER");
-        delay (leader, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
-        reverb (leader, RT::hall, 0.75f, 0.25f, 30.0f, 4.5f);
-        space (leader);
-        leader.set (ParamIDs::patchLevel, -3.5f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (leader);
-
-        auto trail = x.make ("Tail Light Streak", 2, { "Lead", "Pitch", "Unison", "Delay" },
-            "A bright, fast lead that streaks into every note like a tail light smearing across the night: a three-voice "
-            "saw unison that drops into each note from an octave up in a few tens of milliseconds (the PITCH envelope), "
-            "a quick glide between notes, fast sixteenth echoes trailing behind, a chorus. MACROS: BRIGHT, SPACE, POWER "
-            "(a longer streak and a wider unison). MOD WHEEL: more echo.");
-        trail.osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.6f).osc (0, "UniDetune", 0.1f).osc (0, "UniSpread", 0.6f)
-             .osc (0, "Volume", 0.55f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.4f).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.25f)
-             .osc (1, "PitchEnv", 0.0f)
-             .filter (FilterType::lp24, 5000.0f, 0.15f, 0.2f).filterEnvelope (0.0f, 300.0f, 0.6f, 300.0f)
-             .set (ParamIDs::fltKey, 0.5f)
-             .ampEnvelope (3.0f, 400.0f, 0.85f, 350.0f)
-             .mono (30.0f)
-             .set (ParamIDs::pitchEnvOn, 1.0f).set (ParamIDs::pitchEnvRange, 12.0f);
-        trail.rig.modulation.pitchEnvelope = { { SP16 { 0.0f, 1.0f, -0.5f }, SP16 { 0.07f, 0.5f, 0.0f } }, -1, -1, -1 };
-        route (trail, "modWheel", ParamIDs::delayMix, 0.2f);
-        route (trail, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (trail, "macro3", ParamIDs::pitchEnvRange, 0.25f);
-        route (trail, "macro3", ParamIDs::osc (0, "UniDetune"), 0.25f);
-        macros (trail, "BRIGHT", "SPACE", "POWER");
-        chorus (trail, ParamIDs::modIds, MT::chorus, 0.6f, 0.35f, 0.3f);
-        delay (trail, "1/16", 0.5f, 0.22f, true, 6.0f);
-        reverb (trail, RT::plate, 0.5f, 0.15f);
-        space (trail);
-        trail.set (ParamIDs::patchLevel, -3.0f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (trail);
-
-        auto scream = x.make ("Psychic Scream", 3, { "Lead", "Sync", "Drive", "Envelope" },
-            "A lead whose power grows the longer you hold it: a saw that starts clean, then over four seconds its pitch "
-            "rises a whole step, SYNC tears into it, a hard shaper and insert bus A's SKYLINE build, and at the top it "
-            "cracks (CRUSH breaks in), over a pulse an octave down. Hold the notes. MACROS: BRIGHT, SPACE, POWER (all "
-            "of it sooner and harder). MOD WHEEL: vibrato.");
-        scream.osc (0, "Volume", 0.55f).osc (0, "Insert", 1.0f).osc (0, "VibRate", 6.0f)
-              .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.4f).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.3f)
-              .osc (1, "Insert", 1.0f)
-              .shaper (0, synth::ShaperModel::hard, 0.05f)
-              .filter (FilterType::lp24, 2500.0f, 0.25f, 0.0f).set (ParamIDs::fltKey, 0.5f)
-              .ampEnvelope (20.0f, 600.0f, 0.9f, 600.0f)
-              .mono (60.0f)
-              .set (ParamIDs::pitchEnvOn, 1.0f).set (ParamIDs::pitchEnvRange, 2.0f)
-              .set (ParamIDs::pitchEnvMode, (float) synth::mod::EnvelopeMode::sustain);
-        scream.rig.modulation.pitchEnvelope = { { SP16 { 0.0f, 0.5f, 0.4f }, SP16 { 4.0f, 1.0f, 0.0f } }, 1, -1, -1 };
-        oneShot (scream, 0, { SP16 { 0.0f, 0.0f, 0.5f }, SP16 { 4.0f, 1.0f, 0.0f } });                                    // the build
-        oneShot (scream, 1, { SP16 { 0.0f, 0.0f, 0.0f }, SP16 { 3.5f, 0.0f, -0.5f }, SP16 { 4.0f, 1.0f, 0.0f } });          // the crack
-        drive (scream, 0, DM::skyline, 3.0f, 4.5f, 2.0f, 0.3f, 0.3f);
-        route (scream, "env1", ParamIDs::osc (0, "SyncAmount"), 0.4f);
-        route (scream, "env1", ParamIDs::shp (0, "Drive"), 0.4f);
-        route (scream, "env1", ParamIDs::fltCutoff, 0.15f);
-        route (scream, "env2", ParamIDs::osc (0, "Crush"), 0.3f);
-        route (scream, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.25f);
-        route (scream, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (scream, "macro3", ParamIDs::osc (0, "SyncAmount"), 0.2f);
-        route (scream, "macro3", ParamIDs::shp (0, "Drive"), 0.3f);
-        macros (scream, "BRIGHT", "SPACE", "POWER");
-        delay (scream, "1/4", 0.35f, 0.15f, true, 4.0f);
-        reverb (scream, RT::hall, 0.8f, 0.25f);
-        space (scream);
-        scream.set (ParamIDs::patchLevel, -1.6f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (scream);
-
-        // ---- PADS --------------------------------------------------------------------------------------------
-        auto requiem = x.make ("Requiem Chant", 4, { "Pad", "Voice", "Chant", "Fifths" },
-            "Low monks chanting in parallel fifths, as old chant does: a saw section with its own fifth above in the "
-            "chorder, sung by the VOICE filter at a bass's size, the vowel turning slowly \"oo-oh-ah\" and back as if "
-            "drawing out one long syllable (a slow LFO), a throat drone an octave down, a temple of a reverb. MACROS: "
-            "BRIGHT, SPACE, POWER (the voices open and harden). MOD WHEEL: the vowel opens.");
-        requiem.osc (0, "Volume", 0.5f).osc (0, "UniVoices", 4.0f).osc (0, "UniMix", 0.8f).osc (0, "UniDetune", 0.08f).osc (0, "UniSpread", 0.8f)
-               .osc (0, "VibMode", (float) synth::VibratoMode::independent).osc (0, "VibAmount", 7.0f).osc (0, "VibRate", 4.2f).osc (0, "VibFade", 800.0f)
-               .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.6f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.15f).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.3f)
-               .ampEnvelope (700.0f, 1500.0f, 0.95f, 2500.0f)
-               .set (ParamIDs::lfo (0, "Rate"), 0.08f).set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global);
-        voice (requiem, 0.25f, 0.0f, 0.45f);
-        route (requiem, "lfo1", ParamIDs::voiceVowel, 0.15f);
-        route (requiem, "modWheel", ParamIDs::voiceVowel, 0.2f, 100.0f);
-        route (requiem, "macro1", ParamIDs::voiceSharp, 0.3f);
-        route (requiem, "macro3", ParamIDs::voiceVowel, 0.2f);
-        route (requiem, "macro3", ParamIDs::voiceSharp, 0.3f);
-        macros (requiem, "BRIGHT", "SPACE", "POWER");
-        reverb (requiem, RT::cathedral, 0.85f, 0.32f, 40.0f, 4.0f);
-        eqBand (requiem, 0, eq::Shape::lowCut, 55.0f, 0.0f);
-        space (requiem);
-        requiem.set (ParamIDs::patchLevel, -12.9f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (requiem);
-
-        auto ruins = x.make ("Ruined City", 5, { "Pad", "FM", "Noise", "Lo-Fi" },
-            "A broken city after the blast: cold metallic air from sines with slow, deep FM at an uneven ratio (the "
-            "metal sings and shifts, a slow LFO moving the FM), wind through it (noise through a band-pass whose centre "
-            "drifts), worn like an old tape (LO-FI's cassette, lightly), a long hall. MACROS: BRIGHT, SPACE, POWER (the "
-            "metal gets harsher). MOD WHEEL: more wind.");
-        ruins.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.7f).osc (0, "UniDetune", 0.08f)
-             .osc (0, "UniSpread", 0.9f).osc (0, "FmSource", (float) (synth::fmFirstOscillator + 1)).osc (0, "FmAmount", 0.12f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 21.0f).osc (1, "Fine", 18.0f).osc (1, "Volume", 1.0f)
-             .osc (2, "On", 1.0f).osc (2, "Gain", 0.0f).osc (2, "Noise", 0.5f).osc (2, "NoiseColour", 0.1f).osc (2, "NoiseWidth", 2.0f)
-             .osc (2, "Volume", 0.25f)
-             .filter (FilterType::bp12, 1200.0f, 0.3f, 0.0f)
-             .ampEnvelope (1500.0f, 2000.0f, 1.0f, 3000.0f)
-             .set (ParamIDs::lfo (0, "Rate"), 0.05f).set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global)
-             .set (ParamIDs::lfo (1, "Wave"), (float) synth::mod::LfoWave::smoothRandom).set (ParamIDs::lfo (1, "Rate"), 0.15f)
-             .set (ParamIDs::lfo (1, "Trigger"), (float) synth::mod::LfoTrigger::global)
-             .set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::cassette)
-             .set (ParamIDs::lofiAmount, 3.0f).set (ParamIDs::lofiMix, 0.5f).set (ParamIDs::lofiNoise, 0.0f);
-        ruins.osc (0, "Filter", 0.0f).osc (1, "Filter", 0.0f);   // only the wind goes through the band-pass
-        route (ruins, "lfo1", ParamIDs::osc (0, "FmAmount"), 0.08f);
-        route (ruins, "lfo2", ParamIDs::fltCutoff, 0.15f);
-        route (ruins, "modWheel", ParamIDs::osc (2, "Volume"), 0.2f);
-        route (ruins, "macro1", ParamIDs::osc (0, "FmAmount"), 0.08f);
-        route (ruins, "macro3", ParamIDs::osc (0, "FmAmount"), 0.15f);
-        route (ruins, "macro3", ParamIDs::osc (1, "Fine"), 0.1f);
-        macros (ruins, "BRIGHT", "SPACE", "POWER");
-        reverb (ruins, RT::hall, 0.9f, 0.3f, 50.0f, 4.0f);
-        eqBand (ruins, 0, eq::Shape::lowCut, 80.0f, 0.0f);
-        space (ruins);
-        ruins.set (ParamIDs::patchLevel, -6.1f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (ruins);
-
-        auto surge = x.make ("Power Surge", 6, { "Pad", "Shaper", "Unison", "Swell" },
-            "Power building up that can't be held in: a saw unison swelling over six seconds as it holds, the filter "
-            "opening, the copies drifting further apart, a SINE FOLD shaper folding it into a bright, unstable roar, and "
-            "a nervous random flutter in the pitch (a random vibrato) that grows with it. MACROS: BRIGHT, SPACE, POWER (more fold: it "
-            "bursts). MOD WHEEL: more flutter.");
-        surge.osc (0, "Volume", 0.5f).osc (0, "VibWave", (float) synth::VibratoWave::random).osc (0, "VibRate", 9.0f)
-             .osc (0, "UniVoices", 5.0f).osc (0, "UniMix", 0.75f).osc (0, "UniDetune", 0.06f).osc (0, "UniSpread", 0.9f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.3f)
-             .shaper (0, synth::ShaperModel::sineFold, 0.0f)
-             .filter (FilterType::lp24, 600.0f, 0.2f, 0.0f).set (ParamIDs::fltKey, 0.3f)
-             .ampEnvelope (2500.0f, 2000.0f, 1.0f, 2500.0f)
-             .set (ParamIDs::lfo (0, "Wave"), (float) synth::mod::LfoWave::smoothRandom).set (ParamIDs::lfo (0, "Rate"), 7.0f);
-        oneShot (surge, 0, { SP16 { 0.0f, 0.0f, 0.4f }, SP16 { 6.0f, 1.0f, 0.0f } });
-        route (surge, "env1", ParamIDs::fltCutoff, 0.3f);
-        route (surge, "env1", ParamIDs::osc (0, "UniDetune"), 0.2f);
-        route (surge, "env1", ParamIDs::shp (0, "Drive"), 0.25f);
-        route (surge, "env1", ParamIDs::osc (0, "VibAmount"), 0.12f);   // the flutter grows with it
-        route (surge, "lfo1", ParamIDs::osc (0, "Fine"), 0.03f);
-        route (surge, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.15f);
-        route (surge, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (surge, "macro3", ParamIDs::shp (0, "Drive"), 0.35f);
-        macros (surge, "BRIGHT", "SPACE", "POWER");
-        reverb (surge, RT::hall, 0.85f, 0.28f);
-        eqBand (surge, 0, eq::Shape::lowCut, 60.0f, 0.0f);
-        space (surge);
-        surge.set (ParamIDs::patchLevel, -13.7f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (surge);
-
-        // ---- BASSES ------------------------------------------------------------------------------------------
-        auto bamboo = x.make ("Bamboo Bass", 7, { "Bass", "Struck", "Hollow", "Pairs" },
-            "Deep struck bamboo tubes, like the giant bamboo gamelan: a hollow square wave (odd harmonics only: the sound "
-            "of a tube) plucked by the filter and a sine a pair, tuned a few cents apart so they beat slowly, a soft "
-            "thump of a mallet, ringing for a couple of seconds. MACROS: BRIGHT, SPACE, POWER (a harder strike).");
-        bamboo.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "Fine", -5.0f).osc (0, "PhaseRand", 0.0f)
-              .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.5f).osc (1, "Fine", 5.0f).osc (1, "Volume", 0.4f)
-              .osc (2, "On", 1.0f).osc (2, "Gain", 0.0f).osc (2, "Noise", 0.5f).osc (2, "NoiseColour", 0.5f).osc (2, "Volume", 0.0f)
-              .filter (FilterType::lp12, 300.0f, 0.15f, 0.4f).filterEnvelope (0.0f, 250.0f, 0.0f, 300.0f)
-              .set (ParamIDs::fltKey, 0.6f).set (ParamIDs::fltEnvVel, 0.5f)
-              .ampEnvelope (1.0f, 2200.0f, 0.0f, 600.0f).set (ParamIDs::ampDecayCurve, -0.3f).set (ParamIDs::ampVel, 0.5f);
-        clean (bamboo, 0);
-        oneShot (bamboo, 0, { SP16 { 0.0f, 1.0f, -0.5f }, SP16 { 0.03f, 0.0f, 0.0f } });
-        route (bamboo, "env1", ParamIDs::osc (2, "Volume"), 0.15f);
-        route (bamboo, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (bamboo, "macro3", ParamIDs::fltEnv, 0.25f);
-        macros (bamboo, "BRIGHT", "SPACE", "POWER");
-        reverb (bamboo, RT::room, 0.6f, 0.12f);
-        space (bamboo);
-        bamboo.set (ParamIDs::patchLevel, -3.8f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (bamboo);
-
-        auto ride = x.make ("Night Ride", 8, { "Bass", "Arp", "Octaves", "Drive" },
-            "A driving bass for the chase through the city at night: hold a note and ARP 1 runs it in sixteenths with "
-            "your song, jumping up an octave on the offbeats (the pattern), a saw and a pulse with a snappy filter, a "
-            "clean sine under it, SKYLINE on insert bus A for growl. MACROS: BRIGHT, SPACE, POWER (more filter snap and "
-            "drive). MOD WHEEL: opens the filter.");
-        ride.osc (0, "Volume", 0.5f).osc (0, "Arp", 1.0f).osc (0, "Insert", 1.0f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.35f).osc (1, "Fine", 6.0f).osc (1, "Volume", 0.35f)
-            .osc (1, "Arp", 1.0f).osc (1, "Insert", 1.0f)
-            .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Volume", 0.4f).osc (2, "PhaseRand", 0.0f).osc (2, "Arp", 1.0f)
-            .filter (FilterType::lp24, 500.0f, 0.3f, 0.35f).filterEnvelope (0.0f, 140.0f, 0.15f, 100.0f)
-            .ampEnvelope (2.0f, 200.0f, 0.6f, 80.0f)
-            .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::up)
-            .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Octaves"), 1.0f)
-            .set (ParamIDs::arp (0, "Gate"), 0.6f);
-        clean (ride, 2);
-        ride.osc (2, "Arp", 1.0f);
-        {
-            auto& p = ride.rig.modulation.arps[0].patterns[0];
-            p = {};
-            for (int k = 0; k < 16; ++k)
-            {
-                auto& block = p.blocks[(size_t) k];
-                block.on = true;
-                block.transpose = k % 4 == 2 ? 12 : 0;
-                block.velocity = k % 4 == 0 ? 1.0f : 0.75f;
-            }
-        }
-        drive (ride, 0, DM::skyline, 3.0f, 5.0f, 3.0f, 0.1f, 0.15f);
-        route (ride, "modWheel", ParamIDs::fltCutoff, 0.15f);
-        route (ride, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (ride, "macro3", ParamIDs::fltEnv, 0.25f);
-        route (ride, "macro3", ParamIDs::fltRes, 0.2f);
-        macros (ride, "BRIGHT", "SPACE", "POWER");
-        reverb (ride, RT::room, 0.5f, 0.08f);
-        space (ride);
-        ride.set (ParamIDs::patchLevel, 0.6f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (ride);
-
-        auto flesh = x.make ("Mutant Flesh", 9, { "Bass", "Wavetable", "Shaper", "Wobble" },
-            "A bloated, wobbling growl, like something growing out of control: the FM Sweep table swelling back and forth "
-            "in an uneven wobble (a drawn LFO shape, two to a beat with your song), FORMANT bulging with it, a SINE FOLD "
-            "shaper, the pitch sagging and swelling slowly, a clean sine under it. MACROS: BRIGHT, SPACE, POWER (more "
-            "fold and bulge). MOD WHEEL: more bulge.");
-        flesh.osc (0, "Wave", wavetable).osc (0, "Table", table ("FM Sweep")).osc (0, "WtIndex", 0.3f).osc (0, "Volume", 0.6f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Volume", 0.45f).osc (1, "PhaseRand", 0.0f)
-             .shaper (0, synth::ShaperModel::sineFold, 0.15f)
-             .filter (FilterType::lp24, 1200.0f, 0.2f, 0.0f)
-             .ampEnvelope (10.0f, 800.0f, 1.0f, 300.0f)
-             .mono (40.0f)
-             .set (ParamIDs::lfo (0, "Wave"), (float) synth::mod::LfoWave::custom1)
-             .set (ParamIDs::lfo (0, "Sync"), (float) synth::mod::LfoSync::straight).set (ParamIDs::lfo (0, "Division"), 6.0f)   // 1/8
-             .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global)
-             .set (ParamIDs::lfo (1, "Wave"), (float) synth::mod::LfoWave::smoothRandom).set (ParamIDs::lfo (1, "Rate"), 0.4f);
-        clean (flesh, 1);
-        flesh.rig.modulation.lfoShapes[0] = { { SP16 { 0.0f, 0.0f, 0.5f }, SP16 { 0.35f, 1.0f, -0.4f }, SP16 { 0.55f, 0.3f, 0.3f },
-                                                SP16 { 0.7f, 0.8f, -0.5f } }, -1, -1, -1 };
-        route (flesh, "lfo1", ParamIDs::osc (0, "WtIndex"), 0.25f);
-        route (flesh, "lfo1", ParamIDs::osc (0, "Formant"), 0.1f);
-        route (flesh, "lfo1", ParamIDs::fltCutoff, 0.1f);
-        route (flesh, "lfo2", ParamIDs::osc (0, "Fine"), 0.06f);
-        route (flesh, "modWheel", ParamIDs::osc (0, "Formant"), 0.15f);
-        route (flesh, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (flesh, "macro3", ParamIDs::shp (0, "Drive"), 0.3f);
-        route (flesh, "macro3", ParamIDs::osc (0, "Formant"), 0.15f);
-        macros (flesh, "BRIGHT", "SPACE", "POWER");
-        reverb (flesh, RT::room, 0.5f, 0.1f);
-        space (flesh);
-        flesh.set (ParamIDs::patchLevel, -9.6f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (flesh);
-
-        // ---- KEYS --------------------------------------------------------------------------------------------
-        auto gamelan = x.make ("Bronze Gamelan", 10, { "Keys", "FM", "Gamelan", "Pairs" },
-            "Bronze metallophones played as the gamelan pairs them: each note on two instruments, one tuned a little flat "
-            "and one a little sharp, so they beat and shimmer (left and right), each with a bell-like clang from FM at a "
-            "struck bar's overtone, bright at the strike, ringing for a few seconds, a hall. Synthesis, not recorded "
-            "bronze. MACROS: BRIGHT, SPACE, POWER (a wider shimmer and a harder clang).");
-        bronze (gamelan, 0, 0, 0.5f, 8.0f);
-        gamelan.ampEnvelope (1.0f, 3500.0f, 0.0f, 1500.0f).set (ParamIDs::ampDecayCurve, -0.3f).set (ParamIDs::ampVel, 0.5f);
-        route (gamelan, "macro1", ParamIDs::osc (0, "FmAmount"), 0.05f);
-        route (gamelan, "macro1", ParamIDs::osc (1, "FmAmount"), 0.05f);
-        route (gamelan, "macro3", ParamIDs::osc (0, "Fine"), -0.04f);
-        route (gamelan, "macro3", ParamIDs::osc (1, "Fine"), 0.04f);
-        route (gamelan, "macro3", ParamIDs::osc (0, "FmAmount"), 0.08f);
-        route (gamelan, "macro3", ParamIDs::osc (1, "FmAmount"), 0.08f);
-        macros (gamelan, "BRIGHT", "SPACE", "POWER");
-        reverb (gamelan, RT::hall, 0.6f, 0.22f);
-        space (gamelan);
-        gamelan.set (ParamIDs::patchLevel, -8.0f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (gamelan);
-
-        auto gong = x.make ("Temple Gong", 11, { "Keys", "FM", "Gong", "Pitch" },
-            "Big temple gongs: a low sine with a sine an octave up a little sharp (the beating hum of a gong's boss), "
-            "FM at an uneven ratio that blooms after the strike and dies away (ENV 1), the pitch sagging a little as it "
-            "rings (a gong bends down), a soft noise rush at the strike, long ringing, a cathedral. Play low. MACROS: "
-            "BRIGHT, SPACE, POWER (a bigger bloom).");
-        gong.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f)
-            .osc (0, "FmSource", (float) (synth::fmFirstOscillator + 2)).osc (0, "FmAmount", 0.02f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 12.0f).osc (1, "Fine", 14.0f).osc (1, "Volume", 0.3f)
-            .osc (1, "PhaseRand", 0.0f)
-            .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 6.0f).osc (2, "Fine", 3.0f).osc (2, "Volume", 1.0f)
-            .osc (3, "On", 1.0f).osc (3, "Gain", 0.0f).osc (3, "Noise", 0.4f).osc (3, "NoiseColour", 0.4f).osc (3, "Volume", 0.0f)
-            .ampEnvelope (2.0f, 7000.0f, 0.0f, 3000.0f).set (ParamIDs::ampDecayCurve, -0.3f).set (ParamIDs::ampVel, 0.5f)
-            .set (ParamIDs::pitchEnvOn, 1.0f).set (ParamIDs::pitchEnvRange, 1.0f);
-        gong.rig.modulation.pitchEnvelope = { { SP16 { 0.0f, 0.5f, 0.3f }, SP16 { 3.0f, 0.25f, 0.0f } }, -1, -1, -1 };
-        oneShot (gong, 0, { SP16 { 0.0f, 0.0f, 0.4f }, SP16 { 0.5f, 1.0f, -0.4f }, SP16 { 4.0f, 0.0f, 0.0f } });
-        oneShot (gong, 1, { SP16 { 0.0f, 1.0f, -0.5f }, SP16 { 0.15f, 0.0f, 0.0f } });
-        route (gong, "env1", ParamIDs::osc (0, "FmAmount"), 0.15f);
-        route (gong, "env2", ParamIDs::osc (3, "Volume"), 0.1f);
-        route (gong, "macro1", ParamIDs::osc (1, "Volume"), 0.1f);
-        route (gong, "macro3", ParamIDs::osc (0, "FmAmount"), 0.12f);
-        macros (gong, "BRIGHT", "SPACE", "POWER");
-        reverb (gong, RT::cathedral, 0.7f, 0.25f);
-        space (gong);
-        gong.set (ParamIDs::patchLevel, -3.8f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (gong);
-
-        auto marimba = x.make ("Bamboo Marimba", 12, { "Keys", "Additive", "Wood", "Mallet" },
-            "Woody bamboo keys: a sine with the bar's overtones built in as a tuned bar has them (two octaves up, and a "
-            "little over three octaves and a third up, each fading much faster than the note), a mallet's click, short "
-            "and bright, a room. MACROS: BRIGHT (more of the overtones), SPACE, POWER (a harder mallet).");
-        marimba.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 24.0f).osc (1, "Volume", 0.0f).osc (1, "PhaseRand", 0.0f)
-               .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 40.0f).osc (2, "Fine", -14.0f).osc (2, "Volume", 0.0f)
-               .osc (2, "PhaseRand", 0.0f)
-               .osc (3, "On", 1.0f).osc (3, "Gain", 0.0f).osc (3, "Noise", 0.4f).osc (3, "NoiseColour", 0.2f).osc (3, "Volume", 0.0f)
-               .ampEnvelope (1.0f, 900.0f, 0.0f, 400.0f).set (ParamIDs::ampDecayCurve, -0.4f).set (ParamIDs::ampVel, 0.6f);
-        oneShot (marimba, 0, { SP16 { 0.0f, 1.0f, -0.5f }, SP16 { 0.25f, 0.0f, 0.0f } });   // the 4th harmonic
-        oneShot (marimba, 1, { SP16 { 0.0f, 1.0f, -0.5f }, SP16 { 0.08f, 0.0f, 0.0f } });   // the high overtone
-        oneShot (marimba, 2, { SP16 { 0.0f, 1.0f, -0.5f }, SP16 { 0.012f, 0.0f, 0.0f } });  // the click
-        route (marimba, "env1", ParamIDs::osc (1, "Volume"), 0.12f);
-        route (marimba, "env2", ParamIDs::osc (2, "Volume"), 0.05f);
-        route (marimba, "env3", ParamIDs::osc (3, "Volume"), 0.1f);
-        route (marimba, "macro1", ParamIDs::osc (1, "Volume"), 0.06f);
-        route (marimba, "macro3", ParamIDs::osc (3, "Volume"), 0.06f);
-        route (marimba, "macro3", ParamIDs::osc (2, "Volume"), 0.04f);
-        macros (marimba, "BRIGHT", "SPACE", "POWER");
-        reverb (marimba, RT::room, 0.6f, 0.15f);
-        space (marimba);
-        marimba.set (ParamIDs::patchLevel, -0.4f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (marimba);
-
-        // ---- ARPS --------------------------------------------------------------------------------------------
-        auto interlock = x.make ("Interlock", 13, { "Arp", "Gamelan", "Pelog", "Arps Together" },
-            "Two bronze parts locked together as gamelan players do, each filling the other's gaps: hold one key (the "
-            "root) and ARP 1 and ARP 2 play together in sixteenths, ARP 1 on the beats and ARP 2 between them, their notes "
-            "from the pelog scale (the gamelan's own five notes), each on a shimmering bronze pair, ARP 2 an octave up. "
-            "MACROS: BRIGHT, SPACE, POWER (a harder clang).");
-        bronze (interlock, 0, 0, 0.45f, 7.0f, 1.0f);
-        bronze (interlock, 3, 1, 0.4f, 7.0f, 2.0f);
-        interlock.osc (3, "Transpose", 12.0f).osc (4, "Transpose", 12.0f).osc (5, "Transpose", 30.0f)
-                 .ampEnvelope (1.0f, 900.0f, 0.0f, 600.0f).set (ParamIDs::ampDecayCurve, -0.3f)
-                 .set (ParamIDs::arpsTogether, 1.0f);
-        for (int k = 0; k < 2; ++k)
-        {
-            interlock.set (ParamIDs::arp (k, "On"), 1.0f).set (ParamIDs::arp (k, "Mode"), (float) synth::arp::Mode::up)
-                     .set (ParamIDs::arp (k, "Division"), division ("1/16")).set (ParamIDs::arp (k, "Octaves"), 1.0f)
-                     .set (ParamIDs::arp (k, "Gate"), 0.8f);
-            auto& r = interlock.rig.modulation.arpRandomizers[(size_t) k];
-            r.scale = synth::arp::scaleNames.indexOf ("Pelog");
-            r.restChance = 0.0f;
-            r.lengthChances = { 1.0f, 0.0f, 0.0f, 0.0f };
-            r.velocityLow = 0.7f;
-            r.velocityHigh = 1.0f;
-            r.seed = 21 + k;
-            auto& p = interlock.rig.modulation.arps[(size_t) k].patterns[0];
-            p = synth::arp::roll (r, 16, synth::arp::Patterns::makeDefault().patterns[0], r.seed);
-            for (int step = 0; step < 16; ++step)
-                if (step % 2 != k)
-                    p.blocks[(size_t) step].on = false;   // ARP 1 on the even sixteenths, ARP 2 on the odd
-        }
-        route (interlock, "macro1", ParamIDs::osc (0, "FmAmount"), 0.05f);
-        route (interlock, "macro1", ParamIDs::osc (3, "FmAmount"), 0.05f);
-        route (interlock, "macro3", ParamIDs::osc (1, "FmAmount"), 0.08f);
-        route (interlock, "macro3", ParamIDs::osc (4, "FmAmount"), 0.08f);
-        macros (interlock, "BRIGHT", "SPACE", "POWER");
-        reverb (interlock, RT::hall, 0.6f, 0.2f);
-        space (interlock);
-        interlock.set (ParamIDs::patchLevel, -3.0f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (interlock);
-
-        auto chant = x.make ("Chant Rhythm", 14, { "Arp", "Voice", "Chant", "Syncopated" },
-            "A crowd barking a hypnotic rhythm, as a group chant does: hold a chord and ARP 1 plays it in sixteenths in a "
-            "syncopated three-three-two pattern, each hit a short, sharp \"ah!\" (a saw and noise through the VOICE "
-            "filter, the vowel snapping open from \"oo\" on every hit), voices thrown left and right. MACROS: BRIGHT, "
-            "SPACE, POWER (harder, brighter shouts).");
-        chant.osc (0, "Volume", 0.55f).osc (0, "Arp", 1.0f).osc (0, "UniVoices", 4.0f).osc (0, "UniMix", 0.8f).osc (0, "UniDetune", 0.12f)
-             .osc (0, "UniSpread", 1.0f)
-             .osc (1, "On", 1.0f).osc (1, "Gain", 0.0f).osc (1, "Noise", 0.5f).osc (1, "NoiseColour", 0.05f).osc (1, "Volume", 0.15f)
-             .osc (1, "Arp", 1.0f)
-             .ampEnvelope (2.0f, 140.0f, 0.0f, 80.0f)
-             .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::random)
-             .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Octaves"), 1.0f)
-             .set (ParamIDs::arp (0, "Gate"), 0.5f)
-             .set (ParamIDs::env (0, "Trigger"), (float) synth::mod::EnvelopeTrigger::arpNotes);
-        oneShot (chant, 0, { SP16 { 0.0f, 0.0f, 0.3f }, SP16 { 0.03f, 1.0f, 0.0f } });
-        voice (chant, 0.0f, 0.3f, 0.5f);
-        route (chant, "env1", ParamIDs::voiceVowel, 0.5f);
-        {
-            auto& p = chant.rig.modulation.arps[0].patterns[0];
-            p = {};
-            constexpr int hits[] = { 0, 3, 6, 8, 11, 14 };   // 3 + 3 + 2, twice
-            for (int k = 0; k < 16; ++k)
-                p.blocks[(size_t) k].velocity = 0.7f;
-            for (const auto k : hits)
-            {
-                p.blocks[(size_t) k].on = true;
-                p.blocks[(size_t) k].velocity = k == 0 || k == 8 ? 1.0f : 0.8f;
-            }
-        }
-        route (chant, "macro1", ParamIDs::voiceSharp, 0.3f);
-        route (chant, "macro3", ParamIDs::voiceSharp, 0.25f);
-        route (chant, "macro3", ParamIDs::voiceVowel, 0.15f);
-        macros (chant, "BRIGHT", "SPACE", "POWER");
-        delay (chant, "1/8 dotted", 0.25f, 0.12f, true, 4.5f);
-        reverb (chant, RT::hall, 0.6f, 0.18f);
-        space (chant);
-        chant.set (ParamIDs::patchLevel, -0.5f);   // LEVEL: set by its peaks: short shouts (measured, not by ear)
-        x.add (chant);
-
-        auto festival = x.make ("Festival Bronze", 15, { "Arp", "Gamelan", "Bronze", "Festival" },
-            "A festival in bronze: ARP 1 rings the chord you hold out as a fast gamelan figure in sixteenths, leaping "
-            "an octave up and back (its pattern's transposes), a few strikes left out so the figure breathes, every "
-            "strike on a shimmering bronze pair left to ring over the next. MACROS: BRIGHT, SPACE, POWER (a harder clang).");
-        bronze (festival, 0, 0, 0.4f, 8.0f, 1.0f);
-        festival.ampEnvelope (1.0f, 1400.0f, 0.0f, 900.0f).set (ParamIDs::ampDecayCurve, -0.3f)
-                .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::up)
-                .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Octaves"), 1.0f)
-                .set (ParamIDs::arp (0, "Gate"), 0.9f);
-        {
-            auto& p = festival.rig.modulation.arps[0].patterns[0];
-            p = {};
-            constexpr int leaps[16] = { 0, 12, 0, 0, 12, 0, 12, 24, 0, 12, 0, 0, 12, 24, 12, 0 };
-            for (int k = 0; k < 16; ++k)
-            {
-                auto& block = p.blocks[(size_t) k];
-                block.on = k != 3 && k != 11;
-                block.transpose = leaps[k];
-                block.velocity = k % 4 == 0 ? 1.0f : k % 2 == 0 ? 0.75f : 0.55f;
-            }
-        }
-        route (festival, "macro1", ParamIDs::osc (0, "FmAmount"), 0.05f);
-        route (festival, "macro1", ParamIDs::osc (1, "FmAmount"), 0.05f);
-        route (festival, "macro3", ParamIDs::osc (0, "FmAmount"), 0.08f);
-        route (festival, "macro3", ParamIDs::osc (1, "FmAmount"), 0.08f);
-        macros (festival, "BRIGHT", "SPACE", "POWER");
-        reverb (festival, RT::hall, 0.75f, 0.22f);
-        space (festival);
-        festival.set (ParamIDs::patchLevel, -1.3f);   // LEVEL: re-measured as an arp (0.55.0; measured, not by ear)
-        x.add (festival);
-
-        // ---- PLUCKS (0.70.0) ---------------------------------------------------------------------------------
-        auto pkChant = x.make ("Chant Pluck", 16, { "Pluck", "Voice", "Chant", "Rhythmic" },
-            "A crowd chanting one short syllable in rhythm: a saw and a pulse sung through the VOICE filter as a clipped "
-            "\"eh\" falling to \"ah\", a breath at the start of each, gone in a fifth of a second, a temple courtyard. "
-            "MACROS: BRIGHT, SPACE, POWER (a sharper voice and more edge).");
-        pkChant.osc (0, "Wave", saw).osc (0, "Volume", 0.55f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.25f).osc (1, "Fine", 5.0f).osc (1, "Volume", 0.3f)
-               .filter (FilterType::lp12, 3200.0f, 0.05f, 0.0f)
-               .ampEnvelope (2.0f, 260.0f, 0.0f, 150.0f).set (ParamIDs::ampVel, 0.5f);
-        voice (pkChant, 0.5f, 0.45f, 0.55f);
-        oneShot (pkChant, 0, { SP16 { 0.0f, 1.0f, -0.4f }, SP16 { 0.18f, 0.0f, 0.0f } });
-        route (pkChant, "env1", ParamIDs::voiceVowel, 0.25f);
-        pkStrike (pkChant, 2, 1, 0.08f, 20.0f, 0.05f);
-        route (pkChant, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (pkChant, "macro3", ParamIDs::voiceSharp, 0.3f);
-        route (pkChant, "macro3", ParamIDs::fltCutoff, 0.1f);
-        macros (pkChant, "BRIGHT", "SPACE", "POWER");
-        reverb (pkChant, RT::hall, 0.6f, 0.22f);
-        space (pkChant);
-        pkAdd (x, pkChant);
-
-        auto pkSpoke = x.make ("Neon Spoke", 17, { "Pluck", "Sync", "Wail", "Neon" },
-            "A light streaking off a speeding wheel: a saw hard-synced, its own sync envelope sweeping down over a third "
-            "of a second (a wailing \"yeow\" on every note), a pulse under it, the filter following. MACROS: BRIGHT, "
-            "SPACE, POWER (more sync).");
-        pkSpoke.osc (0, "Wave", saw).osc (0, "Volume", 0.55f).osc (0, "SyncAmount", 0.05f)
-               .osc (0, "SyncEnv", 0.65f).osc (0, "SyncEnvTime", 320.0f).osc (0, "SyncEnvCurve", -0.4f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.35f).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.28f)
-               .filter (FilterType::lp24, 2600.0f, 0.2f, 0.35f).filterEnvelope (0.5f, 320.0f, 0.1f, 250.0f)
-               .ampEnvelope (0.5f, 600.0f, 0.0f, 250.0f);
-        pkVelocity (pkSpoke, 0.4f, 0.3f, 0.45f);
-        route (pkSpoke, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (pkSpoke, "macro3", ParamIDs::osc (0, "SyncAmount"), 0.15f);
-        macros (pkSpoke, "BRIGHT", "SPACE", "POWER");
-        delay (pkSpoke, "1/8", 0.35f, 0.16f, true, 4.5f);
-        reverb (pkSpoke, RT::plate, 0.5f, 0.18f);
-        space (pkSpoke);
-        pkAdd (x, pkSpoke);
-
-        auto pkPsychic = x.make ("Psychic Ping", 18, { "Pluck", "AM", "Ping", "Telepathy" },
-            "A thought arriving in someone else's head: a sine struck five semitones high and dropping onto the note in "
-            "twenty milliseconds, ring-modulated at 1.5 times its pitch (sum and difference tones, a bright metal "
-            "halo) that fades faster than the note, ping-pong echoes. MACROS: BRIGHT, SPACE, POWER (more ring).");
-        pkPsychic.osc (0, "Wave", sine).osc (0, "Volume", 0.7f).osc (0, "PhaseRand", 0.0f)
-                 .osc (0, "AmShape", 0.0f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.573f).osc (0, "AmAmount", 0.15f)
-                 .ampEnvelope (0.3f, 800.0f, 0.0f, 400.0f).set (ParamIDs::ampVel, 0.45f);
-        oneShot (pkPsychic, 0, { SP16 { 0.0f, 1.0f, -0.5f }, SP16 { 0.3f, 0.0f, 0.0f } });
-        route (pkPsychic, "env1", ParamIDs::osc (0, "AmAmount"), 0.5f);
-        pkBend (pkPsychic, 5.0f, 0.02f, -0.3f);
-        route (pkPsychic, "macro1", ParamIDs::osc (0, "AmAmount"), 0.1f);
-        route (pkPsychic, "macro3", ParamIDs::osc (0, "AmAmount"), 0.2f);
-        macros (pkPsychic, "BRIGHT", "SPACE", "POWER");
-        delay (pkPsychic, "1/8 dotted", 0.4f, 0.2f, true, 5.0f);
-        reverb (pkPsychic, RT::hall, 0.6f, 0.22f);
-        space (pkPsychic);
-        pkAdd (x, pkPsychic);
-    }
-
     // BLOODWAVE: inspired by the soundtrack of a 2012 top-down action game set in a neon-soaked 1989 city: the dark,
     // dirty side of the '80s (driving distorted synths at club tempos, basses pumping under a drum machine, hazy,
     // feverish detuned loops, worn tape, bit-crushed grit, ominous lulls). No title, characters, masks, the city, the
@@ -11593,6 +11043,61 @@ namespace
     }
 
     float lfoDivision (const char* name) { return (float) synth::mod::lfoDivisionNames.indexOf (name); }
+
+    // PSI STORM (1.14.0, in the 0.42.0-1.13.1 bank's place: bank Rig::numBanks + 16, PS01-PS28; the owner's ask:
+    // "replace the Akira themed bank"): the 28 patches the owner starred from Zampler's Polar Fox after playing all 74
+    // (11 leads, 5 pads, 5 basses, 7 synths; no FX), each as sampled. The owner's Zampler rules (no stand-ins, NEEDS
+    // POLAR FOX without it). MACRO 3 keeps the old bank's name, POWER, now OVERCHARGE: on at CHARGE 0, which rests and
+    // adds exactly nothing (at the macro's left each preset is the patch exactly as starred; tested bit for bit); the
+    // macro brings the crystal tones and the climbing repeats in, then past halfway the overload's burn and bursts.
+    // "Zeldas Flute" names a game series: Legend Flute on the plugin (the file keeps its name).
+    void psiStorm (Expansion x)
+    {
+        static const Patch patches[] {
+            { "Lead", "Alpha Animal", "LD Alpha Animal", 3.82f },
+            { "Lead", "Andy Calling", "LD Andy Calling", 4.79f },
+            { "Lead", "Direct Out", "LD Direct Out", 0.26f },
+            { "Lead", "Dreaming Of Ambience", "LD Dreaming Of Ambience", 1.77f },
+            { "Lead", "Facepalm", "LD Facepalm", 1.95f },
+            { "Lead", "Fire Guitar", "LD Fire Guitar", 0.07f },
+            { "Lead", "Instant Hardtrance", "LD Instant Hardtrance", 0.91f },
+            { "Lead", "Nervesaw", "LD Nervesaw", 0.61f },
+            { "Lead", "Quirky", "LD Quirky", 4.74f },
+            { "Lead", "Stampede", "LD Stampede", 2.03f },
+            { "Lead", "Wave Of Clouds", "LD Wave Of Clouds", 3.20f },
+            { "Pad", "Humanasia", "PD Humanasia", -1.69f },
+            { "Pad", "Middlewarm Pad", "PD Middlewarm Pad", -4.31f },
+            { "Pad", "Ninth Jungle", "PD Ninth Jungle", 2.32f },
+            { "Pad", "Pads Piazza", "PD Pads Piazza", -4.35f },
+            { "Pad", "Taped Strings", "PD Taped Strings", -3.25f },
+            { "Bass", "Boosta", "BS Boosta", -1.98f },
+            { "Bass", "Fatneck", "BS Fatneck", 4.84f },
+            { "Bass", "On Point", "BS On Point", -6.58f },
+            { "Bass", "Pure Taurin", "BS Pure Taurin", 0.74f },
+            { "Bass", "Zipfel", "BS Zipfel", 2.32f },
+            { "Keys", "Console Music", "SY Console Music", -5.06f },
+            { "Keys", "Lotos Flower", "SY Lotos Flower", 7.37f },
+            { "Keys", "Plain Flute", "SY Plain Flute", -7.06f },
+            { "Keys", "Sunshiner", "SY Sunshiner", 2.58f },
+            { "Keys", "Ultra Drama", "SY Ultra Drama", -3.11f },
+            { "Keys", "Z-Magic", "SY Z-Magic", 1.39f },
+            { "Keys", "Legend Flute", "SY Zeldas Flute", -3.50f },
+        };
+        zamplerBank (x, libraries::zamplerPolarFox(), patches, "Polar Fox",
+                     "POWER (OVERCHARGE: crystal tones over your notes, then past halfway the overload's burn and bursts; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            // Leads take the whole charge; pads more glow and less chaos (their sustain carries the crystals); basses
+            // little glow (the crystals sit octaves up) and a narrower image; synths between.
+            Spark k;
+            if (type == "Pad")       { k.glow = 0.8f; k.chaos = 0.35f; k.tone = 0.55f; k.width = 0.8f; k.top = 0.85f; }
+            else if (type == "Bass") { k.glow = 0.3f; k.chaos = 0.5f;  k.tone = 0.5f;  k.width = 0.4f; k.top = 0.8f; }
+            else if (type == "Keys") { k.glow = 0.7f; k.chaos = 0.45f; k.tone = 0.65f; k.width = 0.7f; k.top = 0.9f; }
+            overcharge (b, k);
+            macros (b, "ECHO", "SPACE", "POWER");
+        });
+    }
+
 
     void twinSpires (Expansion x)
     {
