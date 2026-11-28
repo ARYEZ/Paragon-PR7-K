@@ -2091,6 +2091,9 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
     const Bank banks[] { { 1, &libraries::zamplerViralInjection(), ParamIDs::infernalOn },
                          { 4, &libraries::zamplerStarwave(), ParamIDs::trailOn } };
     Plugin p;
+    // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
+    // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
+    p.processor.setNonRealtime (true);
     p.processor.getLibrariesFolder().createDirectory();
     for (const auto& bank : banks)
         writeStandInBank (p.processor.getLibrariesFolder(), *bank.library, expansionRigs (bank.expansion));
