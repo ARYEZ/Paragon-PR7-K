@@ -695,7 +695,9 @@ effects::Wah::Settings ParagonX1AudioProcessor::getInsertWahSettings (int bus) c
     s.depth = value (7);
     s.rateHz = value (8);
     s.sync = juce::roundToInt (value (9));
-    s.mix = value (10);
+    // (1.15.0) MIX too: its range is 0 to 1, so the matrix's position is the value itself.
+    const auto mixed = effectPositions[(size_t) (ModDestinations::effect ("ins1WahMix") + bus)].load (std::memory_order_relaxed);
+    s.mix = std::isnan (mixed) ? value (10) : mixed;
     s.levelDb = value (11);
     return s;
 }

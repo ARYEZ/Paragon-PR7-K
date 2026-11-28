@@ -170,7 +170,6 @@ namespace
     {
         static const std::map<juce::String, float> levels {
             { "Koto Pluck", -1.0f }, { "Wood Mallet", 4.2f }, { "Offworld Harp", 1.2f },
-            { "Shrapnel Pluck", 12.0f }, { "Wire Pluck", 2.2f }, { "Blade Pluck", -6.1f },
             { "Vocal Chop", -3.8f }, { "Metal Pluck", -7.1f }, { "Laser Pluck", -4.2f },
             { "Supersaw Pluck", -4.6f }, { "Pulse Pluck", -3.2f }, { "Triangle Bell", -3.6f },
             { "Desk Toy", -8.1f }, { "Filing Pizzicato", -2.0f }, { "Music Box Award", -7.7f },
@@ -1376,8 +1375,9 @@ namespace
         for (const auto& patch : patches)
         {
             const juce::String type (patch.type);
-            const auto lead = type == "Lead", pad = type == "Pad", bass = type == "Bass", fx = type == "FX";
-            const auto what = lead ? "lead" : pad ? "pad" : bass ? "bass" : fx ? "effect" : "synth";
+            const auto lead = type == "Lead", pad = type == "Pad" || type == "Vox", bass = type == "Bass", fx = type == "FX";
+            const auto what = lead ? "lead" : type == "Vox" ? "vocal" : pad ? "pad" : bass ? "bass" : fx ? "effect"
+                                   : type == "Pluck" ? "pluck" : type == "Xtra" ? "extra" : "synth";
             auto b = x.make (patch.name, ++number, { type, "Sampled", bankTitle },
                 juce::String (library.name) + "'s \"" + patch.file + "\" patch, the " + what + " exactly as it was sampled (a note "
                 "every four semitones, C1 to C5), with the DELAY and REVERB on. Needs Zampler's " + library.name + ": its folder "
@@ -7257,477 +7257,93 @@ namespace
         pkAdd (x, pkObserver);
     }
 
-    // SLINGBLADE (rebuilt from the ground up in 0.98.0 at the owner's ask: the 0.51.0 bank "isn't living up to the
-    // newer expansions"): inspired by a trilogy of science-fiction novels about a miner who rises against a gilded
-    // ruling class, now leaning into its violence and aggression, the music heavy 1990s industrial (the owner named
-    // its artists: none on the plugin). Three columns in every category: the mines (brutal, grinding), the war games
-    // (violent, chaotic), the gilded (cold, cruel, polished). No titles, characters, places, terms or slogans from the
-    // books: our own sounds. Every preset runs through the WAH (insert bus A, before the bus's drive: the industrial
-    // guitar's order), in PEDAL, AUTO (opened by how hard you play) or LFO (in time with the song) mode. MACRO 3 is WAH
-    // on every preset: the pedal rocked from its heel to its toe, shaper 1's drive and the filter's resonance pushed
-    // harder with it (the bus's drive and the wah's own resonance aren't matrix destinations).
+    // SLINGBLADE (1.15.0, in the 0.51.0-1.14.0 bank's place: bank Rig::numBanks + 21, SB01-SB54; the owner's ask:
+    // "this is going to replace the SLINGBLADE expansion rig and keep the same MACRO 3"): the 54 patches the owner
+    // starred from Zampler's Death To The Kore after playing all 128 (12 leads, 3 pads, 9 effects, 6 plucks, 6 vocals,
+    // 3 basses, 3 synths, 12 extras; none of its kicks), each as sampled. The owner's Zampler rules (no stand-ins,
+    // NEEDS DEATH TO THE KORE without it). MACRO 3 is still WAH, the old bank's: insert bus A's WAH in PEDAL mode, now
+    // resting at MIX 0 (at the macro's left each preset is the patch exactly as starred: the wah passes its input
+    // through untouched, tested bit for bit against the patch with no bus at all), the macro fading it in and rocking
+    // the pedal from heel to toe. The old bank's shaper drive and filter resonance aren't brought along: the patches
+    // play with neither. "S1000" (a sampler's model name) is dropped from the extras' names, "Formula1" is Grand Prix
+    // and "Bells" (another bank's) Pluck Bells; the files keep their names.
     void slingblade (Expansion x)
     {
-        using WM = effects::Wah::Mode;
-        using WR = effects::Wah::Range;
-        using DM = effects::Drive::Model;
-        using LW = synth::mod::LfoWave;
-        using AM = synth::arp::Mode;
-        using SM = synth::ShaperModel;
-        const auto on = [] (Builder& b, int o, float wave, float volume)
-        {
-            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        static const Patch patches[] {
+            { "Lead", "Big Rumours", "LD Big Rumours", -3.08f },
+            { "Lead", "Eat This", "LD Eat This", -2.84f },
+            { "Lead", "Hands Up Now", "LD Hands Up Now", -0.59f },
+            { "Lead", "Hyper Actyve", "LD Hyper Actyve", 3.71f },
+            { "Lead", "Main Time And Stage", "LD Main Time And Stage", -3.10f },
+            { "Lead", "Mind Bender", "LD Mind Bender", -1.04f },
+            { "Lead", "Rave Signal", "LD Rave Signal", -0.55f },
+            { "Lead", "Roll On", "LD Roll On", 2.83f },
+            { "Lead", "Scream Louder", "LD Scream Louder", -3.53f },
+            { "Lead", "Think Dark Green", "LD Think Dark Green", 2.60f },
+            { "Lead", "Virtual Guitar", "LD Virtual Guitar", -2.86f },
+            { "Lead", "Work That", "LD Work That", -2.66f },
+            { "Pad", "Deep Diver", "PD Deep Diver", -2.98f },
+            { "Pad", "Dirt Boy", "PD Dirt Boy", -4.54f },
+            { "Pad", "Hideaway", "PD Hideaway", -0.88f },
+            { "FX", "Apocalyptica", "FX Apocalyptica", 6.85f },
+            { "FX", "Blank Metal", "FX Blank Metal", 0.34f },
+            { "FX", "Creeping Reaper", "FX Creeping Reaper", 8.88f },
+            { "FX", "Downside", "FX Downside", 4.19f },
+            { "FX", "Evils Mouth", "FX Evils Mouth", -0.42f },
+            { "FX", "Growling Giant", "FX Growling Giant", -0.89f },
+            { "FX", "Hooverize", "FX Hooverize", 0.59f },
+            { "FX", "Ultra Extreme", "FX Ultra Extreme", 1.24f },
+            { "FX", "Ziga Zigah", "FX Ziga Zigah", 0.15f },
+            { "Pluck", "Back Off", "PL Back Off", 4.98f },
+            { "Pluck", "Pluck Bells", "PL Bells", 4.41f },
+            { "Pluck", "Happy Hippie", "PL Happy Hippie", 2.21f },
+            { "Pluck", "Pluck Pad", "PL Pluck Pad", 1.30f },
+            { "Pluck", "Put It Straight", "PL Put It Straight", 3.64f },
+            { "Pluck", "We Are All Friends Here", "PL We Are All Friends Here", -6.83f },
+            { "Vox", "Exit The World You Know", "VOX Exit The World You Know", 5.55f },
+            { "Vox", "Go Home", "VOX Go Home", 4.07f },
+            { "Vox", "Honest To Yourself", "VOX Honest To Yourself", 1.40f },
+            { "Vox", "Listen Up", "VOX Listen Up", 2.52f },
+            { "Vox", "Mankind", "VOX Mankind", 2.59f },
+            { "Vox", "Reality Is A Lie", "VOX Reality Is A Lie", 1.68f },
+            { "Bass", "Drilla", "BS Drilla", -3.62f },
+            { "Bass", "Gnarly", "BS Gnarly", -5.11f },
+            { "Bass", "Tiki Taka", "BS Tiki Taka", -1.16f },
+            { "Keys", "Air Guitar", "SY Air Guitar", -4.50f },
+            { "Keys", "Honk", "SY Honk", -4.26f },
+            { "Keys", "The Magnat", "SY The Magnat", -3.31f },
+            { "Xtra", "Kore Signal 01 Alpha", "Xtra Kore Signal 01 Alpha", 8.50f },
+            { "Xtra", "Kore Signal 02 Beta", "Xtra Kore Signal 02 Beta", 1.66f },
+            { "Xtra", "Kore Signal 03 Gamma", "Xtra Kore Signal 03 Gamma", 2.82f },
+            { "Xtra", "Kore Signal 05 Epsilon", "Xtra Kore Signal 05 Epsilon", 4.08f },
+            { "Xtra", "Kore Signal 09 Iota", "Xtra Kore Signal 09 Iota", 5.46f },
+            { "Xtra", "Bad One", "Xtra S1000 Bad One", -1.53f },
+            { "Xtra", "Brazzl", "Xtra S1000 Brazzl", -2.26f },
+            { "Xtra", "Cooking Hot", "Xtra S1000 Cooking Hot", -0.39f },
+            { "Xtra", "Destroyed", "Xtra S1000 Destroyed", -2.50f },
+            { "Xtra", "Grand Prix", "Xtra S1000 Formula1", -4.75f },
+            { "Xtra", "Knarz", "Xtra S1000 Knarz", -0.95f },
+            { "Xtra", "Krankomat", "Xtra S1000 Krankomat", -2.79f },
         };
-        const auto bus = [] (Builder& b, std::initializer_list<int> oscs)   // through bus A: the wah, then the drive
+        zamplerBank (x, libraries::zamplerDeathToTheKore(), patches, "Death To The Kore",
+                     "WAH (a wah pedal faded in and rocked from heel to toe; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
         {
-            for (const auto o : oscs)
-                b.osc (o, "Insert", 1.0f);
-        };
-        const auto fm = [] (Builder& b, int o, float ratio, float amount)   // FM from the oscillator's own sine (FREE grid)
-        {
-            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
-             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
-        };
-        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
-        {
-            for (const auto o : oscs)
-                b.osc (o, "Arp", 1.0f);
-            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
-             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
-             .set (ParamIDs::arp (0, "Gate"), gate);
-        };
-        // Bus A's WAH and MACRO 3 WAH: the pedal at `heel`, the macro rocking it to `toe`; shaper 1's drive (if the
-        // preset has one) up by `drive`; the filter's resonance up by `resonance`.
-        struct Pedal
-        {
-            WM mode;
-            WR range;
-            float heel, toe, wahResonance, drive, resonance;
-            float depth = 0.6f;          // AUTO / LFO: how far above the pedal it sweeps
-            const char* sync = "1/4";    // LFO: in time with the song
-            float sensitivity = 6.0f;    // AUTO
-        };
-        const auto wah = [] (Builder& b, Pedal p)
-        {
-            b.set (ParamIDs::ins (0, "WahOn"), 1.0f).set (ParamIDs::ins (0, "WahMode"), (float) (int) p.mode)
-             .set (ParamIDs::ins (0, "WahRange"), (float) (int) p.range).set (ParamIDs::ins (0, "WahPosition"), p.heel)
-             .set (ParamIDs::ins (0, "WahResonance"), p.wahResonance).set (ParamIDs::ins (0, "WahDepth"), p.depth)
-             .set (ParamIDs::ins (0, "WahSensitivity"), p.sensitivity).set (ParamIDs::ins (0, "WahSpeed"), 6.0f);
-            if (p.mode == WM::lfo)
-                b.set (ParamIDs::ins (0, "WahSync"), delaySync (p.sync));
-            route (b, "macro3", ParamIDs::ins (0, "WahPosition"), p.toe - p.heel);
-            if (p.drive > 0.0f)
-                route (b, "macro3", ParamIDs::shp (0, "Drive"), p.drive);
-            if (p.resonance > 0.0f)
-                route (b, "macro3", ParamIDs::fltRes, p.resonance);
-        };
-        const auto finish = [] (Builder& b, RT room, float size, float mix)
-        {
-            route (b, "macro1", ParamIDs::fltCutoff, 0.2f);
-            macros (b, "BRIGHT", "SPACE", "WAH");
-            reverb (b, room, size, mix, 12.0f, 4.5f);
-            space (b);
-        };
-
-        // ---- LEADS -------------------------------------------------------------------------------------------
-        auto scream = x.make ("Wah Scream", 1, { "Lead", "Mines", "Wah", "Distorted" },
-            "The mines: a lead that screams like a drill biting rock. Two saws seven cents apart, their sync snarling as "
-            "each note starts, a hard shaper, then the WAH (the pedal half down) into a screaming drive, each note sliding "
-            "into the next. MACRO 3 WAH rocks the pedal to the toe and drives it harder. MOD WHEEL: vibrato. MACROS: "
-            "BRIGHT, SPACE, WAH.");
-        scream.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "SyncAmount", 0.15f).osc (0, "SyncEnv", 0.35f)
-              .osc (0, "SyncEnvTime", 200.0f).osc (0, "VibRate", 5.6f);
-        on (scream, 1, saw, 0.45f);
-        scream.osc (1, "Fine", 7.0f).osc (1, "VibRate", 5.6f);
-        bus (scream, { 0, 1 });
-        scream.filter (FilterType::lp24, 4500.0f, 0.15f, 0.2f).filterEnvelope (2.0f, 300.0f, 0.6f, 200.0f).set (ParamIDs::fltKey, 0.4f)
-              .ampEnvelope (3.0f, 300.0f, 0.9f, 200.0f)
-              .shaper (0, SM::hard, 0.2f)
-              .mono (25.0f);
-        drive (scream, 0, DM::screamer, 6.0f, 5.5f, -3.0f, 0.2f, 0.2f);
-        wah (scream, { WM::pedal, WR::classic, 0.35f, 0.95f, 7.0f, 0.35f, 0.15f });
-        route (scream, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.25f);
-        route (scream, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.25f);
-        delay (scream, "1/8 dotted", 0.25f, 0.12f, true, 4.0f);
-        finish (scream, RT::room, 0.45f, 0.12f);
-        scream.set (ParamIDs::patchLevel, -2.9f);
-        x.add (scream);
-
-        auto razor = x.make ("Razor Wire", 2, { "Lead", "War Games", "Wah", "Crushed" },
-            "The war games: a mean, crushed lead. A square and a saw scooped up into every note, through a WAH swinging "
-            "in sixteenths and a fuzz that tears, the whole thing bit-crushed. MACRO 3 WAH lifts the swinging wah up "
-            "towards the scream and tears it harder. MOD WHEEL: more crush. MACROS: BRIGHT, SPACE, WAH.");
-        razor.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.5f);
-        on (razor, 1, saw, 0.35f);
-        razor.osc (1, "Fine", -9.0f);
-        bus (razor, { 0, 1 });
-        razor.filter (FilterType::lp24, 3800.0f, 0.2f, 0.25f).filterEnvelope (1.0f, 250.0f, 0.5f, 150.0f).set (ParamIDs::fltKey, 0.4f)
-             .ampEnvelope (2.0f, 250.0f, 0.9f, 150.0f)
-             .shaper (0, SM::diode, 0.25f)
-             .mono (15.0f)
-             .set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::bitcrusher)
-             .set (ParamIDs::lofiMix, 0.3f).set (ParamIDs::lofiAmount, 0.45f).set (ParamIDs::lofiNoise, 0.0f);
-        drive (razor, 0, DM::rabid, 3.0f, 5.0f, -4.0f, 0.2f, 0.2f);
-        pkBend (razor, -1.0f, 0.05f, -0.5f);
-        wah (razor, { WM::lfo, WR::wide, 0.2f, 0.6f, 6.0f, 0.3f, 0.1f, 0.6f, "1/16" });
-        route (razor, "modWheel", ParamIDs::lofiMix, 0.4f);
-        delay (razor, "1/8", 0.25f, 0.1f, true, 4.0f);
-        finish (razor, RT::room, 0.4f, 0.1f);
-        razor.set (ParamIDs::patchLevel, 7.2f);
-        x.add (razor);
-
-        auto knife = x.make ("Gilded Knife", 3, { "Lead", "Gilded", "Wah", "FM" },
-            "The gilded: a cold, cruel lead, polished like a blade. A sine struck bright by FM at three times its pitch "
-            "and a narrow pulse an octave under it, through a sharp, vocal WAH and only a little grit, sliding slowly "
-            "between notes, a cold plate behind. MACRO 3 WAH opens the wah's mouth to the toe. MOD WHEEL: brighter FM. "
-            "MACROS: BRIGHT, SPACE, WAH.");
-        knife.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f).osc (0, "VibRate", 5.0f)
-             .osc (0, "VibAmount", 6.0f).osc (0, "VibFade", 500.0f);
-        fm (knife, 0, 3.0f, 0.2f);
-        on (knife, 1, pulse, 0.25f);
-        knife.osc (1, "Width", 0.2f).osc (1, "Transpose", -12.0f);
-        bus (knife, { 0, 1 });
-        knife.filter (FilterType::lp12, 6000.0f, 0.15f, 0.0f).set (ParamIDs::fltKey, 0.4f)
-             .ampEnvelope (8.0f, 400.0f, 0.9f, 300.0f)
-             .shaper (0, SM::soft, 0.1f)
-             .mono (60.0f);
-        drive (knife, 0, DM::skyline, 2.0f, 6.0f, -1.0f, 0.2f, 0.25f);
-        wah (knife, { WM::pedal, WR::classic, 0.3f, 0.7f, 8.0f, 0.3f, 0.15f });
-        knife.set (ParamIDs::ins (0, "WahMix"), 0.6f);   // some dry kept, the classic range: wide, at the toe, the wah lost 10 dB of a sine
-        route (knife, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.2f);
-        delay (knife, "1/4 dotted", 0.3f, 0.12f, true, 6.0f);
-        finish (knife, RT::plate, 0.55f, 0.15f);
-        knife.set (ParamIDs::patchLevel, -1.7f);
-        x.add (knife);
-
-        // ---- PADS --------------------------------------------------------------------------------------------
-        auto rust = x.make ("Rust Choir", 4, { "Pad", "Mines", "Choir", "Grit" },
-            "The mines: a choir of men in the dark, choked with dust. Saws through the VOICE filter singing OH, a breath of "
-            "noise, a grimy drive and a slow WAH breathing over two beats, a dark hall. Hold chords. MACRO 3 WAH pushes "
-            "the wah up and the grit harder: the choir starts to scream. MOD WHEEL: a brighter vowel. MACROS: BRIGHT, "
-            "SPACE, WAH.");
-        rust.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "UniVoices", 5.0f).osc (0, "UniMix", 0.8f)
-            .osc (0, "UniDetune", 0.2f).osc (0, "UniSpread", 0.9f).osc (0, "VibMode", (float) synth::VibratoMode::independent)
-            .osc (0, "VibAmount", 10.0f).osc (0, "VibRate", 4.5f).osc (0, "VibFade", 600.0f);
-        rust.osc (1, "On", 1.0f).osc (1, "Gain", 0.0f).osc (1, "Noise", 0.5f).osc (1, "NoiseColour", 0.1f)
-            .osc (1, "NoiseWidth", 2.0f).osc (1, "Volume", 0.05f);
-        bus (rust, { 0, 1 });
-        rust.set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.25f).set (ParamIDs::voiceSize, 0.1f)
-            .set (ParamIDs::voiceSharp, 0.5f).set (ParamIDs::voiceMix, 0.9f);
-        rust.filter (FilterType::lp24, 1800.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.3f)
-            .ampEnvelope (700.0f, 1000.0f, 0.9f, 1600.0f)
-            .shaper (0, SM::tube, 0.15f);
-        drive (rust, 0, DM::skyline, 2.5f, 4.5f, -2.0f, 0.3f, 0.35f);
-        wah (rust, { WM::lfo, WR::low, 0.3f, 0.75f, 5.0f, 0.35f, 0.1f, 0.4f, "1/2" });
-        route (rust, "modWheel", ParamIDs::voiceVowel, 0.3f);
-        finish (rust, RT::hall, 0.85f, 0.25f);
-        rust.set (ParamIDs::patchLevel, -4.9f);
-        x.add (rust);
-
-        auto smoke = x.make ("Smoke Over Ash", 5, { "Pad", "War Games", "Reese", "Dark" },
-            "The war games: the field after the battle. Two banks of saws sixteen cents apart grinding against each "
-            "other, a tube shaper and a fuzz, a WAH sweeping once a bar like smoke rolling over the ash, a dark hall. "
-            "Slow, heavy chords. MACRO 3 WAH lifts the sweep and the burn. MOD WHEEL: opens the filter. MACROS: BRIGHT, "
-            "SPACE, WAH.");
-        smoke.osc (0, "Wave", saw).osc (0, "Volume", 0.45f).osc (0, "UniVoices", 4.0f).osc (0, "UniMix", 0.8f)
-             .osc (0, "UniDetune", 0.2f).osc (0, "UniSpread", 0.9f);
-        on (smoke, 1, saw, 0.4f);
-        smoke.osc (1, "Fine", -16.0f).osc (1, "UniVoices", 4.0f).osc (1, "UniMix", 0.8f).osc (1, "UniDetune", 0.2f)
-             .osc (1, "UniSpread", 0.9f);
-        bus (smoke, { 0, 1 });
-        smoke.filter (FilterType::lp24, 1400.0f, 0.2f, 0.0f).set (ParamIDs::fltKey, 0.3f)
-             .ampEnvelope (800.0f, 1000.0f, 0.9f, 1800.0f)
-             .shaper (0, SM::tube, 0.25f);
-        drive (smoke, 0, DM::screamer, 3.0f, 4.0f, -6.0f, 0.3f, 0.35f);
-        wah (smoke, { WM::lfo, WR::classic, 0.15f, 0.65f, 5.0f, 0.3f, 0.1f, 0.6f, "1/1" });
-        route (smoke, "modWheel", ParamIDs::fltCutoff, 0.25f);
-        finish (smoke, RT::hall, 0.85f, 0.3f);
-        smoke.set (ParamIDs::patchLevel, 3.0f);
-        x.add (smoke);
-
-        auto throne = x.make ("Cold Throne", 6, { "Pad", "Gilded", "Glass", "Wah" },
-            "The gilded: the cold seat of power. Soft triangles spread wide, a hollow narrow pulse and a glass sine two "
-            "octaves up, through a vocal WAH held half open, clean and expensive, a plate and a long echo. Hold chords. "
-            "MACRO 3 WAH opens the wah's mouth and sharpens it. MOD WHEEL: more glass. MACROS: BRIGHT, SPACE, WAH.");
-        throne.osc (0, "Wave", triangle).osc (0, "Volume", 0.5f).osc (0, "UniVoices", 5.0f).osc (0, "UniMix", 0.75f)
-              .osc (0, "UniDetune", 0.12f).osc (0, "UniSpread", 1.0f);
-        on (throne, 1, pulse, 0.2f);
-        throne.osc (1, "Width", 0.15f).osc (1, "UniVoices", 3.0f).osc (1, "UniMix", 0.6f).osc (1, "UniDetune", 0.1f).osc (1, "UniSpread", 1.0f);
-        on (throne, 2, sine, 0.05f);
-        throne.osc (2, "Transpose", 24.0f).osc (2, "PhaseRand", 0.0f);
-        bus (throne, { 0, 1, 2 });
-        throne.filter (FilterType::lp12, 5000.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.3f)
-              .ampEnvelope (900.0f, 1000.0f, 0.9f, 1800.0f);
-        wah (throne, { WM::pedal, WR::wide, 0.45f, 0.8f, 6.0f, 0.0f, 0.15f });
-        throne.set (ParamIDs::ins (0, "WahMix"), 0.6f);   // some dry kept: the triangles lost 5.6 dB at the toe
-        route (throne, "modWheel", ParamIDs::osc (2, "Volume"), 0.1f);
-        delay (throne, "1/4 dotted", 0.4f, 0.12f, true, 5.0f);
-        finish (throne, RT::plate, 0.75f, 0.25f);
-        throne.set (ParamIDs::patchLevel, -5.6f);
-        x.add (throne);
-
-        // ---- BASSES ------------------------------------------------------------------------------------------
-        auto piston = x.make ("Piston Sequence", 7, { "Bass", "Mines", "Sequence", "Machine" },
-            "The mines: a machine that never stops. Hold a note and the bass hammers it in sixteenths, a saw and a square "
-            "an octave down, each step's filter snapping shut, an AUTO WAH snapping open on every hit, a fuzz behind it. "
-            "Change notes with the chords. MACRO 3 WAH opens the wah wider and grinds harder. MOD WHEEL: opens the "
-            "filter. MACROS: BRIGHT, SPACE, WAH.");
-        piston.osc (0, "Wave", saw).osc (0, "Volume", 0.5f);
-        on (piston, 1, pulse, 0.35f);
-        piston.osc (1, "Width", 0.5f).osc (1, "Transpose", -12.0f);
-        bus (piston, { 0, 1 });
-        arpOn (piston, { 0, 1 }, AM::up, "1/16", 1.0f, 0.6f);
-        piston.filter (FilterType::lp24, 600.0f, 0.4f, 0.55f).filterEnvelope (1.0f, 120.0f, 0.1f, 80.0f).set (ParamIDs::fltKey, 0.3f)
-              .ampEnvelope (1.0f, 200.0f, 0.6f, 80.0f)
-              .shaper (0, SM::hard, 0.2f);
-        drive (piston, 0, DM::rabid, 3.5f, 5.0f, -4.0f, 0.0f, 0.1f);
-        wah (piston, { WM::autoWah, WR::classic, 0.15f, 0.7f, 6.0f, 0.3f, 0.15f, 0.7f, "1/4", 7.0f });
-        route (piston, "modWheel", ParamIDs::fltCutoff, 0.25f);
-        finish (piston, RT::room, 0.3f, 0.0f);
-        piston.set (ParamIDs::patchLevel, 1.7f);
-        x.add (piston);
-
-        auto grinder = x.make ("Bonegrinder", 8, { "Bass", "War Games", "Growl", "FM" },
-            "The war games: a bass that grinds bone. A saw frequency-modulated by its own sine, a square an octave down, a "
-            "diode shaper and a screaming drive, the WAH low and choked at the heel, a clean sine under it all. MACRO 3 "
-            "WAH rocks the wah up through a snarl and the grind with it. MOD WHEEL: more FM. MACROS: BRIGHT, SPACE, WAH.");
-        grinder.osc (0, "Wave", saw).osc (0, "Volume", 0.5f);
-        fm (grinder, 0, 1.0f, 0.3f);
-        on (grinder, 1, pulse, 0.35f);
-        grinder.osc (1, "Width", 0.5f).osc (1, "Transpose", -12.0f);
-        on (grinder, 2, sine, 0.4f);
-        grinder.osc (2, "Transpose", -12.0f).osc (2, "Filter", 0.0f).osc (2, "PhaseRand", 0.0f);
-        bus (grinder, { 0, 1 });
-        grinder.filter (FilterType::lp24, 2200.0f, 0.25f, 0.1f).set (ParamIDs::fltKey, 0.3f)
-               .ampEnvelope (2.0f, 300.0f, 1.0f, 120.0f)
-               .shaper (0, SM::diode, 0.35f)
-               .mono (20.0f);
-        drive (grinder, 0, DM::screamer, 5.0f, 5.0f, -4.0f, 0.0f, 0.1f);
-        wah (grinder, { WM::pedal, WR::low, 0.2f, 0.9f, 7.0f, 0.3f, 0.15f });
-        route (grinder, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.3f);
-        finish (grinder, RT::room, 0.3f, 0.0f);
-        grinder.set (ParamIDs::patchLevel, -5.6f);
-        x.add (grinder);
-
-        auto slaughter = x.make ("Slaughter Reese", 9, { "Bass", "Gilded", "Reese", "Wah" },
-            "The gilded: a reese, polished and lethal. Two saws sixteen cents apart phasing against each other, a clean "
-            "sine sub, a WAH sweeping in quarter notes over the saws (never the sub), a light drive. MACRO 3 WAH sweeps "
-            "it higher and sharpens it. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, WAH.");
-        slaughter.osc (0, "Wave", saw).osc (0, "Volume", 0.45f);
-        on (slaughter, 1, saw, 0.45f);
-        slaughter.osc (1, "Fine", -16.0f);
-        on (slaughter, 2, sine, 0.4f);
-        slaughter.osc (2, "Transpose", -12.0f).osc (2, "Filter", 0.0f).osc (2, "PhaseRand", 0.0f);
-        bus (slaughter, { 0, 1 });
-        slaughter.filter (FilterType::lp24, 900.0f, 0.25f, 0.2f).filterEnvelope (2.0f, 300.0f, 0.5f, 150.0f).set (ParamIDs::fltKey, 0.3f)
-                 .ampEnvelope (2.0f, 300.0f, 1.0f, 150.0f)
-                 .shaper (0, SM::soft, 0.25f)
-                 .mono (40.0f);
-        drive (slaughter, 0, DM::skyline, 3.0f, 5.0f, -2.0f, 0.0f, 0.1f);
-        wah (slaughter, { WM::lfo, WR::low, 0.2f, 0.7f, 6.0f, 0.3f, 0.15f, 0.5f, "1/4" });
-        route (slaughter, "modWheel", ParamIDs::fltCutoff, 0.25f);
-        finish (slaughter, RT::room, 0.3f, 0.0f);
-        slaughter.set (ParamIDs::patchLevel, -6.7f);
-        x.add (slaughter);
-
-        // ---- KEYS --------------------------------------------------------------------------------------------
-        auto piano = x.make ("Broken Piano", 10, { "Keys", "Mines", "Piano", "Lo-Fi" },
-            "The mines: a broken upright in a dead camp. A triangle struck by a quick FM hammer, a second string 18 cents "
-            "out of tune, an octave sine, the tape warping under it, a little bit-crushed, through a WAH barely touched. "
-            "The quiet before the violence. MACRO 3 WAH rocks the wah open and crushes harder. MOD WHEEL: more warp. "
-            "MACROS: BRIGHT, SPACE, WAH.");
-        piano.osc (0, "Wave", triangle).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f);
-        fm (piano, 0, 1.0f, 0.04f);
-        pkShot (piano, 0, { PK { 0.0f, 1.0f, -0.5f }, PK { 0.35f, 0.0f, 0.0f } });
-        route (piano, "env1", ParamIDs::osc (0, "FmAmount"), 0.25f);
-        on (piano, 1, triangle, 0.3f);
-        piano.osc (1, "Fine", 18.0f).osc (1, "PhaseRand", 0.0f);
-        on (piano, 2, sine, 0.15f);
-        piano.osc (2, "Transpose", 12.0f).osc (2, "PhaseRand", 0.0f);
-        bus (piano, { 0, 1, 2 });
-        piano.filter (FilterType::lp12, 2200.0f, 0.1f, 0.4f).filterEnvelope (1.0f, 500.0f, 0.2f, 400.0f).set (ParamIDs::fltKey, 0.6f)
-             .ampEnvelope (1.0f, 1400.0f, 0.2f, 500.0f).set (ParamIDs::ampDecayCurve, -0.5f)
-             .shaper (0, SM::soft, 0.05f)
-             .set (ParamIDs::lfo (0, "Wave"), (float) LW::smoothRandom).set (ParamIDs::lfo (0, "Rate"), 0.6f)
-             .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global)
-             .set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::bitcrusher)
-             .set (ParamIDs::lofiMix, 0.2f).set (ParamIDs::lofiAmount, 0.35f).set (ParamIDs::lofiNoise, 0.0f);
-        pkVelocity (piano);
-        for (int o = 0; o < 3; ++o)
-            route (piano, "lfo1", ParamIDs::osc (o, "Fine"), 0.04f);
-        route (piano, "modWheel", ParamIDs::osc (1, "Fine"), 0.1f);
-        route (piano, "macro3", ParamIDs::lofiMix, 0.3f);
-        wah (piano, { WM::pedal, WR::classic, 0.6f, 0.95f, 3.0f, 0.2f, 0.0f });
-        finish (piano, RT::room, 0.5f, 0.2f);
-        piano.set (ParamIDs::patchLevel, -5.2f);
-        x.add (piano);
-
-        auto hammer = x.make ("Hammer Stab", 11, { "Keys", "War Games", "Stab", "Guitar" },
-            "The war games: a distorted power-chord stab like a down-tuned guitar, a saw and a square with the fifth and "
-            "the octave stacked on every key, a filter snapping shut, the WAH half down into a heavy fuzz. Short, hard "
-            "hits. MACRO 3 WAH rocks the wah to the toe and drives it harder. MOD WHEEL: opens the filter. MACROS: "
-            "BRIGHT, SPACE, WAH.");
-        hammer.osc (0, "Wave", saw).osc (0, "Volume", 0.45f)
-              .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch2On", 1.0f).osc (0, "Ch2Coarse", 12.0f);
-        on (hammer, 1, pulse, 0.3f);
-        hammer.osc (1, "Width", 0.5f).osc (1, "Fine", 8.0f)
-              .osc (1, "Ch1On", 1.0f).osc (1, "Ch1Coarse", 7.0f);
-        bus (hammer, { 0, 1 });
-        hammer.filter (FilterType::lp24, 1200.0f, 0.3f, 0.5f).filterEnvelope (1.0f, 200.0f, 0.3f, 120.0f).set (ParamIDs::fltKey, 0.4f)
-              .ampEnvelope (4.0f, 250.0f, 0.4f, 120.0f)   // not 1 ms: a 1 ms attack into the fuzz spiked over the hit
-              .shaper (0, SM::hard, 0.3f);
-        drive (hammer, 0, DM::rabid, 4.0f, 5.0f, -5.0f, 0.15f, 0.15f);
-        wah (hammer, { WM::pedal, WR::classic, 0.35f, 0.95f, 6.0f, 0.3f, 0.15f });
-        route (hammer, "modWheel", ParamIDs::fltCutoff, 0.25f);
-        finish (hammer, RT::room, 0.4f, 0.1f);
-        hammer.set (ParamIDs::patchLevel, 2.6f)
-              .set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling: RABID waking from silence clicks the first hit about 18 dB over the rest
-        x.add (hammer);
-
-        auto organ = x.make ("Steel Organ", 12, { "Keys", "Gilded", "Organ", "Wah" },
-            "The gilded: a cold organ in a hall of power. Sines as stops (8', 4', 16' and a quint), a WAH turning in "
-            "eighth-note triplets like a slow rotary gone wrong, a light drive, a big hall. MACRO 3 WAH turns it brighter "
-            "and grittier. MOD WHEEL: more of the quint. MACROS: BRIGHT, SPACE, WAH.");
-        organ.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
-        on (organ, 1, sine, 0.3f);
-        organ.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
-        on (organ, 2, sine, 0.3f);
-        organ.osc (2, "Transpose", -12.0f).osc (2, "PhaseRand", 0.0f);
-        on (organ, 3, sine, 0.1f);
-        organ.osc (3, "Transpose", 19.0f).osc (3, "PhaseRand", 0.0f);
-        bus (organ, { 0, 1, 2, 3 });
-        organ.filter (FilterType::lp12, 7000.0f, 0.05f, 0.0f)
-             .ampEnvelope (5.0f, 300.0f, 1.0f, 300.0f)
-             .shaper (0, SM::soft, 0.1f);
-        drive (organ, 0, DM::skyline, 2.5f, 5.0f, -2.0f, 0.2f, 0.3f);
-        wah (organ, { WM::lfo, WR::classic, 0.3f, 0.75f, 4.0f, 0.3f, 0.0f, 0.4f, "1/8 triplet" });
-        route (organ, "modWheel", ParamIDs::osc (3, "Volume"), 0.15f);
-        finish (organ, RT::hall, 0.8f, 0.25f);
-        organ.set (ParamIDs::patchLevel, -1.8f);
-        x.add (organ);
-
-        // ---- ARPS --------------------------------------------------------------------------------------------
-        auto pit = x.make ("Pit Sequence", 13, { "Arp", "Mines", "Sequence", "Random" },
-            "The mines: the drills working. A square jumping at random over two octaves in sixteenths, each note's filter "
-            "snapping, an AUTO WAH opening on every hit, a fuzz behind it. Hold chords. MACRO 3 WAH opens the wah wider "
-            "and grinds it. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, WAH.");
-        pit.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.5f);
-        bus (pit, { 0 });
-        arpOn (pit, { 0 }, AM::random, "1/16", 2.0f, 0.5f);
-        pit.filter (FilterType::lp24, 1800.0f, 0.35f, 0.45f).filterEnvelope (1.0f, 120.0f, 0.1f, 80.0f).set (ParamIDs::fltKey, 0.4f)
-           .ampEnvelope (1.0f, 180.0f, 0.4f, 80.0f)
-           .shaper (0, SM::hard, 0.15f);
-        drive (pit, 0, DM::screamer, 4.0f, 5.0f, -3.0f, 0.15f, 0.1f);
-        wah (pit, { WM::autoWah, WR::classic, 0.2f, 0.7f, 6.0f, 0.3f, 0.15f, 0.6f, "1/4", 7.0f });
-        route (pit, "modWheel", ParamIDs::fltCutoff, 0.25f);
-        delay (pit, "1/8 dotted", 0.25f, 0.1f, true, 4.0f);
-        finish (pit, RT::room, 0.4f, 0.1f);
-        pit.set (ParamIDs::patchLevel, 3.5f);
-        x.add (pit);
-
-        auto march = x.make ("War March", 14, { "Arp", "War Games", "March", "Ratchet" },
-            "The war games: an army marching. Saws arpeggiated up in sixteenths, the downbeats rattling twice and three "
-            "times like snare rolls, a WAH swinging in quarter notes, a heavy fuzz. Hold chords. MACRO 3 WAH swings it "
-            "higher and harder. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, WAH.");
-        march.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.6f)
-             .osc (0, "UniDetune", 0.15f).osc (0, "UniSpread", 0.7f);
-        bus (march, { 0 });
-        arpOn (march, { 0 }, AM::up, "1/16", 2.0f, 0.55f);
-        {
-            auto& blocks = march.rig.modulation.arps[0].patterns[0].blocks;
-            const int ratchets[] { 2, 1, 1, 1, 3, 1, 1, 1, 2, 1, 1, 1, 3, 1, 2, 1 };
-            for (int k = 0; k < 16; ++k)
-                blocks[(size_t) k].ratchet = ratchets[k];
-        }
-        march.filter (FilterType::lp24, 2200.0f, 0.3f, 0.4f).filterEnvelope (1.0f, 150.0f, 0.2f, 100.0f).set (ParamIDs::fltKey, 0.4f)
-             .ampEnvelope (1.0f, 200.0f, 0.4f, 100.0f)
-             .shaper (0, SM::diode, 0.2f);
-        drive (march, 0, DM::rabid, 3.0f, 5.0f, -4.0f, 0.15f, 0.1f);
-        wah (march, { WM::lfo, WR::wide, 0.2f, 0.65f, 6.0f, 0.3f, 0.1f, 0.5f, "1/4" });
-        route (march, "modWheel", ParamIDs::fltCutoff, 0.25f);
-        finish (march, RT::room, 0.4f, 0.1f);
-        march.set (ParamIDs::patchLevel, 6.9f);
-        x.add (march);
-
-        auto staticArp = x.make ("Static Arp", 15, { "Arp", "Gilded", "Wavetable", "Digital" },
-            "The gilded: their machines watching. A stepped digital wavetable whose frame jumps at random on every "
-            "sixteenth, up and down an octave, bit-crushed, through a cold WAH held open, a short echo. Hold chords. "
-            "MACRO 3 WAH sharpens it to the toe. MOD WHEEL: wider jumps. MACROS: BRIGHT, SPACE, WAH.");
-        staticArp.osc (0, "Wave", wavetable).osc (0, "Table", table ("Bit Steps")).osc (0, "WtIndex", 0.4f).osc (0, "Volume", 0.6f);
-        bus (staticArp, { 0 });
-        arpOn (staticArp, { 0 }, AM::upDown, "1/16", 1.0f, 0.5f);
-        staticArp.set (ParamIDs::lfo (0, "Wave"), (float) LW::sampleHold).set (ParamIDs::lfo (0, "Sync"), 1.0f)
-                 .set (ParamIDs::lfo (0, "Division"), (float) synth::mod::lfoDivisionNames.indexOf ("1/16"))
-                 .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global)
-                 .set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::bitcrusher)
-                 .set (ParamIDs::lofiMix, 0.25f).set (ParamIDs::lofiAmount, 0.4f).set (ParamIDs::lofiNoise, 0.0f);
-        route (staticArp, "lfo1", ParamIDs::osc (0, "WtIndex"), 0.25f);
-        route (staticArp, "modWheel", ParamIDs::osc (0, "WtIndex"), 0.25f);
-        staticArp.filter (FilterType::lp24, 3500.0f, 0.25f, 0.3f).filterEnvelope (1.0f, 150.0f, 0.3f, 100.0f).set (ParamIDs::fltKey, 0.4f)
-                 .ampEnvelope (1.0f, 200.0f, 0.5f, 100.0f);
-        wah (staticArp, { WM::pedal, WR::wide, 0.5f, 0.95f, 6.0f, 0.0f, 0.15f });
-        delay (staticArp, "1/16", 0.25f, 0.1f, true, 5.0f);
-        finish (staticArp, RT::plate, 0.45f, 0.1f);
-        staticArp.set (ParamIDs::patchLevel, 9.4f);
-        x.add (staticArp);
-
-        // ---- PLUCKS ------------------------------------------------------------------------------------------
-        auto shrapnel = x.make ("Shrapnel Pluck", 16, { "Pluck", "Mines", "Noise", "Wah" },
-            "The mines: shrapnel off the rock face. A burst of noise struck through a resonant band-pass on the note and a "
-            "square under it, an AUTO WAH quacking open on every hit, a fuzz behind it. MACRO 3 WAH opens the quack "
-            "wider and grinds it. MOD WHEEL: harder strike. MACROS: BRIGHT, SPACE, WAH.");
-        shrapnel.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.45f);
-        pkStrike (shrapnel, 1, 1, 0.5f, 25.0f, 0.1f);
-        bus (shrapnel, { 0, 1 });
-        shrapnel.filter (FilterType::bp12, 900.0f, 0.5f, 0.4f).filterEnvelope (1.0f, 150.0f, 0.0f, 100.0f).set (ParamIDs::fltKey, 1.0f)
-                .ampEnvelope (1.0f, 300.0f, 0.0f, 150.0f).set (ParamIDs::ampDecayCurve, -0.5f)
-                .shaper (0, SM::hard, 0.15f);
-        drive (shrapnel, 0, DM::screamer, 4.0f, 5.0f, -3.0f, 0.15f, 0.15f);
-        wah (shrapnel, { WM::autoWah, WR::classic, 0.2f, 0.7f, 7.0f, 0.3f, 0.1f, 0.7f, "1/4", 8.0f });
-        pkVelocity (shrapnel);
-        route (shrapnel, "modWheel", ParamIDs::osc (1, "Volume"), 0.3f);
-        delay (shrapnel, "1/8 dotted", 0.25f, 0.1f, true, 4.0f);
-        finish (shrapnel, RT::room, 0.45f, 0.12f);
-        pkAdd (x, shrapnel);
-
-        auto wire = x.make ("Wire Pluck", 17, { "Pluck", "War Games", "Funk", "Wah" },
-            "The war games: a garrotte wire plucked. A saw struck a hair sharp, its filter snapping shut, through a WAH "
-            "nearly closed for a choked quack and a crunchy drive. MACRO 3 WAH rocks it open into a snarl. MOD WHEEL: "
-            "brighter. MACROS: BRIGHT, SPACE, WAH.");
-        wire.osc (0, "Wave", saw).osc (0, "Volume", 0.55f);
-        on (wire, 1, saw, 0.3f);
-        wire.osc (1, "Fine", 6.0f);
-        bus (wire, { 0, 1 });
-        pkBend (wire, 0.4f, 0.05f, -0.4f);
-        wire.filter (FilterType::lp24, 1500.0f, 0.35f, 0.5f).filterEnvelope (1.0f, 200.0f, 0.0f, 120.0f).set (ParamIDs::fltKey, 0.5f)
-            .ampEnvelope (1.0f, 350.0f, 0.0f, 150.0f).set (ParamIDs::ampDecayCurve, -0.5f)
-            .shaper (0, SM::diode, 0.15f);
-        drive (wire, 0, DM::skyline, 4.0f, 5.5f, -4.0f, 0.15f, 0.15f);
-        wah (wire, { WM::pedal, WR::classic, 0.25f, 0.75f, 8.0f, 0.3f, 0.1f });
-        pkVelocity (wire);
-        route (wire, "modWheel", ParamIDs::fltCutoff, 0.2f);
-        delay (wire, "1/8", 0.3f, 0.12f, true, 5.0f);
-        finish (wire, RT::room, 0.45f, 0.12f);
-        pkAdd (x, wire);
-
-        auto blade = x.make ("Blade Pluck", 18, { "Pluck", "Gilded", "FM", "Metal" },
-            "The gilded: a drawn blade. A sine struck by FM at three and a half times its pitch that rings out in a "
-            "quarter of a second, cold and metallic, through a WAH held half open, a plate. MACRO 3 WAH sharpens it and "
-            "adds an edge. MOD WHEEL: harder strike. MACROS: BRIGHT, SPACE, WAH.");
-        blade.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f);
-        fm (blade, 0, 3.5f, 0.04f);
-        pkShot (blade, 0, { PK { 0.0f, 1.0f, -0.5f }, PK { 0.25f, 0.0f, 0.0f } });
-        route (blade, "env1", ParamIDs::osc (0, "FmAmount"), 0.3f);
-        bus (blade, { 0 });
-        blade.filter (FilterType::lp12, 6000.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.4f)
-             .ampEnvelope (1.0f, 500.0f, 0.0f, 250.0f).set (ParamIDs::ampDecayCurve, -0.5f)
-             .shaper (0, SM::soft, 0.05f);
-        pkVelocity (blade, 0.0f, 0.2f, 0.5f);
-        wah (blade, { WM::pedal, WR::wide, 0.45f, 0.95f, 6.0f, 0.35f, 0.0f });
-        route (blade, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
-        delay (blade, "1/8 dotted", 0.3f, 0.12f, true, 6.0f);
-        finish (blade, RT::plate, 0.5f, 0.15f);
-        pkAdd (x, blade);
+            using WM = effects::Wah::Mode;
+            using WR = effects::Wah::Range;
+            // The range by register: basses LOW, the wide sounds (pads, effects, vocals) WIDE, the rest CLASSIC. A
+            // wah fully open and fully wet thinned some sounds 10 dB in the old bank: the toe stops at 0.75 and some
+            // of the dry sound stays (MIX to 0.75).
+            const auto range = type == "Bass" ? WR::low : (type == "Pad" || type == "FX" || type == "Vox") ? WR::wide : WR::classic;
+            const auto heel = 0.1f, toe = type == "Bass" ? 0.7f : 0.75f;
+            b.osc (0, "Insert", 1.0f)   // bus A
+             .set (ParamIDs::ins (0, "WahOn"), 1.0f).set (ParamIDs::ins (0, "WahMode"), (float) (int) WM::pedal)
+             .set (ParamIDs::ins (0, "WahRange"), (float) (int) range).set (ParamIDs::ins (0, "WahPosition"), heel)
+             .set (ParamIDs::ins (0, "WahMix"), 0.0f);
+            route (b, "macro3", ParamIDs::ins (0, "WahMix"), 0.75f);
+            route (b, "macro3", ParamIDs::ins (0, "WahPosition"), toe - heel);
+            macros (b, "ECHO", "SPACE", "WAH");
+        });
     }
 
     // PARADOX (the owner's name): inspired by the score of a German series about four families in a small town where

@@ -314,9 +314,26 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerDeathToTheKore()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Death To The Kore";
+            l.folder = "Zampler Death To The Kore";
+            l.sfz = "LD Big Rumours.sfz";
+            l.credit = "Death To The Kore by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "DEATH TO THE KORE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
-        return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox() };
+        return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore() };
     }
 
     juce::String refFor (const Library& library)

@@ -119,7 +119,8 @@ namespace ModDestinations
                 { "FX Talkback", "Amount" }, { "FX Talkback", "Bend" }, { "FX Talkback", "Level" },
                 { "FX Cartridge", "Amount" }, { "FX Cartridge", "Crunch" }, { "FX Cartridge", "Glitch" },
                 { "FX Scratch", "Amount" }, { "FX Scratch", "Dirt" }, { "FX Scratch", "Mix" },
-                { "FX Flip", "Amount" }, { "FX Flip", "Crunch" }, { "FX Flip", "Pump" } };
+                { "FX Flip", "Amount" }, { "FX Flip", "Crunch" }, { "FX Flip", "Pump" },
+                { "FX Insert A", "Wah Mix" }, { "FX Insert B", "Wah Mix" }, { "FX Insert C", "Wah Mix" }, { "FX Insert D", "Wah Mix" } };
             static_assert (std::size (effects) == (size_t) numEffects);
             for (int k = 0; k < numEffects; ++k)
                 d.push_back ({ effectIds[k], effects[k].first, effects[k].second, {}, k });

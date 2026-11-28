@@ -143,7 +143,7 @@ namespace
 
     juce::String typeOf (const Rig& rig)
     {
-        for (const auto* type : { "Lead", "Pad", "Bass", "Keys", "Arp", "Pluck", "FX" })
+        for (const auto* type : { "Lead", "Pad", "Bass", "Keys", "Arp", "Pluck", "FX", "Vox", "Xtra" })
             if (rig.tags[0] == type)
                 return type;
         return {};
@@ -198,6 +198,28 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Pad"] == 4);
             CHECK (perType["FX"] == 2);
             CHECK (perType["Keys"] == 8);
+            continue;
+        }
+        if (x == 21)
+        {
+            // SLINGBLADE (1.15.0): the 54 Death To The Kore patches the owner chose, not the 18-preset shape.
+            REQUIRE (rigs.size() == 54);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SB" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("SLINGBLADE"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 12);
+            CHECK (perType["Pad"] == 3);
+            CHECK (perType["FX"] == 9);
+            CHECK (perType["Pluck"] == 6);
+            CHECK (perType["Vox"] == 6);
+            CHECK (perType["Bass"] == 3);
+            CHECK (perType["Keys"] == 3);
+            CHECK (perType["Xtra"] == 12);
             continue;
         }
         if (x == 16)
@@ -1476,41 +1498,41 @@ TEST_CASE ("SEVERED (rebuilt in 0.94.0): MACRO 3 is SORT on every preset, restin
     CHECK (used.size() == 4);   // the orchestra, Meatbass, the Salamander, VCSL
 }
 
-TEST_CASE ("SLINGBLADE: industrial, every preset through the WAH, MACRO 3 WAH rocking its pedal", "[rigs][expansions][wah]")
+TEST_CASE ("SLINGBLADE: the owner's Death To The Kore patches as sampled, no stand-ins, MACRO 3 WAH resting at its left", "[rigs][expansions][wah]")
 {
-    // 0.98.0 (rebuilt): bus A's WAH on in every preset and at least one oscillator through it; MACRO 3 named WAH,
-    // moving the pedal heel to toe (and only the pedal, shaper 1's drive, the filter's resonance or the crush).
-    int count = 0;
-    for (const auto& rig : makeExpansionRigs())
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerDeathToTheKore().folder);
+    const auto rigs = expansionRigs (21);
+    REQUIRE (rigs.size() == 54);
+    for (const auto& rig : rigs)
     {
-        if (rig.bank != Rig::numBanks + 21)   // SLINGBLADE: the twenty-second expansion
-            continue;
-        ++count;
         INFO (rig.name);
-        const auto value = [&] (const juce::String& id, float otherwise)
-        {
-            const auto it = rig.parameters.find (id);
-            return it == rig.parameters.end() ? otherwise : it->second;
-        };
-        CHECK (value (ParamIDs::ins (0, "WahOn"), 0.0f) == 1.0f);
-        auto throughBus = false;
-        for (int o = 0; o < ParamIDs::numOscillators; ++o)
-            throughBus = throughBus || (value (ParamIDs::osc (o, "On"), o == 0 ? 1.0f : 0.0f) > 0.5f && value (ParamIDs::osc (o, "Insert"), 0.0f) == 1.0f);
-        CHECK (throughBus);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerDeathToTheKore());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::osc (0, "Insert")) == 1.0f);   // bus A
+        CHECK (value (ParamIDs::ins (0, "WahOn")) == 1.0f);
+        CHECK (value (ParamIDs::ins (0, "WahMix")) == 0.0f);    // at the macro's left, the wah adds nothing
         CHECK (rig.modulation.macroNames[2] == "WAH");
-        CHECK (rig.notes.contains ("WAH"));
-        auto rocks = false;
+        int mix = 0, pedal = 0;
         for (const auto& r : rig.modulation.routes)
             if (r.source == "macro3")
             {
-                INFO (r.destination);
-                CHECK ((r.destination == ParamIDs::ins (0, "WahPosition") || r.destination == ParamIDs::shp (0, "Drive")
-                        || r.destination == juce::String (ParamIDs::fltRes) || r.destination == juce::String (ParamIDs::lofiMix)));
-                rocks = rocks || (r.destination == ParamIDs::ins (0, "WahPosition") && r.amount > 0.3f);
+                mix += r.destination == ParamIDs::ins (0, "WahMix") ? 1 : 0;
+                pedal += r.destination == ParamIDs::ins (0, "WahPosition") ? 1 : 0;
+                CHECK ((r.destination == ParamIDs::ins (0, "WahMix") || r.destination == ParamIDs::ins (0, "WahPosition")));   // nothing else
             }
-        CHECK (rocks);
+        CHECK (mix == 1);
+        CHECK (pedal == 1);
+        for (const auto* bad : { "S1000", "Formula" })
+            CHECK_FALSE (rig.name.contains (bad));
     }
-    CHECK (count == 18);
 }
 
 TEST_CASE ("STEEL TITANS: MACRO 3 is WOBBLE on every preset, resting at its left", "[rigs][expansions][wobble]")
@@ -2105,10 +2127,13 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
     // The owner's rule ("at the macro's left each preset sounds exactly as you starred it: this is crucial"): each
     // preset rendered as loaded, and again with its MACRO 3 effect switched off altogether; the two must be the same
     // to the last bit, and it must sound. With PARAGON_LIBRARIES holding the real banks, on the real samples.
-    struct Bank { int expansion; const libraries::Library* library; const char* effectOn; };
-    const Bank banks[] { { 1, &libraries::zamplerViralInjection(), ParamIDs::infernalOn },
-                         { 4, &libraries::zamplerStarwave(), ParamIDs::trailOn },
-                         { 16, &libraries::zamplerPolarFox(), ParamIDs::overchargeOn } };
+    // `without`: the settings that take the MACRO 3 effect out altogether (SLINGBLADE's: the patch off bus A and the
+    // wah off, as the owner auditioned it).
+    struct Bank { int expansion; const libraries::Library* library; std::vector<juce::String> without; };
+    const Bank banks[] { { 1, &libraries::zamplerViralInjection(), { ParamIDs::infernalOn } },
+                         { 4, &libraries::zamplerStarwave(), { ParamIDs::trailOn } },
+                         { 16, &libraries::zamplerPolarFox(), { ParamIDs::overchargeOn } },
+                         { 21, &libraries::zamplerDeathToTheKore(), { ParamIDs::osc (0, "Insert"), ParamIDs::ins (0, "WahOn") } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
@@ -2124,7 +2149,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
             {
                 p.load (rig.name);
                 if (! effect)
-                    p.processor.getParameters().getParameter (bank.effectOn)->setValueNotifyingHost (0.0f);
+                    for (const auto& id : bank.without)
+                        p.processor.getParameters().getParameter (id)->setValueNotifyingHost (0.0f);
                 Events e;
                 chord (e, 0.0, 2.0, { 57, 60, 64 });
                 std::vector<float> left, right;

@@ -2,6 +2,17 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.15.0
+
+**SLINGBLADE rebuilt on your own copy of Zampler's Death To The Kore.**
+
+- **SLINGBLADE** (SB01-SB54) is now the 54 Death To The Kore patches you starred after playing all 128, each exactly as it was sampled, with the DELAY and REVERB on: 12 leads, 3 pads, 9 effects, 6 plucks, 6 vocals, 3 basses, 3 synths and 12 extras. None of the kicks. The old SLINGBLADE presets are gone.
+- **MACRO 3 is still WAH**, as you asked, with one change so your "exactly as starred" rule holds: before, every SLINGBLADE preset ran through the wah all the time. Now the wah rests at MIX 0, so at the macro's left you hear only the patch. Turning MACRO 3 up fades the wah in (to 75%, keeping some of the dry sound, which the old bank needed too) and rocks the pedal from heel to toe. Basses use the wah's LOW range; pads, effects and vocals WIDE; the rest CLASSIC. A test renders every preset as loaded and again with no wah or bus at all, and requires the two to match sample for sample (checked on your real samples too). The old bank's MACRO 3 also pushed a shaper's drive and the filter's resonance; these patches play with neither, so only the wah is kept. MACRO 1 is ECHO, MACRO 2 SPACE.
+- **The wah's MIX can now be moved by the macros and the mod matrix** (on all four insert buses), which is what lets MACRO 3 fade it in.
+- **Names:** "S1000" (a sampler's model name) is dropped from the extras ("Bad One", "Brazzl"...), "Formula1" is called Grand Prix, and "Bells" is Pluck Bells (another bank has a Bells). The files are unchanged.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler Death To The Kore" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there the presets are silent and PR7-K says NEEDS DEATH TO THE KORE.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
 ## 1.14.0
 
 **PSI STORM rebuilt on your own copy of Zampler's Polar Fox.**
