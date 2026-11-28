@@ -98,7 +98,7 @@ TEST_CASE ("JACK-IN in the plugin: MACRO 3 takes it over through the matrix and 
 
 TEST_CASE ("JACK-IN: the SIGNATURE slot's twenty-fifth effect, with its page", "[jackin][ui]")
 {
-    CHECK (signatureNames()[24] == "JACK-IN");
+    CHECK (signatureNames()[23] == "JACK-IN");
     ParagonX1AudioProcessor processor;
     JackInPage page (processor);
     page.setSize (1200, 600);

@@ -116,7 +116,7 @@ TEST_CASE ("SUBMERGE in the plugin: MACRO 3 sinks it through the matrix and back
 
 TEST_CASE ("SUBMERGE: the SIGNATURE slot's twenty-first effect, with its page", "[submerge][ui]")
 {
-    CHECK (signatureNames()[20] == "SUBMERGE");
+    CHECK (signatureNames()[19] == "SUBMERGE");
     ParagonX1AudioProcessor processor;
     SubmergePage page (processor);
     page.setSize (1200, 600);

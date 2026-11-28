@@ -114,6 +114,8 @@ namespace libraries
     const Library& zamplerPolarFox();
     // (1.15.0) Zampler's Death To The Kore, the owner's own copy: SLINGBLADE's presets play it.
     const Library& zamplerDeathToTheKore();
+    // (1.16.0) Zampler's Trance Future, the owner's own copy: HYPERDRIVE's presets play it.
+    const Library& zamplerTranceFuture();
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 

@@ -293,7 +293,7 @@ TEST_CASE ("CARTRIDGE in the plugin: parameters, matrix destinations, a chord th
         REQUIRE (ModDestinations::find (id) != nullptr);
         CHECK (ModDestinations::find (id)->group == "FX Cartridge");
     }
-    CHECK (signatureNames()[40] == "CARTRIDGE");
+    CHECK (signatureNames()[38] == "CARTRIDGE");
 
     const auto render = [] (bool on, float amount, int& notesInChip)
     {

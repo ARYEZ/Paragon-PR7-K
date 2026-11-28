@@ -66,8 +66,6 @@ namespace ModDestinations
                                                  "leviathanMix", "leviathanGrowl", "leviathanDrift",
                                                  // 0.69.0: NUCLEARSPRING: how much tank, how drippy, how hard a hit kicks it
                                                  "springMix", "springDrip", "springBoing",
-                                                 // 0.86.0: HYPERJUMP (LIGHTSPEED's place): how big, how high the climb, how deep the chop
-                                                 "hyperjumpAmount", "hyperjumpRise", "hyperjumpChop",
                                                  // 0.74.0: BLOOM: how much, the strings' share, the hall's size
                                                  "bloomAmount", "bloomResonance", "bloomSize",
                                                  // 0.76.0: LEGION: how many players, how wide, how far out of tune
@@ -86,8 +84,6 @@ namespace ModDestinations
                                                  "canyonAmount", "canyonSize", "canyonRepeats",
                                                  // 0.85.0: JACK-IN: how much is taken, how wild, how crushed
                                                  "jackinAmount", "jackinChaos", "jackinCrush",
-                                                 // 0.86.0: NAVICOMPUTER: how many steps move, how wild, how smooth
-                                                 "naviAmount", "naviChaos", "naviGlide",
                                                  // 0.87.0: SWEEP: how much, how resonant, where it sweeps round
                                                  "sweepAmount", "sweepResonance", "sweepCenter",
                                                  // 0.88.0: REDLINE: how far the throttle opens, the throb, the scream

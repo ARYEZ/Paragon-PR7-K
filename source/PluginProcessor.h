@@ -314,7 +314,6 @@ public:
         rack->haze.seedRandom ((std::uint32_t) seed);
         rack->spectre.seedRandom ((std::uint32_t) seed);
         rack->leviathan.seedRandom ((std::uint32_t) seed);
-        rack->hyperJump.seedRandom ((std::uint32_t) seed);
         rack->talkBack.seedRandom ((std::uint32_t) seed);
         rack->cartridge.seedRandom ((std::uint32_t) seed);
         rack->scratch.seedRandom ((std::uint32_t) seed);
@@ -459,8 +458,6 @@ public:
     const effects::Canyon& getCanyon() const noexcept { return rack->canyon; }
     effects::JackIn::Settings getJackInSettings() const noexcept;                // JACK-IN (0.85.0)
     const effects::JackIn& getJackIn() const noexcept { return rack->jackIn; }
-    effects::HyperJump::Settings getHyperJumpSettings() const noexcept;          // HYPERJUMP (0.86.0)
-    const effects::HyperJump& getHyperJump() const noexcept { return rack->hyperJump; }
     effects::Sweep::Settings getSweepSettings() const noexcept;                  // SWEEP (0.87.0)
     const effects::Sweep& getSweep() const noexcept { return rack->sweep; }
     effects::Redline::Settings getRedlineSettings() const noexcept;              // REDLINE (0.88.0)
@@ -487,8 +484,6 @@ public:
     effects::Flip::Settings getFlipSettings() const noexcept;                    // FLIP (HARDWIRED)
     const effects::Flip& getFlip() const noexcept { return rack->flip; }
     // NAVICOMPUTER (0.86.0): its settings as the engine has them, and the step it is on (-1: not moving).
-    synth::navi::Settings getNaviSettings() const noexcept;
-    int getNaviStep() const noexcept { return engine.getNaviStep(); }
     int getAmpSpark() const noexcept { return engine.getAmpSpark(); }       // THE GRID's spark (0.98.0): Engine::getAmpSpark
     int getFilterSpark() const noexcept { return engine.getFilterSpark(); }
     synth::ragtime::Settings getRagtimeSettings() const noexcept;                // RAGTIME (0.92.0)

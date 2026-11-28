@@ -1,6 +1,5 @@
 #include "RackSpecs.h"
 
-#include "dsp/synth/NaviComputer.h"
 #include "dsp/effects/Sweep.h"
 #include "dsp/effects/Wobble.h"
 #include "dsp/effects/TranceGate.h"
@@ -635,19 +634,19 @@ namespace
 
 const juce::StringArray& signatureNames()
 {
-    static const juce::StringArray names { "ECHOES", "CRACKLE", "DOWNPOUR", "SIROCCO", "INFERNAL", "AFTERGLOW", "LIGHTTRAIL", "BLACKHOLE", "DILATION", "REMNANT", "PROXIMITY", "HAZE", "SPECTRE", "LEVIATHAN", "NUCLEARSPRING", "HYPERJUMP", "BLOOM", "LEGION", "OVERCHARGE", "AFTERMATH", "SUBMERGE", "LOCKSTEP", "COLOSSUS", "CANYON", "JACK-IN", "NAVICOMPUTER", "SWEEP", "REDLINE", "FREEZE TAG", "CROSSROADS", "GEARWORKS", "RAGTIME", "SORT", "WOBBLE", "RUNNER", "PRESS", "POLYMETER", "ORNAMENT", "TRANCE GATE", "TALKBACK", "CARTRIDGE", "SCRATCH", "FLIP" };   // never reorder (0.86.0: HYPERJUMP took LIGHTSPEED's place; none of this is saved)
+    static const juce::StringArray names { "ECHOES", "CRACKLE", "DOWNPOUR", "SIROCCO", "INFERNAL", "AFTERGLOW", "LIGHTTRAIL", "BLACKHOLE", "DILATION", "REMNANT", "PROXIMITY", "HAZE", "SPECTRE", "LEVIATHAN", "NUCLEARSPRING", "BLOOM", "LEGION", "OVERCHARGE", "AFTERMATH", "SUBMERGE", "LOCKSTEP", "COLOSSUS", "CANYON", "JACK-IN", "SWEEP", "REDLINE", "FREEZE TAG", "CROSSROADS", "GEARWORKS", "RAGTIME", "SORT", "WOBBLE", "RUNNER", "PRESS", "POLYMETER", "ORNAMENT", "TRANCE GATE", "TALKBACK", "CARTRIDGE", "SCRATCH", "FLIP" };   // never reorder (0.86.0: HYPERJUMP took LIGHTSPEED's place; 1.16.0: HYPERJUMP and NAVICOMPUTER removed; none of this is saved)
     return names;
 }
 
 bool signatureOn (ParagonX1AudioProcessor& p, int signature)
 {
-    const char* ids[] = { ParamIDs::echoOn, ParamIDs::crackleOn, ParamIDs::downpourOn, ParamIDs::siroccoOn, ParamIDs::infernalOn, ParamIDs::afterglowOn, ParamIDs::trailOn, ParamIDs::blackholeOn, ParamIDs::dilationOn, ParamIDs::remnantOn, ParamIDs::proximityOn, ParamIDs::hazeOn, ParamIDs::spectreOn, ParamIDs::leviathanOn, ParamIDs::springOn, ParamIDs::hyperjumpOn, ParamIDs::bloomOn, ParamIDs::legionOn, ParamIDs::overchargeOn, ParamIDs::aftermathOn, ParamIDs::submergeOn, ParamIDs::lockstepOn, ParamIDs::colossusOn, ParamIDs::canyonOn, ParamIDs::jackinOn, ParamIDs::naviOn, ParamIDs::sweepOn, ParamIDs::redlineOn, ParamIDs::freezeOn, ParamIDs::crossOn, ParamIDs::gearOn, ParamIDs::ragtimeOn, ParamIDs::sortOn, ParamIDs::wobbleOn, ParamIDs::runnerOn, ParamIDs::pressOn, ParamIDs::polyOn, ParamIDs::ornOn, ParamIDs::tgOn, ParamIDs::talkOn, ParamIDs::cartOn, ParamIDs::scratchOn, ParamIDs::flipOn };
+    const char* ids[] = { ParamIDs::echoOn, ParamIDs::crackleOn, ParamIDs::downpourOn, ParamIDs::siroccoOn, ParamIDs::infernalOn, ParamIDs::afterglowOn, ParamIDs::trailOn, ParamIDs::blackholeOn, ParamIDs::dilationOn, ParamIDs::remnantOn, ParamIDs::proximityOn, ParamIDs::hazeOn, ParamIDs::spectreOn, ParamIDs::leviathanOn, ParamIDs::springOn, ParamIDs::bloomOn, ParamIDs::legionOn, ParamIDs::overchargeOn, ParamIDs::aftermathOn, ParamIDs::submergeOn, ParamIDs::lockstepOn, ParamIDs::colossusOn, ParamIDs::canyonOn, ParamIDs::jackinOn, ParamIDs::sweepOn, ParamIDs::redlineOn, ParamIDs::freezeOn, ParamIDs::crossOn, ParamIDs::gearOn, ParamIDs::ragtimeOn, ParamIDs::sortOn, ParamIDs::wobbleOn, ParamIDs::runnerOn, ParamIDs::pressOn, ParamIDs::polyOn, ParamIDs::ornOn, ParamIDs::tgOn, ParamIDs::talkOn, ParamIDs::cartOn, ParamIDs::scratchOn, ParamIDs::flipOn };
     return signature >= 0 && signature < (int) std::size (ids) && valueOf (p, ids[signature]) > 0.5f;
 }
 
-std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::function<void (int)> openPage, std::function<void()> chooseSignature)
+std::array<RackUnit::Spec, 44> makeModFxSpecs (ParagonX1AudioProcessor& p, std::function<void (int)> openPage, std::function<void()> chooseSignature)
 {
-    std::array<RackUnit::Spec, 46> specs;
+    std::array<RackUnit::Spec, 44> specs;
     for (int which = 0; which < 2; ++which)
         specs[(size_t) which] = makeModSpec (p, which == 0 ? ParamIDs::modIds : ParamIDs::mod2Ids, which + 1, which == 0 ? "MOD" : "MOD 2",
                                              "PR7-K SERIES  INSERT " + juce::String (which + 1),
@@ -1356,52 +1355,10 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
         s.onEdit = [openPage] { openPage (17); };
     }
 
-    // HYPERJUMP (0.86.0, LIGHTSPEED's place): how far into the build in big digits (%), its settings; the keys set
-    // AMOUNT: LIFT (a small build), SURGE (most of the way), HYPERJUMP (all of it); the ladder the build's progress.
-    {
-        auto& s = specs[18];
-        s.name = "HYPERJUMP";
-        s.kind = "BUILD  CLIMB  DROP";
-        s.onParameterIds = { ParamIDs::hyperjumpOn };
-        s.powerTooltip = "HYPERJUMP on or off: a build and a drop in time with the song. Click POWER (the word) or EDIT for its page";
-        struct Stage { const char* name; float amount; const char* tip; };
-        static constexpr Stage stages[] = { { "LIFT", 0.35f, "A small build: a little climb and chop, a soft landing" },
-                                            { "SURGE", 0.7f, "Most of the way: a real riser into the drop" },
-                                            { "HYPERJUMP", 1.0f, "All of it: the full climb, the fastest chop, the biggest hit" } };
-        for (int k = 0; k < 3; ++k)
-        {
-            const auto& t = stages[k];
-            s.keys[(size_t) k] = RackUnit::Key { t.name, t.tip,
-                                                 [&p, t] { return std::abs (valueOf (p, ParamIDs::hyperjumpAmount) - t.amount) < 0.01f; },
-                                                 [&p, t] { setValue (p, ParamIDs::hyperjumpAmount, t.amount); } };
-        }
-        s.knobs = { RackUnit::Knob { ParamIDs::hyperjumpAmount, "AMOUNT" }, RackUnit::Knob { ParamIDs::hyperjumpRise, "RISE" } };
-        s.ladderTitle = "BUILD";
-        s.ladderMarks = { 1.0f, 0.75f, 0.5f, 0.25f, 0.0f };
-        s.ladderLabels = { "DROP", "", "1/2", "", "0" };
-        s.ladderReading = [&p] { return p.getHyperJumpSettings().on ? juce::jmax (0.0f, p.getHyperJump().getProgress()) : 0.0f; };
-        s.paintReadout = [&p] (juce::Graphics& g, juce::Rectangle<float> glass)
-        {
-            auto content = glass.reduced (glass.getWidth() * 0.045f, glass.getHeight() * 0.14f);
-            auto left = content.removeFromLeft (content.getWidth() * 0.5f);
-            const auto h = left.getHeight() * 0.56f;
-            const auto& fx = p.getHyperJump();
-            const auto on = p.getHyperJumpSettings().on;
-            const auto progress = on ? fx.getProgress() : -1.0f;
-            const auto end = drawNumber (g, juce::String (juce::roundToInt (100.0f * juce::jmax (0.0f, progress))), left.getTopLeft(), h);
-            line (g, "%", { end + 6.0f, left.getY(), left.getRight() - end, h * 0.5f }, h * 0.24f);
-            line (g, ! on ? "OFF" : progress >= 0.0f ? "BUILDING" : "LANDED", left.withTop (left.getY() + h * 1.1f).withHeight (h * 0.4f), h * 0.22f);
-            column (g, content, { "AMOUNT " + textOf (p, ParamIDs::hyperjumpAmount), "LENGTH " + textOf (p, ParamIDs::hyperjumpLength),
-                                  "MODE " + textOf (p, ParamIDs::hyperjumpMode), "RISE " + textOf (p, ParamIDs::hyperjumpRise) },
-                    content.getHeight() * 0.16f);
-        };
-        s.onEdit = [openPage] { openPage (18); };
-    }
-
     // BLOOM (0.74.0): how open the bloom is in big digits (%), its settings; the keys set AMOUNT: CLOSE (a touch of
     // the strings and room), HALL (half way), CATHEDRAL (all the way); the ladder the hall's level.
     {
-        auto& s = specs[19];
+        auto& s = specs[18];
         s.name = "BLOOM";
         s.kind = "STRINGS  HALL  SWELL";
         s.onParameterIds = { ParamIDs::bloomOn };
@@ -1435,13 +1392,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "SIZE " + textOf (p, ParamIDs::bloomSize), "SWELL " + textOf (p, ParamIDs::bloomSwell) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (19); };
+        s.onEdit = [openPage] { openPage (18); };
     }
 
     // LEGION (0.76.0): how many players in big digits, its settings; the keys set SIZE: QUARTET (a few players), SECTION
     // (half), LEGION (all nine); the ladder the players.
     {
-        auto& s = specs[20];
+        auto& s = specs[19];
         s.name = "LEGION";
         s.kind = "PLAYERS  SPREAD  DRIFT";
         s.onParameterIds = { ParamIDs::legionOn };
@@ -1475,13 +1432,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "LOOSE " + textOf (p, ParamIDs::legionLoose), "DETUNE " + textOf (p, ParamIDs::legionDetune) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (20); };
+        s.onEdit = [openPage] { openPage (19); };
     }
 
     // OVERCHARGE (0.77.0): how charged in big digits (or the overload), its settings; the keys set CHARGE: GLOW
     // (charged, stable), SURGE (breaking up) and BREAK (all the way); the ladder the energy.
     {
-        auto& s = specs[21];
+        auto& s = specs[20];
         s.name = "OVERCHARGE";
         s.kind = "CHARGE  GLOW  CHAOS";
         s.onParameterIds = { ParamIDs::overchargeOn };
@@ -1516,13 +1473,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "CHAOS " + textOf (p, ParamIDs::overchargeChaos), "TONE " + textOf (p, ParamIDs::overchargeTone) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (21); };
+        s.onEdit = [openPage] { openPage (20); };
     }
 
     // AFTERMATH (0.79.0): how sealed in, in big digits, and its settings; the keys set SEAL: SHELTER (half under), SEALED
     // (all the way) and back to OPEN SKY; the ladder how sealed.
     {
-        auto& s = specs[22];
+        auto& s = specs[21];
         s.name = "AFTERMATH";
         s.kind = "SEAL  ROOM  RING";
         s.onParameterIds = { ParamIDs::aftermathOn };
@@ -1555,13 +1512,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "RING " + textOf (p, ParamIDs::aftermathRing), "HUM " + textOf (p, ParamIDs::aftermathHum) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (22); };
+        s.onEdit = [openPage] { openPage (21); };
     }
 
     // SUBMERGE (0.80.0): how deep, in big digits, and its settings; the keys set DEPTH: SHALLOWS, UNDER and the
     // ABYSS; the ladder how deep.
     {
-        auto& s = specs[23];
+        auto& s = specs[22];
         s.name = "SUBMERGE";
         s.kind = "DEPTH  MURK  BUBBLES";
         s.onParameterIds = { ParamIDs::submergeOn };
@@ -1594,13 +1551,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "BUBBLES " + textOf (p, ParamIDs::submergeBubbles), "SEA " + textOf (p, ParamIDs::submergeSea) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (23); };
+        s.onEdit = [openPage] { openPage (22); };
     }
 
     // LOCKSTEP (0.81.0): how drilled, in big digits, and its settings; the keys set AMOUNT: RANKS, MARCH and DRILLED;
     // the ladder how drilled.
     {
-        auto& s = specs[24];
+        auto& s = specs[23];
         s.name = "LOCKSTEP";
         s.kind = "AMOUNT  GATE  STAMP";
         s.onParameterIds = { ParamIDs::lockstepOn };
@@ -1633,12 +1590,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "GATE " + textOf (p, ParamIDs::lockstepGate), "STAMP " + textOf (p, ParamIDs::lockstepStamp) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (24); };
+        s.onEdit = [openPage] { openPage (23); };
     }
     // COLOSSUS (0.82.0): how big, in big digits, and its settings; the keys set SIZE: GIANT, TITAN and COLOSSUS; the
     // ladder how big.
     {
-        auto& s = specs[25];
+        auto& s = specs[24];
         s.name = "COLOSSUS";
         s.kind = "SIZE  DEPTH  HALL";
         s.onParameterIds = { ParamIDs::colossusOn };
@@ -1672,12 +1629,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "HALL " + textOf (p, ParamIDs::colossusHall), "BOOM " + textOf (p, ParamIDs::colossusBoom) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (25); };
+        s.onEdit = [openPage] { openPage (24); };
     }
     // CANYON (0.84.0): how far in, in big digits, and its settings; the keys set AMOUNT: MESA, CANYON and GORGE; the
     // ladder the echoes coming back.
     {
-        auto& s = specs[26];
+        auto& s = specs[25];
         s.name = "CANYON";
         s.kind = "NEAR  FAR  REPEATS";
         s.onParameterIds = { ParamIDs::canyonOn };
@@ -1720,12 +1677,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "FAR " + textOf (p, ParamIDs::canyonFar), "BACK " + textOf (p, ParamIDs::canyonRepeats) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (26); };
+        s.onEdit = [openPage] { openPage (25); };
     }
     // JACK-IN (0.85.0): how much is taken, in big digits, and its settings; the keys set AMOUNT: PROBE, BREACH and
     // TAKEOVER; the ladder the share of the last bar's slices taken.
     {
-        auto& s = specs[27];
+        auto& s = specs[26];
         s.name = "JACK-IN";
         s.kind = "SLICE  REACH  CHAOS";
         s.onParameterIds = { ParamIDs::jackinOn };
@@ -1772,58 +1729,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "REACH " + textOf (p, ParamIDs::jackinReach), "CHAOS " + textOf (p, ParamIDs::jackinChaos) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (27); };
-    }
-
-    // NAVICOMPUTER (0.86.0): how many steps move in big digits, the pattern; the keys set AMOUNT: COURSE (four steps),
-    // PLOTTED (half), FULL ROUTE (all sixteen); the ladder the share of steps moving.
-    {
-        auto& s = specs[28];
-        s.name = "NAVICOMPUTER";
-        s.kind = "PATTERN  KEY  STEPS";
-        s.onParameterIds = { ParamIDs::naviOn };
-        s.powerTooltip = "NAVICOMPUTER on or off: every note moved by a pattern in key, in time with the song. Click POWER (the word) or EDIT for its page";
-        struct Stage { const char* name; float amount; const char* tip; };
-        static constexpr Stage stages[] = { { "COURSE", 0.25f, "Four of the sixteen steps move: an occasional jump" },
-                                            { "PLOTTED", 0.5f, "Half the steps move" },
-                                            { "FULL ROUTE", 1.0f, "Every step moves: the whole pattern" } };
-        for (int k = 0; k < 3; ++k)
-        {
-            const auto& t = stages[k];
-            s.keys[(size_t) k] = RackUnit::Key { t.name, t.tip,
-                                                 [&p, t] { return std::abs (valueOf (p, ParamIDs::naviAmount) - t.amount) < 0.01f; },
-                                                 [&p, t] { setValue (p, ParamIDs::naviAmount, t.amount); } };
-        }
-        s.knobs = { RackUnit::Knob { ParamIDs::naviAmount, "AMOUNT" }, RackUnit::Knob { ParamIDs::naviChaos, "CHAOS" } };
-        s.ladderTitle = "STEPS";
-        s.ladderMarks = { 1.0f, 0.75f, 0.5f, 0.25f, 0.0f };
-        s.ladderLabels = { "16", "", "8", "", "0" };
-        s.ladderReading = [&p]
-        {
-            const auto n = p.getNaviSettings();
-            return n.on ? juce::jlimit (0.0f, 1.0f, std::floor (n.amount * synth::navi::numSteps + 1.0e-4f) / (float) synth::navi::numSteps) : 0.0f;
-        };
-        s.paintReadout = [&p] (juce::Graphics& g, juce::Rectangle<float> glass)
-        {
-            auto content = glass.reduced (glass.getWidth() * 0.045f, glass.getHeight() * 0.14f);
-            auto left = content.removeFromLeft (content.getWidth() * 0.5f);
-            const auto h = left.getHeight() * 0.56f;
-            const auto n = p.getNaviSettings();
-            const auto steps = n.on ? juce::jlimit (0, synth::navi::numSteps, (int) std::floor (n.amount * synth::navi::numSteps + 1.0e-4f)) : 0;
-            const auto end = drawNumber (g, juce::String (steps), left.getTopLeft(), h);
-            line (g, "/16", { end + 6.0f, left.getY(), left.getRight() - end, h * 0.5f }, h * 0.24f);
-            line (g, "STEPS MOVING", left.withTop (left.getY() + h * 1.1f).withHeight (h * 0.4f), h * 0.22f);
-            column (g, content, { "PATTERN " + textOf (p, ParamIDs::naviPattern), "KEY " + textOf (p, ParamIDs::naviKey) + " " + textOf (p, ParamIDs::naviScale),
-                                  "DIVISION " + textOf (p, ParamIDs::naviDivision), "CHAOS " + textOf (p, ParamIDs::naviChaos) },
-                    content.getHeight() * 0.16f);
-        };
-        s.onEdit = [openPage] { openPage (28); };
+        s.onEdit = [openPage] { openPage (26); };
     }
 
     // SWEEP (0.87.0): where the sweep is in big digits (%), the cutoff, its settings; the keys set AMOUNT: DRIFT (a
     // gentle sweep), SWEEP (most of the way), SCREAM (all of it); the ladder where the sweep is now.
     {
-        auto& s = specs[29];
+        auto& s = specs[27];
         s.name = "SWEEP";
         s.kind = "FILTER  RESONANCE  PHASER";
         s.onParameterIds = { ParamIDs::sweepOn };
@@ -1863,13 +1775,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "SHAPE " + textOf (p, ParamIDs::sweepShape), "RES " + textOf (p, ParamIDs::sweepResonance) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (29); };
+        s.onEdit = [openPage] { openPage (27); };
     }
 
     // REDLINE (0.88.0): the revs in big digits (RPM x 1000), the gear and its settings; the keys set THROTTLE: IDLE,
     // REV, REDLINE; the ladder the revs now.
     {
-        auto& s = specs[30];
+        auto& s = specs[28];
         s.name = "REDLINE";
         s.kind = "THROB  SCREAM  WHINE";
         s.onParameterIds = { ParamIDs::redlineOn };
@@ -1909,13 +1821,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "THROB " + textOf (p, ParamIDs::redlineThrob), "SCREAM " + textOf (p, ParamIDs::redlineScream) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (30); };
+        s.onEdit = [openPage] { openPage (28); };
     }
 
     // FREEZE TAG (0.89.0): the beat in the cycle in big digits, GO or FREEZE, its settings; the keys set AMOUNT: PEEK, FREEZE,
     // STATUE; the ladder how frozen it is now.
     {
-        auto& s = specs[31];
+        auto& s = specs[29];
         s.name = "FREEZE TAG";
         s.kind = "FREEZE  TREMBLE  CAUGHT";
         s.onParameterIds = { ParamIDs::freezeOn };
@@ -1958,13 +1870,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "HOLD " + textOf (p, ParamIDs::freezeHold), "TREMBLE " + textOf (p, ParamIDs::freezeTremble) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (31); };
+        s.onEdit = [openPage] { openPage (29); };
     }
 
     // CROSSROADS (0.90.0): LIGHT or DARK in big letters, the pull in steps, its settings; the keys set AMOUNT: DOUBT,
     // TORN, CHOSEN; the ladder how dark it is now.
     {
-        auto& s = specs[32];
+        auto& s = specs[30];
         s.name = "CROSSROADS";
         s.kind = "LIGHT  DARK  IN KEY";
         s.onParameterIds = { ParamIDs::crossOn };
@@ -2007,12 +1919,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "PULL " + textOf (p, ParamIDs::crossPull) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (32); };
+        s.onEdit = [openPage] { openPage (30); };
     }
     // GEARWORKS (0.91.0): the step in the turn in big digits, the gears' ratio, its settings; the keys set AMOUNT:
     // IDLE, GRINDING, FULL STEAM; the ladder how hard the machinery bites now.
     {
-        auto& s = specs[33];
+        auto& s = specs[31];
         s.name = "GEARWORKS";
         s.kind = "GEARS  METAL  STEAM";
         s.onParameterIds = { ParamIDs::gearOn };
@@ -2054,12 +1966,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "STEP " + textOf (p, ParamIDs::gearDivision), "METAL " + textOf (p, ParamIDs::gearMetal) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (33); };
+        s.onEdit = [openPage] { openPage (31); };
     }
     // RAGTIME (0.92.0): the roll's step in big digits, what's playing of it, its settings; the keys set AMOUNT:
     // BEATS, SYNCOPATED, FULL ROLL (one for each tier); the ladder how much of the roll plays.
     {
-        auto& s = specs[34];
+        auto& s = specs[32];
         s.name = "RAGTIME";
         s.kind = "PIANO ROLL  STRIDE";
         s.onParameterIds = { ParamIDs::ragtimeOn };
@@ -2099,12 +2011,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "STEP " + textOf (p, ParamIDs::ragtimeDivision), "SWING " + textOf (p, ParamIDs::ragtimeSwing) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (34); };
+        s.onEdit = [openPage] { openPage (32); };
     }
     // SORT (0.93.0): the place playing of the window in big digits, the order, its settings; the keys set AMOUNT:
     // TIDY, FILED, SORTED; the ladder how much is re-filed.
     {
-        auto& s = specs[35];
+        auto& s = specs[33];
         s.name = "SORT";
         s.kind = "PHRASE  RE-FILED";
         s.onParameterIds = { ParamIDs::sortOn };
@@ -2141,13 +2053,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "SLICE " + textOf (p, ParamIDs::sortSlice), "WINDOW " + textOf (p, ParamIDs::sortLength) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (35); };
+        s.onEdit = [openPage] { openPage (33); };
     }
 
     // WOBBLE (0.97.0): the wobble's speed now in big type, the cutoff, its settings; the keys set AMOUNT: WUB, GROWL,
     // FILTHY; the ladder how open the wobble is now.
     {
-        auto& s = specs[36];
+        auto& s = specs[34];
         s.name = "WOBBLE";
         s.kind = "FILTER  TALK  DRIVE";
         s.onParameterIds = { ParamIDs::wobbleOn };
@@ -2191,12 +2103,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "TALK " + textOf (p, ParamIDs::wobbleTalk), "DRIVE " + textOf (p, ParamIDs::wobbleDrive) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (36); };
+        s.onEdit = [openPage] { openPage (34); };
     }
     // RUNNER (1.0.0): the strikes a beat in big digits, the speed, its settings; the keys set AMOUNT: JOG, RUN,
     // SPRINT; the ladder the speed (a step a fifth).
     {
-        auto& s = specs[37];
+        auto& s = specs[35];
         s.name = "RUNNER";
         s.kind = "THE CHASE  STRIKES";
         s.onParameterIds = { ParamIDs::runnerOn };
@@ -2237,12 +2149,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "ACCENT " + textOf (p, ParamIDs::runnerAccent), "LIFT " + textOf (p, ParamIDs::runnerLift) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (37); };
+        s.onEdit = [openPage] { openPage (35); };
     }
     // PRESS (1.3.0): the presses so far in big digits, the last note pressed and its style, the settings; the keys set
     // AMOUNT: TOUCH, PRESS, EVERY NOTE; the ladder how far the newest note is pressed now.
     {
-        auto& s = specs[38];
+        auto& s = specs[36];
         s.name = "PRESS";
         s.kind = "THE LEFT HAND  BENDS";
         s.onParameterIds = { ParamIDs::pressOn };
@@ -2284,12 +2196,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "WHEN " + textOf (p, ParamIDs::pressDivision), synth::sirocco::keyNames[r.key] + " " + synth::arp::scaleNames[r.scale].toUpperCase() },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (38); };
+        s.onEdit = [openPage] { openPage (36); };
     }
     // POLYMETER (1.4.0): the meters in, in big digits ("4:3:5"), the strikes so far, the cycle; the keys set AMOUNT:
     // PULSE (4 alone), CROSS (4 against 3) and ANTI-GROOVE (all four); the ladder the meters in.
     {
-        auto& s = specs[39];
+        auto& s = specs[37];
         s.name = "POLYMETER";
         s.kind = "THE METERS  CROSS";
         s.onParameterIds = { ParamIDs::polyOn };
@@ -2333,12 +2245,12 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "DENSITY " + textOf (p, ParamIDs::polyDensity), "ACCENT " + textOf (p, ParamIDs::polyAccent) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (39); };
+        s.onEdit = [openPage] { openPage (37); };
     }
     // ORNAMENT (1.6.0): the notes ornamented so far in big digits, the last one and its style, the settings; the keys
     // set AMOUNT: GRACE, FLOURISH, BAROQUE; the ladder the newest ornamented note's move now (a step up or down).
     {
-        auto& s = specs[40];
+        auto& s = specs[38];
         s.name = "ORNAMENT";
         s.kind = "THE BAROQUE  HAND";
         s.onParameterIds = { ParamIDs::ornOn };
@@ -2380,13 +2292,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "STEP " + textOf (p, ParamIDs::ornSpeed), synth::sirocco::keyNames[r.key] + " " + synth::arp::scaleNames[r.scale].toUpperCase() },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (40); };
+        s.onEdit = [openPage] { openPage (38); };
     }
 
     // TRANCE GATE (1.7.0): the step playing in big digits and the pattern as a row of lights, the settings beside it;
     // the keys set MIX: PULSE, CHOP, SLICE; the ladder how open the gate is now.
     {
-        auto& s = specs[41];
+        auto& s = specs[39];
         s.name = "TRANCE GATE";
         s.kind = "THE STEPPED  GATE";
         s.onParameterIds = { ParamIDs::tgOn };
@@ -2437,13 +2349,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "GATE " + textOf (p, ParamIDs::tgGate), "SWING " + textOf (p, ParamIDs::tgSwing) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (41); };
+        s.onEdit = [openPage] { openPage (39); };
     }
 
     // TALKBACK (1.9.0): the answers so far in big digits, what it's doing, the settings; the keys set AMOUNT: REPLY,
     // ANSWER, CONVERSE; the ladder the drum's pitch now against its centre.
     {
-        auto& s = specs[42];
+        auto& s = specs[40];
         s.name = "TALKBACK";
         s.kind = "THE TALKING  DRUM";
         s.onParameterIds = { ParamIDs::talkOn };
@@ -2482,13 +2394,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "BEND " + textOf (p, ParamIDs::talkBend), "PITCH " + textOf (p, ParamIDs::talkPitch) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (42); };
+        s.onEdit = [openPage] { openPage (40); };
     }
 
     // CARTRIDGE (1.10.0): the notes in the chip in big digits, the stage reached, the settings; the keys set AMOUNT:
     // BLEEP (tuned, taking turns), CHIP (the crunch), GAME OVER (the frames and glitches); the ladder AMOUNT by stage.
     {
-        auto& s = specs[43];
+        auto& s = specs[41];
         s.name = "CARTRIDGE";
         s.kind = "THE SOUND  CHIP";
         s.onParameterIds = { ParamIDs::cartOn };
@@ -2530,13 +2442,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "CHANNELS " + textOf (p, ParamIDs::cartChannels), "GLITCHES " + juce::String (p.getCartridge().getGlitches()) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (43); };
+        s.onEdit = [openPage] { openPage (41); };
     }
 
     // SCRATCH (HARDWIRED): the moves so far in big digits, the move playing, the settings; the keys set AMOUNT: FILLS
     // (a fill every other bar), CUTS (the end of every bar), BATTLE (whole bars); the ladder how much is taken.
     {
-        auto& s = specs[44];
+        auto& s = specs[42];
         s.name = "SCRATCH";
         s.kind = "THE  TURNTABLE";
         s.onParameterIds = { ParamIDs::scratchOn };
@@ -2581,13 +2493,13 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "DIRT " + textOf (p, ParamIDs::scratchDirt), "MIX " + textOf (p, ParamIDs::scratchMix) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (44); };
+        s.onEdit = [openPage] { openPage (42); };
     }
 
     // FLIP (HARDWIRED): the pads played so far in big digits, how this bar flips, the settings; the keys set AMOUNT:
     // TAG (a stutter every other bar), FLIP (the end of every bar), CHOP SHOP (whole bars); the ladder how much is taken.
     {
-        auto& s = specs[45];
+        auto& s = specs[43];
         s.name = "FLIP";
         s.kind = "THE  SAMPLER";
         s.onParameterIds = { ParamIDs::flipOn };
@@ -2631,7 +2543,7 @@ std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                                   "CRUNCH " + textOf (p, ParamIDs::flipCrunch), "PUMP " + textOf (p, ParamIDs::flipPump) },
                     content.getHeight() * 0.16f);
         };
-        s.onEdit = [openPage] { openPage (45); };
+        s.onEdit = [openPage] { openPage (43); };
     }
 
     // The SIGNATURE slot (0.58.0, the owner's design): ECHOES, CRACKLE, DOWNPOUR and SIROCCO take turns in the fourth

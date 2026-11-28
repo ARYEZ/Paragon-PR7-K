@@ -2,6 +2,17 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.16.0
+
+**HYPERDRIVE rebuilt on your own copy of Zampler's Trance Future; HYPERJUMP and NAVICOMPUTER removed.**
+
+- **HYPERDRIVE** (HD01-HD40) is now the 40 Trance Future patches you starred after playing all 101, each exactly as it was sampled, with the DELAY and REVERB on: 21 leads, 6 pads, 10 basses and 3 synths. None of the arps. The old space-opera presets, and their orchestra and piano versions, are gone.
+- **MACRO 3 is ECHOES**, as you chose from the SIGNATURE list: what you played comes back in time with the song (a beat later on the leads and synths, two beats on the pads and basses, with a few quieter echoes of echoes). At the macro's left ECHOES sits at MIX 0 and adds nothing at all, so each preset is the patch exactly as you starred it. The test that renders every Zampler preset with and without its MACRO 3 effect, and requires the two to match sample for sample, now covers HYPERDRIVE too (checked on your real samples). MACRO 1 is ECHO, MACRO 2 SPACE.
+- **HYPERJUMP and NAVICOMPUTER are removed**, at your word: no preset used them once the old HYPERDRIVE went. They're gone from the SIGNATURE slot and the plugin, as LIGHTSPEED was. A project that had one switched on opens without it. Every other sound in PR7-K is unchanged (14 test renders came out byte-identical to before).
+- **Names:** "Kung Fury" (a film's title) is called Kung Fu Bass. "Monster Pulse" is called Monster Pulse Lead, because LIGHTCYCLE already has a Monster Pulse. In fact it's the very same patch: Zampler put it in both Starwave and Trance Future, so the two presets sound the same. The files are unchanged.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler Trance Future" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there the presets are silent and PR7-K says NEEDS TRANCE FUTURE.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
 ## 1.15.0
 
 **SLINGBLADE rebuilt on your own copy of Zampler's Death To The Kore.**

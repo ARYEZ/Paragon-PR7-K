@@ -92,8 +92,6 @@ add_executable(ParagonX1Tests
     CanyonPluginTests.cpp
     JackInTests.cpp
     JackInPluginTests.cpp
-    HyperJumpTests.cpp
-    NaviComputerTests.cpp
     SweepTests.cpp
     WobbleTests.cpp
     TranceGateTests.cpp

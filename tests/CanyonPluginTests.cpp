@@ -109,7 +109,7 @@ TEST_CASE ("CANYON in the plugin: MACRO 3 takes it up through the matrix and bac
 
 TEST_CASE ("CANYON: the SIGNATURE slot's twenty-fourth effect, with its page", "[canyon][ui]")
 {
-    CHECK (signatureNames()[23] == "CANYON");
+    CHECK (signatureNames()[22] == "CANYON");
     ParagonX1AudioProcessor processor;
     CanyonPage page (processor);
     page.setSize (1200, 600);

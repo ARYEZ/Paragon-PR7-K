@@ -338,7 +338,6 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->colossus.prepare (sampleRate, preparedBlockSize);
     rack->canyon.prepare (sampleRate, preparedBlockSize);
     rack->jackIn.prepare (sampleRate, preparedBlockSize);
-    rack->hyperJump.prepare (sampleRate, preparedBlockSize);
     rack->sweep.prepare (sampleRate, preparedBlockSize);
     rack->redline.prepare (sampleRate, preparedBlockSize);
     rack->freezeTag.prepare (sampleRate, preparedBlockSize);
@@ -1112,8 +1111,6 @@ synth::Settings ParagonX1AudioProcessor::getSynthSettings() const noexcept
         h.level = effectParam (ModDestinations::effect ("siroccoLevel"), ParamIDs::siroccoLevel);
         h.detuneCents = effectParam (ModDestinations::effect ("siroccoDetune"), ParamIDs::siroccoDetune);
         h.spread = effectParam (ModDestinations::effect ("siroccoSpread"), ParamIDs::siroccoSpread);
-        // NAVICOMPUTER (0.86.0): AMOUNT, CHAOS and GLIDE as the matrix moves them.
-        s.navi = getNaviSettings();
         // CROSSROADS (0.90.0): the pull on the dark side, AMOUNT as the matrix moves it.
         s.cross = getCrossroadsPull();
         // RAGTIME (0.92.0): AMOUNT, SWING and ACCENT as the matrix moves them.
@@ -1437,19 +1434,6 @@ effects::JackIn::Settings ParagonX1AudioProcessor::getJackInSettings() const noe
     return s;
 }
 
-effects::HyperJump::Settings ParagonX1AudioProcessor::getHyperJumpSettings() const noexcept
-{
-    effects::HyperJump::Settings s;
-    s.on = isOn (ParamIDs::hyperjumpOn);
-    s.amount = effectParam (ModDestinations::effect ("hyperjumpAmount"), ParamIDs::hyperjumpAmount);
-    s.length = juce::jlimit (0, effects::HyperJump::lengthNames.size() - 1, juce::roundToInt (param (ParamIDs::hyperjumpLength)));
-    s.mode = juce::jlimit (0, effects::HyperJump::modeNames.size() - 1, juce::roundToInt (param (ParamIDs::hyperjumpMode)));
-    s.rise = effectParam (ModDestinations::effect ("hyperjumpRise"), ParamIDs::hyperjumpRise);
-    s.chop = effectParam (ModDestinations::effect ("hyperjumpChop"), ParamIDs::hyperjumpChop);
-    s.hit = param (ParamIDs::hyperjumpHit);
-    return s;
-}
-
 effects::Sweep::Settings ParagonX1AudioProcessor::getSweepSettings() const noexcept
 {
     effects::Sweep::Settings s;
@@ -1628,20 +1612,6 @@ effects::FreezeTag::Settings ParagonX1AudioProcessor::getFreezeTagSettings() con
     s.caught = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("freezeCaught"), ParamIDs::freezeCaught));
     s.level = param (ParamIDs::freezeLevel);
     return s;
-}
-
-synth::navi::Settings ParagonX1AudioProcessor::getNaviSettings() const noexcept
-{
-    synth::navi::Settings n;
-    n.on = isOn (ParamIDs::naviOn);
-    n.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("naviAmount"), ParamIDs::naviAmount));
-    n.pattern = juce::jlimit (0, synth::navi::patternNames.size() - 1, juce::roundToInt (param (ParamIDs::naviPattern)));
-    n.division = juce::jlimit (0, synth::navi::divisionNames.size() - 1, juce::roundToInt (param (ParamIDs::naviDivision)));
-    n.key = juce::jlimit (0, synth::sirocco::keyNames.size() - 1, juce::roundToInt (param (ParamIDs::naviKey)));
-    n.scale = juce::jlimit (0, synth::arp::scaleNames.size() - 1, juce::roundToInt (param (ParamIDs::naviScale)));
-    n.chaos = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("naviChaos"), ParamIDs::naviChaos));
-    n.glide = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("naviGlide"), ParamIDs::naviGlide));
-    return n;
 }
 
 synth::runner::Settings ParagonX1AudioProcessor::getRunnerSettings() const noexcept
@@ -2087,7 +2057,6 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
         rack->colossus.process (block, getColossusSettings());   // 0.82.0: enormous
         rack->canyon.process (block, getCanyonSettings(), juce::jmax (20.0, hostBpm.load()));   // 0.84.0: the walls answer
         rack->jackIn.process (block, getJackInSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 0.85.0: broken into
-        rack->hyperJump.process (block, getHyperJumpSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 0.86.0: the build and the drop
         rack->sweep.process (block, getSweepSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 0.87.0: the sweep
         // 0.88.0: the engine revving (the notes only worked out while it's on or settling).
         if (const auto red = getRedlineSettings(); (red.on && red.throttle >= 0.001f) || ! rack->redline.isResting())

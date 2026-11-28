@@ -622,14 +622,7 @@ namespace ParamIDs
     inline constexpr auto jackinChaos  = "jackinChaos";    // 0 to 1: replays and stutters to reverses and octaves
     inline constexpr auto jackinCrush  = "jackinCrush";    // 0 to 1: how often and how hard taken slices are crushed
     inline constexpr auto jackinDrops  = "jackinDrops";    // 0 to 1: how often a beat ends in a tape stop
-    // HYPERJUMP (0.86.0, version hint 54, effects::HyperJump): HYPERDRIVE's build and drop.
-    inline constexpr auto hyperjumpOn     = "hyperjumpOn";
-    inline constexpr auto hyperjumpAmount = "hyperjumpAmount";   // 0 to 1: how big (the macro's)
-    inline constexpr auto hyperjumpLength = "hyperjumpLength";   // effects::HyperJump::lengthNames
-    inline constexpr auto hyperjumpMode   = "hyperjumpMode";     // effects::HyperJump::modeNames
-    inline constexpr auto hyperjumpRise   = "hyperjumpRise";     // 0 to 1: the climb's top, 0 to +12 semitones
-    inline constexpr auto hyperjumpChop   = "hyperjumpChop";     // 0 to 1
-    inline constexpr auto hyperjumpHit    = "hyperjumpHit";      // 0 to 1: the drop's boom and space
+    // (HYPERJUMP, 0.86.0-1.15.0, version hint 54: removed in 1.16.0 at the owner's word. Never reuse its IDs.)
     // SWEEP (0.87.0, version hint 55, effects::Sweep): LAST DAY's song-locked resonant sweep.
     inline constexpr auto sweepOn        = "sweepOn";
     inline constexpr auto sweepAmount    = "sweepAmount";      // 0 to 1 (the macro's)
@@ -682,15 +675,7 @@ namespace ParamIDs
     inline constexpr auto gearGrind    = "gearGrind";      // 0 to 1
     inline constexpr auto gearSteam    = "gearSteam";      // 0 to 1
     inline constexpr auto gearClank    = "gearClank";      // 0 to 1
-    // NAVICOMPUTER (0.86.0, version hint 54, synth::navi): every note moved by a pattern in key, in time. In presets.
-    inline constexpr auto naviOn       = "naviOn";
-    inline constexpr auto naviAmount   = "naviAmount";     // 0 to 1: how many steps move (the macro's)
-    inline constexpr auto naviPattern  = "naviPattern";    // synth::navi::patternNames
-    inline constexpr auto naviDivision = "naviDivision";   // synth::navi::divisionNames
-    inline constexpr auto naviKey      = "naviKey";        // synth::sirocco::keyNames
-    inline constexpr auto naviScale    = "naviScale";      // synth::arp::scaleNames
-    inline constexpr auto naviChaos    = "naviChaos";      // 0 to 1
-    inline constexpr auto naviGlide    = "naviGlide";      // 0 to 1
+    // (NAVICOMPUTER, 0.86.0-1.15.0, version hint 54: removed in 1.16.0 at the owner's word. Never reuse its IDs.)
     // RAGTIME (0.92.0, version hint 60, synth::ragtime): every held note re-struck on a player-piano roll. In presets.
     inline constexpr auto ragtimeOn       = "ragtimeOn";
     inline constexpr auto ragtimeAmount   = "ragtimeAmount";     // 0 to 1: how much of the roll plays (the macro's)
@@ -898,7 +883,6 @@ void addLockstepParameters (juce::AudioProcessorValueTreeState::ParameterLayout&
 void addColossusParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);     // RackParameters.cpp (0.82.0)
 void addCanyonParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);       // RackParameters.cpp (0.84.0)
 void addJackInParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);       // RackParameters.cpp (0.85.0)
-void addHyperJumpParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);    // RackParameters.cpp (0.86.0)
 void addSweepParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);        // RackParameters.cpp (0.87.0)
 void addRedlineParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);      // RackParameters.cpp (0.88.0)
 void addFreezeTagParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);    // RackParameters.cpp (0.89.0)

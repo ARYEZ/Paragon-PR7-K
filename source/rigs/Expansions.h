@@ -135,12 +135,9 @@ namespace expansions
           "jingles and a dusty desert-western twang. Built round NUCLEARSPRING (0.69.0), a vintage spring reverb tank, "
           "and MACRO 3, SPRING. Our own sounds." },
         { "HYPERDRIVE", "HD",
-          "Inspired by the late-'70s and early-'80s space-opera film scores: heroic brass fanfares, a lonely horn over a "
-          "desert horizon, a men's choir, shimmering strings, a marching low-brass ostinato, a smoky spaceport dance band, "
-          "harps, racing strings and beeping computers. MACRO 3 (0.86.0) is NAVICOMPUTER on the held sounds (the notes "
-          "moved by a pattern in key, in time: a held chord becomes a riff) and HYPERJUMP on the rhythmic ones (a build "
-          "and a drop in time with the song). Its orchestral presets play the Sonatina Symphonic Orchestra once downloaded "
-          "(free), and PR7-K's own synthesized orchestra until then. Our own sounds." },
+          "Your own copy of Zampler's Trance Future: the 40 patches you starred, each exactly as it was sampled, with the "
+          "DELAY and REVERB on. MACRO 3 is ECHOES: what you played coming back in time with the song, none at all at the "
+          "left. Needs the \"Zampler Trance Future\" folder in PR7-K's Libraries folder." },
         { "GRAND CINEMA", "GC",
           "The modern film and trailer piano: intimate felt pianos heard up close, vast halls where the notes bloom into "
           "each other, epic low octave hits and driving ostinatos, dark clusters and detuned, prepared pianos, a reversed "

@@ -8,7 +8,6 @@
 #include "WtTravel.h"
 #include "Arpeggiator.h"
 #include "Sirocco.h"
-#include "NaviComputer.h"
 #include "Crossroads.h"
 #include "Ragtime.h"
 #include "Runner.h"
@@ -317,7 +316,6 @@ namespace synth
         std::array<bool, numSends> sendOn {};
         bool arpsTogether = false;   // 0.16.0: the first key starts every arp's clock, so arps joining later are in step
         sirocco::Settings sirocco;   // 0.58.0: SIROCCO, the answering harmony
-        navi::Settings navi;         // 0.86.0: NAVICOMPUTER, every note moved by a pattern in key, in time
         crossroads::Settings cross;  // 0.90.0: CROSSROADS, every note pulled down the scale on the dark side
         ragtime::Settings ragtime;   // 0.92.0: RAGTIME, every held note re-struck on a player-piano roll, in time
         runner::Settings runner;     // 1.0.0: RUNNER, every held note struck again, faster by fifths of the knob

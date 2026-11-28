@@ -413,7 +413,7 @@ TEST_CASE ("SCRATCH in the plugin: parameters, matrix destinations, a chord cut 
         REQUIRE (ModDestinations::find (id) != nullptr);
         CHECK (ModDestinations::find (id)->group == "FX Scratch");
     }
-    CHECK (signatureNames()[41] == "SCRATCH");
+    CHECK (signatureNames()[39] == "SCRATCH");
 
     const auto render = [] (bool on, float amount, int& moves)
     {

@@ -33,7 +33,6 @@
 #include "dsp/effects/Colossus.h"
 #include "dsp/effects/Canyon.h"
 #include "dsp/effects/JackIn.h"
-#include "dsp/effects/HyperJump.h"
 #include "dsp/effects/Sweep.h"
 #include "dsp/effects/Redline.h"
 #include "dsp/effects/FreezeTag.h"
@@ -960,22 +959,6 @@ void addJackInParameters (juce::AudioProcessorValueTreeState::ParameterLayout& l
     layout.add (makeFloat (ParamIDs::jackinChaos, "Jack-In Chaos", { 0.0f, 1.0f, 0.01f }, d.chaos, v, asPercent));
     layout.add (makeFloat (ParamIDs::jackinCrush, "Jack-In Crush", { 0.0f, 1.0f, 0.01f }, d.crush, v, asPercent));
     layout.add (makeFloat (ParamIDs::jackinDrops, "Jack-In Drops", { 0.0f, 1.0f, 0.01f }, d.drops, v, asPercent));
-}
-
-void addHyperJumpParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
-{
-    // HYPERJUMP (0.86.0, our own design): off and at AMOUNT 0 by default, so projects and presets from before are unchanged.
-    constexpr int v = 54;
-    using H = effects::HyperJump;
-    const H::Settings d;
-    const ToText asRise = [] (float value, int) { return "+" + juce::String (juce::roundToInt (H::maxRiseSemitones * value)) + " st"; };
-    layout.add (makeSwitch (ParamIDs::hyperjumpOn, "Hyperjump On", v, false));
-    layout.add (makeFloat (ParamIDs::hyperjumpAmount, "Hyperjump Amount", { 0.0f, 1.0f, 0.01f }, 0.0f, v, asPercent));
-    layout.add (makeChoice (ParamIDs::hyperjumpLength, "Hyperjump Length", v, H::lengthNames, d.length));
-    layout.add (makeChoice (ParamIDs::hyperjumpMode, "Hyperjump Mode", v, H::modeNames, d.mode));
-    layout.add (makeFloat (ParamIDs::hyperjumpRise, "Hyperjump Rise", { 0.0f, 1.0f, 0.01f }, d.rise, v, asRise));
-    layout.add (makeFloat (ParamIDs::hyperjumpChop, "Hyperjump Chop", { 0.0f, 1.0f, 0.01f }, d.chop, v, asPercent));
-    layout.add (makeFloat (ParamIDs::hyperjumpHit, "Hyperjump Hit", { 0.0f, 1.0f, 0.01f }, d.hit, v, asPercent));
 }
 
 void addSweepParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)

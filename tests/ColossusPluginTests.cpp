@@ -123,7 +123,7 @@ TEST_CASE ("COLOSSUS in the plugin: MACRO 3 takes it up through the matrix and b
 
 TEST_CASE ("COLOSSUS: the SIGNATURE slot's twenty-third effect, with its page", "[colossus][ui]")
 {
-    CHECK (signatureNames()[22] == "COLOSSUS");
+    CHECK (signatureNames()[21] == "COLOSSUS");
     ParagonX1AudioProcessor processor;
     ColossusPage page (processor);
     page.setSize (1200, 600);

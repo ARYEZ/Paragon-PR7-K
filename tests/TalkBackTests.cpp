@@ -284,7 +284,7 @@ TEST_CASE ("TALKBACK in the plugin: a played phrase answered, matrix destination
         REQUIRE (ModDestinations::find (id) != nullptr);
         CHECK (ModDestinations::find (id)->group == "FX Talkback");
     }
-    CHECK (signatureNames()[39] == "TALKBACK");
+    CHECK (signatureNames()[37] == "TALKBACK");
 
     const auto render = [] (bool on, float amount, int& answers)
     {

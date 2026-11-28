@@ -275,8 +275,6 @@ namespace synth
             float pitchEnvelopeValue = 0.0f, pitchSemitones = 0.0f;          // ...-1 to 1, and as semitones on the oscillators
             double seqPosition = 0.0, seqAge = 0.0;                          // the STEP SEQUENCER (stage 4d): steps since the note started (VOICE), and seconds
             float seqValue = 0.0f;                                           // ...as the matrix source, this interval
-            float naviSemis = 0.0f;                                          // NAVICOMPUTER (0.86.0): this note moved, semitones (glided)
-            bool naviFresh = true;                                           // ...a new note takes its move at once
             float crossSemis = 0.0f;                                         // CROSSROADS (0.90.0): this note pulled, semitones (glided)
             bool crossFresh = true;                                          // ...a new note takes its pull at once
             float pressSemis = 0.0f;                                         // PRESS (1.3.0): this note pressed, semitones
@@ -551,13 +549,6 @@ namespace synth
             void store (int v) noexcept { value.store (v); }
         };
         std::array<SharedInt, numOscillators> switchShown {};
-        // NAVICOMPUTER (0.86.0): each interval's move (steps of a seven-note scale) in this piece, its own clock while
-        // the song is stopped (beats, started by the first key), whether it moves anything, and the step for the page.
-        std::array<int, maxIntervals> naviMoves {};
-        double naviClock = 0.0;
-        bool naviMoving = false;
-        float naviGlideCoef = 1.0f;
-        SharedInt naviStepShown {};
         std::array<std::uint8_t, maxIntervals> crossDark {};   // CROSSROADS (0.90.0): the dark side in each interval
         double crossClock = 0.0;
         bool crossPulling = false;
@@ -618,8 +609,6 @@ namespace synth
     public:
         // The oscillator's key switch now (-1: none), for the panel.
         int getSfzSwitch (int oscillator) const noexcept { return switchShown[(size_t) juce::jlimit (0, numOscillators - 1, oscillator)].load(); }
-        // NAVICOMPUTER's step now (0-15; -1: not moving), for its page.
-        int getNaviStep() const noexcept { return naviStepShown.load(); }
         int getCrossSide() const noexcept { return crossSideShown.load(); }   // CROSSROADS: -1 off, 0 light, 1 dark
         // PRESS: notes pressed so far (0 until the first); the last one as style x 1000 + its note (-1 none); and how
         // far the newest pressed note is pressed now, hundredths of a semitone (-1 none sounding).

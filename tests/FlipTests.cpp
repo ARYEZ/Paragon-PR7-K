@@ -340,7 +340,7 @@ TEST_CASE ("FLIP in the plugin: parameters, matrix destinations, a chord flipped
         REQUIRE (ModDestinations::find (id) != nullptr);
         CHECK (ModDestinations::find (id)->group == "FX Flip");
     }
-    CHECK (signatureNames()[42] == "FLIP");
+    CHECK (signatureNames()[40] == "FLIP");
 
     const auto render = [] (bool on, float amount, int& flips)
     {

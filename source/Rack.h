@@ -32,7 +32,6 @@
 #include "dsp/effects/Colossus.h"
 #include "dsp/effects/Canyon.h"
 #include "dsp/effects/JackIn.h"
-#include "dsp/effects/HyperJump.h"
 #include "dsp/effects/Sweep.h"
 #include "dsp/effects/Redline.h"
 #include "dsp/effects/FreezeTag.h"
@@ -139,7 +138,6 @@ struct Rack
     effects::Colossus colossus;       // 0.82.0
     effects::Canyon canyon;           // 0.84.0
     effects::JackIn jackIn;           // 0.85.0
-    effects::HyperJump hyperJump;     // 0.86.0
     effects::Sweep sweep;             // 0.87.0
     effects::Redline redline;         // 0.88.0
     effects::FreezeTag freezeTag;     // 0.89.0

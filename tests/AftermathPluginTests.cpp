@@ -116,7 +116,7 @@ TEST_CASE ("AFTERMATH in the plugin: MACRO 3 seals in through the matrix and bac
 
 TEST_CASE ("AFTERMATH: the SIGNATURE slot's twentieth effect, with its page", "[aftermath][ui]")
 {
-    CHECK (signatureNames()[19] == "AFTERMATH");
+    CHECK (signatureNames()[18] == "AFTERMATH");
     ParagonX1AudioProcessor processor;
     AftermathPage page (processor);
     page.setSize (1200, 600);

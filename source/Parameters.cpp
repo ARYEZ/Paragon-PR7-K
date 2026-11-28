@@ -547,22 +547,6 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, siroccoSpread, "Sirocco Spread", { 0.0f, 1.0f }, d.spread, asPercent, stageSirocco);
     }
 
-    // NAVICOMPUTER (0.86.0): every note moved by a pattern in key, in presets. Off and at AMOUNT 0 by default.
-    {
-        constexpr int stageNavi = 54;
-        const synth::navi::Settings d;
-        addSwitch (layout, naviOn, "Navicomputer On", d.on, stageNavi);
-        add (layout, naviAmount, "Navicomputer Amount", { 0.0f, 1.0f }, 0.0f,
-             [] (float v, int) { return juce::String (juce::jlimit (0, synth::navi::numSteps, (int) std::floor (v * synth::navi::numSteps + 1.0e-4f))) + " of 16 steps"; },
-             stageNavi);
-        addChoice (layout, naviPattern, "Navicomputer Pattern", synth::navi::patternNames, d.pattern, stageNavi);
-        addChoice (layout, naviDivision, "Navicomputer Division", synth::navi::divisionNames, d.division, stageNavi);
-        addChoice (layout, naviKey, "Navicomputer Key", synth::sirocco::keyNames, d.key, stageNavi);
-        addChoice (layout, naviScale, "Navicomputer Scale", synth::arp::scaleNames, d.scale, stageNavi);
-        add (layout, naviChaos, "Navicomputer Chaos", { 0.0f, 1.0f }, d.chaos, asPercent, stageNavi);
-        add (layout, naviGlide, "Navicomputer Glide", { 0.0f, 1.0f }, d.glide, asPercent, stageNavi);
-    }
-
     // RAGTIME (0.92.0): every held note re-struck on a player-piano roll, in presets. Off and at AMOUNT 0 by default.
     {
         constexpr int stageRagtime = 60;
@@ -702,7 +686,6 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addColossusParameters (layout);        // COLOSSUS (0.82.0): RackParameters.cpp
     addCanyonParameters (layout);          // CANYON (0.84.0, version hint 52): RackParameters.cpp
     addJackInParameters (layout);          // JACK-IN (0.85.0, version hint 53): RackParameters.cpp
-    addHyperJumpParameters (layout);       // HYPERJUMP (0.86.0, version hint 54): RackParameters.cpp
     addSweepParameters (layout);           // SWEEP (0.87.0, version hint 55): RackParameters.cpp
     addRedlineParameters (layout);         // REDLINE (0.88.0, version hint 56): RackParameters.cpp
     addFreezeTagParameters (layout);       // FREEZE TAG (0.89.0, version hint 57): RackParameters.cpp

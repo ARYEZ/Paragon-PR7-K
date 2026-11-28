@@ -110,7 +110,7 @@ TEST_CASE ("LOCKSTEP in the plugin: MACRO 3 drills it through the matrix and bac
 
 TEST_CASE ("LOCKSTEP: the SIGNATURE slot's twenty-second effect, with its page", "[lockstep][ui]")
 {
-    CHECK (signatureNames()[21] == "LOCKSTEP");
+    CHECK (signatureNames()[20] == "LOCKSTEP");
     ParagonX1AudioProcessor processor;
     LockstepPage page (processor);
     page.setSize (1200, 600);

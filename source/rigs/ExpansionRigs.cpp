@@ -182,7 +182,6 @@ namespace
             { "Street Stab", 0.8f }, { "Tower Ping", -4.5f }, { "Bitrot Pluck", -4.6f },
             { "Glass Pluck", -5.0f }, { "Tracer Ping", -4.5f }, { "Ruin Harp", -4.5f },
             { "Ancient Harp", -5.8f },
-            { "Battle Pizzicato", -8.5f },
             { "Bike Spokes", -8.1f },
             { "Bloom Formant", -3.7f },
             { "Bubble Pluck", -6.8f },
@@ -221,7 +220,6 @@ namespace
             { "Luau Ukulele", -2.1f },
             { "Monastery Mallet", -7.7f },
             { "Muted Grand", 0.0f },
-            { "Moon Tines", -4.5f },
             { "Muted Felt", -5.2f },
             { "Neon Ping Pong", -0.1f },
             { "Neon Spoke", -4.7f },
@@ -236,7 +234,6 @@ namespace
             { "Rage Stab", -8.1f },
             { "Rivet Gun", -1.4f },
             { "Rocket Ping", -3.3f },
-            { "Royal Harp", -4.0f },
             { "Rusted Wire", 0.1f },
             { "Frame Drum Strike", -3.7f },
             { "Server Clicks", -2.7f },
@@ -8825,51 +8822,6 @@ namespace
         pkAdd (x, pkRocket);
     }
 
-    // HYPERDRIVE (0.73.0, the owner's name): inspired by the late-'70s and early-'80s space-opera film scores (the
-    // original trilogy): heroic brass fanfares, a lonely horn over a desert horizon, a men's choir, shimmering strings,
-    // a marching low-brass ostinato, a smoky spaceport dance band, harps, racing strings and beeping computers. No
-    // titles, characters, places, ships, terms or music from the films: our own sounds and phrases.
-    // MACRO 3 (0.86.0, the owner's choice: LIGHTSPEED, the bank's first effect, was removed) is one of the bank's two
-    // signatures, each at rest at the macro's left (the approved sound, untouched):
-    //  - the held sounds (leads, pads, organ, celesta, stabs) NAVICOMPUTER: turning it up moves the notes by a pattern in
-    //    G minor, in time with the song, so a held chord becomes a riff (`navicomputer`);
-    //  - the rhythmic ones (basses, arps, plucks) HYPERJUMP: a build and a drop in time with the song (`hyperjump`).
-    struct Jump
-    {
-        int length = 1;   // HyperJump::lengthNames: 2 BARS
-        float rise = 0.5f, chop = 0.6f, hit = 0.6f;
-        float top = 1.0f;   // the macro's AMOUNT at full
-    };
-
-    void hyperjump (Builder& b, Jump j)
-    {
-        b.set (ParamIDs::hyperjumpOn, 1.0f).set (ParamIDs::hyperjumpAmount, 0.0f).set (ParamIDs::hyperjumpLength, (float) j.length)
-         .set (ParamIDs::hyperjumpMode, 0.0f).set (ParamIDs::hyperjumpRise, j.rise).set (ParamIDs::hyperjumpChop, j.chop)
-         .set (ParamIDs::hyperjumpHit, j.hit);
-        route (b, "macro3", ParamIDs::hyperjumpAmount, j.top);
-    }
-
-    struct Course
-    {
-        int pattern = 0;    // synth::navi::patternNames
-        int division = 0;   // synth::navi::divisionNames: 1/16
-        float chaos = 0.0f, glide = 0.0f;
-        float top = 1.0f;   // the macro's AMOUNT at full
-        // The LIMITER at -1 dBFS as a ceiling: a sound much brighter on some notes than others (the brass, the
-        // choir's vowels) jumps up to 9 dB when moved onto them (measured on the clips).
-        bool ceiling = false;
-    };
-
-    void navicomputer (Builder& b, Course c)
-    {
-        if (c.ceiling)
-            b.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);
-        b.set (ParamIDs::naviOn, 1.0f).set (ParamIDs::naviAmount, 0.0f).set (ParamIDs::naviPattern, (float) c.pattern)
-         .set (ParamIDs::naviDivision, (float) c.division).set (ParamIDs::naviKey, 7.0f).set (ParamIDs::naviScale, 2.0f)   // G minor
-         .set (ParamIDs::naviChaos, c.chaos).set (ParamIDs::naviGlide, c.glide);
-        route (b, "macro3", ParamIDs::naviAmount, c.top);
-    }
-
     // HYPERDRIVE's orchestra (0.73.0): an orchestral preset's version on the Sonatina Symphonic Orchestra, played
     // once the library is downloaded (`Rig::sampled`, as the pianos on the Salamander); until then the preset itself
     // plays, PR7-K's own synthesized orchestra, exactly as built. The samples stand in for the oscillators in
@@ -8970,530 +8922,73 @@ namespace
         b.rig.sampled = std::make_shared<const Rig> (s.rig);
     }
 
+    // HYPERDRIVE (1.16.0, in the 0.73.0-1.15.0 bank's place: bank Rig::numBanks + 25, HD01-HD40; the owner's ask: "this
+    // will replace the expansion rig HYPERDRIVE"): the 40 patches the owner starred from Zampler's Trance Future after
+    // playing all 101 (21 leads, 6 pads, 10 basses, 3 synths; none of its arps), each as sampled. The owner's Zampler
+    // rules (no stand-ins, NEEDS TRANCE FUTURE without it). MACRO 3 is ECHOES (the owner's choice from the SIGNATURE
+    // slot): on in ECHO mode at MIX 0, which adds exactly nothing (`input + 0 x aged`: at the macro's left each preset
+    // is the patch exactly as starred, tested bit for bit), the macro bringing the past back in time with the song.
+    // The old bank's NAVICOMPUTER and HYPERJUMP went with it, removed from PR7-K at the owner's word. "Kung Fury" (a
+    // film's title) is Kung Fu Bass, and "Monster Pulse" (LIGHTCYCLE's) Monster Pulse Lead; the files keep their names.
     void hyperdrive (Expansion x)
     {
-        // Noise on its own oscillator (the wave off): breath, a bow, rumble.
-        const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
-        {
-            b.osc (o, "On", 1.0f).osc (o, "Gain", 0.0f).osc (o, "Noise", 0.5f).osc (o, "NoiseColour", colour)
-             .osc (o, "NoiseWidth", 2.0f).osc (o, "Volume", volume);
+        static const Patch patches[] {
+            { "Lead", "101 Brass", "LD 101 Brass", -6.30f },
+            { "Lead", "Accento", "LD Accento", -5.69f },
+            { "Lead", "Age Of Trance", "LD Age Of Trance", 5.03f },
+            { "Lead", "Big Up PLUR", "LD Big Up PLUR", -0.14f },
+            { "Lead", "Crispy Clean", "LD Crispy Clean", -1.75f },
+            { "Lead", "Digital Warmth", "LD Digital Warmth", 1.83f },
+            { "Lead", "Dropper", "LD Dropper", -3.19f },
+            { "Lead", "Fatique", "LD Fatique", -2.31f },
+            { "Lead", "Galaxies", "LD Galaxies", -0.74f },
+            { "Lead", "Gotcha", "LD Gotcha", -4.38f },
+            { "Lead", "In Da Hut", "LD In Da Hut", -3.80f },
+            { "Lead", "Monster Pulse Lead", "LD Monster Pulse", -3.42f },
+            { "Lead", "Noise Bell", "LD Noise Bell", -5.00f },
+            { "Lead", "Phasing The Truth", "LD Phasing The Truth", -7.89f },
+            { "Lead", "Power Station", "LD Power Station", -2.56f },
+            { "Lead", "Snow And Clouds", "LD Snow And Clouds", -4.37f },
+            { "Lead", "Sweeper", "LD Sweeper", 2.97f },
+            { "Lead", "The Saw Is The Law", "LD The Saw Is The Law", 3.95f },
+            { "Lead", "Trance Pluck", "LD Trance Pluck", -0.72f },
+            { "Lead", "Tuuriicaan", "LD Tuuriicaan", -6.57f },
+            { "Lead", "You Cannot Bandpass", "LD You Cannot Bandpass", -1.07f },
+            { "Pad", "Air Stringz", "PD Air Stringz", -4.36f },
+            { "Pad", "Combined Choir", "PD Combined Choir", 0.33f },
+            { "Pad", "Nature", "PD Nature", -4.44f },
+            { "Pad", "New Universe", "PD New Universe", -1.30f },
+            { "Pad", "There Is Hope", "PD There Is Hope", -4.35f },
+            { "Pad", "Thick Fog", "PD Thick Fog", -4.00f },
+            { "Bass", "Apex Sync", "BS Apex Sync", 2.12f },
+            { "Bass", "Chorus Bass", "BS Chorus Bass", -6.00f },
+            { "Bass", "Grinder", "BS Grinder", -3.49f },
+            { "Bass", "Ikari", "BS Ikari", -2.40f },
+            { "Bass", "Junautica", "BS Junautica", -4.33f },
+            { "Bass", "Kung Fu Bass", "BS Kung Fury", -2.50f },
+            { "Bass", "Multiplikator", "BS Multiplikator", -5.94f },
+            { "Bass", "Pure Saw", "BS Pure Saw", 2.65f },
+            { "Bass", "Redfields", "BS Redfields", 1.75f },
+            { "Bass", "Squirrel", "BS Squirrel", -3.07f },
+            { "Keys", "Atoms of Atoms", "SY Atoms of Atoms", -5.52f },
+            { "Keys", "Pluck Empire", "SY Pluck Empire", 1.99f },
+            { "Keys", "Vibrafoam", "SY Vibrafoam", -8.09f },
         };
-        const auto vibrato = [] (Builder& b, int o, float cents, float rate, float fadeMs)
+        zamplerBank (x, libraries::zamplerTranceFuture(), patches, "Trance Future",
+                     "ECHOES (what you played comes back a beat or two later, in time with the song; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
         {
-            b.osc (o, "VibAmount", cents).osc (o, "VibRate", rate).osc (o, "VibFade", fadeMs).osc (o, "VibCurve", 0.4f);
-        };
-
-        // ---- LEADS -------------------------------------------------------------------------------------------
-        auto fanfare = x.make ("Hero's Fanfare", 1, { "Lead", "Brass", "Section", "Voice" },
-            "The heroic brass of a main title: a section of trumpets (three saw players, each with their own vibrato easing "
-            "in) over horns an octave down and a pulse for the brassy edge, sung through the VOICE filter on an open "
-            "\"ah\" (brass speaks in formants much as a voice does), every note lipped up into from a semitone below, the "
-            "tone biting harder the harder you play, a big hall. Play it as chords too: it's a section. MACROS: BRIGHT, "
-            "SPACE, NAVICOMPUTER. MOD WHEEL: more vibrato.");
-        fanfare.osc (0, "Wave", saw).osc (0, "Volume", 0.5f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.3f)
-               .osc (2, "On", 1.0f).osc (2, "Wave", pulse).osc (2, "Width", 0.3f).osc (2, "Fine", 4.0f).osc (2, "Volume", 0.18f)
-               .filter (FilterType::lp24, 1300.0f, 0.1f, 0.45f).set (ParamIDs::fltKey, 0.5f).set (ParamIDs::fltVel, 0.4f)
-               .set (ParamIDs::fltEnvVel, 0.5f).filterEnvelope (20.0f, 380.0f, 0.45f, 300.0f)
-               .ampEnvelope (25.0f, 400.0f, 0.85f, 380.0f).set (ParamIDs::ampVel, 0.4f)
-               .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.55f).set (ParamIDs::voiceSize, 0.4f)
-               .set (ParamIDs::voiceSharp, 0.6f).set (ParamIDs::voiceMix, 0.55f);
-        pkSection (fanfare, 0, 3, 0.05f, 7.0f, 5.4f, 450.0f);
-        pkSection (fanfare, 1, 2, 0.04f, 6.0f, 5.0f, 500.0f);
-        pkBend (fanfare, -1.0f, 0.06f, -0.3f);
-        route (fanfare, "macro1", ParamIDs::fltCutoff, 0.25f);
-        route (fanfare, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.15f);
-        route (fanfare, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.15f);
-        macros (fanfare, "BRIGHT", "SPACE", "NAVICOMPUTER");
-        reverb (fanfare, RT::hall, 0.75f, 0.22f, 25.0f);
-        space (fanfare);
-        fanfare.set (ParamIDs::patchLevel, -3.3f);
-        navicomputer (fanfare, { 7, 1, 0.0f, 0.2f, 1.0f, true });
-        orchestra (fanfare, { { { 0, "Brass - Notation/Trumpets Sustain (looped).sfz", 0.8f, 0.1f },
-                                { 1, "Brass - Notation/Horns Sustain.sfz", 0.6f, -0.2f } },
-                              { 0, 1, 2 }, 2.9f,
-                              "The heroic brass of a main title on the orchestra's recordings: the trumpet section with the "
-                              "horns under it, a big hall. Play it as chords too.",
-                              8.0f, 300.0f, 1.0f, 450.0f, -1.0f,
-                              [] (Builder& s) { s.set (ParamIDs::voiceOn, 0.0f); route (s, "macro1", ParamIDs::reverbSize, 0.2f);
-                                                s.rig.modulation.macroNames[0] = "HALL"; } });
-        x.add (fanfare);
-
-        auto horn = x.make ("Desert Horizon", 2, { "Lead", "Horn", "Solo", "Mono" },
-            "A lonely solo horn at sunset over a desert horizon: a soft saw and a triangle, dark and round, sung through "
-            "the VOICE filter on \"oh\" (a horn's covered tone), a breath of air, each note eased into from just below, a "
-            "slow, warm vibrato arriving late, a glide between notes and a long hall with soft dotted echoes. MACROS: "
-            "BRIGHT, SPACE, NAVICOMPUTER. MOD WHEEL: more vibrato.");
-        horn.osc (0, "Wave", saw).osc (0, "Volume", 0.45f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Fine", -3.0f).osc (1, "Volume", 0.4f)
-            .filter (FilterType::lp12, 850.0f, 0.05f, 0.25f).set (ParamIDs::fltKey, 0.6f).set (ParamIDs::fltVel, 0.4f)
-            .filterEnvelope (80.0f, 500.0f, 0.6f, 400.0f)
-            .ampEnvelope (90.0f, 500.0f, 0.9f, 500.0f)
-            .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.28f).set (ParamIDs::voiceSize, 0.3f)
-            .set (ParamIDs::voiceSharp, 0.4f).set (ParamIDs::voiceMix, 0.6f)
-            .mono (70.0f);
-        vibrato (horn, 0, 9.0f, 5.0f, 650.0f);
-        vibrato (horn, 1, 9.0f, 5.0f, 650.0f);
-        noiseOsc (horn, 2, 0.02f, 0.1f);
-        pkBend (horn, -0.5f, 0.12f, -0.3f);
-        route (horn, "macro1", ParamIDs::fltCutoff, 0.3f);
-        route (horn, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.15f);
-        route (horn, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.15f);
-        macros (horn, "BRIGHT", "SPACE", "NAVICOMPUTER");
-        delay (horn, "1/4 dotted", 0.25f, 0.12f, false, 4.0f);
-        reverb (horn, RT::hall, 0.85f, 0.3f, 30.0f);
-        space (horn);
-        horn.set (ParamIDs::patchLevel, -4.1f);
-        navicomputer (horn, { 7, 1, 0.0f, 0.5f });
-        orchestra (horn, { { { 0, "Brass - Notation/Horn Solo Sustain (looped).sfz", 1.0f } }, { 0, 1, 2 }, 0.4f,
-                           "A lonely solo horn at sunset over a desert horizon, on the orchestra's recording: a long hall "
-                           "with soft dotted echoes.",
-                           40.0f, 300.0f, 1.0f, 500.0f, 0.0f,
-                           [] (Builder& s) { s.set (ParamIDs::voiceOn, 0.0f); route (s, "macro1", ParamIDs::reverbSize, 0.2f);
-                                             s.rig.modulation.macroNames[0] = "HALL"; } });
-        x.add (horn);
-
-        auto chirp = x.make ("Cockpit Chirp", 3, { "Lead", "Chirp", "Robot", "Mono" },
-            "A little robot whistling and chattering in the cockpit: a pure sine with a faint square an octave up, every "
-            "note chirped up into from a fifth below in forty milliseconds, a fast, nervous warble, quick slides between "
-            "notes, ping-pong echoes. MACROS: BRIGHT (more of the square), SPACE, NAVICOMPUTER. MOD WHEEL: it gets excited "
-            "(a wider, faster warble).");
-        chirp.osc (0, "Wave", sine).osc (0, "Volume", 0.65f).osc (0, "PhaseRand", 0.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.5f).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.05f)
-             .filter (FilterType::lp12, 3500.0f, 0.1f, 0.0f)
-             .ampEnvelope (3.0f, 200.0f, 0.8f, 120.0f)
-             .mono (35.0f).set (ParamIDs::glideMode, (float) synth::GlideMode::always);
-        vibrato (chirp, 0, 25.0f, 11.0f, 0.0f);
-        vibrato (chirp, 1, 25.0f, 11.0f, 0.0f);
-        pkBend (chirp, -7.0f, 0.04f, -0.3f);
-        route (chirp, "macro1", ParamIDs::osc (1, "Volume"), 0.12f);
-        route (chirp, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.4f);
-        route (chirp, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.4f);
-        route (chirp, "modWheel", ParamIDs::osc (0, "VibRate"), 0.2f);
-        route (chirp, "modWheel", ParamIDs::osc (1, "VibRate"), 0.2f);
-        macros (chirp, "BRIGHT", "SPACE", "NAVICOMPUTER");
-        delay (chirp, "1/8", 0.3f, 0.18f, true, 5.0f);
-        reverb (chirp, RT::room, 0.5f, 0.15f);
-        space (chirp);
-        chirp.set (ParamIDs::patchLevel, -3.1f);
-        navicomputer (chirp, { 6, 0, 0.3f, 0.0f });
-        x.add (chirp);
-
-        // ---- PADS --------------------------------------------------------------------------------------------
-        auto choir = x.make ("Starbound Choir", 4, { "Pad", "Choir", "Voice", "Men" },
-            "A men's choir in a vast hall, built as a choir sings: two sections (saw voices and narrow pulses), each "
-            "singer with their own vibrato, sung through the VOICE filter at a man's size, every chord hummed and opening "
-            "from \"oo\" into \"oh\", a breath through it, a cathedral. Low chords sound best. MACROS: VOWEL (towards "
-            "\"ah\"), SPACE, NAVICOMPUTER. MOD WHEEL: more vibrato.");
-        choir.osc (0, "Wave", saw).osc (0, "Volume", 0.5f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.22f).osc (1, "Volume", 0.3f)
-             .filter (FilterType::lp12, 4000.0f, 0.05f, 0.0f)
-             .ampEnvelope (400.0f, 800.0f, 0.95f, 1200.0f)
-             .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.1f).set (ParamIDs::voiceSize, 0.12f)
-             .set (ParamIDs::voiceSharp, 0.5f).set (ParamIDs::voiceMix, 0.85f);
-        pkSection (choir, 0, 4, 0.07f, 9.0f, 5.0f, 500.0f);
-        pkSection (choir, 1, 3, 0.06f, 11.0f, 5.4f, 600.0f);
-        noiseOsc (choir, 2, 0.03f, 0.08f);
-        pkShot (choir, 0, { PK { 0.0f, 0.0f, 0.3f }, PK { 0.5f, 1.0f, 0.0f } });   // hummed "oo" opening into "oh"
-        route (choir, "env1", ParamIDs::voiceVowel, 0.2f);
-        route (choir, "macro1", ParamIDs::voiceVowel, 0.3f);
-        route (choir, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.15f);
-        route (choir, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.15f);
-        macros (choir, "VOWEL", "SPACE", "NAVICOMPUTER");
-        reverb (choir, RT::cathedral, 0.85f, 0.3f, 30.0f);
-        eqBand (choir, 0, eq::Shape::lowCut, 70.0f, 0.0f);
-        space (choir);
-        choir.set (ParamIDs::patchLevel, -8.7f);
-        navicomputer (choir, { 4, 3, 0.0f, 0.6f, 1.0f, true });
-        orchestra (choir, { { { 0, "Chorus - Notation/Large Chrous.sfz", 1.0f, 0.0f, true } }, { 0, 1, 2 }, 0.9f,
-                            "A large choir in a vast hall, on the orchestra's recordings (looped, so chords hold): low chords "
-                            "for the men, a cathedral.",
-                            150.0f, 300.0f, 1.0f, 1200.0f, -1.0f,
-                            [] (Builder& s) { s.set (ParamIDs::voiceOn, 0.0f).filter (FilterType::lp12, 2500.0f, 0.0f, 0.0f)
-                                                .set (ParamIDs::fltKey, 0.5f);
-                                              route (s, "macro1", ParamIDs::fltCutoff, 0.3f);
-                                              s.rig.modulation.macroNames[0] = "BRIGHT"; } });
-        x.add (choir);
-
-        auto strings = x.make ("Galaxy Strings", 5, { "Pad", "Strings", "Section", "Shimmer" },
-            "Shimmering strings for the stars going by, built as an orchestra plays: violins (six saw players, each with "
-            "their own vibrato easing in), cellos an octave down and a faint shimmer of harmonics an octave up, the bows' "
-            "rosin as a breath of noise, each chord bowed in with the tone opening as the bow bites, a big hall. MACROS: "
-            "BRIGHT, SPACE, NAVICOMPUTER. MOD WHEEL: opens the tone.");
-        strings.osc (0, "Wave", saw).osc (0, "Volume", 0.5f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.28f)
-               .osc (2, "On", 1.0f).osc (2, "Wave", triangle).osc (2, "Transpose", 12.0f).osc (2, "Volume", 0.07f)
-               .filter (FilterType::lp24, 2200.0f, 0.08f, 0.3f).set (ParamIDs::fltKey, 0.5f).set (ParamIDs::fltVel, 0.4f)
-               .filterEnvelope (300.0f, 1200.0f, 0.7f, 800.0f)
-               .ampEnvelope (350.0f, 1000.0f, 0.95f, 1100.0f);
-        pkSection (strings, 0, 6, 0.05f, 8.0f, 5.5f, 500.0f);
-        pkSection (strings, 1, 4, 0.04f, 7.0f, 5.0f, 600.0f);
-        pkSection (strings, 2, 3, 0.05f, 6.0f, 5.8f, 400.0f);
-        noiseOsc (strings, 3, 0.015f, 0.1f);
-        route (strings, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (strings, "modWheel", ParamIDs::fltCutoff, 0.2f);
-        macros (strings, "BRIGHT", "SPACE", "NAVICOMPUTER");
-        reverb (strings, RT::hall, 0.85f, 0.3f, 25.0f);
-        eqBand (strings, 0, eq::Shape::lowCut, 60.0f, 0.0f);
-        space (strings);
-        strings.set (ParamIDs::patchLevel, -10.4f);
-        navicomputer (strings, { 0, 0, 0.0f, 0.1f, 1.0f, true });
-        orchestra (strings, { { { 4, "Strings - Notation/All Strings Sustain.sfz", 1.42f, 0.0f, true } }, {}, -10.0f,   // 0.75.0: 1.42 (0.8 + 5 dB: the library's MASTER_VOLUME -5 now plays)
-                              "Shimmering strings for the stars going by: the orchestra's whole string section, with PR7-K's "
-                              "own strings underneath, quieter. The recordings aren't looped and stop after about four "
-                              "seconds: the strings underneath carry long chords.",
-                              -1.0f, 0.0f, 0.0f, 0.0f, -1.0f,
-                              [] (Builder& s) { s.osc (0, "Volume", 0.3f).osc (1, "Volume", 0.18f); } });
-        x.add (strings);
-
-        auto hum = x.make ("Elder Hum", 6, { "Pad", "Drone", "Mystic", "Voice" },
-            "An old, mystical hum: a deep sine under a hummed \"mm\" (a quiet saw through the VOICE filter, mouth almost "
-            "closed), a faint fifth above, slow air through it, the whole thing breathing slowly in and out, a cathedral. "
-            "MACROS: VOWEL (the hum opening towards \"ah\"), SPACE, NAVICOMPUTER. MOD WHEEL: brighter air.");
-        hum.osc (0, "Wave", sine).osc (0, "Transpose", -12.0f).osc (0, "Volume", 0.5f).osc (0, "Voice", 0.0f).osc (0, "Filter", 0.0f)
-           .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Volume", 0.35f)
-           .osc (2, "On", 1.0f).osc (2, "Wave", triangle).osc (2, "Transpose", 7.0f).osc (2, "Volume", 0.06f).osc (2, "Voice", 0.0f)
-           .filter (FilterType::lp12, 1600.0f, 0.05f, 0.0f)
-           .ampEnvelope (1200.0f, 2000.0f, 1.0f, 2500.0f)
-           .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.0f).set (ParamIDs::voiceSize, 0.15f)
-           .set (ParamIDs::voiceSharp, 0.55f).set (ParamIDs::voiceMix, 0.9f)
-           .set (ParamIDs::lfo (0, "Rate"), 0.12f);
-        pkSection (hum, 1, 3, 0.04f, 5.0f, 4.6f, 800.0f);
-        noiseOsc (hum, 3, 0.025f, 0.15f);
-        route (hum, "lfo1", ParamIDs::osc (1, "Volume"), 0.1f);
-        route (hum, "lfo1", ParamIDs::fltCutoff, 0.06f);
-        route (hum, "macro1", ParamIDs::voiceVowel, 0.45f);
-        route (hum, "modWheel", ParamIDs::fltCutoff, 0.25f);
-        macros (hum, "VOWEL", "SPACE", "NAVICOMPUTER");
-        reverb (hum, RT::cathedral, 0.9f, 0.35f, 40.0f);
-        space (hum);
-        hum.set (ParamIDs::patchLevel, -10.2f);
-        navicomputer (hum, { 3, 1, 0.0f, 0.3f, 1.0f, true });
-        x.add (hum);
-
-        // ---- BASSES ------------------------------------------------------------------------------------------
-        auto march = x.make ("Iron March", 7, { "Bass", "Brass", "Marcato", "Ostinato" },
-            "The low brass of a marching menace: trombones and a tuba built as saws and a pulse through the VOICE filter "
-            "at its biggest, each note hit hard (marcato) and held back, the tone biting with how hard you play, a clean "
-            "sine under it an octave down kept off the filter, a hard room. Play a low ostinato. MACROS: BRIGHT, SPACE, "
-            "HYPERJUMP.");
-        march.osc (0, "Wave", saw).osc (0, "Volume", 0.55f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.35f).osc (1, "Volume", 0.3f).osc (1, "Fine", -4.0f)
-             .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", -12.0f).osc (2, "Volume", 0.3f).osc (2, "Filter", 0.0f)
-             .osc (2, "Voice", 0.0f)
-             .filter (FilterType::lp24, 600.0f, 0.1f, 0.45f).set (ParamIDs::fltKey, 0.5f).set (ParamIDs::fltVel, 0.4f)
-             .set (ParamIDs::fltEnvVel, 0.5f).filterEnvelope (5.0f, 220.0f, 0.35f, 150.0f)
-             .ampEnvelope (6.0f, 350.0f, 0.7f, 150.0f).set (ParamIDs::ampVel, 0.4f)
-             .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.5f).set (ParamIDs::voiceSize, 0.0f)
-             .set (ParamIDs::voiceSharp, 0.6f).set (ParamIDs::voiceMix, 0.5f);
-        pkSection (march, 0, 2, 0.04f, 0.0f, 5.0f, 0.0f);
-        route (march, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (march, "BRIGHT", "SPACE", "HYPERJUMP");
-        reverb (march, RT::room, 0.55f, 0.14f);
-        space (march);
-        march.set (ParamIDs::patchLevel, -1.6f);
-        hyperjump (march, { 1, 0.5f, 0.6f, 0.7f });
-        orchestra (march, { { { 0, "Brass - Notation/Trombones Marcato (looped).sfz", 0.8f, 0.15f },
-                              { 1, "Brass - Notation/Tuba Marcato (looped).sfz", 0.8f, -0.15f } },
-                            { 0, 1, 2 }, 3.9f,
-                            "The low brass of a marching menace on the orchestra's recordings: trombones and a tuba hit "
-                            "hard (marcato), a hard room. Play a low ostinato.",
-                            3.0f, 300.0f, 1.0f, 220.0f, -1.0f,
-                            [] (Builder& s) { s.set (ParamIDs::voiceOn, 0.0f); route (s, "macro1", ParamIDs::reverbSize, 0.2f);
-                                              s.rig.modulation.macroNames[0] = "ROOM"; } });
-        x.add (march);
-
-        auto engine = x.make ("Sublight Drone", 8, { "Bass", "Drone", "Engine", "Mono" },
-            "A starfighter's engines idling: three detuned saws and a pulse an octave down, their width warbling at five "
-            "and a half times a second (the engine's beat), a dark rumble of noise, the filter wobbling with it, a glide "
-            "between notes. MACROS: WHINE (the turbines' whistle two octaves up), SPACE, HYPERJUMP. MOD WHEEL: a harder "
-            "warble.");
-        engine.osc (0, "Wave", saw).osc (0, "Volume", 0.45f).osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.8f)
-              .osc (0, "UniDetune", 0.09f).osc (0, "UniSpread", 0.5f)
-              .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Transpose", -12.0f).osc (1, "Width", 0.5f).osc (1, "Volume", 0.35f)
-              .osc (3, "On", 1.0f).osc (3, "Wave", sine).osc (3, "Transpose", 24.0f).osc (3, "Volume", 0.0f).osc (3, "Filter", 0.0f)
-              .filter (FilterType::lp24, 420.0f, 0.3f, 0.2f).filterEnvelope (30.0f, 600.0f, 0.5f, 300.0f)
-              .ampEnvelope (30.0f, 500.0f, 0.9f, 400.0f)
-              .set (ParamIDs::lfo (0, "Rate"), 5.5f)
-              .mono (40.0f);
-        vibrato (engine, 3, 12.0f, 5.5f, 0.0f);
-        noiseOsc (engine, 2, 0.05f, 0.6f);
-        route (engine, "lfo1", ParamIDs::osc (1, "Width"), 0.2f);
-        route (engine, "lfo1", ParamIDs::fltCutoff, 0.06f);
-        route (engine, "modWheel", ParamIDs::osc (1, "Width"), 0.15f);
-        route (engine, "modWheel", ParamIDs::fltCutoff, 0.1f);
-        route (engine, "macro1", ParamIDs::osc (3, "Volume"), 0.08f);
-        macros (engine, "WHINE", "SPACE", "HYPERJUMP");
-        reverb (engine, RT::hall, 0.5f, 0.1f);
-        space (engine);
-        engine.set (ParamIDs::patchLevel, -2.7f);
-        hyperjump (engine, { 1, 0.7f, 0.5f, 0.8f });
-        x.add (engine);
-
-        auto upright = x.make ("Dive Bar Bass", 9, { "Bass", "Pluck", "Upright", "Band" },
-            "The plucked bass of a smoky spaceport dance band: a triangle and a clean sine an octave down, a fingertip's "
-            "thump, the pluck a quick filter snap, each note dying away like a real string, a small room. MACROS: BRIGHT "
-            "(more pluck), SPACE, HYPERJUMP.");
-        upright.osc (0, "Wave", triangle).osc (0, "Volume", 0.7f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.5f).osc (1, "Filter", 0.0f)
-               .filter (FilterType::lp12, 650.0f, 0.15f, 0.35f).filterEnvelope (1.0f, 160.0f, 0.1f, 140.0f)
-               .ampEnvelope (2.0f, 800.0f, 0.0f, 150.0f);
-        pkStrike (upright, 2, 0, 0.06f, 3.0f, 0.4f);
-        pkVelocity (upright, 0.4f, 0.2f, 0.4f);
-        route (upright, "macro1", ParamIDs::fltEnv, 0.2f);
-        macros (upright, "BRIGHT", "SPACE", "HYPERJUMP");
-        reverb (upright, RT::room, 0.4f, 0.12f);
-        space (upright);
-        upright.set (ParamIDs::patchLevel, -3.6f);
-        hyperjump (upright, { 0, 0.4f, 0.5f, 0.5f });
-        orchestra (upright, { { { 0, "Strings - Notation/Bass Solo Pizzicato.sfz", 1.0f } }, { 0, 1, 2 }, 6.9f,   // 0.75.0: 6.9 (its GROUP_VOLUME +2 now plays)
-                              "The plucked bass of a smoky spaceport dance band, on the orchestra's solo double bass, a small room.",
-                              1.0f, 300.0f, 1.0f, 200.0f, -1.0f,
-                              [] (Builder& s) { route (s, "macro1", ParamIDs::reverbSize, 0.2f); s.rig.modulation.macroNames[0] = "ROOM"; } });
-        x.add (upright);
-
-        // ---- KEYS --------------------------------------------------------------------------------------------
-        auto organ = x.make ("Spaceport Organ", 10, { "Keys", "Organ", "Rotary", "Band" },
-            "The dance band's combo organ in a smoky spaceport bar: four drawbars of sines (16', 8', 4' and the fifth "
-            "above), a click of percussion on each chord, a small amp's warmth, a spinning speaker. MACROS: DRAWBAR (more "
-            "of the top), SPACE, NAVICOMPUTER. MOD WHEEL: the speaker spins faster.");
-        organ.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.35f).osc (1, "PhaseRand", 0.0f)
-             .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 12.0f).osc (2, "Volume", 0.25f).osc (2, "PhaseRand", 0.0f)
-             .osc (3, "On", 1.0f).osc (3, "Wave", sine).osc (3, "Transpose", 19.0f).osc (3, "Volume", 0.1f).osc (3, "PhaseRand", 0.0f)
-             .osc (4, "On", 1.0f).osc (4, "Wave", sine).osc (4, "Transpose", 24.0f).osc (4, "PhaseRand", 0.0f)
-             .filter (FilterType::lp12, 8000.0f, 0.0f, 0.0f)
-             .ampEnvelope (3.0f, 100.0f, 1.0f, 80.0f)
-             .shaper (0, synth::ShaperModel::tube, 0.15f, true);
-        pkPartial (organ, 4, 0, 0.2f, 0.25f);   // the percussion: the second harmonic over the 8', fading
-        chorus (organ, ParamIDs::modIds, MT::rotary, 0.35f, 0.5f, 1.0f);
-        route (organ, "macro1", ParamIDs::osc (3, "Volume"), 0.2f);
-        route (organ, "modWheel", ParamIDs::modRate, 0.5f);
-        macros (organ, "DRAWBAR", "SPACE", "NAVICOMPUTER");
-        reverb (organ, RT::room, 0.45f, 0.12f);
-        space (organ);
-        organ.set (ParamIDs::patchLevel, -8.5f);
-        navicomputer (organ, { 5, 0, 0.0f, 0.0f });
-        x.add (organ);
-
-        auto celesta = x.make ("Starfield Celesta", 11, { "Keys", "Celesta", "Bell", "Shimmer" },
-            "A celesta twinkling like a field of stars: a sine struck with a small hammer, a bar's first overtone (about "
-            "2.76 times up, fading fast) and a glint two octaves up, a tiny tap, ringing on through quick ping-pong "
-            "sixteenths and a hall. MACROS: SPARKLE (more glint), SPACE, NAVICOMPUTER.");
-        celesta.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 18.0f).osc (1, "Fine", -42.0f).osc (1, "PhaseRand", 0.0f)
-               .osc (2, "On", 1.0f).osc (2, "Wave", triangle).osc (2, "Transpose", 24.0f).osc (2, "PhaseRand", 0.0f)
-               .filter (FilterType::lp12, 9000.0f, 0.0f, 0.0f)
-               .ampEnvelope (1.0f, 1800.0f, 0.0f, 600.0f).set (ParamIDs::ampDecayCurve, -0.6f).set (ParamIDs::ampVel, 0.5f);
-        pkPartial (celesta, 1, 0, 0.25f, 0.35f);
-        pkPartial (celesta, 2, 1, 0.1f, 0.15f);
-        pkStrike (celesta, 3, 2, 0.05f, 3.0f, 0.1f);
-        route (celesta, "macro1", ParamIDs::osc (2, "Volume"), 0.15f);
-        macros (celesta, "SPARKLE", "SPACE", "NAVICOMPUTER");
-        delay (celesta, "1/16", 0.35f, 0.15f, true, 5.0f);
-        reverb (celesta, RT::hall, 0.7f, 0.25f);
-        space (celesta);
-        celesta.set (ParamIDs::patchLevel, -6.3f);
-        navicomputer (celesta, { 0, 2, 0.2f, 0.0f });
-        orchestra (celesta, { { { 0, "Percussion/Celeste.sfz", 1.0f } }, { 0, 1, 2, 3 }, 1.6f,   // 0.75.0: 1.6 (its GROUP_VOLUME now plays)
-                              "A celesta twinkling like a field of stars, on the orchestra's recording, ringing on through "
-                              "quick ping-pong sixteenths and a hall.",
-                              0.0f, 300.0f, 1.0f, 900.0f, -1.0f,
-                              [] (Builder& s) { route (s, "macro1", ParamIDs::delayMix, 0.2f); s.rig.modulation.macroNames[0] = "ECHO"; } });
-        x.add (celesta);
-
-        auto stab = x.make ("Ominous Piano", 12, { "Keys", "Piano", "Dark", "Stab" },
-            "A dark low piano stabbing out a warning: a struck saw and a sine an octave below it, the hammer's thump, the "
-            "tone closing fast after each strike (harder hits open it more), a long fall, a big dark hall. Play low "
-            "octaves. MACROS: BRIGHT, SPACE, NAVICOMPUTER.");
-        stab.osc (0, "Wave", saw).osc (0, "Volume", 0.45f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.45f)
-            .osc (2, "On", 1.0f).osc (2, "Wave", triangle).osc (2, "Transpose", 12.0f).osc (2, "Fine", 3.0f).osc (2, "Volume", 0.08f)
-            .filter (FilterType::lp12, 450.0f, 0.05f, 0.5f).set (ParamIDs::fltKey, 0.6f).set (ParamIDs::fltVel, 0.4f)
-            .set (ParamIDs::fltEnvVel, 0.7f).filterEnvelope (0.0f, 450.0f, 0.1f, 300.0f)
-            .ampEnvelope (1.0f, 3500.0f, 0.0f, 600.0f).set (ParamIDs::ampDecayCurve, -0.6f).set (ParamIDs::ampVel, 0.6f);
-        pkStrike (stab, 3, 0, 0.15f, 40.0f, 0.6f);
-        route (stab, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (stab, "BRIGHT", "SPACE", "NAVICOMPUTER");
-        reverb (stab, RT::hall, 0.85f, 0.3f, 20.0f, 3.0f);
-        space (stab);
-        stab.set (ParamIDs::patchLevel, -5.8f);
-        navicomputer (stab, { 3, 1, 0.0f, 0.0f });
-        realPiano (stab, { 700.0f, 0.5f, 0.6f, 7.0f,
-                           "A dark low piano stabbing out a warning, on the Salamander Grand: the felt closed down (harder "
-                           "hits open it), a big dark hall. Play low octaves." });
-        x.add (stab);
-
-        // ---- ARPS --------------------------------------------------------------------------------------------
-        auto racing = x.make ("Racing Strings", 13, { "Arp", "Strings", "Spiccato", "Up/Down" },
-            "Strings racing through an asteroid field: hold a chord and ARP 1 runs it up and down over two octaves in "
-            "sixteenths, a section of four saw players bouncing the bow (each note bitten off short), cellos an octave "
-            "down, a hall, in time with your song. MACROS: BRIGHT, SPACE, HYPERJUMP.");
-        racing.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "Arp", 1.0f)
-              .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.22f).osc (1, "Arp", 1.0f)
-              .filter (FilterType::lp24, 2400.0f, 0.1f, 0.35f).set (ParamIDs::fltKey, 0.5f).filterEnvelope (0.0f, 120.0f, 0.3f, 80.0f)
-              .ampEnvelope (2.0f, 160.0f, 0.4f, 70.0f)
-              .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::upDown)
-              .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Octaves"), 2.0f)
-              .set (ParamIDs::arp (0, "Gate"), 0.5f);
-        pkSection (racing, 0, 4, 0.05f, 0.0f, 5.0f, 0.0f);
-        {
-            auto& p = racing.rig.modulation.arps[0].patterns[0];
-            for (int k = 0; k < 16; ++k)
-                p.blocks[(size_t) k].velocity = k % 4 == 0 ? 1.0f : 0.7f;
-        }
-        route (racing, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (racing, "BRIGHT", "SPACE", "HYPERJUMP");
-        reverb (racing, RT::hall, 0.6f, 0.18f);
-        space (racing);
-        racing.set (ParamIDs::patchLevel, 1.2f);
-        hyperjump (racing, { 1, 0.6f, 0.7f, 0.6f });
-        orchestra (racing, { { { 0, "Strings - Notation/All Strings Staccato.sfz", 0.9f } }, { 0, 1 }, 11.4f,   // 0.75.0: 11.4 (MASTER_VOLUME -5 now plays)
-                             "Strings racing through an asteroid field, on the orchestra's whole string section playing "
-                             "staccato: hold a chord and ARP 1 runs it up and down over two octaves in sixteenths, a hall.",
-                             1.0f, 300.0f, 1.0f, 120.0f, -1.0f,
-                             [] (Builder& s) { route (s, "macro1", ParamIDs::reverbSize, 0.2f); s.rig.modulation.macroNames[0] = "HALL"; } });
-        x.add (racing);
-
-        auto beeps = x.make ("Navigation Beeps", 14, { "Arp", "Computer", "Randomizer", "Bleeps" },
-            "A ship's computer plotting a course: ARP 1's randomizer picks bright little sine and square beeps from the "
-            "minor scale over three octaves in sixteenths, with rests, a new course every pass, quick ping-pong echoes. "
-            "Hold a chord. MACROS: BRIGHT, SPACE, HYPERJUMP.");
-        beeps.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f).osc (0, "Arp", 1.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.5f).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.08f)
-             .osc (1, "Arp", 1.0f)
-             .filter (FilterType::lp12, 5000.0f, 0.1f, 0.0f)
-             .ampEnvelope (1.0f, 110.0f, 0.0f, 50.0f)
-             .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::random)
-             .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Octaves"), 3.0f)
-             .set (ParamIDs::arp (0, "Gate"), 0.3f);
-        {
-            auto& r = beeps.rig.modulation.arpRandomizers[0];
-            r.scale = synth::arp::scaleNames.indexOf ("Minor");
-            r.restChance = 0.4f;
-            r.lengthChances = { 1.0f, 0.1f, 0.0f, 0.0f };
-            r.velocityLow = 0.6f;
-            r.autoDice = true;
-            r.seed = 77;
-            auto& pattern = beeps.rig.modulation.arps[0].patterns[0];
-            pattern = synth::arp::roll (r, 16, synth::arp::Patterns::makeDefault().patterns[0], r.seed);
-        }
-        route (beeps, "macro1", ParamIDs::osc (1, "Volume"), 0.12f);
-        macros (beeps, "BRIGHT", "SPACE", "HYPERJUMP");
-        delay (beeps, "1/8", 0.3f, 0.2f, true, 5.0f);
-        reverb (beeps, RT::room, 0.4f, 0.12f);
-        space (beeps);
-        beeps.set (ParamIDs::patchLevel, 7.1f);
-        hyperjump (beeps, { 0, 1.0f, 0.6f, 0.5f });
-        x.add (beeps);
-
-        auto band = x.make ("Seven Step Band", 15, { "Arp", "Clarinet", "Band", "Odd Meter" },
-            "The spaceport dance band's riff in seven: hold a chord and ARP 1 plays a riff on its root in eighths, seven "
-            "to the bar (counted 2 + 2 + 3, the accents on each), on a reedy clarinet (a hollow square, mostly odd "
-            "harmonics, with a little vibrato), a small room, in time with your song. MACROS: BRIGHT, SPACE, HYPERJUMP.");
-        band.osc (0, "Wave", pulse).osc (0, "Width", 0.45f).osc (0, "Volume", 0.5f).osc (0, "Arp", 1.0f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Volume", 0.2f).osc (1, "Arp", 1.0f)
-            .filter (FilterType::lp12, 2000.0f, 0.1f, 0.25f).set (ParamIDs::fltKey, 0.5f).filterEnvelope (5.0f, 200.0f, 0.5f, 100.0f)
-            .ampEnvelope (8.0f, 200.0f, 0.75f, 80.0f)
-            .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::up)
-            .set (ParamIDs::arp (0, "NoteSource"), (float) synth::arp::NoteSource::fixedNote)
-            .set (ParamIDs::arp (0, "Division"), division ("1/8")).set (ParamIDs::arp (0, "Length"), 7.0f)
-            .set (ParamIDs::arp (0, "Gate"), 0.6f);
-        vibrato (band, 0, 6.0f, 5.5f, 200.0f);
-        {
-            auto& p = band.rig.modulation.arps[0].patterns[0];
-            p = {};
-            const int riff[7] = { 0, 3, 7, 5, 10, 7, 3 };
-            for (int k = 0; k < 7; ++k)
-            {
-                auto& blk = p.blocks[(size_t) k];
-                blk.on = true;
-                blk.transpose = riff[k];
-                blk.velocity = k == 0 || k == 2 || k == 4 ? 1.0f : 0.65f;
-            }
-        }
-        route (band, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (band, "BRIGHT", "SPACE", "HYPERJUMP");
-        reverb (band, RT::room, 0.45f, 0.14f);
-        space (band);
-        band.set (ParamIDs::patchLevel, -0.8f);
-        hyperjump (band, { 1, 0.4f, 0.5f, 0.5f });
-        orchestra (band, { { { 0, "Woodwinds - Notation/Clarinet Solo Sustain (looped).sfz", 1.0f } }, { 0, 1 }, 9.7f,
-                           "The spaceport dance band's riff in seven, on the orchestra's solo clarinet (its held notes, cut "
-                           "short by the AMP): hold a chord and ARP 1 plays a riff on its root in eighths, seven to the bar, "
-                           "a small room.",
-                           8.0f, 200.0f, 0.75f, 80.0f, -1.0f,
-                           [] (Builder& s) { route (s, "macro1", ParamIDs::reverbSize, 0.2f); s.rig.modulation.macroNames[0] = "ROOM"; } });
-        x.add (band);
-
-        // ---- PLUCKS ------------------------------------------------------------------------------------------
-        auto harp = x.make ("Royal Harp", 16, { "Pluck", "Harp", "Concert", "Shimmer" },
-            "A concert harp at a royal ceremony: a triangle and a sine an octave up, each string plucked with a fingertip "
-            "(a quick, soft tap), bright for a moment and mellowing as it rings, the upper partial dying first, a long "
-            "hall. MACROS: BRIGHT, SPACE, HYPERJUMP.");
-        harp.osc (0, "Wave", triangle).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f)
-            .filter (FilterType::lp12, 2400.0f, 0.1f, 0.3f).set (ParamIDs::fltKey, 0.6f)
-            .filterEnvelope (0.5f, 300.0f, 0.2f, 300.0f)
-            .ampEnvelope (0.5f, 2500.0f, 0.0f, 900.0f).set (ParamIDs::ampDecayCurve, -0.6f);
-        pkPartial (harp, 1, 0, 0.25f, 0.6f);
-        pkStrike (harp, 2, 1, 0.05f, 4.0f, 0.3f);
-        pkVelocity (harp, 0.4f, 0.3f, 0.5f);
-        route (harp, "macro1", ParamIDs::fltCutoff, 0.2f);
-        macros (harp, "BRIGHT", "SPACE", "HYPERJUMP");
-        reverb (harp, RT::hall, 0.7f, 0.25f);
-        space (harp);
-        hyperjump (harp, { 1, 0.6f, 0.4f, 0.5f });
-        orchestra (harp, { { { 0, "Concert Harp.sfz", 1.0f } }, { 0, 1, 2 }, 1.5f,
-                           "A concert harp at a royal ceremony, on the orchestra's recording, a long hall.",
-                           0.0f, 300.0f, 1.0f, 1500.0f, -1.0f,
-                           [] (Builder& s) { route (s, "macro1", ParamIDs::reverbSize, 0.2f); s.rig.modulation.macroNames[0] = "HALL"; } });
-        pkAdd (x, harp);
-
-        auto pizz = x.make ("Battle Pizzicato", 17, { "Pluck", "Strings", "Pizzicato", "Section" },
-            "A string section plucking hard as the battle starts: four saw players, each plucked string a quick filter "
-            "snap and gone, the snap of the fingers off the string, cellos an octave down, harder playing brighter and a "
-            "little longer, a hall. MACROS: BRIGHT, SPACE, HYPERJUMP.");
-        pizz.osc (0, "Wave", saw).osc (0, "Volume", 0.5f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.25f)
-            .filter (FilterType::lp12, 1800.0f, 0.1f, 0.5f).set (ParamIDs::fltKey, 0.5f).filterEnvelope (0.0f, 90.0f, 0.0f, 80.0f)
-            .ampEnvelope (0.5f, 350.0f, 0.0f, 150.0f);
-        pkSection (pizz, 0, 4, 0.06f, 0.0f, 5.0f, 0.0f);
-        pkStrike (pizz, 2, 0, 0.06f, 3.0f, 0.2f);
-        pkVelocity (pizz, 0.5f, 0.3f, 0.5f);
-        route (pizz, "macro1", ParamIDs::fltCutoff, 0.2f);
-        macros (pizz, "BRIGHT", "SPACE", "HYPERJUMP");
-        reverb (pizz, RT::hall, 0.6f, 0.2f);
-        space (pizz);
-        hyperjump (pizz, { 0, 0.5f, 0.6f, 0.6f });
-        orchestra (pizz, { { { 0, "Strings - Notation/All Strings Pizzicato.sfz", 1.0f } }, { 0, 1, 2 }, 3.5f,   // 0.75.0: 3.5 (MASTER_VOLUME -5 now plays)
-                           "A string section plucking hard as the battle starts, on the orchestra's whole string section "
-                           "playing pizzicato, a hall.",
-                           0.0f, 300.0f, 1.0f, 300.0f, -1.0f,
-                           [] (Builder& s) { route (s, "macro1", ParamIDs::reverbSize, 0.2f); s.rig.modulation.macroNames[0] = "HALL"; } });
-        pkAdd (x, pizz);
-
-        auto tines = x.make ("Moon Tines", 18, { "Pluck", "Metal", "Tines", "Alien" },
-            "An odd instrument from a far market: metal tines plucked with a thumbnail, each a sine with two overtones "
-            "that don't sit in any scale (out of tune with each other, as a struck tine's are), dying faster the higher "
-            "they are, a metallic tick, dotted echoes and a plate. MACROS: BRIGHT (more of the overtones), SPACE, "
-            "HYPERJUMP.");
-        tines.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 27.0f).osc (1, "Fine", 30.0f).osc (1, "PhaseRand", 0.0f)
-             .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 34.0f).osc (2, "Fine", -20.0f).osc (2, "PhaseRand", 0.0f)
-             .filter (FilterType::lp12, 9000.0f, 0.0f, 0.0f)
-             .ampEnvelope (0.3f, 1400.0f, 0.0f, 500.0f).set (ParamIDs::ampDecayCurve, -0.6f).set (ParamIDs::ampVel, 0.5f);
-        pkPartial (tines, 1, 0, 0.3f, 0.25f);
-        pkPartial (tines, 2, 1, 0.15f, 0.12f);
-        pkStrike (tines, 3, 2, 0.08f, 2.0f, 0.0f);
-        route (tines, "macro1", ParamIDs::osc (1, "Volume"), 0.15f);
-        route (tines, "macro1", ParamIDs::osc (2, "Volume"), 0.1f);
-        macros (tines, "BRIGHT", "SPACE", "HYPERJUMP");
-        delay (tines, "1/8 dotted", 0.3f, 0.15f, true, 5.0f);
-        reverb (tines, RT::plate, 0.6f, 0.2f);
-        space (tines);
-        hyperjump (tines, { 1, 0.6f, 0.5f, 0.5f });
-        pkAdd (x, tines);
+            // How far back and how loud, by kind: leads and synths a beat back, pads two beats, basses two beats and
+            // quieter (an echo under a bass muddies it); a few echoes of echoes, worn a little each pass. The pads' and
+            // basses' echoes die inside a bar or two.
+            const auto pad = type == "Pad", bass = type == "Bass";
+            const auto distance = (pad || bass) ? 1 : 0;   // Echoes::distanceNames: 1 beat / 2 beats
+            b.set (ParamIDs::echoOn, 1.0f).set (ParamIDs::echoMode, 0.0f).set (ParamIDs::echoDistance, (float) distance)
+             .set (ParamIDs::echoFeedback, pad ? 0.1f : bass ? 0.1f : 0.25f).set (ParamIDs::echoAge, 0.3f)
+             .set (ParamIDs::echoMix, 0.0f);
+            route (b, "macro3", ParamIDs::echoMix, pad ? 0.35f : bass ? 0.3f : type == "Keys" ? 0.4f : 0.45f);
+            macros (b, "ECHO", "SPACE", "ECHOES");
+        });
     }
 
     // GRAND CINEMA (0.74.0, the owner's name): the modern film and trailer piano, a balanced mix of intimate (soft,

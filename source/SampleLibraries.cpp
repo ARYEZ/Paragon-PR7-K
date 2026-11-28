@@ -331,9 +331,26 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerTranceFuture()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Trance Future";
+            l.folder = "Zampler Trance Future";
+            l.sfz = "LD 101 Brass.sfz";
+            l.credit = "Trance Future by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TRANCE FUTURE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
-        return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore() };
+        return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture() };
     }
 
     juce::String refFor (const Library& library)
