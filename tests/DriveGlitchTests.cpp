@@ -722,3 +722,21 @@ TEST_CASE ("The Screamer drive behaves like a Tube Screamer", "[effects][drive]"
         CHECK (dB (levelAt (output, 13000.0) / levelAt (output, 5000.0)) < -45.0f);
     }
 }
+
+// (1.21.0) The drives' op-amp swing read from a table: within 1e-9 of the formula everywhere it's used (each drive
+// clamps its op-amps a few rails out, but the table holds to 8 rails and the series past it), and the same exactly
+// below 6% of the rail.
+TEST_CASE ("Drives: the op-amp swing from a table is the formula's curve to within 1e-9", "[effects][drive]")
+{
+    auto worst = 0.0;
+    for (int i = 0; i <= 400000; ++i)
+    {
+        const auto volts = -40.0 + 80.0 * i / 400000.0;   // -40 V to 40 V on a 3 V rail: past the table's 8 rails
+        const auto exact = effects::opAmpClip (volts, 3.0), quick = effects::opAmpClipFast (volts, 3.0);
+        if (std::abs (volts) < 0.06 * 3.0 * 0.999)
+            REQUIRE (quick == exact);
+        worst = std::max (worst, std::abs (quick - exact) / std::max (1.0e-12, std::abs (exact)));
+    }
+    CHECK (worst < 1.0e-9);
+    CHECK (std::isnan (effects::opAmpClipFast (std::nan (""), 3.0)));
+}

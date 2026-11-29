@@ -245,7 +245,12 @@ namespace effects
                 v[(size_t) i] += std::clamp (step[i], -0.1, 0.1);
                 largest = std::max (largest, std::abs (step[i]));
             }
-            if (largest < (dcOnly ? 1.0e-9 : 1.0e-6))   // a microvolt: far below anything audible
+            // (PR7-K 1.21.0) Done once a step is under 0.1 mV (it was a microvolt): Newton's method halves the
+            // digits it's missing at every step, so what's left then is about 2e-7 V inside the circuit, under
+            // -150 dB at the output on a quiet note it settles on. One step fewer on most samples. (HALO's output
+            // isn't repeatable to the sample anyway: on the samples it doesn't settle, a part in a trillion on its
+            // input moves the output -22 to -80 dB; the change measures the same as that, the same spectrum to 0.1 dB.)
+            if (largest < (dcOnly ? 1.0e-9 : 1.0e-4))
                 return true;
         }
         return false;

@@ -20,6 +20,50 @@ namespace effects
         return volts / std::pow (1.0 + r5, 0.2);
     }
 
+    // (PR7-K 1.21.0) opAmpClip's curve for the drives, read from a table: (1 + r^5)^(-1/5) at 128 points a unit
+    // of r up to 8, between them a cubic through the points' values and slopes (within 2.2e-10 of the formula,
+    // -193 dB), and past 8 its series (1 - u/5 + 3u^2/25) / r with u = r^-5 (within 1e-14). The same curve for a
+    // third of the time: the library's pow was a fifth of ABYSS's work, called up to three times a sample at 8x.
+    // Below 6% of the rail it's opAmpClip's own series, exactly. (AEON keeps opAmpClip itself.)
+    namespace swingcurve
+    {
+        struct Table
+        {
+            static constexpr int perUnit = 128, size = 8 * perUnit + 2;
+            double value[size], slope[size];
+            Table() noexcept
+            {
+                for (int i = 0; i < size; ++i)
+                {
+                    const auto r = (double) i / perUnit, a = 1.0 + std::pow (r, 5.0);
+                    value[i] = std::pow (a, -0.2);
+                    slope[i] = -std::pow (r, 4.0) * std::pow (a, -1.2) / perUnit;   // d/dr, per table step
+                }
+            }
+        };
+        inline const Table table;
+    }
+    inline double opAmpClipFast (double volts, double rail) noexcept
+    {
+        const auto r = std::abs (volts) / rail, r2 = r * r, r5 = r2 * r2 * r;
+        if (r5 < 1.0e-6)
+            return volts * (1.0 - 0.2 * r5 + 0.12 * r5 * r5);
+        if (r >= 8.0)
+        {
+            const auto u = 1.0 / r5;
+            return volts * (1.0 - 0.2 * u + 0.12 * u * u) / r;
+        }
+        if (! (r < 8.0))
+            return volts;   // NaN in, NaN out (the drives reset on it)
+        const auto& t = swingcurve::table;
+        const auto x = r * swingcurve::Table::perUnit;
+        const auto i = (int) x;
+        const auto f = x - (double) i;
+        const auto v0 = t.value[i], v1 = t.value[i + 1], m0 = t.slope[i], m1 = t.slope[i + 1];
+        const auto g = v0 + f * (m0 + f * ((3.0 * (v1 - v0) - 2.0 * m0 - m1) + f * (2.0 * (v0 - v1) + m0 + m1)));
+        return volts * g;
+    }
+
     // A diode pair's sinh (x) and cosh (x), from one exp (PR7-K: the diode solvers called both, two library calls
     // that each work out the exponential again; this was most of the drives' cost). The same values to rounding.
     struct SinhCosh { double sinh, cosh; };
@@ -135,7 +179,7 @@ namespace effects
                     const auto v = voltage (c.a, j) - voltage (c.b, j);
                     const auto next = 2.0 * conductance[(size_t) k] * v - (j == k ? 1.0 : 0.0);
                     if (j < numCapacitors)
-                        stateMatrix[(size_t) k][(size_t) j] = next;
+                        stateByColumn[(size_t) j][(size_t) k] = next;
                     else
                         inputToState[(size_t) k] = next;
                 }
@@ -160,16 +204,26 @@ namespace effects
         double process (double in) noexcept
         {
             auto out = inputToOutput * in;
-            std::array<double, maxCapacitors> next;   // (PR7-K: only the capacitors in use set and copied)
             for (int k = 0; k < numCapacitors; ++k)
-            {
                 out += stateToOutput[(size_t) k] * state[(size_t) k];
-                auto sum = inputToState[(size_t) k] * in;
-                for (int j = 0; j < numCapacitors; ++j)
-                    sum += stateMatrix[(size_t) k][(size_t) j] * state[(size_t) j];
-                next[(size_t) k] = sum;
+
+            // (PR7-K 1.21.0) Column by column: every capacitor's new state is the same sum in the same order
+            // (its input share, then each state in turn), but the capacitors now move on together, two at a time,
+            // instead of each waiting for the one before. Bit-identical. Worked out to an even count: the
+            // spare entries are zeros (an unused capacitor's row, column and state stay 0).
+            const auto count = (numCapacitors + 1) & ~1;
+            alignas (16) std::array<double, maxCapacitors> next;
+            for (int k = 0; k < count; ++k)
+                next[(size_t) k] = inputToState[(size_t) k] * in;
+            for (int j = 0; j < numCapacitors; ++j)
+            {
+                const auto s = state[(size_t) j];
+                const auto* column = stateByColumn[(size_t) j].data();
+                for (int k = 0; k < count; ++k)
+                    next[(size_t) k] += column[k] * s;
             }
-            std::copy (next.begin(), next.begin() + numCapacitors, state.begin());
+            for (int k = 0; k < count; ++k)
+                state[(size_t) k] = next[(size_t) k];
             return out;
         }
 
@@ -222,8 +276,8 @@ namespace effects
         std::array<OpAmp, maxOpAmps> opAmps {};
         double period = 1.0 / 48000.0;
 
-        std::array<double, maxCapacitors> conductance {}, state {}, inputToState {}, stateToOutput {};
-        std::array<std::array<double, maxCapacitors>, maxCapacitors> stateMatrix {};
+        alignas (16) std::array<double, maxCapacitors> conductance {}, state {}, inputToState {}, stateToOutput {};
+        alignas (16) std::array<std::array<double, maxCapacitors>, maxCapacitors> stateByColumn {};   // [from][to]
         double inputToOutput = 0.0;
     };
 }

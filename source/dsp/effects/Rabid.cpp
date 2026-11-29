@@ -51,7 +51,7 @@ namespace effects
     void Rabid::reset() noexcept
     {
         feedback.reset();
-        opAmpOut = jCoupling = jFilterCap = diodeNode = 0.0;
+        opAmpOut = jCoupling = jFilterCap = diodeNode = lastDiodeNode = 0.0;
     }
 
     void Rabid::setDistortion (double knob) noexcept
@@ -92,7 +92,12 @@ namespace effects
         const auto source = opAmpOut - jCoupling / gCoupling;
         const auto gFilter = 1.0 / filterOhms;
         const auto filterShare = gFilter / (gFilter + gFilterCap);   // how the filter node follows the diode node
-        auto v = diodeNode;
+        // (PR7-K 1.21.0) Start from where the last two samples were heading (the move held to 50 mV, so a bad
+        // guess costs at most one more step), and stop once a step is under a microvolt: Newton's method halves
+        // the digits it's missing at every step, so what's left after a microvolt step is about 1e-11 V. The
+        // same answer to about -180 dB, in about two steps a sample instead of three or four.
+        auto v = diodeNode + std::clamp (diodeNode - lastDiodeNode, -0.05, 0.05);
+        lastDiodeNode = diodeNode;
         for (int iteration = 0; iteration < 20; ++iteration)
         {
             const auto vf = (v * gFilter + jFilterCap) / (gFilter + gFilterCap);
@@ -104,7 +109,7 @@ namespace effects
             const auto d = -1.0 / sourceR - slope - gFilter * (1.0 - filterShare);
             const auto step = std::clamp (-f / d, -0.1, 0.1);
             v += step;
-            if (std::abs (step) < 1.0e-9)
+            if (std::abs (step) < 1.0e-6)
                 break;
         }
         if (! std::isfinite (v))

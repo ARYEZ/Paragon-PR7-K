@@ -2,6 +2,18 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.21.0
+
+**The insert drives and DOMINION made lighter, at your word: their maths changed very slightly, far below hearing.**
+
+1.20.0 sped up everything that could go faster with the sound bit for bit the same. What was left heavy, the five circuit drives on the insert buses and DOMINION, could only go faster by changing how exactly they work their sums out. You said yes, so this does, each change measured against the old sound on held chords in the plugin and on chords from quiet to loud with every knob range in a test bench.
+
+- **ABYSS about half the work, COSMONAUT and RABID about 45% less, CHIMERA about a quarter less.** Each solves its diodes (and COSMONAUT its transistors) every sample at 8x (4x) the rate by Newton's method: guess, measure how wrong the guess is, correct, repeat. Two changes. The first guess is now where the last two samples were heading, not where the last one ended, held to a small move so a bad guess costs at most one more step. And the solving stops once a correction is under a microvolt (it went on to a thousandth of that): each step doubles the digits that are right, so what's left after a microvolt step is about a hundred-thousandth of a microvolt. About two steps a sample instead of three or four. And the op-amps' swing curve (ABYSS, CHIMERA, COSMONAUT), which called the maths library's slowest function up to three times a sample, is read from a table with a smooth curve between its points, within a billionth of the formula. The sound: the difference from 1.20.0 measures 158 to 180 dB under the sound (16-bit audio's own noise is 96 dB under), the same level and spectrum to four decimal places.
+- **DOMINION 17% lighter (L/R), 30% (M/S).** Its bells overlap, so each one's cut is worked out from all its neighbours', about 35,000 multiply-adds every 32 samples, each waiting on the one before: that's now added up in four running parts at once. And both channels now go through each of its up to 120 bells together, two numbers worked on at once; the sound also stays in double precision from the first bell to the last instead of being rounded to single precision between bells. The difference from 1.20.0: 117 to 136 dB under the sound (it's the rounding taken out).
+- **HALO about 10% lighter**, the solving stopping at a tenth of a millivolt. HALO is a special case, and here's the honest picture: on loud or bright notes its solver doesn't always settle (the junk noted before, offered as a fix and not done), and that makes its output unrepeatable to the sample: changing its input by a millionth of a millionth already moves its output by 20 to 80 dB under the sound. The change measures the same as that nudge: the same level within 0.01 dB and the same spectrum within 0.1 dB. On quiet notes it settles on, the difference is over 150 dB down. Making HALO really fast means fixing that settling, which changes its sound (the junk would go): yours to decide.
+- Nothing else changed: the other 33 sounds in the speed tests render bit for bit as in 1.20.0. AEON, which shares the swing curve, keeps the formula.
+- What I can't do here is listen. The measurements say these are far below anything audible, but it's worth a play of a driven preset or two.
+
 ## 1.20.0
 
 **An optimization pass: lighter on CPU, and every sound exactly as it was.**
