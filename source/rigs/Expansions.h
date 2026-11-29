@@ -153,13 +153,14 @@ namespace expansions
           "dynamics on every preset. Built round LEGION (0.76.0) and MACRO 3, LEGION: from one player to a full section. "
           "Every preset plays the Sonatina Symphonic Orchestra once it's downloaded (free), and PR7-K's own synthesized "
           "orchestra until then. Our own sounds." },
-        { "TWIN SPIRES", "TS",
-          "Inspired by an animated series about two sister cities, a gilded one of inventors above and a grimy, chemical "
-          "one below: polished brass, strings, a harpsichord and clockwork for the city above; distorted machine basses, "
-          "punk leads, toxic haze and a broken music box for the one below; crystal tones, a heartbroken piano and neon "
-          "pulses where they meet. Built round OVERCHARGE (0.77.0) and MACRO 3, OVERCHARGE: unstable magic, charging the "
-          "sound then breaking it apart. Its orchestral presets play the Sonatina Symphonic Orchestra once downloaded "
-          "(free). Our own sounds." },
+        { "HEXTECH", "HX",
+          "The city of inventors above and the chemical city below, rebuilt in 1.23.0 on the owner's own copy of "
+          "Zampler's Trickster: seven of the old bank's presets (the gilded fanfare, the punk fuse lead, the toxic fog, "
+          "the glowing choir, the salon harpsichord, the heartbroken piano, the gear pluck), then 43 Trickster patches as "
+          "they were sampled: toy pianos and pocket keyboards, music boxes, brass and strings, choirs, and a wall of "
+          "heavy basses. MACRO 3, OVERCHARGE: unstable magic, charging the sound then breaking it apart (none at all at "
+          "the left). The Trickster presets need its folder in PR7-K's Libraries; the kept orchestral ones play the "
+          "Sonatina Symphonic Orchestra once downloaded (free)." },
         { "STOLEN SKY", "SK",
           "Inspired by a series about a hidden town built inside a mountain after the world ended, a perfect suburb under "
           "a false sky: sweet whistles, warm pads, clean basses and a gentle piano for the town; concrete drones, "

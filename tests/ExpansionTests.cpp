@@ -200,6 +200,26 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 8);
             continue;
         }
+        if (x == 28)
+        {
+            // HEXTECH (1.23.0, TWIN SPIRES' place): the seven kept presets, then the 43 Trickster patches the owner chose.
+            REQUIRE (rigs.size() == 50);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "HX" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("HEXTECH"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 18);
+            CHECK (perType["Pad"] == 7);
+            CHECK (perType["FX"] == 1);
+            CHECK (perType["Bass"] == 12);
+            CHECK (perType["Keys"] == 11);
+            CHECK (perType["Pluck"] == 1);
+            continue;
+        }
         if (x == 0)
         {
             // NEON RAIN (1.22.0): the seven kept presets, then the 38 Alpha Juno patches the owner chose.
@@ -996,16 +1016,53 @@ TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; eve
     CHECK (sampled == 18);
 }
 
-TEST_CASE ("TWIN SPIRES: MACRO 3 is OVERCHARGE on every preset, resting at its left; the orchestra's versions are real", "[rigs][expansions][overcharge]")
+TEST_CASE ("HEXTECH: seven kept presets, then the owner's Trickster patches as sampled; MACRO 3 OVERCHARGE resting at its left; the orchestra's versions are real", "[rigs][expansions][overcharge]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0, sampled = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 28)   // TWIN SPIRES: the twenty-ninth expansion
+        if (rig.bank != Rig::numBanks + 28)   // HEXTECH (TWIN SPIRES until 1.23.0): the twenty-ninth expansion
             continue;
         ++count;
         INFO (rig.name);
+        static const char* kept[] { "Spire Fanfare", "Fuse Lead", "Toxic Fog", "Blue Glow Choir", "Salon Harpsichord",
+                                    "Heartbreak Piano", "Gear Pluck" };
+        if (count <= 7)
+        {
+            CHECK (rig.name == kept[count - 1]);
+            // At MACRO 3's left a kept preset is bit for bit itself without OVERCHARGE (each render in a fresh plugin).
+            const auto render = [&rig] (bool effect)
+            {
+                Plugin fresh;
+                fresh.load (rig.name);
+                if (! effect)
+                    fresh.processor.getParameters().getParameter (ParamIDs::overchargeOn)->setValueNotifyingHost (0.0f);
+                Events e;
+                chord (e, 0.0, 2.0, { 57, 60, 64 });
+                std::vector<float> left, right;
+                fresh.play (3.0, e, &left, &right);
+                left.insert (left.end(), right.begin(), right.end());
+                return left;
+            };
+            const auto as = render (true), without = render (false);
+            REQUIRE (as.size() == without.size());
+            CHECK (std::equal (as.begin(), as.end(), without.begin()));
+        }
+        else
+        {
+            // A Trickster patch as sampled: no stand-in, MACRO 3 reaching only CHARGE, no maker's names left.
+            CHECK (rig.sampled == nullptr);
+            REQUIRE (rig.sfz.size() == 1);
+            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerTrickster());
+            CHECK (rig.parameters.at (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::overchargeCharge);
+            for (const auto* word : { "Casio", "Radias", "[", "LD ", "PD ", "BS ", "SY ", "KY ", "FX " })
+                CHECK_FALSE (rig.name.contains (word));
+            continue;
+        }
         for (const auto* version : { &rig, rig.sampled.get() })
         {
             if (version == nullptr)
@@ -1055,8 +1112,8 @@ TEST_CASE ("TWIN SPIRES: MACRO 3 is OVERCHARGE on every preset, resting at its l
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
-    CHECK (sampled == 5);
+    CHECK (count == 50);
+    CHECK (sampled == 3);   // Spire Fanfare, Salon Harpsichord, Heartbreak Piano
 }
 
 TEST_CASE ("STOLEN SKY: MACRO 3 is AFTERMATH on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][aftermath]")
@@ -2353,7 +2410,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 2, &libraries::zamplerStringTheory(), { ParamIDs::afterglowOn } },
                          { 47, &libraries::zamplerAenigma(), { ParamIDs::spectreOn } },
                          { 34, &libraries::zamplerCastor(), { ParamIDs::sweepOn } },
-                         { 0, &libraries::zamplerAlphaJuno(), { ParamIDs::blackholeOn } } };
+                         { 0, &libraries::zamplerAlphaJuno(), { ParamIDs::blackholeOn } },
+                         { 28, &libraries::zamplerTrickster(), { ParamIDs::overchargeOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).

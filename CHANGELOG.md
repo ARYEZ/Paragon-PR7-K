@@ -2,6 +2,21 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.23.0
+
+**TWIN SPIRES becomes HEXTECH: seven of its own presets kept, then 43 patches from your Zampler Trickster, with MACRO 3 still OVERCHARGE.**
+
+- **HX01-HX07, the seven you kept**, exactly as you approved them: Spire Fanfare, Fuse Lead, Toxic Fog, Blue Glow Choir, Salon Harpsichord, Heartbreak Piano and Gear Pluck. Spire Fanfare, Salon Harpsichord and Heartbreak Piano still play the Sonatina orchestra's trumpets, harpsichord and grand once it's downloaded. The other eleven of the old bank are gone.
+- **HX08-HX50, the 43 Trickster patches you starred**: 16 leads (toy pianos, pocket keyboards, brass, bells), 5 pads, 1 effect, 12 basses and 9 synths. Each is exactly as it was sampled, with the echoes and reverb on (MACRO 1 ECHO, MACRO 2 SPACE), as in every Zampler bank. Like the others they need your own copy: put the folder "Zampler Trickster" in PR7-K's Libraries folder. Without it those presets are silent and say NEEDS TRICKSTER.
+- **MACRO 3 OVERCHARGE on all 50**, as before: crystal tones over your notes, then, past halfway, the overload's burn and bursts. Pads get more glow, basses less; the settings are the same as PSI STORM's. At the macro's left it adds nothing at all: every preset is exactly as you starred or approved it, checked bit for bit.
+- **Names on the plugin**: the type prefixes (LD, PD, KY, BS, SY, FX) are left off. The keyboard model codes and two makers' names are taken out:
+  - Casiopaya 3-8 [MA120] are Pocket Lead 3-8.
+  - Celesta, Piano, Honky Piano, E-Piano and Electric Piano lose [SHS10] / [SA10], becoming Keytar Celesta, Mini Piano, Mini Honky Piano, Mini E-Piano and Keytar Electric Piano.
+  - Radias Ring Bass is Ring Bass.
+  - Brass is Brass Lead.
+  - "1 Welcome" and "2 BS Your Last Wish" are Welcome and Your Last Wish.
+- **Three of your picks are the very same recordings as LAST DAY's**: Drone, Raw Skin and Gravitas - Prism. Zampler put them in both Castor and Trickster, and their files match byte for byte. They're in both banks, named Drone Bass II, Raw Skin II and Gravitas Prism here. Say if you'd rather drop the copies.
+
 ## 1.22.0
 
 **NEON RAIN rebuilt: seven of its own presets kept, then 38 patches from your Zampler Alpha Juno, and MACRO 3 is now GRAVITY.**

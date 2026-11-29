@@ -9459,7 +9459,8 @@ namespace
     }
 
 
-    void twinSpires (Expansion x)
+    // HEXTECH's seven presets kept from TWIN SPIRES (1.23.0): HX01-HX07, as approved, renumbered.
+    void hextechKept (Expansion x)
     {
         const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
         {
@@ -9531,60 +9532,8 @@ namespace
         overcharge (fuse, { 0.6f, 0.7f, 0.6f, 0.7f });
         x.add (fuse);
 
-        auto whistle = x.make ("Crystal Whistle", 3, { "Lead", "Glass", "Crystal", "Mono" },
-            "Where the cities meet, a crystal singing: a pure sine with a glassy triangle an octave up, a bell-like ring at "
-            "each note's start (a touch of FM fading), a glide, a quick shimmering vibrato, ping-pong echoes and a hall. "
-            "MOD WHEEL: a wider shimmer. MACROS: GLASS (more of the octave), SPACE, OVERCHARGE.");
-        whistle.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f)
-               .osc (0, "FmSource", (float) (synth::fmFirstOscillator + 2)).osc (0, "FmAmount", 0.0f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.12f).osc (1, "PhaseRand", 0.0f)
-               .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 19.0f).osc (2, "PhaseRand", 0.0f)
-               .filter (FilterType::lp12, 6000.0f, 0.0f, 0.0f)
-               .ampEnvelope (20.0f, 400.0f, 0.85f, 350.0f).mono (50.0f);
-        vibrato (whistle, 0, 10.0f, 6.5f, 250.0f);
-        vibrato (whistle, 1, 10.0f, 6.5f, 250.0f);
-        pkShot (whistle, 0, { PK { 0.0f, 1.0f, -0.5f }, PK { 0.25f, 0.0f, 0.0f } });
-        route (whistle, "env1", ParamIDs::osc (0, "FmAmount"), 0.2f);
-        route (whistle, "macro1", ParamIDs::osc (1, "Volume"), 0.15f);
-        route (whistle, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.25f);
-        route (whistle, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.25f);
-        macros (whistle, "GLASS", "SPACE", "OVERCHARGE");
-        delay (whistle, "1/8", 0.3f, 0.15f, true, 6.0f);
-        reverb (whistle, RT::hall, 0.75f, 0.22f, 20.0f);
-        space (whistle);
-        whistle.set (ParamIDs::patchLevel, -8.2f);
-        overcharge (whistle, { 0.7f, 0.5f, 0.75f, 0.8f });
-        x.add (whistle);
-
         // ---- PADS --------------------------------------------------------------------------------------------
-        auto strings = x.make ("Gilded Strings", 4, { "Pad", "Strings", "Gilded", "Elegant" },
-            "The gilded city's elegant strings: violins (six saw players, each with their own vibrato easing in) over violas "
-            "and cellos an octave down, the bows' rosin as a breath, each chord bowed in, the tone opening as the bow bites, "
-            "a polished hall. MOD WHEEL: opens the tone. MACROS: BRIGHT, SPACE, OVERCHARGE.");
-        strings.osc (0, "Wave", saw).osc (0, "Volume", 0.5f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.28f)
-               .filter (FilterType::lp24, 2400.0f, 0.08f, 0.3f).set (ParamIDs::fltKey, 0.5f).set (ParamIDs::fltVel, 0.3f)
-               .filterEnvelope (300.0f, 1200.0f, 0.7f, 800.0f).ampEnvelope (350.0f, 1000.0f, 0.95f, 1000.0f);
-        pkSection (strings, 0, 6, 0.05f, 8.0f, 5.5f, 500.0f);
-        pkSection (strings, 1, 4, 0.04f, 7.0f, 5.0f, 600.0f);
-        noiseOsc (strings, 2, 0.015f, 0.1f);
-        route (strings, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (strings, "modWheel", ParamIDs::fltCutoff, 0.2f);
-        macros (strings, "BRIGHT", "SPACE", "OVERCHARGE");
-        reverb (strings, RT::hall, 0.8f, 0.28f, 25.0f);
-        eqBand (strings, 0, eq::Shape::lowCut, 60.0f, 0.0f);
-        space (strings);
-        strings.set (ParamIDs::patchLevel, -12.1f);
-        overcharge (strings, { 0.5f, 0.45f, 0.7f, 0.9f });
-        orchestra (strings, { { { 4, "Strings - Performance/All Strings Sustain.sfz", 1.2f, 0.0f, true } }, {}, -10.0f,
-                              "The gilded city's elegant strings: the orchestra's whole string section, with PR7-K's own "
-                              "strings quieter underneath (the recordings aren't looped and fade after about five seconds: "
-                              "the strings underneath carry long chords), a polished hall.",
-                              -1.0f, 0.0f, 0.0f, 0.0f, -1.0f,
-                              [] (Builder& s) { s.osc (0, "Volume", 0.25f).osc (1, "Volume", 0.14f); } });
-        x.add (strings);
-
-        auto fog = x.make ("Toxic Fog", 5, { "Pad", "Smoky", "Toxic", "Dark" },
+        auto fog = x.make ("Toxic Fog", 3, { "Pad", "Smoky", "Toxic", "Dark" },
             "The city below's chemical haze: a wide stack of detuned saws through a dark filter that drifts slowly open and "
             "shut, a hiss of air, a slow chorus swirling it, a dark hall. Low chords sound best. MOD WHEEL: thicker fumes "
             "(more hiss). MACROS: BRIGHT, SPACE, OVERCHARGE.");
@@ -9606,7 +9555,7 @@ namespace
         overcharge (fog, { 0.45f, 0.6f, 0.5f, 0.9f });
         x.add (fog);
 
-        auto choir = x.make ("Blue Glow Choir", 6, { "Pad", "Choir", "Voice", "Crystal" },
+        auto choir = x.make ("Blue Glow Choir", 4, { "Pad", "Choir", "Voice", "Crystal" },
             "Where the cities meet, a soft choir lit by crystal light: saw singers through the VOICE filter on a hummed "
             "\"oo\" opening a little towards \"oh\", each singer with their own vibrato, a sine an octave up glinting, a "
             "cathedral. MOD WHEEL: the glint brighter. MACROS: VOWEL, SPACE, OVERCHARGE.");
@@ -9630,80 +9579,8 @@ namespace
         overcharge (choir, { 0.8f, 0.45f, 0.75f, 0.9f });
         x.add (choir);
 
-        // ---- BASSES ------------------------------------------------------------------------------------------
-        auto clockwork = x.make ("Clockwork Bass", 7, { "Bass", "Staccato", "Gilded", "Tight" },
-            "The gilded city's clockwork bass: a narrow pulse and a clean sine an octave down, each note snapped short like a "
-            "gear's tooth, the filter clicking open and shut, a small bright room. Play bouncing eighths. MACROS: BRIGHT, "
-            "SPACE, OVERCHARGE.");
-        clockwork.osc (0, "Wave", pulse).osc (0, "Width", 0.3f).osc (0, "Volume", 0.5f)
-                 .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.45f).osc (1, "Filter", 0.0f)
-                 .filter (FilterType::lp24, 700.0f, 0.2f, 0.45f).set (ParamIDs::fltKey, 0.5f).set (ParamIDs::fltVel, 0.4f)
-                 .filterEnvelope (0.0f, 120.0f, 0.1f, 80.0f).ampEnvelope (2.0f, 260.0f, 0.2f, 90.0f);
-        pkVelocity (clockwork, 0.4f, 0.3f, 0.4f);
-        route (clockwork, "macro1", ParamIDs::fltEnv, 0.2f);
-        macros (clockwork, "BRIGHT", "SPACE", "OVERCHARGE");
-        reverb (clockwork, RT::room, 0.4f, 0.1f);
-        space (clockwork);
-        clockwork.set (ParamIDs::patchLevel, -0.5f);
-        overcharge (clockwork, { 0.4f, 0.55f, 0.6f, 0.6f });
-        orchestra (clockwork, { { { 0, "Strings - Performance/Celli Staccato.sfz", 1.0f, -0.15f },
-                                  { 2, "Strings - Performance/Basses Staccato.sfz", 0.8f, 0.15f } },
-                                { 0 }, 1.0f,
-                                "The gilded city's clockwork bass on the orchestra's celli and basses playing staccato, the "
-                                "synth's sine under them, a small bright room. Play bouncing eighths.",
-                                1.0f, 300.0f, 1.0f, 120.0f, -1.0f,
-                                [] (Builder& s) { s.osc (1, "Volume", 0.25f); route (s, "macro1", ParamIDs::reverbSize, 0.2f);
-                                                  s.rig.modulation.macroNames[0] = "ROOM"; } });
-        x.add (clockwork);
-
-        auto growl = x.make ("Pipe Growl", 8, { "Bass", "Distorted", "Machine", "Heavy" },
-            "The city below's machinery: a saw and a square crushed through a diode shaper and a resonant filter that barks "
-            "open on every note, sung through the VOICE filter for a throaty growl, a clean sine sub kept off the grime. "
-            "MOD WHEEL: the growl opening (the vowel). MACROS: BRIGHT, SPACE, OVERCHARGE.");
-        growl.osc (0, "Wave", saw).osc (0, "Volume", 0.5f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.5f).osc (1, "Fine", -6.0f).osc (1, "Volume", 0.35f)
-             .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", -12.0f).osc (2, "Volume", 0.4f).osc (2, "Filter", 0.0f)
-             .osc (2, "Voice", 0.0f).osc (2, "Shp1", 0.0f)
-             .filter (FilterType::lp24, 500.0f, 0.35f, 0.5f).set (ParamIDs::fltKey, 0.4f).set (ParamIDs::fltVel, 0.3f)
-             .filterEnvelope (2.0f, 300.0f, 0.3f, 200.0f).ampEnvelope (3.0f, 500.0f, 0.8f, 200.0f)
-             .shaper (0, synth::ShaperModel::diode, 0.55f)
-             .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.25f).set (ParamIDs::voiceSize, 0.0f)
-             .set (ParamIDs::voiceSharp, 0.6f).set (ParamIDs::voiceMix, 0.5f).mono (25.0f);
-        route (growl, "macro1", ParamIDs::fltCutoff, 0.25f);
-        route (growl, "modWheel", ParamIDs::voiceVowel, 0.5f);
-        macros (growl, "BRIGHT", "SPACE", "OVERCHARGE");
-        reverb (growl, RT::room, 0.45f, 0.1f);
-        space (growl);
-        growl.set (ParamIDs::patchLevel, -3.7f);
-        overcharge (growl, { 0.35f, 0.75f, 0.55f, 0.6f });
-        x.add (growl);
-
-        auto wobble = x.make ("Wobble Drop", 9, { "Bass", "Wobble", "Pulse", "Mono" },
-            "Where the cities meet, a pulsing wobble bass: stacked saws through a resonant filter that a synced LFO throws "
-            "open and shut in eighth notes, a soft shaper for weight, a clean sine sub. Hold a low note. MOD WHEEL: a "
-            "sharper, more resonant wobble. MACROS: BRIGHT, SPACE, OVERCHARGE.");
-        wobble.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.7f)
-              .osc (0, "UniDetune", 0.07f).osc (0, "UniSpread", 0.3f)
-              .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.4f).osc (1, "Filter", 0.0f)
-              .osc (1, "Shp1", 0.0f)
-              .filter (FilterType::lp24, 300.0f, 0.45f, 0.0f).set (ParamIDs::fltKey, 0.4f)
-              .ampEnvelope (5.0f, 500.0f, 0.9f, 150.0f)
-              .shaper (0, synth::ShaperModel::soft, 0.35f).mono (30.0f)
-              .set (ParamIDs::lfo (0, "Sync"), (float) synth::mod::LfoSync::straight)
-              .set (ParamIDs::lfo (0, "Division"), lfoDivision ("1/8"))
-              .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::voice);
-        route (wobble, "lfo1", ParamIDs::fltCutoff, 0.3f);
-        route (wobble, "macro1", ParamIDs::fltCutoff, 0.15f);
-        route (wobble, "modWheel", ParamIDs::fltRes, 0.3f);
-        macros (wobble, "BRIGHT", "SPACE", "OVERCHARGE");
-        reverb (wobble, RT::room, 0.4f, 0.1f);
-        space (wobble);
-        wobble.set (ParamIDs::patchLevel, -10.0f);
-        overcharge (wobble, { 0.4f, 0.7f, 0.6f, 0.6f });
-        x.add (wobble);
-
         // ---- KEYS --------------------------------------------------------------------------------------------
-        auto harpsichord = x.make ("Salon Harpsichord", 10, { "Keys", "Harpsichord", "Gilded", "Baroque" },
+        auto harpsichord = x.make ("Salon Harpsichord", 5, { "Keys", "Harpsichord", "Gilded", "Baroque" },
             "The gilded city's salon: a bright harpsichord, a narrow pulse and a saw an octave up plucked by a quill (a "
             "click and a quick filter snap), ringing a moment then fading, a small polished room. MACROS: BRIGHT, SPACE, "
             "OVERCHARGE.");
@@ -9726,29 +9603,7 @@ namespace
                                   [] (Builder& s) { route (s, "macro1", ParamIDs::reverbSize, 0.2f); s.rig.modulation.macroNames[0] = "ROOM"; } });
         x.add (harpsichord);
 
-        auto musicBox = x.make ("Broken Music Box", 11, { "Keys", "Music Box", "Eerie", "Detuned" },
-            "The city below's broken music box: a little tine (a sine with a bar's overtone fading fast), each note pulled a "
-            "little out of tune at random, a slow warble as if the spring were winding down, a dusty room. MACROS: WARBLE, "
-            "SPACE, OVERCHARGE.");
-        musicBox.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f).osc (0, "Random", -0.3f)
-                .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 18.0f).osc (1, "Fine", -42.0f).osc (1, "PhaseRand", 0.0f)
-                .osc (1, "Random", -0.3f)
-                .filter (FilterType::lp12, 7000.0f, 0.0f, 0.0f)
-                .ampEnvelope (1.0f, 1400.0f, 0.0f, 500.0f).set (ParamIDs::ampDecayCurve, -0.6f).set (ParamIDs::ampVel, 0.5f);
-        pkPartial (musicBox, 1, 0, 0.25f, 0.3f);
-        pkStrike (musicBox, 2, 1, 0.04f, 2.0f, 0.0f);
-        vibrato (musicBox, 0, 8.0f, 1.2f, 0.0f);
-        vibrato (musicBox, 1, 8.0f, 1.2f, 0.0f);
-        route (musicBox, "macro1", ParamIDs::osc (0, "VibAmount"), 0.3f);
-        route (musicBox, "macro1", ParamIDs::osc (1, "VibAmount"), 0.3f);
-        macros (musicBox, "WARBLE", "SPACE", "OVERCHARGE");
-        reverb (musicBox, RT::room, 0.5f, 0.2f, 10.0f, 3.5f);
-        space (musicBox);
-        musicBox.set (ParamIDs::patchLevel, -6.5f);
-        overcharge (musicBox, { 0.5f, 0.8f, 0.6f, 0.7f });
-        x.add (musicBox);
-
-        auto piano = x.make ("Heartbreak Piano", 12, { "Keys", "Piano", "Sad", "Intimate" },
+        auto piano = x.make ("Heartbreak Piano", 6, { "Keys", "Piano", "Sad", "Intimate" },
             "Where the cities meet, a heartbroken piano: a soft felt piano heard close, each note struck gently and dying "
             "away, the hammer's felt thump, a long soft hall and faint echoes. Play slowly. MOD WHEEL: more of the felt. "
             "MACROS: BRIGHT, SPACE, OVERCHARGE.");
@@ -9769,100 +9624,8 @@ namespace
                                               s.rig.modulation.macroNames[0] = "BRIGHT"; } });
         x.add (piano);
 
-        // ---- ARPS --------------------------------------------------------------------------------------------
-        auto gears = x.make ("Clockwork Gears", 13, { "Arp", "Clockwork", "Gilded", "Ticking" },
-            "The gilded city's inventions ticking over: hold a chord and ARP 1 runs it up over two octaves in sixteenths, a "
-            "bright pulse and a triangle an octave up struck short like gear teeth, accents on the beat, dotted echoes, in "
-            "time with your song. MACROS: BRIGHT, SPACE, OVERCHARGE.");
-        gears.osc (0, "Wave", pulse).osc (0, "Width", 0.4f).osc (0, "Volume", 0.5f).osc (0, "Arp", 1.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.2f).osc (1, "Arp", 1.0f)
-             .filter (FilterType::lp12, 3000.0f, 0.15f, 0.35f).set (ParamIDs::fltKey, 0.5f).filterEnvelope (0.0f, 90.0f, 0.1f, 60.0f)
-             .ampEnvelope (1.0f, 140.0f, 0.0f, 60.0f)
-             .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::up)
-             .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Octaves"), 2.0f)
-             .set (ParamIDs::arp (0, "Gate"), 0.5f);
-        {
-            auto& p = gears.rig.modulation.arps[0].patterns[0];
-            for (int k = 0; k < 16; ++k)
-                p.blocks[(size_t) k].velocity = k % 4 == 0 ? 1.0f : 0.65f;
-        }
-        route (gears, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (gears, "BRIGHT", "SPACE", "OVERCHARGE");
-        delay (gears, "1/8 dotted", 0.3f, 0.15f, true, 5.0f);
-        reverb (gears, RT::room, 0.45f, 0.12f);
-        space (gears);
-        gears.set (ParamIDs::patchLevel, 3.0f);
-        overcharge (gears, { 0.55f, 0.6f, 0.7f, 0.7f });
-        x.add (gears);
-
-        auto countdown = x.make ("Fuse Countdown", 14, { "Arp", "Glitch", "Fizz", "Randomizer" },
-            "The city below's fizzing fuse: hold a chord and ARP 1's randomizer spits it out in sixteenths over three "
-            "octaves with sudden rests, a new pattern every pass, crushed saws with a fizz of noise on each, ping-pong "
-            "echoes. MOD WHEEL: crushed harder. MACROS: BRIGHT, SPACE, OVERCHARGE.");
-        countdown.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "Crush", 0.25f).osc (0, "Arp", 1.0f)
-                 .osc (1, "On", 1.0f).osc (1, "Gain", 0.0f).osc (1, "Noise", 0.5f).osc (1, "NoiseColour", 0.05f)
-                 .osc (1, "NoiseWidth", 2.0f).osc (1, "Volume", 0.08f).osc (1, "Arp", 1.0f)
-                 .filter (FilterType::lp12, 3500.0f, 0.2f, 0.3f).set (ParamIDs::fltKey, 0.5f).filterEnvelope (0.0f, 70.0f, 0.1f, 50.0f)
-                 .ampEnvelope (0.5f, 90.0f, 0.0f, 50.0f)
-                 .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::random)
-                 .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Octaves"), 3.0f)
-                 .set (ParamIDs::arp (0, "Gate"), 0.4f);
-        {
-            auto& r = countdown.rig.modulation.arpRandomizers[0];
-            r.scale = synth::arp::scaleNames.indexOf ("Minor");
-            r.restChance = 0.3f;
-            r.lengthChances = { 1.0f, 0.1f, 0.0f, 0.0f };
-            r.velocityLow = 0.55f;
-            r.autoDice = true;
-            r.seed = 53;
-            auto& pattern = countdown.rig.modulation.arps[0].patterns[0];
-            pattern = synth::arp::roll (r, 16, synth::arp::Patterns::makeDefault().patterns[0], r.seed);
-        }
-        route (countdown, "macro1", ParamIDs::fltCutoff, 0.25f);
-        route (countdown, "modWheel", ParamIDs::osc (0, "Crush"), 0.4f);
-        macros (countdown, "BRIGHT", "SPACE", "OVERCHARGE");
-        delay (countdown, "1/16", 0.3f, 0.15f, true, 5.0f);
-        reverb (countdown, RT::room, 0.4f, 0.12f);
-        space (countdown);
-        countdown.set (ParamIDs::patchLevel, 7.5f);
-        overcharge (countdown, { 0.45f, 0.85f, 0.6f, 0.7f });
-        x.add (countdown);
-
-        auto alley = x.make ("Neon Alley", 15, { "Arp", "Chords", "Gated", "Pulse" },
-            "Where the cities meet, a neon-lit alley: hold a chord and ARP 1 strikes it whole in a gated sixteenth rhythm "
-            "(long, short, short, accents off the beat), detuned saws and a pulse through a resonant filter, a chorus, a "
-            "plate. MACROS: BRIGHT, SPACE, OVERCHARGE.");
-        alley.osc (0, "Wave", saw).osc (0, "Volume", 0.4f).osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.6f)
-             .osc (0, "UniDetune", 0.08f).osc (0, "UniSpread", 0.6f).osc (0, "Arp", 1.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.4f).osc (1, "Volume", 0.2f).osc (1, "Arp", 1.0f)
-             .filter (FilterType::lp24, 1800.0f, 0.3f, 0.3f).set (ParamIDs::fltKey, 0.4f).filterEnvelope (0.0f, 150.0f, 0.3f, 100.0f)
-             .ampEnvelope (1.0f, 180.0f, 0.4f, 70.0f)
-             .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::poly)
-             .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Length"), 8.0f)
-             .set (ParamIDs::arp (0, "Gate"), 0.55f);
-        {
-            auto& p = alley.rig.modulation.arps[0].patterns[0];
-            p = {};
-            const float velocity[8] { 1.0f, 0.0f, 0.6f, 0.85f, 0.0f, 0.6f, 0.9f, 0.65f };
-            for (int k = 0; k < 8; ++k)
-            {
-                auto& blk = p.blocks[(size_t) k];
-                blk.on = velocity[k] > 0.0f;
-                blk.velocity = juce::jmax (0.1f, velocity[k]);
-                blk.length = k == 0 ? 2 : 1;
-            }
-        }
-        route (alley, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (alley, "BRIGHT", "SPACE", "OVERCHARGE");
-        chorus (alley, ParamIDs::modIds, MT::chorus, 0.4f, 0.5f, 0.35f);
-        reverb (alley, RT::plate, 0.55f, 0.18f);
-        space (alley);
-        alley.set (ParamIDs::patchLevel, -3.0f);
-        overcharge (alley, { 0.5f, 0.6f, 0.65f, 0.8f });
-        x.add (alley);
-
         // ---- PLUCKS ------------------------------------------------------------------------------------------
-        auto gear = x.make ("Gear Pluck", 16, { "Pluck", "Metal", "Gilded", "Clockwork" },
+        auto gear = x.make ("Gear Pluck", 7, { "Pluck", "Metal", "Gilded", "Clockwork" },
             "The gilded city's polished gear: a pulse and a sine with a metal ring a bar's overtone up (fading fast), the "
             "filter snapping shut, a tick of the escapement, harder playing brighter, a small room. MACROS: BRIGHT, SPACE, "
             "OVERCHARGE.");
@@ -9881,49 +9644,77 @@ namespace
         overcharge (gear, { 0.6f, 0.6f, 0.7f, 0.7f });
         x.add (gear);
 
-        auto spark = x.make ("Spark Pluck", 17, { "Pluck", "Crush", "Spark", "Chirp" },
-            "The city below's spark: a crushed saw chirping down onto each note in a few milliseconds, a crackle of noise as "
-            "it strikes, the filter snapping shut, ping-pong echoes. MOD WHEEL: crushed harder. MACROS: BRIGHT, SPACE, "
-            "OVERCHARGE.");
-        spark.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "Crush", 0.35f)
-             .filter (FilterType::lp12, 2800.0f, 0.2f, 0.5f).set (ParamIDs::fltKey, 0.5f).filterEnvelope (0.0f, 90.0f, 0.0f, 80.0f)
-             .ampEnvelope (0.5f, 350.0f, 0.0f, 150.0f);
-        pkStrike (spark, 1, 0, 0.1f, 4.0f, 0.0f);
-        pkBend (spark, 12.0f, 0.03f, -0.4f);
-        pkVelocity (spark, 0.5f, 0.3f, 0.5f);
-        route (spark, "macro1", ParamIDs::fltCutoff, 0.2f);
-        route (spark, "modWheel", ParamIDs::osc (0, "Crush"), 0.4f);
-        macros (spark, "BRIGHT", "SPACE", "OVERCHARGE");
-        delay (spark, "1/8", 0.3f, 0.15f, true, 5.0f);
-        reverb (spark, RT::room, 0.4f, 0.12f);
-        space (spark);
-        spark.set (ParamIDs::patchLevel, -1.5f);
-        overcharge (spark, { 0.5f, 0.85f, 0.6f, 0.7f });
-        x.add (spark);
+    }
 
-        auto shard = x.make ("Glass Shard", 18, { "Pluck", "Glass", "Crystal", "Bell" },
-            "Where the cities meet, a shard of crystal struck: a sine with three of a glass bar's overtones (2.76, 5.4 and 8.9 "
-            "times up), each fading on its own, the highest first, a tiny tap, dotted echoes and a hall. MACROS: BRIGHT "
-            "(more of the overtones), SPACE, OVERCHARGE.");
-        shard.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 18.0f).osc (1, "Fine", -42.0f).osc (1, "PhaseRand", 0.0f)
-             .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 29.0f).osc (2, "Fine", 20.0f).osc (2, "PhaseRand", 0.0f)
-             .osc (3, "On", 1.0f).osc (3, "Wave", sine).osc (3, "Transpose", 38.0f).osc (3, "Fine", -10.0f).osc (3, "PhaseRand", 0.0f)
-             .filter (FilterType::lp12, 12000.0f, 0.0f, 0.0f)
-             .ampEnvelope (0.3f, 1500.0f, 0.0f, 600.0f).set (ParamIDs::ampDecayCurve, -0.6f).set (ParamIDs::ampVel, 0.5f);
-        pkPartial (shard, 1, 0, 0.25f, 0.6f);
-        pkPartial (shard, 2, 1, 0.12f, 0.3f);
-        pkPartial (shard, 3, 2, 0.06f, 0.15f);
-        pkStrike (shard, 4, 3, 0.04f, 1.5f, 0.0f);
-        route (shard, "macro1", ParamIDs::osc (2, "Volume"), 0.1f);
-        route (shard, "macro1", ParamIDs::osc (3, "Volume"), 0.06f);
-        macros (shard, "BRIGHT", "SPACE", "OVERCHARGE");
-        delay (shard, "1/8 dotted", 0.3f, 0.15f, true, 6.0f);
-        reverb (shard, RT::hall, 0.7f, 0.22f);
-        space (shard);
-        shard.set (ParamIDs::patchLevel, -6.0f);
-        overcharge (shard, { 0.7f, 0.55f, 0.8f, 0.8f });
-        x.add (shard);
+    // HEXTECH (1.23.0, in TWIN SPIRES' place: bank Rig::numBanks + 28, HX01-HX50; the owner's ask: "this new combination
+    // will replace the old TWIN SPIRES expansion rig", the name the owner's): the seven presets the owner kept from the old
+    // bank (`hextechKept`, HX01-HX07, as approved), then the 43 patches the owner starred from Zampler's Trickster, each as
+    // sampled. The owner's Zampler rules (no stand-ins, NEEDS TRICKSTER without it). MACRO 3 stays OVERCHARGE: on the
+    // Trickster presets on at CHARGE 0, which rests and adds exactly nothing (at the macro's left each preset is the patch
+    // exactly as starred, tested bit for bit). Names lose the file's type prefix; model codes ([MA120], [SHS10], [SA10])
+    // and two makers' names (Casiopaya: Pocket Lead; Radias: Ring Bass) are taken out; Drone Bass II, Raw Skin II and
+    // Gravitas Prism are the very same recordings as LAST DAY's Drone Bass, Raw Skin and Gravitas (Zampler put them in
+    // both packs; the names were taken). The files keep their names.
+    void hextech (Expansion x)
+    {
+        hextechKept (x);
+        static const Patch patches[] {
+            { "Lead", "Bigger Than That", "LD Bigger Than That", -3.11f },
+            { "Lead", "Brass Lead", "LD Brass", 1.52f },
+            { "Lead", "Canzone Strings", "LD CanzoneStrings", 3.59f },
+            { "Lead", "Pocket Lead 3", "LD Casiopaya 3 [MA120]", 4.33f },
+            { "Lead", "Pocket Lead 4", "LD Casiopaya 4 [MA120]", 7.98f },
+            { "Lead", "Pocket Lead 6", "LD Casiopaya 6 [MA120]", -0.25f },
+            { "Lead", "Pocket Lead 7", "LD Casiopaya 7 [MA120]", 1.26f },
+            { "Lead", "Pocket Lead 8", "LD Casiopaya 8 [MA120]", 1.40f },
+            { "Lead", "Keytar Celesta", "LD Celesta [SHS10]", 3.22f },
+            { "Lead", "Da Piano", "LD Da Piano", 2.62f },
+            { "Lead", "Heavens Bells", "LD Heavens Bells", -7.07f },
+            { "Lead", "Mini Honky Piano", "LD Honky Piano [SA10]", 1.81f },
+            { "Lead", "Mixed Brass", "LD Mixed Brass", -1.10f },
+            { "Lead", "Mini Piano", "LD Piano [SA10]", 1.49f },
+            { "Lead", "Toy Piano Guitar", "LD ToyPiano Guitar", -0.24f },
+            { "Lead", "Universal Lead", "LD Universal Lead", 12.00f },
+            { "Pad", "Audience At Abyss", "PD Audience at Abyss", -3.67f },
+            { "Pad", "Icy Pad", "PD Icy Pad", -1.95f },
+            { "Pad", "Mixed Choir", "PD Mixed Choir", -4.90f },
+            { "Pad", "Power Strings", "PD Power Strings", -9.87f },
+            { "Pad", "Strings Chamber", "PD Strings Chamber", -9.90f },
+            { "FX", "Loominescence XL", "FX Loominescence XL", 2.75f },
+            { "Bass", "Boss Level", "BS Boss Level", -3.62f },
+            { "Bass", "Drone Bass II", "BS Drone", -4.96f },
+            { "Bass", "Heartbreaker", "BS Heartbreaker", -3.66f },
+            { "Bass", "House Buster", "BS House Buster", -8.66f },
+            { "Bass", "Knarzcore", "BS Knarzcore", -5.64f },
+            { "Bass", "Massacre", "BS Massacre", -1.60f },
+            { "Bass", "Pulsebass", "BS Pulsebass", -2.19f },
+            { "Bass", "Purgatory", "BS Purgatory", -8.73f },
+            { "Bass", "Ring Bass", "BS Radias Ring Bass", -1.98f },
+            { "Bass", "Raw Skin II", "BS Raw Skin", -2.64f },
+            { "Bass", "Wobwob", "BS Wobwob", -7.77f },
+            { "Bass", "Your Last Wish", "2 BS Your Last Wish", -5.23f },
+            { "Keys", "Mini E-Piano", "KY E-Piano [SA10]", -4.47f },
+            { "Keys", "El Music Box", "KY El Music Box", -0.59f },
+            { "Keys", "Keytar Electric Piano", "KY Electric Piano [SHS10]", -2.46f },
+            { "Keys", "Toy Piano Beta", "KY Toy Piano Beta", -3.02f },
+            { "Keys", "Toy Piano Organ", "KY ToyPiano Organ", -12.61f },
+            { "Keys", "Caught In A Loop", "SY Caught In A Loop", -4.96f },
+            { "Keys", "Gravitas Prism", "SY Gravitas - Prism", -11.17f },
+            { "Keys", "Release Me", "SY Release Me", -1.56f },
+            { "Keys", "Welcome", "1 Welcome", -0.43f },
+        };
+        zamplerBank (x, libraries::zamplerTrickster(), patches, "Trickster",
+                     "OVERCHARGE (crystal tones over your notes, then past halfway the overload's burn and bursts; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            // As PSI STORM's: leads the whole charge; pads and FX more glow, less chaos; basses little glow and narrow.
+            Spark k;
+            if (type == "Pad" || type == "FX") { k.glow = 0.8f; k.chaos = 0.35f; k.tone = 0.55f; k.width = 0.8f; k.top = 0.85f; }
+            else if (type == "Bass")          { k.glow = 0.3f; k.chaos = 0.5f;  k.tone = 0.5f;  k.width = 0.4f; k.top = 0.8f; }
+            else if (type == "Keys")          { k.glow = 0.7f; k.chaos = 0.45f; k.tone = 0.65f; k.width = 0.7f; k.top = 0.9f; }
+            overcharge (b, k);
+            macros (b, "ECHO", "SPACE", "OVERCHARGE");
+        }, 7);
     }
 
     // STOLEN SKY (the owner's name): inspired by a series about a hidden town built inside a mountain after the world
@@ -21249,7 +21040,7 @@ std::vector<Rig> makeExpansionRigs()
     hyperdrive ({ Rig::numBanks + 25, rigs });
     grandCinema ({ Rig::numBanks + 26, rigs });
     maestro ({ Rig::numBanks + 27, rigs });
-    twinSpires ({ Rig::numBanks + 28, rigs });
+    hextech ({ Rig::numBanks + 28, rigs });
     stolenSky ({ Rig::numBanks + 29, rigs });
     drownedDeco ({ Rig::numBanks + 30, rigs });
     newEden ({ Rig::numBanks + 31, rigs });
