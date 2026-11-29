@@ -475,7 +475,27 @@ TEST_CASE ("NEON RAIN: seven kept presets, then the owner's Alpha Juno patches a
         CHECK (std::none_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
                              { return r.destination.startsWith ("downpour"); }));
         if (i < 7)
+        {
+            // A kept preset at MACRO 3's left is bit for bit itself without BLACKHOLE (each render in a fresh plugin:
+            // a synth preset's echoes and free-running LFOs carry over from one load to the next).
+            const auto render = [&rig] (bool effect)
+            {
+                Plugin fresh;
+                fresh.load (rig.name);
+                if (! effect)
+                    fresh.processor.getParameters().getParameter (ParamIDs::blackholeOn)->setValueNotifyingHost (0.0f);
+                Events e;
+                chord (e, 0.0, 2.0, { 57, 60, 64 });
+                std::vector<float> left, right;
+                fresh.play (3.0, e, &left, &right);
+                left.insert (left.end(), right.begin(), right.end());
+                return left;
+            };
+            const auto as = render (true), without = render (false);
+            REQUIRE (as.size() == without.size());
+            CHECK (std::equal (as.begin(), as.end(), without.begin()));
             continue;
+        }
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
@@ -2344,9 +2364,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
     for (const auto& bank : banks)
         for (const auto& rig : expansionRigs (bank.expansion))
         {
-            if (rig.sfz.empty() && bank.expansion != 0)
-                continue;   // STARCOURT's five kept presets: PR7-K's own synth, not a Zampler patch (NEON RAIN's seven
-                            // kept ones are checked too: their MACRO 3 was replaced in 1.22.0)
+            if (rig.sfz.empty())
+                continue;   // the kept presets: PR7-K's own synth, not a Zampler patch (NEON RAIN's are checked in its own test)
             INFO (rig.name);
             const auto render = [&] (bool effect)
             {
