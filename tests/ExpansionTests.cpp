@@ -219,6 +219,31 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 2);
             continue;
         }
+        if (x == 34)
+        {
+            // LAST DAY (1.19.0): the seven kept presets, then the 27 Castor patches the owner chose.
+            REQUIRE (rigs.size() == 34);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "LD" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("LAST DAY"));
+                ++perType[typeOf (rigs[i])];
+            }
+            const char* kept[] { "Golden Glide", "Pursuit Sync", "Overgrown Sunrise", "Pleasure Pulse", "Pedal Drone",
+                                 "Sample And Hold", "Berlin Run" };
+            for (int i = 0; i < 7; ++i)
+                CHECK (rigs[(size_t) i].name == kept[i]);
+            CHECK (perType["Lead"] == 4);
+            CHECK (perType["Pad"] == 9);
+            CHECK (perType["FX"] == 1);
+            CHECK (perType["Atmos"] == 2);
+            CHECK (perType["Bass"] == 10);
+            CHECK (perType["Keys"] == 6);
+            CHECK (perType["Arp"] == 2);
+            continue;
+        }
         if (x == 2)
         {
             // STARCOURT (1.17.0): the five kept presets, then the 45 String Theory patches the owner chose.
@@ -722,6 +747,42 @@ TEST_CASE ("SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO
         CHECK (mix == 1);
         for (const auto* word : { "Matters", "Avengers" })
             CHECK_FALSE (rig.name.contains (word));
+    }
+}
+
+TEST_CASE ("LAST DAY: seven kept presets, then the owner's Castor patches as sampled, MACRO 3 SWEEP resting at its left", "[rigs][expansions][sweep]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerCastor().folder);
+    const auto rigs = expansionRigs (34);
+    REQUIRE (rigs.size() == 34);
+    for (size_t i = 7; i < rigs.size(); ++i)
+    {
+        const auto& rig = rigs[i];
+        INFO (rig.name);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerCastor());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        CHECK (value (ParamIDs::sweepOn) == 1.0f);
+        CHECK (value (ParamIDs::sweepAmount) == 0.0f);   // at the macro's left, nothing changed
+        int amount = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::sweepAmount);   // MACRO 3 reaches nothing else
+                ++amount;
+            }
+        CHECK (amount == 1);
+        CHECK_FALSE (rig.name.contains (" - "));
+        CHECK_FALSE (rig.name.contains ("Fallout"));
     }
 }
 
@@ -1319,9 +1380,9 @@ TEST_CASE ("LAST DAY: MACRO 3 is SWEEP on every preset, resting at its left; the
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
-    CHECK (sampled == 3);   // the strings, the choir and the harp
-    CHECK (used.size() == 1);   // the orchestra
+    CHECK (count == 34);   // 1.19.0: seven kept, then 27 Castor patches
+    CHECK (sampled == 0);   // the strings, the choir and the harp went with the 1.19.0 rebuild
+    CHECK (used.empty());
 }
 
 TEST_CASE ("CHROMEFURY: MACRO 3 is REDLINE on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][redline]")
@@ -2226,7 +2287,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 21, &libraries::zamplerDeathToTheKore(), { ParamIDs::osc (0, "Insert"), ParamIDs::ins (0, "WahOn") } },
                          { 25, &libraries::zamplerTranceFuture(), { ParamIDs::echoOn } },
                          { 2, &libraries::zamplerStringTheory(), { ParamIDs::afterglowOn } },
-                         { 47, &libraries::zamplerAenigma(), { ParamIDs::spectreOn } } };
+                         { 47, &libraries::zamplerAenigma(), { ParamIDs::spectreOn } },
+                         { 34, &libraries::zamplerCastor(), { ParamIDs::sweepOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).

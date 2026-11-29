@@ -180,7 +180,6 @@ namespace
             { "Spark Riff", 1.0f }, { "Chain Pizzicato", -9.5f }, { "Barbed Wire", -9.0f },
             { "Twang Pluck", 1.7f }, { "Archtop Strum", -3.1f }, { "Spur Jangle", -2.1f },
             { "Street Stab", 0.8f }, { "Tower Ping", -4.5f }, { "Bitrot Pluck", -4.6f },
-            { "Glass Pluck", -5.0f }, { "Tracer Ping", -4.5f }, { "Ruin Harp", -4.5f },
             { "Ancient Harp", -5.8f },
             { "Bloom Formant", -3.7f },
             { "Bubble Pluck", -6.8f },
@@ -17512,7 +17511,7 @@ namespace
         route (b, "macro3", ParamIDs::sweepAmount, a.top);
     }
 
-    void lastDay (Expansion x)
+    void lastDayKept (Expansion x)
     {
         const auto vibrato = [] (Builder& b, int o, float cents, float rate, float fadeMs)
         {
@@ -17578,90 +17577,9 @@ namespace
         sweep (pursuit, { 1, 0, 0, 0.55f, 0.5f, 0.55f, 0.2f, 1.0f });
         x.add (pursuit);
 
-        auto theremin = x.make ("Theremin Wind", 3, { "Lead", "Outside", "Sine", "Glide" },
-            "An eerie voice over the ruins: a sine with a wide, slow vibrato, a soft triangle an octave up and a breath of "
-            "wind, each note sliding a long way into the next, a hall and an echo. MOD WHEEL: wider vibrato. MACROS: "
-            "BRIGHT, SPACE, SWEEP (band-pass, the wind singing).");
-        theremin.osc (0, "Wave", sine).osc (0, "Volume", 0.8f)
-                .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.22f)
-                .osc (2, "On", 1.0f).osc (2, "Gain", 0.0f).osc (2, "Noise", 0.5f).osc (2, "NoiseColour", 0.15f)
-                .osc (2, "NoiseWidth", 2.0f).osc (2, "Volume", 0.06f)
-                .filter (FilterType::lp12, 2500.0f, 0.1f, 0.0f)
-                .ampEnvelope (60.0f, 400.0f, 0.95f, 400.0f)
-                .mono (160.0f);
-        for (int o = 0; o < 2; ++o)
-        {
-            vibrato (theremin, o, 18.0f, 6.0f, 300.0f);
-            route (theremin, "modWheel", ParamIDs::osc (o, "VibAmount"), 0.25f);
-        }
-        route (theremin, "macro1", ParamIDs::osc (1, "Volume"), 0.25f);
-        macros (theremin, "BRIGHT", "SPACE", "SWEEP");
-        delay (theremin, "1/4", 0.3f, 0.15f, true, 4.0f);
-        reverb (theremin, RT::hall, 0.65f, 0.28f, 30.0f, 4.5f);
-        space (theremin);
-        theremin.set (ParamIDs::patchLevel, -7.0f);   // measured
-        sweep (theremin, { 3, 2, 1, 0.55f, 0.5f, 0.5f, 0.6f, 1.0f });
-        x.add (theremin);
-
         // ---- PADS --------------------------------------------------------------------------------------------
-        auto strings = x.make ("String Machine", 4, { "Pad", "City", "Strings", "Ensemble" },
-            "The city's string machine: thin, wide ensemble strings (detuned saws and a pulse an octave up) through a "
-            "lush ensemble chorus, slow in and slow away, a hall. MOD WHEEL: brighter. MACROS: BRIGHT, SPACE, SWEEP.");
-        strings.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "UniVoices", 4.0f).osc (0, "UniMix", 0.6f)
-               .osc (0, "UniDetune", 0.25f).osc (0, "UniSpread", 0.8f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.3f).osc (1, "Transpose", 12.0f)
-               .osc (1, "Volume", 0.3f).osc (1, "UniVoices", 3.0f).osc (1, "UniMix", 0.5f).osc (1, "UniDetune", 0.2f)
-               .filter (FilterType::lp12, 3500.0f, 0.05f, 0.0f).set (ParamIDs::fltKey, 0.3f)
-               .ampEnvelope (400.0f, 1000.0f, 0.9f, 1200.0f);
-        route (strings, "modWheel", ParamIDs::fltCutoff, 0.25f);
-        route (strings, "macro1", ParamIDs::fltCutoff, 0.2f);
-        chorus (strings, ParamIDs::modIds, MT::dimension, 0.4f, 0.6f, 0.6f);
-        macros (strings, "BRIGHT", "SPACE", "SWEEP");
-        reverb (strings, RT::hall, 0.7f, 0.3f, 30.0f, 5.0f);
-        space (strings);
-        strings.set (ParamIDs::patchLevel, -6.9f);   // measured
-        sweep (strings, { 3, 2, 0, 0.5f, 0.55f, 0.5f, 0.5f, 1.0f });
-        orchestra (strings, { { { 4, "Strings - Notation/All Strings Sustain.sfz", 1.0f, 0.0f, true } },
-                              {}, -6.8f,
-                              "The city's strings: the orchestra's whole section over PR7-K's string machine (the recordings "
-                              "fade after a few seconds; the machine holds).",
-                              -1.0f, 300.0f, 1.0f, 1200.0f, -1.0f,
-                              [] (Builder& s) { s.osc (0, "Volume", 0.3f).osc (1, "Volume", 0.18f); } });
-        x.add (strings);
 
-        auto choir = x.make ("Tape Choir", 5, { "Pad", "System", "Choir", "Tape" },
-            "The system's choir, played back from tape: buzzing saws sung through the VOICE filter as \"ah\", every voice "
-            "its own vibrato, the tape's wobble and wear, a hall. MOD WHEEL: the vowel brightens. MACROS: BRIGHT, SPACE, "
-            "SWEEP.");
-        choir.osc (0, "Wave", saw).osc (0, "Volume", 0.6f).osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.6f)
-             .osc (0, "UniDetune", 0.12f).osc (0, "UniSpread", 0.7f).osc (0, "VibMode", 1.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.35f)
-             .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.5f).set (ParamIDs::voiceSize, 0.4f)
-             .set (ParamIDs::voiceSharp, 0.5f).set (ParamIDs::voiceMix, 1.0f)
-             .ampEnvelope (150.0f, 800.0f, 0.95f, 800.0f)
-             .set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::cassette)
-             .set (ParamIDs::lofiAmount, 3.0f).set (ParamIDs::lofiMix, 0.5f).set (ParamIDs::lofiNoise, 0.0f);
-        for (int o = 0; o < 2; ++o)
-            vibrato (choir, o, 7.0f, 5.0f, 300.0f);
-        route (choir, "modWheel", ParamIDs::voiceVowel, 0.35f);
-        route (choir, "macro1", ParamIDs::voiceSharp, 0.3f);
-        macros (choir, "BRIGHT", "SPACE", "SWEEP");
-        reverb (choir, RT::hall, 0.65f, 0.25f, 30.0f, 5.0f);
-        space (choir);
-        choir.set (ParamIDs::patchLevel, -5.1f);   // measured
-        sweep (choir, { 2, 2, 0, 0.55f, 0.45f, 0.45f, 0.35f, 1.0f });
-        orchestra (choir, { { { 0, "Chorus - Notation/Large Chrous.sfz", 1.0f, 0.0f } },
-                            { 0, 1 }, 3.1f,
-                            "The choir on tape: the orchestra's large choir, worn by a cassette's wobble (LO-FI).",
-                            300.0f, 600.0f, 1.0f, 1200.0f, -1.0f,
-                            [] (Builder& s)
-                            {
-                                s.set (ParamIDs::voiceOn, 0.0f);
-                                route (s, "modWheel", ParamIDs::lofiMix, 0.4f);
-                            } });
-        x.add (choir);
-
-        auto sunrise = x.make ("Overgrown Sunrise", 6, { "Pad", "Outside", "Warm", "Slow" },
+        auto sunrise = x.make ("Overgrown Sunrise", 3, { "Pad", "Outside", "Warm", "Slow" },
             "The first sunrise outside: a warm wall of detuned saws, a triangle an octave up and a sine under it, the "
             "filter opening slowly as each chord is held, wide and soft, a big hall. MOD WHEEL: brighter. MACROS: "
             "BRIGHT, SPACE, SWEEP.");
@@ -17682,7 +17600,7 @@ namespace
         x.add (sunrise);
 
         // ---- BASSES ------------------------------------------------------------------------------------------
-        auto pulseBass = x.make ("Pleasure Pulse", 7, { "Bass", "City", "Sequence", "Arp" },
+        auto pulseBass = x.make ("Pleasure Pulse", 4, { "Bass", "City", "Sequence", "Arp" },
             "The city's pulse: hold a note and a sequencer bass runs sixteenths between it and its octave, a saw and a "
             "square through a snappy, resonant filter, a dotted echo. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, "
             "SWEEP.");
@@ -17702,29 +17620,7 @@ namespace
         sweep (pulseBass, { 1, 2, 0, 0.4f, 0.45f, 0.65f, 0.15f, 1.0f });
         x.add (pulseBass);
 
-        auto enforcer = x.make ("Enforcer Bass", 8, { "Bass", "System", "Mono", "Dark" },
-            "The system's muscle: two saws a few cents apart through a tube and a dark, resonant 24 dB filter with a "
-            "growling envelope, a clean sine underneath, quick glides. MOD WHEEL: opens the filter. MACROS: BRIGHT, "
-            "SPACE, SWEEP (falling).");
-        enforcer.osc (0, "Wave", saw).osc (0, "Volume", 0.7f)
-                .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Fine", -9.0f).osc (1, "Volume", 0.6f)
-                .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", -12.0f).osc (2, "Volume", 0.5f).osc (2, "Filter", 0.0f)
-                .osc (2, "Shp1", 0.0f)
-                .filter (FilterType::lp24, 350.0f, 0.55f, 0.5f).filterEnvelope (2.0f, 250.0f, 0.25f, 150.0f)
-                .set (ParamIDs::fltKey, 0.3f)
-                .ampEnvelope (2.0f, 300.0f, 0.85f, 150.0f)
-                .shaper (0, synth::ShaperModel::tube, 0.3f)
-                .mono (25.0f);
-        route (enforcer, "modWheel", ParamIDs::fltCutoff, 0.3f);
-        route (enforcer, "macro1", ParamIDs::fltCutoff, 0.2f);
-        macros (enforcer, "BRIGHT", "SPACE", "SWEEP");
-        reverb (enforcer, RT::room, 0.35f, 0.06f, 8.0f, 4.0f);
-        space (enforcer);
-        enforcer.set (ParamIDs::patchLevel, -6.2f);   // measured
-        sweep (enforcer, { 2, 1, 0, 0.35f, 0.5f, 0.7f, 0.1f, 1.0f });
-        x.add (enforcer);
-
-        auto drone = x.make ("Pedal Drone", 9, { "Bass", "Outside", "Drone", "Mono" },
+        auto drone = x.make ("Pedal Drone", 5, { "Bass", "Outside", "Drone", "Mono" },
             "A pedal bass under the open sky: two saws an octave apart and a sine below, the filter swelling slowly as "
             "the note is held, long, deep and warm. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, SWEEP.");
         drone.osc (0, "Wave", saw).osc (0, "Volume", 0.6f)
@@ -17742,73 +17638,8 @@ namespace
         sweep (drone, { 3, 2, 0, 0.3f, 0.55f, 0.55f, 0.25f, 1.0f });
         x.add (drone);
 
-        // ---- KEYS --------------------------------------------------------------------------------------------
-        auto piano = x.make ("Phaser Piano", 10, { "Keys", "City", "Electric Piano", "Phaser" },
-            "An electric piano in the pleasure halls: a warm FM tine, bright as it's struck and mellowing as it rings, a "
-            "chime an octave up that dies quickly, through a slow phaser and a plate. Harder is brighter. MOD WHEEL: "
-            "faster phaser. MACROS: BRIGHT, SPACE, SWEEP.");
-        piano.osc (0, "Wave", sine).osc (0, "Volume", 0.7f).osc (0, "FmAmount", 0.12f).osc (0, "PhaseRand", 0.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 24.0f).osc (1, "Volume", 0.0f).osc (1, "PhaseRand", 0.0f)
-             .set (ParamIDs::fltOn, 0.0f)
-             .ampEnvelope (2.0f, 1800.0f, 0.35f, 400.0f).set (ParamIDs::ampDecayCurve, -0.6f)
-             .set (ParamIDs::ampVel, 0.6f);
-        pkShot (piano, 0, { SP { 0.0f, 1.0f, -0.6f }, SP { 0.6f, 0.0f, 0.0f } });
-        route (piano, "env1", ParamIDs::osc (0, "FmAmount"), 0.25f);
-        route (piano, "velocity", ParamIDs::osc (0, "FmAmount"), 0.15f);
-        pkShot (piano, 1, { SP { 0.0f, 1.0f, -0.6f }, SP { 0.35f, 0.0f, 0.0f } });
-        route (piano, "env2", ParamIDs::osc (1, "Volume"), 0.12f);
-        chorus (piano, ParamIDs::modIds, MT::phaser, 0.25f, 0.6f, 0.5f);
-        route (piano, "modWheel", ParamIDs::modRate, 0.3f);
-        route (piano, "macro1", ParamIDs::osc (0, "FmAmount"), 0.15f);
-        macros (piano, "BRIGHT", "SPACE", "SWEEP");
-        reverb (piano, RT::plate, 0.5f, 0.18f, 15.0f, 5.0f);
-        space (piano);
-        piano.set (ParamIDs::patchLevel, -4.4f);   // measured
-        sweep (piano, { 2, 2, 0, 0.6f, 0.5f, 0.5f, 0.5f, 1.0f });
-        x.add (piano);
-
-        auto bells = x.make ("Ring Mod Bells", 11, { "Keys", "System", "Bells", "Ring Mod" },
-            "The system's chimes: sines ring-modulated into cold, inharmonic bells (a struck bar's overtone and a fifth's), "
-            "each struck and ringing away, a ping-pong echo and a hall. MOD WHEEL: more ring. MACROS: BRIGHT, SPACE, SWEEP "
-            "(band-pass).");
-        bells.osc (0, "Wave", sine).osc (0, "Volume", 0.7f).osc (0, "PhaseRand", 0.0f)
-             .osc (0, "AmAmount", 0.9f).osc (0, "AmShape", 0.0f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.683f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 24.0f).osc (1, "Volume", 0.2f).osc (1, "PhaseRand", 0.0f)
-             .osc (1, "AmAmount", 0.6f).osc (1, "AmShape", 0.0f).osc (1, "ModGrid", 0.0f).osc (1, "ModRate", 0.573f)
-             .set (ParamIDs::fltOn, 0.0f)
-             .ampEnvelope (1.0f, 2200.0f, 0.0f, 1200.0f).set (ParamIDs::ampDecayCurve, -0.7f);
-        route (bells, "modWheel", ParamIDs::osc (1, "Volume"), 0.2f);
-        route (bells, "macro1", ParamIDs::osc (1, "AmAmount"), 0.3f);
-        macros (bells, "BRIGHT", "SPACE", "SWEEP");
-        delay (bells, "1/4 dotted", 0.4f, 0.18f, true, 4.0f);
-        reverb (bells, RT::hall, 0.65f, 0.28f, 25.0f, 5.0f);
-        space (bells);
-        bells.set (ParamIDs::patchLevel, -2.0f);   // measured
-        sweep (bells, { 2, 0, 1, 0.6f, 0.5f, 0.55f, 0.3f, 1.0f });
-        x.add (bells);
-
-        auto organ = x.make ("Rusted Organ", 12, { "Keys", "Outside", "Organ", "Rotary" },
-            "A combo organ left out in the rain: squares an octave apart and a sine below through a spinning speaker, the "
-            "tape a little worn, a small room. MOD WHEEL: the speaker spins faster. MACROS: BRIGHT, SPACE, SWEEP.");
-        organ.osc (0, "Wave", pulse).osc (0, "Volume", 0.4f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.25f)
-             .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", -12.0f).osc (2, "Volume", 0.3f)
-             .filter (FilterType::lp12, 2600.0f, 0.1f, 0.0f)
-             .ampEnvelope (5.0f, 100.0f, 1.0f, 80.0f)
-             .set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::cassette)
-             .set (ParamIDs::lofiAmount, 2.0f).set (ParamIDs::lofiMix, 0.25f).set (ParamIDs::lofiNoise, 0.0f);
-        chorus (organ, ParamIDs::modIds, MT::rotary, 0.4f, 0.6f, 0.7f);
-        route (organ, "modWheel", ParamIDs::modRate, 0.4f);
-        route (organ, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (organ, "BRIGHT", "SPACE", "SWEEP");
-        reverb (organ, RT::room, 0.4f, 0.18f, 10.0f, 5.0f);
-        space (organ);
-        organ.set (ParamIDs::patchLevel, -4.5f);   // measured
-        sweep (organ, { 1, 2, 0, 0.55f, 0.4f, 0.45f, 0.2f, 1.0f });
-        x.add (organ);
-
         // ---- ARPS --------------------------------------------------------------------------------------------
-        auto hold = x.make ("Sample And Hold", 13, { "Arp", "City", "S&H", "Bleeps" },
+        auto hold = x.make ("Sample And Hold", 6, { "Arp", "City", "S&H", "Bleeps" },
             "The classic random filter: an arpeggio in sixteenths over two octaves, a saw and a pulse through a resonant "
             "filter that jumps to a new place every step, a ping-pong echo. Hold a chord. MOD WHEEL: wider jumps. MACROS: "
             "BRIGHT, SPACE, SWEEP.");
@@ -17831,26 +17662,7 @@ namespace
         sweep (hold, { 2, 2, 0, 0.5f, 0.5f, 0.5f, 0.3f, 1.0f });
         x.add (hold);
 
-        auto chatter = x.make ("Mainframe Chatter", 14, { "Arp", "System", "Computer", "Bleeps" },
-            "The machine that runs the city, thinking aloud: square bleeps in sixteenths, picked at random from the chord "
-            "over two octaves, each one ring-modulated, short and dry, a quick echo. Hold a chord. MOD WHEEL: more ring. "
-            "MACROS: BRIGHT, SPACE, SWEEP (band-pass).");
-        chatter.osc (0, "Wave", pulse).osc (0, "Volume", 0.6f).osc (0, "Arp", 1.0f)
-               .osc (0, "AmAmount", 0.5f).osc (0, "AmShape", 0.0f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.62f)
-               .filter (FilterType::lp12, 4000.0f, 0.2f, 0.0f)
-               .ampEnvelope (1.0f, 90.0f, 0.0f, 60.0f);
-        arpOn (chatter, synth::arp::Mode::random, "1/16", 2, 0.35f);
-        route (chatter, "modWheel", ParamIDs::osc (0, "AmAmount"), 0.4f);
-        route (chatter, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (chatter, "BRIGHT", "SPACE", "SWEEP");
-        delay (chatter, "1/16", 0.3f, 0.15f, true, 5.0f);
-        reverb (chatter, RT::room, 0.4f, 0.15f, 8.0f, 5.0f);
-        space (chatter);
-        chatter.set (ParamIDs::patchLevel, 5.0f);   // measured
-        sweep (chatter, { 1, 0, 1, 0.6f, 0.45f, 0.6f, 0.2f, 1.0f });
-        x.add (chatter);
-
-        auto berlin = x.make ("Berlin Run", 15, { "Arp", "Outside", "Sequence", "Tape" },
+        auto berlin = x.make ("Berlin Run", 7, { "Arp", "Outside", "Sequence", "Tape" },
             "A long run out of the city: the chord up and down over two octaves in sixteenths, two saws and a square an "
             "octave down through a resonant filter that snaps on every step, a tape echo and a hall. Hold a chord. MOD "
             "WHEEL: opens the filter. MACROS: BRIGHT, SPACE, SWEEP.");
@@ -17871,60 +17683,65 @@ namespace
         x.add (berlin);
 
         // ---- PLUCKS ------------------------------------------------------------------------------------------
-        auto glass = x.make ("Glass Pluck", 16, { "Pluck", "City", "FM", "Glass" },
-            "A pluck of glass in the crystal halls: a sine struck bright by FM that falls away at once, a chime two "
-            "octaves up, short and clear, a plate and a ping-pong echo. MACROS: BRIGHT, SPACE, SWEEP.");
-        glass.osc (0, "Wave", sine).osc (0, "Volume", 0.7f).osc (0, "FmAmount", 0.05f).osc (0, "PhaseRand", 0.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 24.0f).osc (1, "Fine", 5.0f).osc (1, "Volume", 0.0f)
-             .osc (1, "PhaseRand", 0.0f)
-             .set (ParamIDs::fltOn, 0.0f)
-             .ampEnvelope (1.0f, 900.0f, 0.0f, 400.0f).set (ParamIDs::ampDecayCurve, -0.6f);
-        pkShot (glass, 0, { SP { 0.0f, 1.0f, -0.6f }, SP { 0.2f, 0.0f, 0.0f } });
-        route (glass, "env1", ParamIDs::osc (0, "FmAmount"), 0.3f);
-        route (glass, "env1", ParamIDs::osc (1, "Volume"), 0.3f);
-        pkVelocity (glass, 0.0f, 0.0f, 0.5f);
-        route (glass, "macro1", ParamIDs::osc (0, "FmAmount"), 0.12f);
-        macros (glass, "BRIGHT", "SPACE", "SWEEP");
-        delay (glass, "1/8 dotted", 0.3f, 0.15f, true, 5.0f);
-        reverb (glass, RT::plate, 0.5f, 0.2f, 15.0f, 5.5f);
-        space (glass);
-        sweep (glass, { 1, 2, 0, 0.65f, 0.4f, 0.45f, 0.3f, 1.0f });
-        pkAdd (x, glass);
 
-        auto tracer = x.make ("Tracer Ping", 17, { "Pluck", "System", "Sync", "Laser" },
-            "A tracer round in the corridors: a synced saw zapping down from a scream as it's struck, through a resonant "
-            "filter that closes fast, a ping-pong echo. MACROS: BRIGHT, SPACE, SWEEP (band-pass).");
-        tracer.osc (0, "Wave", saw).osc (0, "Volume", 0.6f).osc (0, "SyncAmount", 0.5f).osc (0, "SyncEnv", 0.6f)
-              .osc (0, "SyncEnvTime", 150.0f).osc (0, "SyncEnvCurve", -0.5f)
-              .filter (FilterType::lp24, 2500.0f, 0.35f, 0.4f).filterEnvelope (1.0f, 180.0f, 0.0f, 150.0f)
-              .ampEnvelope (1.0f, 300.0f, 0.0f, 200.0f);
-        pkVelocity (tracer, 0.4f, 0.3f, 0.5f);
-        route (tracer, "macro1", ParamIDs::fltCutoff, 0.2f);
-        macros (tracer, "BRIGHT", "SPACE", "SWEEP");
-        delay (tracer, "1/8", 0.35f, 0.18f, true, 5.0f);
-        reverb (tracer, RT::room, 0.4f, 0.12f, 8.0f, 5.0f);
-        space (tracer);
-        sweep (tracer, { 0, 0, 1, 0.6f, 0.4f, 0.55f, 0.15f, 1.0f });
-        pkAdd (x, tracer);
+    }
 
-        auto harp = x.make ("Ruin Harp", 18, { "Pluck", "Outside", "Harp", "Strings" },
-            "A harp found in the ruins: a triangle and its octave plucked with a little noise, the brightness falling "
-            "faster than the note, a long hall. MACROS: BRIGHT, SPACE, SWEEP.");
-        harp.osc (0, "Wave", triangle).osc (0, "Volume", 0.6f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.2f)
-            .filter (FilterType::lp12, 3000.0f, 0.1f, 0.45f).filterEnvelope (1.0f, 400.0f, 0.0f, 600.0f)
-            .ampEnvelope (1.0f, 1500.0f, 0.0f, 900.0f).set (ParamIDs::ampDecayCurve, -0.7f);
-        pkStrike (harp, 2, 2, 0.08f, 15.0f, 0.2f);
-        pkVelocity (harp, 0.4f, 0.3f, 0.5f);
-        route (harp, "macro1", ParamIDs::fltCutoff, 0.2f);
-        macros (harp, "BRIGHT", "SPACE", "SWEEP");
-        reverb (harp, RT::hall, 0.7f, 0.28f, 25.0f, 5.0f);
-        space (harp);
-        sweep (harp, { 2, 2, 0, 0.55f, 0.45f, 0.4f, 0.4f, 1.0f });
-        orchestra (harp, { { { 0, "Concert Harp.sfz", 1.0f } }, { 0, 1, 2 }, -1.0f,
-                           "A harp found in the ruins: the orchestra's concert harp.",
-                           1.0f, 300.0f, 1.0f, 900.0f, -1.0f, {} });
-        pkAdd (x, harp);
+    // LAST DAY (1.19.0, rebuilt: bank Rig::numBanks + 34, LD01-LD34; the owner's ask: "the combination of presets from
+    // Castor and LAST DAY will become the new LAST DAY rig"): the seven presets the owner kept from the old bank
+    // (`lastDayKept`, LD01-LD07), then the 27 patches the owner starred from Zampler's Castor after playing all 61 (2
+    // leads, 8 pads, 1 FX, 2 atmospheres, 8 basses, 6 synths), each as sampled. The owner's Zampler rules (no stand-ins,
+    // NEEDS CASTOR without it). MACRO 3 stays the bank's SWEEP: on the Castor presets on at AMOUNT 0, which leaves the
+    // sound untouched (at the macro's left each preset is the patch exactly as starred, tested bit for bit), the macro
+    // taking it through a resonant analogue sweep locked to the song (pads and atmospheres slower, basses lower and
+    // quicker). Names: Castor's file names end in another word after a dash (" - Photone", " - The Beast", " - Carbon"...);
+    // those are left off the plugin, a word added where the name alone was too plain (Fire Lead, Deep House Pad, Dream
+    // Drone, Road Drone, Drone Bass, Jazzy Bass, Saw Bass) and "Fallout" (a game series' title) is Ash Fall; the files
+    // keep their names.
+    void lastDay (Expansion x)
+    {
+        lastDayKept (x);
+        static const Patch patches[] {
+            { "Lead", "Breitwanger", "LD Breitwanger - Photone", -1.79f },
+            { "Lead", "Fire Lead", "LD Fire - The Beast", -4.85f },
+            { "Pad", "Bottomonos", "PD Bottomonos - Carbon", -2.28f },
+            { "Pad", "Ash Fall", "PD Fallout - Prism", -7.05f },
+            { "Pad", "Invisible", "PD Invisible - Photone", -4.23f },
+            { "Pad", "Knistersinn", "PD Knistersinn - Kaleidon", -3.37f },
+            { "Pad", "Deep House Pad", "PD Pad - Deep House", -8.57f },
+            { "Pad", "Strings One", "PD Strings One - Carbon", -8.03f },
+            { "Pad", "Sunblaster", "PD Sunblaster - Carbon", -2.95f },
+            { "Pad", "Wide Strings", "PD Wide Strings - Kaleidon", -1.81f },
+            { "FX", "Ganesh", "FX Ganesh - Grainmod", 4.91f },
+            { "Atmos", "Dream Drone", "AT Dream - Drone", 8.47f },
+            { "Atmos", "Road Drone", "AT Road - Drone", 1.66f },
+            { "Bass", "Addendum", "BS Addendum - Lazerbass", -2.69f },
+            { "Bass", "Dirty Riff", "BS Dirty Riff - The Beast", -3.72f },
+            { "Bass", "Drone Bass", "BS Drone - The Beast", -4.96f },
+            { "Bass", "Frontal", "BS Frontal - Lazerbass", -0.76f },
+            { "Bass", "Jazzy Bass", "BS Jazzy - Prism", -10.94f },
+            { "Bass", "Raw Skin", "BS Raw Skin - Lazerbass", -2.64f },
+            { "Bass", "Saw Bass", "BS Saw - Eccentrix", 1.34f },
+            { "Bass", "Soundwaves", "BS Soundwaves - The Beast", -6.29f },
+            { "Keys", "Domino", "SY Domino - Photone", -3.48f },
+            { "Keys", "Gravitas", "SY Gravitas - Prism", -11.17f },
+            { "Keys", "My House", "SY My House - Digit8", -12.73f },
+            { "Keys", "Stone", "SY Stone - Prism", -14.50f },
+            { "Keys", "Take Me", "SY Take Me - Carbon", -7.76f },
+            { "Keys", "Upper One", "SY Upper One - Digit8", -13.92f },
+        };
+        zamplerBank (x, libraries::zamplerCastor(), patches, "Castor",
+                     "SWEEP (a resonant analogue sweep in time with the song; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            const auto slow = type == "Pad" || type == "Atmos" || type == "FX", bass = type == "Bass";
+            Arc a;
+            a.length = slow ? 3 : bass ? 1 : 2;   // 4 BARS, 1 BAR, 2 BARS
+            a.center = bass ? 0.35f : 0.5f;
+            a.resonance = bass ? 0.5f : 0.6f;
+            a.phaser = slow ? 0.5f : 0.3f;
+            sweep (b, a);
+            macros (b, "ECHO", "SPACE", "SWEEP");
+        }, 7);
     }
 
     // FINAL DIVIDE (0.90.0, the owner's theme (the 2020 miniseries of a novel about a plague and the survivors who

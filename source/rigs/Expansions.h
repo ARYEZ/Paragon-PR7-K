@@ -201,13 +201,11 @@ namespace expansions
           "guitar plays Black And Green Guitars, its beat Big Rusty Drums and its choir the Sonatina Symphonic "
           "Orchestra, once downloaded (free). Our own sounds and phrases." },
         { "LAST DAY", "LD",
-          "Inspired by the 1970s science-fiction films of sealed, perfect cities: a golden gliding lead, a hunter's sync "
-          "scream and a theremin's wind; a string machine, a choir played back from tape and a sunrise outside; a pulsing "
-          "sequencer bass, a dark enforcer and a pedal drone; a phaser piano, ring-modulated bells and a rusted organ; "
-          "sample-and-hold bleeps, a mainframe's chatter and a Berlin-school run. Three columns: the sealed city, the "
-          "system that runs it, and outside. Built round SWEEP (0.87.0) and MACRO 3, SWEEP: a huge resonant analogue sweep "
-          "locked to the song. Its strings, choir and harp play the Sonatina Symphonic Orchestra once downloaded (free). "
-          "Our own sounds." },
+          "Seven 1970s science-fiction synth presets of PR7-K's own (a golden gliding lead, a sync scream, a sunrise pad, a "
+          "sequencer bass, a pedal drone, sample-and-hold bleeps and a Berlin-school run), then 27 patches from Zampler's "
+          "Castor, the ones you chose, each exactly as it was sampled, with echoes and reverb. Needs your own copy of "
+          "Castor in PR7-K's Libraries folder (those 27 are silent without it). MACRO 3, SWEEP: a huge resonant analogue "
+          "sweep locked to the song, none at all at its left." },
         { "PLAYGROUND", "PG",
           "Inspired by a survival drama played as children's games: a child's recorder, a cold masked trumpet and a "
           "lonely harmonica; a pastel toy organ, sterile dormitory rows and a warm night market; an oompah toy tuba, a "

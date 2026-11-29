@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.19.0
+
+**LAST DAY rebuilt: the seven presets you kept, then your Castor patches.**
+
+- **LAST DAY** (LD01-LD34) starts with the seven old presets you kept, exactly as they were: Golden Glide, Pursuit Sync, Overgrown Sunrise, Pleasure Pulse, Pedal Drone, Sample And Hold and Berlin Run (LD01-LD07). After them come the 27 patches you starred from Zampler's Castor (LD08-LD34), each exactly as it was sampled, with the DELAY and REVERB on: 2 leads, 8 pads, 1 effect, 2 atmospheres, 8 basses and 6 synths. The other 11 old presets are gone, with the orchestra versions of String Machine, Tape Choir and Ruin Harp.
+- **MACRO 3 is still SWEEP**, the bank's resonant analogue sweep locked to the song (slower on the pads and atmospheres, lower and quicker on the basses). On the Castor presets it sits at 0 and changes nothing at the macro's left, so each preset is the patch exactly as you starred it; the test that requires that sample for sample now covers LAST DAY too (checked on your real samples). MACRO 1 is ECHO, MACRO 2 SPACE.
+- **Names:** Castor's file names end in a second word after a dash (" - Photone", " - The Beast", " - Carbon" and so on). I've left those off the plugin, because I can't tell whether they're other products' names. Where the name alone was too plain I added a word: Fire Lead, Deep House Pad, Dream Drone, Road Drone, Drone Bass, Jazzy Bass, Saw Bass. "Fallout" is the title of a game series, so that pad is Ash Fall. The files keep their names.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler Castor" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there those 27 presets are silent and PR7-K says NEEDS CASTOR; the seven kept presets play as always.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
 ## 1.18.0
 
 **SANCTUM, a new expansion: your Aenigma patches.**

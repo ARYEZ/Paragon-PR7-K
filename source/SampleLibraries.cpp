@@ -382,10 +382,28 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerCastor()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Castor";
+            l.folder = "Zampler Castor";
+            l.sfz = "PD Pad - Deep House.sfz";
+            l.credit = "Castor by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "CASTOR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
-                 &zamplerStringTheory(), &zamplerAenigma() };
+                 &zamplerStringTheory(), &zamplerAenigma(),
+                 &zamplerCastor() };
     }
 
     juce::String refFor (const Library& library)

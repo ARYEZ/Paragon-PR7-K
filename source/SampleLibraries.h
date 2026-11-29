@@ -118,6 +118,7 @@ namespace libraries
     const Library& zamplerTranceFuture();
     const Library& zamplerStringTheory();
     const Library& zamplerAenigma();
+    const Library& zamplerCastor();
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 
