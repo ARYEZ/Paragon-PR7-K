@@ -200,6 +200,29 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 8);
             continue;
         }
+        if (x == 2)
+        {
+            // STARCOURT (1.17.0): the five kept presets, then the 45 String Theory patches the owner chose.
+            REQUIRE (rigs.size() == 50);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SC" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("STARCOURT"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (rigs[0].name == "Arcade Hero");
+            CHECK (rigs[1].name == "Basement Glow");
+            CHECK (rigs[2].name == "Polysynth Dream");
+            CHECK (rigs[3].name == "Lantern Keys");
+            CHECK (rigs[4].name == "Rising Arp");
+            CHECK (perType["Lead"] == 1);
+            CHECK (perType["Pad"] == 40);
+            CHECK (perType["Keys"] == 8);
+            CHECK (perType["Arp"] == 1);
+            continue;
+        }
         if (x == 25)
         {
             // HYPERDRIVE (1.16.0): the 40 Trance Future patches the owner chose, not the 18-preset shape.
@@ -645,6 +668,49 @@ TEST_CASE ("ATOMIC AGE: MACRO 3 is SPRING on every preset, the tank brought in b
         CHECK (routed);
     }
     CHECK (count == 18);
+}
+
+TEST_CASE ("STARCOURT: five kept presets, then the owner's String Theory patches as sampled, MACRO 3 GLOW resting at its left", "[rigs][expansions][afterglow]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerStringTheory().folder);
+    const auto rigs = expansionRigs (2);
+    REQUIRE (rigs.size() == 50);
+    for (size_t i = 0; i < rigs.size(); ++i)
+    {
+        const auto& rig = rigs[i];
+        INFO (rig.name);
+        CHECK (rig.modulation.macroNames[2] == "GLOW");
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::afterglowOn) == 1.0f);
+        if (i < 5)
+        {
+            CHECK (rig.sfz.empty());   // the kept presets: PR7-K's own synth, as before
+            continue;
+        }
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerStringTheory());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        for (const auto* id : { ParamIDs::afterglowAge, ParamIDs::afterglowDrift, ParamIDs::afterglowEnsemble, ParamIDs::afterglowTape })
+            CHECK (value (id) == 0.0f);   // at the macro's left, nothing added
+        int glow = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination.startsWith ("afterglow"));   // MACRO 3 reaches nothing else
+                ++glow;
+            }
+        CHECK (glow == 4);
+        for (const auto* word : { "Mellotron", "Akai", "Solina" })
+            CHECK_FALSE (rig.name.containsIgnoreCase (word));
+    }
 }
 
 TEST_CASE ("HYPERDRIVE: the owner's Trance Future patches as sampled, no stand-ins, MACRO 3 ECHOES resting at its left", "[rigs][expansions][echoes]")
@@ -2103,7 +2169,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 4, &libraries::zamplerStarwave(), { ParamIDs::trailOn } },
                          { 16, &libraries::zamplerPolarFox(), { ParamIDs::overchargeOn } },
                          { 21, &libraries::zamplerDeathToTheKore(), { ParamIDs::osc (0, "Insert"), ParamIDs::ins (0, "WahOn") } },
-                         { 25, &libraries::zamplerTranceFuture(), { ParamIDs::echoOn } } };
+                         { 25, &libraries::zamplerTranceFuture(), { ParamIDs::echoOn } },
+                         { 2, &libraries::zamplerStringTheory(), { ParamIDs::afterglowOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
@@ -2114,6 +2181,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
     for (const auto& bank : banks)
         for (const auto& rig : expansionRigs (bank.expansion))
         {
+            if (rig.sfz.empty())
+                continue;   // STARCOURT's five kept presets: PR7-K's own synth, not a Zampler patch
             INFO (rig.name);
             const auto render = [&] (bool effect)
             {

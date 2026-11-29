@@ -348,9 +348,27 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerStringTheory()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "String Theory";
+            l.folder = "Zampler String Theory";
+            l.sfz = "PD Air Stringz.sfz";
+            l.credit = "String Theory by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "STRING THEORY";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
-        return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture() };
+        return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
+                 &zamplerStringTheory() };
     }
 
     juce::String refFor (const Library& library)

@@ -26,9 +26,10 @@ namespace expansions
           "it was sampled, with echoes and reverb. Needs your own copy of Viral Injection in PR7-K's Libraries folder "
           "(silent without it). MACRO 3, DESTROY: INFERNAL's parallel distortion, none at all at its left." },
         { "STARCOURT", "SC",
-          "Inspired by the dark '80s analog-synth score of a supernatural mystery series: rising arpeggios over minor "
-          "chords, string-machine and polysynth pads, haunting leads, eighth-note basses. Built round AFTERGLOW (0.60.0), "
-          "an old polysynth's glow, and MACRO 3, GLOW. Our own sounds." },
+          "Five '80s synth presets of PR7-K's own (a pulse lead, two polysynth pads, an FM electric piano, a rising arp), "
+          "then 45 patches from Zampler's String Theory, the pads and synths you chose, each exactly as it was sampled, "
+          "with echoes and reverb. Needs your own copy of String Theory in PR7-K's Libraries folder (those 45 are silent "
+          "without it). MACRO 3, GLOW: AFTERGLOW's old-polysynth glow, none at all at its left." },
         { "SANDSEA", "SS",
           "Inspired by how an epic desert science-fiction film's score was made: no strings-and-brass orchestra, the "
           "human voice at its heart, real instruments pushed to their extremes (a guitar standing in for the strings, a fuzzed cello, "

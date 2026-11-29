@@ -182,13 +182,11 @@ namespace
             { "Street Stab", 0.8f }, { "Tower Ping", -4.5f }, { "Bitrot Pluck", -4.6f },
             { "Glass Pluck", -5.0f }, { "Tracer Ping", -4.5f }, { "Ruin Harp", -4.5f },
             { "Ancient Harp", -5.8f },
-            { "Bike Spokes", -8.1f },
             { "Bloom Formant", -3.7f },
             { "Bubble Pluck", -6.8f },
             { "Drill Snare", 1.2f },
             { "Handbell Choir", -6.5f },
             { "Thread Pluck", -2.0f },
-            { "Cassette Harp", -9.7f },
             { "Cave Drip", -4.6f },
             { "Chain Snap", -5.4f },
             { "Chant Pluck", -2.8f },
@@ -206,7 +204,6 @@ namespace
             { "Exhaust Stab", -8.1f },
             { "Folding Guitar", -4.3f },
             { "Fungal Kalimba", -9.7f },
-            { "Funhouse Mallet", -6.3f },
             { "Glass Ghost", -7.5f },
             { "Glass Rain Taps", -7.5f },
             { "Gridline Pluck", -5.5f },
@@ -960,7 +957,9 @@ namespace
         route (b, "macro3", ParamIDs::afterglowTape, g.tapeRise);
     }
 
-    void starcourt (Expansion x)
+    // The five presets the owner kept from the 0.27.0-1.16.0 bank (SC01-SC05) when it was rebuilt on String Theory in
+    // 1.17.0 (`starcourt`, below).
+    void starcourtKept (Expansion x)
     {
         using SP2 = synth::mod::ShapePoint;
         (void) sizeof (SP2);
@@ -990,46 +989,8 @@ namespace
         hero.set (ParamIDs::patchLevel, -6.9f);   // LEVEL: balanced against the others (measured, not by ear)
         x.add (hero);
 
-        auto mixtape = x.make ("Mixtape Lead", 2, { "Lead", "Saw", "Afterglow", "Mono" },
-            "The big soaring lead of an '80s synth score: two saws a hair apart over a square an octave down, the filter "
-            "opening as each note speaks, a lazy glide and vibrato that blooms late, every note a little its own "
-            "(AFTERGLOW) into a wide ensemble, dotted-eighth echoes and a hall. MACROS: BRIGHT, SPACE, GLOW (older, "
-            "wider, wobblier).");
-        mixtape.osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.6f).osc (0, "UniDetune", 0.12f).osc (0, "UniSpread", 0.5f)
-               .osc (0, "Volume", 0.55f).osc (0, "VibAmount", 18.0f).osc (0, "VibRate", 5.2f).osc (0, "VibFade", 500.0f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.5f).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.3f)
-               .filter (FilterType::lp24, 2800.0f, 0.25f, 0.3f).filterEnvelope (30.0f, 600.0f, 0.6f, 400.0f)
-               .ampEnvelope (8.0f, 400.0f, 0.9f, 400.0f)
-               .mono (70.0f);
-        route (mixtape, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (mixtape, "BRIGHT", "SPACE", "GLOW");
-        afterglow (mixtape, { 0.35f, 0.3f, 0.45f, 0.25f, 0.6f, 0.6f, 0.5f, 0.5f });
-        delay (mixtape, "1/8 dotted", 0.35f, 0.2f, true, 5.0f);
-        reverb (mixtape, RT::hall, 0.6f, 0.22f);
-        space (mixtape);
-        mixtape.set (ParamIDs::patchLevel, -6.0f);   // LEVEL: measured, not by ear
-        x.add (mixtape);
-
-        auto ghost = x.make ("Radio Ghost", 3, { "Lead", "Triangle", "Drift", "Mono" },
-            "A thin, haunted voice from a radio left on in an empty house: a triangle with a faint sine an octave up, a "
-            "slow glide, deep vibrato, and DRIFT pulling every note slightly off as an old synth's tuning wanders, worn "
-            "on tape. MACROS: BRIGHT, SPACE, GLOW (stranger, more worn).");
-        ghost.osc (0, "Wave", triangle).osc (0, "Volume", 0.8f).osc (0, "VibAmount", 28.0f).osc (0, "VibRate", 4.6f).osc (0, "VibFade", 250.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.15f)
-             .osc (1, "VibAmount", 28.0f).osc (1, "VibRate", 4.6f).osc (1, "VibFade", 250.0f)
-             .ampEnvelope (40.0f, 400.0f, 0.9f, 600.0f)
-             .mono (140.0f);
-        route (ghost, "macro1", ParamIDs::osc (1, "Volume"), 0.25f);
-        macros (ghost, "BRIGHT", "SPACE", "GLOW");
-        afterglow (ghost, { 0.4f, 0.6f, 0.3f, 0.4f, 0.6f, 0.4f, 0.5f, 0.45f });
-        delay (ghost, "1/4", 0.4f, 0.18f, true, 4.0f);
-        reverb (ghost, RT::plate, 0.75f, 0.3f);
-        space (ghost);
-        ghost.set (ParamIDs::patchLevel, -3.3f);   // LEVEL: measured, not by ear
-        x.add (ghost);
-
         // ---- PADS --------------------------------------------------------------------------------------------
-        auto glow = x.make ("Basement Glow", 4, { "Pad", "Chorus", "Unison", "Polysynth" },
+        auto glow = x.make ("Basement Glow", 2, { "Pad", "Chorus", "Unison", "Polysynth" },
             "A warm '80s polysynth pad: detuned saws over a square an octave down, the filter easing open as the chord "
             "swells in, through a lush, wide chorus. MACROS: BRIGHT, SPACE, GLOW (AFTERGLOW comes in, and a deeper chorus).");
         glow.osc (0, "UniVoices", 4.0f).osc (0, "UniMix", 0.6f).osc (0, "UniDetune", 0.2f).osc (0, "UniSpread", 0.8f)
@@ -1049,27 +1010,8 @@ namespace
         glow.set (ParamIDs::patchLevel, -10.4f);   // LEVEL: balanced against the others (measured, not by ear)
         x.add (glow);
 
-        auto strings = x.make ("Dusk Strings", 5, { "Pad", "Strings", "Ensemble", "PWM" },
-            "A string machine at dusk: two pulses an octave apart, their widths swept slowly by LFO 1 so they shimmer, "
-            "swelling in and out, through AFTERGLOW's ENSEMBLE: the lush three-voice chorus those machines were made "
-            "of. MACROS: BRIGHT, SPACE, GLOW (a huger ensemble, older voices).");
-        strings.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.5f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.5f).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.3f)
-               .filter (FilterType::lp12, 3200.0f, 0.05f, 0.0f)
-               .ampEnvelope (450.0f, 1000.0f, 0.9f, 1300.0f)
-               .set (ParamIDs::lfo (0, "Wave"), (float) synth::mod::LfoWave::triangle).set (ParamIDs::lfo (0, "Rate"), 0.35f)
-               .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global);
-        route (strings, "lfo1", ParamIDs::osc (0, "Width"), 0.3f);
-        route (strings, "lfo1", ParamIDs::osc (1, "Width"), -0.3f);
-        route (strings, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (strings, "BRIGHT", "SPACE", "GLOW");
-        afterglow (strings, { 0.3f, 0.25f, 0.7f, 0.2f, 0.6f, 0.6f, 0.3f, 0.45f });
-        reverb (strings, RT::hall, 0.7f, 0.25f);
-        space (strings);
-        strings.set (ParamIDs::patchLevel, -9.8f);   // LEVEL: measured, not by ear
-        x.add (strings);
 
-        auto dream = x.make ("Polysynth Dream", 6, { "Pad", "Saw", "Afterglow", "Swell" },
+        auto dream = x.make ("Polysynth Dream", 3, { "Pad", "Saw", "Afterglow", "Swell" },
             "The full-blown '80s polysynth chord: two saws per voice drifting against each other, the filter swelling "
             "open slowly and settling, each voice its own tuning and brightness (AGE) so the chord breathes, into the "
             "ensemble and a vast hall. Hold big chords. MACROS: BRIGHT, SPACE, GLOW.");
@@ -1085,61 +1027,8 @@ namespace
         dream.set (ParamIDs::patchLevel, -7.3f);   // LEVEL: measured, not by ear
         x.add (dream);
 
-        // ---- BASSES ------------------------------------------------------------------------------------------
-        auto driveSub = x.make ("Night Drive Sub", 7, { "Bass", "Sub", "Mono", "Analog" },
-            "A round analog-style bass: a saw darkened by a resonant low-pass with its sub, a little pluck at the start "
-            "of each note, a short glide. CONSTRICTOR (OPTO) holds it steady. MACROS: BRIGHT, SPACE, GLOW (AFTERGLOW comes in, with growl: the filter's "
-            "drive).");
-        driveSub.osc (0, "Volume", 0.6f).osc (0, "Sub", 0.6f).osc (0, "PhaseRand", 0.0f).osc (0, "SendReverb", 0.2f)
-                .osc (0, "SendDelay", 0.0f)
-                .filter (FilterType::lp24, 400.0f, 0.3f, 0.25f).filterEnvelope (0.0f, 300.0f, 0.3f, 150.0f)
-                .ampEnvelope (2.0f, 400.0f, 0.8f, 150.0f)
-                .mono (30.0f);
-        compressor (driveSub, 1, -20.0f, 3.0f, 2.0f);
-        route (driveSub, "macro1", ParamIDs::fltCutoff, 0.25f);
-        route (driveSub, "macro3", ParamIDs::fltDrive, 0.5f);
-        macros (driveSub, "BRIGHT", "SPACE", "GLOW");
-        reverb (driveSub, RT::room, 0.3f, 0.08f);
-        space (driveSub);
-        afterglow (driveSub, Glow::keep());
-        driveSub.set (ParamIDs::patchLevel, 5.8f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (driveSub);
-
-        auto eighths = x.make ("Eighth Note Pulse", 8, { "Bass", "Pulse", "Pluck", "Afterglow" },
-            "The driving eighth-note bass under every '80s synth score: a narrow pulse over a clean sine sub, plucked "
-            "by the filter, each note a touch different in pitch and brightness (AGE) as an analog bass was, on tape. "
-            "Play it in eighths. MACROS: BRIGHT, SPACE, GLOW.");
-        eighths.osc (0, "Wave", pulse).osc (0, "Width", 0.32f).osc (0, "Volume", 0.5f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.5f).osc (1, "Filter", 0.0f)
-               .filter (FilterType::lp24, 500.0f, 0.35f, 0.6f).filterEnvelope (0.0f, 180.0f, 0.1f, 100.0f)
-               .ampEnvelope (1.0f, 250.0f, 0.4f, 80.0f)
-               .mono (0.0f).set (ParamIDs::legato, 0.0f);
-        route (eighths, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (eighths, "BRIGHT", "SPACE", "GLOW");
-        afterglow (eighths, { 0.3f, 0.2f, 0.15f, 0.3f, 0.6f, 0.5f, 0.3f, 0.5f });
-        reverb (eighths, RT::room, 0.3f, 0.06f);
-        space (eighths);
-        eighths.set (ParamIDs::patchLevel, -1.9f);   // LEVEL: measured, not by ear
-        x.add (eighths);
-
-        auto wall = x.make ("Saw Wall Bass", 9, { "Bass", "Saw", "Unison", "Afterglow" },
-            "A wide wall of saws an octave down under a low saw, the filter falling after each note, every note its own "
-            "(AGE) and drifting slowly: the big analog bass that holds the chords up. MACROS: BRIGHT, SPACE, GLOW.");
-        wall.osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.6f).osc (0, "UniDetune", 0.12f).osc (0, "UniSpread", 0.5f).osc (0, "Volume", 0.45f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.45f)
-            .filter (FilterType::lp24, 800.0f, 0.15f, 0.35f).filterEnvelope (0.0f, 500.0f, 0.4f, 200.0f)
-            .ampEnvelope (2.0f, 600.0f, 0.75f, 180.0f)
-            .mono (25.0f);
-        route (wall, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (wall, "BRIGHT", "SPACE", "GLOW");
-        afterglow (wall, { 0.35f, 0.3f, 0.25f, 0.35f, 0.6f, 0.5f, 0.4f, 0.45f });
-        reverb (wall, RT::room, 0.35f, 0.08f);
-        space (wall);
-        wall.set (ParamIDs::patchLevel, 0.4f);   // LEVEL: measured, not by ear
-        x.add (wall);
-
         // ---- KEYS --------------------------------------------------------------------------------------------
-        auto lantern = x.make ("Lantern Keys", 10, { "Keys", "FM", "Electric Piano", "Afterglow" },
+        auto lantern = x.make ("Lantern Keys", 4, { "Keys", "FM", "Electric Piano", "Afterglow" },
             "An '80s FM electric piano, warm and glassy: the strike bright and settling, brighter when played harder, "
             "each note a little its own (AGE), through the ensemble and onto tape. MACROS: BARK (the FM), SPACE, GLOW.");
         lantern.osc (0, "Wave", sine).osc (0, "Volume", 0.7f).osc (0, "PhaseRand", 0.0f)
@@ -1159,76 +1048,8 @@ namespace
         lantern.set (ParamIDs::patchLevel, -5.2f);   // LEVEL: measured, not by ear
         x.add (lantern);
 
-        auto stabs = x.make ("Neon Stabs", 11, { "Keys", "Stab", "Polysynth", "Afterglow" },
-            "Bright polysynth stabs: saws and a pulse snapped open by the filter and shut again, harder playing snapping "
-            "brighter, every note its own (AGE) so the chords shimmer, through the ensemble and dotted-eighth echoes. "
-            "MACROS: BRIGHT, SPACE, GLOW.");
-        stabs.osc (0, "UniVoices", 2.0f).osc (0, "UniMix", 0.6f).osc (0, "UniDetune", 0.12f).osc (0, "UniSpread", 0.6f).osc (0, "Volume", 0.5f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.4f).osc (1, "Volume", 0.3f)
-             .filter (FilterType::lp24, 700.0f, 0.3f, 0.6f).filterEnvelope (0.0f, 220.0f, 0.15f, 150.0f)
-             .set (ParamIDs::fltEnvVel, 0.5f)
-             .ampEnvelope (2.0f, 500.0f, 0.3f, 250.0f);
-        route (stabs, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (stabs, "BRIGHT", "SPACE", "GLOW");
-        afterglow (stabs, { 0.4f, 0.25f, 0.5f, 0.25f, 0.6f, 0.5f, 0.45f, 0.45f });
-        delay (stabs, "1/8 dotted", 0.3f, 0.15f, true, 5.0f);
-        reverb (stabs, RT::hall, 0.5f, 0.15f);
-        space (stabs);
-        stabs.set (ParamIDs::patchLevel, -4.9f);   // LEVEL: measured, not by ear
-        x.add (stabs);
-
-        auto brass = x.make ("Brass '84", 12, { "Keys", "Brass", "Polysynth" },
-            "A punchy '80s polysynth brass for chord stabs: three detuned saws and a pulse, the filter jumping open on "
-            "each chord and settling, more with velocity, through a chorus. MACROS: BRIGHT, SPACE, GLOW (AFTERGLOW comes in, with bite: a bigger "
-            "filter jump).");
-        brass.osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.45f).osc (0, "UniDetune", 0.12f).osc (0, "UniSpread", 0.5f)
-             .osc (0, "Volume", 0.5f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.4f).osc (1, "Fine", 6.0f).osc (1, "Volume", 0.35f)
-             .filter (FilterType::lp24, 900.0f, 0.15f, 0.45f).filterEnvelope (20.0f, 300.0f, 0.4f, 300.0f)
-             .set (ParamIDs::fltVel, 0.4f).set (ParamIDs::fltKey, 0.4f)
-             .ampEnvelope (5.0f, 500.0f, 0.6f, 200.0f);
-        route (brass, "macro1", ParamIDs::fltCutoff, 0.25f);
-        route (brass, "macro3", ParamIDs::fltEnv, 0.3f);
-        macros (brass, "BRIGHT", "SPACE", "GLOW");
-        chorus (brass, ParamIDs::modIds, MT::chorus, 0.6f, 0.4f, 0.4f);
-        brass.set (ParamIDs::modStereo, 1.0f);
-        reverb (brass, RT::hall, 0.5f, 0.2f);
-        space (brass);
-        afterglow (brass, Glow::keep());
-        brass.set (ParamIDs::patchLevel, -6.9f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (brass);
-
         // ---- ARPS --------------------------------------------------------------------------------------------
-        auto ostinato = x.make ("Dark Ostinato", 13, { "Arp", "Sequence", "Filter", "Sync" },
-            "Hold a minor chord: ARP 1 climbs it over two octaves in steady eighth notes on a saw and a thin square an "
-            "octave up, through a resonant filter that LFO 1 opens slowly over four bars and closes again, in time with "
-            "your song. Dotted-eighth echoes. MACROS: BRIGHT, SPACE, GLOW (AFTERGLOW comes in, and more resonance).");
-        ostinato.osc (0, "Volume", 0.55f).osc (0, "Arp", 1.0f).osc (0, "UniVoices", 2.0f).osc (0, "UniMix", 0.4f)
-                .osc (0, "UniDetune", 0.08f)
-                .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.3f).osc (1, "Transpose", 12.0f)
-                .osc (1, "Volume", 0.18f).osc (1, "Arp", 1.0f)
-                .filter (FilterType::lp24, 450.0f, 0.45f, 0.25f).filterEnvelope (0.0f, 200.0f, 0.2f, 150.0f)
-                .ampEnvelope (2.0f, 300.0f, 0.6f, 200.0f)
-                .set (ParamIDs::lfo (0, "Wave"), (float) synth::mod::LfoWave::triangle)
-                .set (ParamIDs::lfo (0, "Sync"), (float) synth::mod::LfoSync::straight)
-                .set (ParamIDs::lfo (0, "Division"), division ("4/1"))
-                .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global)
-                .set (ParamIDs::lfo (0, "Phase"), 0.75f)   // starts at its lowest, as the song does
-                .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::up)
-                .set (ParamIDs::arp (0, "Division"), division ("1/8")).set (ParamIDs::arp (0, "Octaves"), 2.0f)
-                .set (ParamIDs::arp (0, "Gate"), 0.7f);
-        route (ostinato, "lfo1", ParamIDs::fltCutoff, 0.25f);
-        route (ostinato, "macro1", ParamIDs::fltCutoff, 0.25f);
-        route (ostinato, "macro3", ParamIDs::fltRes, 0.18f);   // 0.60.0: about halved: GLOW adds level of its own
-        macros (ostinato, "BRIGHT", "SPACE", "GLOW");
-        delay (ostinato, "1/8 dotted", 0.35f, 0.2f, true, 5.0f);
-        reverb (ostinato, RT::hall, 0.5f, 0.2f);
-        space (ostinato);
-        afterglow (ostinato, Glow::keep());
-        ostinato.set (ParamIDs::patchLevel, -1.7f);   // LEVEL: balanced against the others (measured, not by ear)
-        x.add (ostinato);
-
-        auto rising = x.make ("Rising Arp", 14, { "Arp", "Sixteenths", "Filter", "Afterglow" },
+        auto rising = x.make ("Rising Arp", 5, { "Arp", "Sixteenths", "Filter", "Afterglow" },
             "The rising arpeggio that opens a thousand '80s synth scores: hold a minor chord and ARP 1 climbs it over two "
             "octaves in sixteenths, the filter slowly opening over the bar, every note its own (AGE), into the ensemble "
             "and echoes, in time with your song. MACROS: BRIGHT, SPACE, GLOW.");
@@ -1250,95 +1071,6 @@ namespace
         space (rising);
         rising.set (ParamIDs::patchLevel, -0.5f);   // LEVEL: measured, not by ear
         x.add (rising);
-
-        auto cassette = x.make ("Cassette Arp", 15, { "Arp", "Tape", "Up-Down", "Afterglow" },
-            "A bright arpeggio found on an old cassette: hold a chord and ARP 1 rolls up and down it in sixteenths, "
-            "plucked pulses an octave apart, worn and wobbling on TAPE, every note its own. MACROS: BRIGHT, SPACE, GLOW "
-            "(more worn).");
-        cassette.osc (0, "Wave", pulse).osc (0, "Width", 0.45f).osc (0, "Volume", 0.5f).osc (0, "Arp", 1.0f)
-                .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.3f).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.25f).osc (1, "Arp", 1.0f)
-                .filter (FilterType::lp24, 2200.0f, 0.2f, 0.3f).filterEnvelope (0.0f, 140.0f, 0.2f, 80.0f)
-                .ampEnvelope (1.0f, 180.0f, 0.3f, 100.0f)
-                .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::upDown)
-                .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Octaves"), 1.0f)
-                .set (ParamIDs::arp (0, "Gate"), 0.6f);
-        route (cassette, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (cassette, "BRIGHT", "SPACE", "GLOW");
-        afterglow (cassette, { 0.3f, 0.3f, 0.3f, 0.5f, 0.6f, 0.5f, 0.5f, 0.45f });
-        delay (cassette, "1/4", 0.3f, 0.12f, true, 4.0f);
-        reverb (cassette, RT::plate, 0.45f, 0.15f);
-        space (cassette);
-        cassette.set (ParamIDs::patchLevel, -1.4f);   // LEVEL: measured, not by ear
-        x.add (cassette);
-
-        // ---- PLUCKS (0.70.0) ---------------------------------------------------------------------------------
-        auto spokes = x.make ("Bike Spokes", 16, { "Pluck", "Polysynth", "Filter", "Afterglow" },
-            "The classic 1980s polysynth pluck, riding home after dark: a saw and a pulse a few cents apart through a "
-            "four-pole filter that snaps shut (harder playing opens it further), a warm chorus, dotted-eighth echoes, "
-            "each note drawing its own slightly different tuning and brightness from AFTERGLOW. MACROS: BRIGHT, SPACE, "
-            "GLOW (AFTERGLOW comes in fully: older, drifting, ensemble and tape). MOD WHEEL: more resonance.");
-        spokes.osc (0, "Wave", saw).osc (0, "Volume", 0.55f)
-              .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.4f).osc (1, "Fine", 6.0f).osc (1, "Volume", 0.45f)
-              .filter (FilterType::lp24, 900.0f, 0.35f, 0.55f).set (ParamIDs::fltKey, 0.4f)
-              .filterEnvelope (1.0f, 230.0f, 0.0f, 220.0f)
-              .ampEnvelope (1.0f, 650.0f, 0.0f, 320.0f);
-        pkVelocity (spokes, 0.5f, 0.3f, 0.5f);
-        route (spokes, "macro1", ParamIDs::fltCutoff, 0.25f);
-        route (spokes, "modWheel", ParamIDs::fltRes, 0.3f);
-        macros (spokes, "BRIGHT", "SPACE", "GLOW");
-        chorus (spokes, ParamIDs::modIds, MT::chorus, 0.6f, 0.5f, 0.5f);
-        delay (spokes, "1/8 dotted", 0.35f, 0.2f, false, 4.5f);
-        reverb (spokes, RT::hall, 0.5f, 0.2f);
-        space (spokes);
-        afterglow (spokes, Glow { 0.3f, 0.25f, 0.4f, 0.15f, 0.6f, 0.6f, 0.5f, 0.4f });
-        pkAdd (x, spokes);
-
-        auto harp = x.make ("Cassette Harp", 17, { "Pluck", "Additive", "Harp", "Afterglow" },
-            "A harp taped off the radio onto a worn cassette: the note and three overtones (an octave, a twelfth, two "
-            "octaves) as separate sines, each fading at its own speed (the highest first, as a real string loses them), "
-            "a soft brush of the finger, AFTERGLOW's tape wobbling under it. MACROS: BRIGHT (the overtones stronger), "
-            "SPACE, GLOW (more tape and age). MOD WHEEL: a softer, rounder pluck.");
-        harp.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f)
-            .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 19.0f).osc (2, "Fine", 3.0f).osc (2, "PhaseRand", 0.0f)
-            .osc (3, "On", 1.0f).osc (3, "Wave", sine).osc (3, "Transpose", 24.0f).osc (3, "Fine", 5.0f).osc (3, "PhaseRand", 0.0f)
-            .ampEnvelope (1.0f, 1800.0f, 0.0f, 900.0f).set (ParamIDs::ampVel, 0.5f);
-        pkPartial (harp, 1, 0, 0.3f, 0.9f);
-        pkPartial (harp, 2, 1, 0.16f, 0.5f);
-        pkPartial (harp, 3, 2, 0.09f, 0.3f);
-        pkStrike (harp, 4, 3, 0.06f, 5.0f, 0.2f, false);
-        route (harp, "macro1", ParamIDs::osc (1, "Volume"), 0.15f);
-        route (harp, "macro1", ParamIDs::osc (2, "Volume"), 0.1f);
-        route (harp, "modWheel", ParamIDs::osc (2, "Volume"), -0.1f);
-        route (harp, "modWheel", ParamIDs::osc (3, "Volume"), -0.06f);
-        macros (harp, "BRIGHT", "SPACE", "GLOW");
-        reverb (harp, RT::hall, 0.7f, 0.3f);
-        space (harp);
-        afterglow (harp, Glow { 0.35f, 0.25f, 0.25f, 0.45f, 0.5f, 0.6f, 0.4f, 0.5f });
-        pkAdd (x, harp);
-
-        auto mallet = x.make ("Funhouse Mallet", 18, { "Pluck", "FM", "Mallet", "Afterglow" },
-            "A mid-1980s digital FM mallet from the arcade next to the funhouse: a sine struck by oscillator 2 three "
-            "times up (not heard itself), the FM bright at the strike and gone in a third of a second, harder hits "
-            "brighter, a triangle an octave up for sparkle, a stereo chorus. MACROS: BRIGHT (more FM), SPACE, GLOW "
-            "(AFTERGLOW comes in). MOD WHEEL: more sparkle.");
-        mallet.osc (0, "Wave", sine).osc (0, "Volume", 0.7f).osc (0, "PhaseRand", 0.0f)
-              .osc (0, "FmSource", (float) (synth::fmFirstOscillator + 1)).osc (0, "FmAmount", 0.05f)
-              .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 19.0f).osc (1, "Fine", 2.0f).osc (1, "Volume", 1.0f).osc (1, "PhaseRand", 0.0f)
-              .osc (2, "On", 1.0f).osc (2, "Wave", triangle).osc (2, "Transpose", 12.0f).osc (2, "Volume", 0.08f)
-              .ampEnvelope (0.5f, 950.0f, 0.0f, 450.0f).set (ParamIDs::ampVel, 0.5f);
-        pkShot (mallet, 0, { PK { 0.0f, 1.0f, -0.6f }, PK { 0.33f, 0.0f, 0.0f } });
-        route (mallet, "env1", ParamIDs::osc (0, "FmAmount"), 0.33f);
-        route (mallet, "velocity", ParamIDs::osc (0, "FmAmount"), 0.15f);
-        route (mallet, "macro1", ParamIDs::osc (0, "FmAmount"), 0.15f);
-        route (mallet, "modWheel", ParamIDs::osc (2, "Volume"), 0.12f);
-        macros (mallet, "BRIGHT", "SPACE", "GLOW");
-        chorus (mallet, ParamIDs::mod2Ids, MT::chorus, 0.5f, 0.35f, 0.4f);
-        delay (mallet, "1/8", 0.3f, 0.15f, true, 5.0f);
-        reverb (mallet, RT::plate, 0.5f, 0.2f);
-        space (mallet);
-        afterglow (mallet, Glow { 0.3f, 0.2f, 0.5f, 0.2f, 0.6f, 0.6f, 0.4f, 0.5f });
-        pkAdd (x, mallet);
     }
 
 
@@ -1366,9 +1098,9 @@ namespace
     // job, which must leave the preset untouched at the macro's left.
     template <size_t N>
     void zamplerBank (Expansion x, const libraries::Library& library, const Patch (&patches)[N], const juce::String& bankTitle,
-                      const juce::String& macro3Text, const std::function<void (Builder&, const juce::String& type)>& finish)
+                      const juce::String& macro3Text, const std::function<void (Builder&, const juce::String& type)>& finish,
+                      int number = 0)   // the slot before the first patch's (STARCOURT's five kept presets come first)
     {
-        int number = 0;
         for (const auto& patch : patches)
         {
             const juce::String type (patch.type);
@@ -8989,6 +8721,75 @@ namespace
             route (b, "macro3", ParamIDs::echoMix, pad ? 0.35f : bass ? 0.3f : type == "Keys" ? 0.4f : 0.45f);
             macros (b, "ECHO", "SPACE", "ECHOES");
         });
+    }
+
+    // STARCOURT (1.17.0, rebuilt: bank Rig::numBanks + 2, SC01-SC50; the owner's ask: "make this bank the new
+    // STARCOURT"): the five presets the owner kept from the old bank (`starcourtKept`, SC01-SC05), then the 45 patches
+    // the owner starred from Zampler's String Theory after playing all 112 (38 pads, 7 synths; none of its Nord keys),
+    // each as sampled. The owner's Zampler rules (no stand-ins, NEEDS STRING THEORY without it). MACRO 3 stays the
+    // bank's GLOW, AFTERGLOW: on the String Theory presets on at 0 (AGE, DRIFT, ENSEMBLE, TAPE all 0 add exactly
+    // nothing: at the macro's left each preset is the patch exactly as starred, tested bit for bit), the macro bringing
+    // the old polysynth's glow in as the kept presets' Glow::keep does. Names: three are the very same recordings as
+    // HYPERDRIVE's (Air Stringz Pad, Combined Choir Pad, Atoms of Atoms Synth), LIGHTCYCLE already has a Warmpad (a
+    // different recording: String Warmpad here), and trademarks are taken out (Sampler 05, Ensemble Boards, Tape
+    // Strings 300B, Tape Flute, Tape Violins); the files keep their names.
+    void starcourt (Expansion x)
+    {
+        starcourtKept (x);
+        static const Patch patches[] {
+            { "Pad", "Air Stringz Pad", "PD Air Stringz", -4.36f },
+            { "Pad", "Sampler 05", "PD Akai 05", -2.42f },
+            { "Pad", "Ambi Strings", "PD Ambi Strings", -3.26f },
+            { "Pad", "Ambient Mood", "PD Ambient Mood", -6.99f },
+            { "Pad", "Analog Strings", "PD Analog Strings", -3.05f },
+            { "Pad", "Aurora", "PD Aurora", -1.48f },
+            { "Pad", "Ensemble Boards", "PD Boards Of Solina", -1.09f },
+            { "Pad", "Breath Pad", "PD Breath Pad", -4.59f },
+            { "Pad", "Cloudrunner", "PD Cloudrunner", -6.11f },
+            { "Pad", "Combined Choir Pad", "PD Combined Choir", 0.33f },
+            { "Pad", "Dream Ballad", "PD Dream Ballad", -11.98f },
+            { "Pad", "Drifting", "PD Drifting", -5.21f },
+            { "Pad", "Eternal III", "PD Eternal III", -5.86f },
+            { "Pad", "Fat In The Middle", "PD Fat In The Middle", -1.60f },
+            { "Pad", "Ice Palace", "PD Ice Palace", -5.12f },
+            { "Pad", "La Luna", "PD La Luna", -5.00f },
+            { "Pad", "Mello Choir", "PD Mello Choir", -4.68f },
+            { "Pad", "Mello Strings", "PD Mello Strings", -6.48f },
+            { "Pad", "Tape Strings 300B", "PD Mellotron 300B", -2.37f },
+            { "Pad", "Tape Flute", "PD Mellotron Flute", -1.77f },
+            { "Pad", "Tape Violins", "PD Mellotron Violins", 1.92f },
+            { "Pad", "Near The Beach", "PD Near the beach", -8.42f },
+            { "Pad", "Phazey Strings", "PD Phazey Strings", -2.43f },
+            { "Pad", "Plain Choir", "PD Plain Choir", -2.21f },
+            { "Pad", "Pling And Hold", "PD Pling and Hold", -6.54f },
+            { "Pad", "Polysynth String", "PD Polysynth String", -0.03f },
+            { "Pad", "Pulstrings", "PD Pulstrings", -9.69f },
+            { "Pad", "Saw Strings", "PD Saw Strings", -9.32f },
+            { "Pad", "Silver Strings", "PD Silver Strings", -6.54f },
+            { "Pad", "Spaceport", "PD Spaceport", -6.40f },
+            { "Pad", "String Hole", "PD String Hole", 1.12f },
+            { "Pad", "String Machine", "PD String Machine", 3.12f },
+            { "Pad", "String Mood", "PD String Mood", -1.50f },
+            { "Pad", "Synthpad", "PD Synthpad", -0.95f },
+            { "Pad", "Thin Strings", "PD Thin Strings", -3.16f },
+            { "Pad", "Vox Morphing", "PD Vox Morphing", -3.65f },
+            { "Pad", "String Warmpad", "PD Warmpad", -6.44f },
+            { "Pad", "Xpressive", "PD Xpressive", -8.77f },
+            { "Keys", "Atoms of Atoms Synth", "SY Atoms of Atoms", -5.52f },
+            { "Keys", "Ball Wintersun", "SY Ball Wintersun", -6.21f },
+            { "Keys", "Beach Light", "SY Beach Light", -7.31f },
+            { "Keys", "String Theory Brass", "SY Brass", -3.91f },
+            { "Keys", "Sweet Dreams", "SY Sweet Dreams", -7.80f },
+            { "Keys", "Thing Supermodel", "SY Thing Supermodel", -2.32f },
+            { "Keys", "Warm Blanket", "SY Warm Blanket", -0.32f },
+        };
+        zamplerBank (x, libraries::zamplerStringTheory(), patches, "String Theory",
+                     "GLOW (an old polysynth's glow: each note a little its own, drifting, through an ensemble and onto tape; none "
+                     "at all at the left).", [] (Builder& b, const juce::String&)
+        {
+            afterglow (b, Glow::keep());
+            macros (b, "ECHO", "SPACE", "GLOW");
+        }, 5);
     }
 
     // GRAND CINEMA (0.74.0, the owner's name): the modern film and trailer piano, a balanced mix of intimate (soft,
