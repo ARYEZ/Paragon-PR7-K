@@ -399,11 +399,28 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerAlphaJuno()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Alpha Juno";
+            l.folder = "Zampler Alpha Juno";
+            l.sfz = "PD Cosmos.sfz";
+            l.credit = "Alpha Juno by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ALPHA JUNO";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
                  &zamplerStringTheory(), &zamplerAenigma(),
-                 &zamplerCastor() };
+                 &zamplerCastor(), &zamplerAlphaJuno() };
     }
 
     juce::String refFor (const Library& library)

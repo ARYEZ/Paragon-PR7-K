@@ -119,6 +119,7 @@ namespace libraries
     const Library& zamplerStringTheory();
     const Library& zamplerAenigma();
     const Library& zamplerCastor();
+    const Library& zamplerAlphaJuno();   // (1.22.0) NEON RAIN's
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 

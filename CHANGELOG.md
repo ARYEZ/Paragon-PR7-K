@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.22.0
+
+**NEON RAIN rebuilt: seven of its own presets kept, then 38 patches from your Zampler Alpha Juno, and MACRO 3 is now GRAVITY.**
+
+- **NR01-NR07, the seven you kept**, as you approved them: Brass Requiem, Smoke And Reeds, Ion Mist, Memory Strings, Distant Thunder, Night Shift Keys, Skyline Sequence. The other eleven of the old bank are gone.
+- **NR08-NR45, the 38 Alpha Juno patches you starred**: 6 leads, 14 pads, 2 effects, 9 basses and 7 synths, each exactly as it was sampled, with the echoes and reverb on (MACRO 1 ECHO, MACRO 2 SPACE), as every Zampler bank. Like the others they need your own copy: put the folder "Zampler Alpha Juno" in PR7-K's Libraries folder; without it those presets are silent and say NEEDS ALPHA JUNO.
+- **MACRO 3 GRAVITY on all 45, in place of STORM** (your word). It's BLACKHOLE, LAST LIGHT's effect: turned up, the sound freezes into a haze behind you that slowly sinks and fades (pads and effects a longer, bigger haze; basses a short, dark one). At the macro's left it adds nothing at all: every preset is exactly as you starred or approved it, checked bit for bit (the seven kept ones included: their old MACRO 3 jobs, GROWL, BRASS and so on, still ride along with GRAVITY as they did with STORM). DOWNPOUR itself stays in the SIGNATURE slot.
+- **Names on the plugin**: the files' type prefixes (LD, PD, BS, SY, FX) left off; a trademark and two people's names taken out: Nord Chorus is Chorus Lead, Moogy I-III are Ladder Bass I-III, Vangelic is Angelic Pad, Froese is Berlin Keys. Floating and Silk Strings were already taken (Floating Pad, Silk String Pad); Sweep Pad 1 is Sweep Pad. The files keep their names.
+- **SFZ files that name their samples in different letter case** now load on Linux too (Alpha Juno's programs ask for ".WAV" where the files are ".wav"; Windows never minded).
+
 ## 1.21.0
 
 **The insert drives and DOMINION made lighter, at your word: their maths changed very slightly, far below hearing.**

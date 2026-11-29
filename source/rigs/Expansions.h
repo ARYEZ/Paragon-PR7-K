@@ -18,9 +18,11 @@ namespace expansions
     inline constexpr std::array<Expansion, 48> list
     {{
         { "NEON RAIN", "NR",
-          "Inspired by the 1982 neo-noir sci-fi film score: CS-80-style brass, rain-soaked pads, smoky leads, glassy "
-          "keys and slow neon pulses. Built round DOWNPOUR (0.57.0), rain on the glass whose drops ring on the notes you "
-          "play, and MACRO 3, STORM: from dry to a downpour. Our own sounds." },
+          "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
+          "strings, a distant thunder bass, brassy night keys and a slow chord sequence), then 38 patches from Zampler's "
+          "Alpha Juno, the ones you chose, each exactly as it was sampled, with echoes and reverb. Needs your own copy of "
+          "Alpha Juno in PR7-K's Libraries folder for those. MACRO 3, GRAVITY: the sound frozen into a slowly sinking "
+          "haze behind you (BLACKHOLE); none at all at the left." },
         { "HELLFORGE", "HF",
           "Zampler's Viral Injection (1.13.0): 27 of its leads, pads, effects and synths, chosen by ear, each exactly as "
           "it was sampled, with echoes and reverb. Needs your own copy of Viral Injection in PR7-K's Libraries folder "

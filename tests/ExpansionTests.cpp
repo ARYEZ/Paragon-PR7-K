@@ -200,6 +200,26 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 8);
             continue;
         }
+        if (x == 0)
+        {
+            // NEON RAIN (1.22.0): the seven kept presets, then the 38 Alpha Juno patches the owner chose.
+            REQUIRE (rigs.size() == 45);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "NR" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("NEON RAIN"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 8);
+            CHECK (perType["Pad"] == 16);
+            CHECK (perType["FX"] == 2);
+            CHECK (perType["Bass"] == 10);
+            CHECK (perType["Keys"] == 8);
+            CHECK (perType["Arp"] == 1);
+            continue;
+        }
         if (x == 47)
         {
             // SANCTUM (1.18.0): the 36 Aenigma patches the owner chose, not the 18-preset shape.
@@ -428,24 +448,48 @@ TEST_CASE ("Every expansion preset's settings, routes and macros are real ones",
     }
 }
 
-TEST_CASE ("NEON RAIN: MACRO 3 is STORM on every preset, DOWNPOUR silent at its left", "[rigs][expansions][downpour]")
+TEST_CASE ("NEON RAIN: seven kept presets, then the owner's Alpha Juno patches as sampled, MACRO 3 GRAVITY resting at its left", "[rigs][expansions][blackhole]")
 {
-    int count = 0;
-    for (const auto& rig : makeExpansionRigs())
+    // (1.22.0) Rebuilt: STORM (DOWNPOUR) replaced by GRAVITY (BLACKHOLE at MIX 0) on every preset, the owner's word.
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerAlphaJuno().folder);
+    const auto rigs = expansionRigs (0);
+    REQUIRE (rigs.size() == 45);
+    const char* kept[] { "Brass Requiem", "Smoke And Reeds", "Ion Mist", "Memory Strings", "Distant Thunder",
+                         "Night Shift Keys", "Skyline Sequence" };
+    for (size_t i = 0; i < rigs.size(); ++i)
     {
-        if (rig.bank != Rig::numBanks + 0)   // NEON RAIN: the first expansion
-            continue;
-        ++count;
+        const auto& rig = rigs[i];
         INFO (rig.name);
-        CHECK (rig.modulation.macroNames[2] == "STORM");
-        CHECK (rig.notes.contains ("STORM ("));
-        CHECK (rig.parameters.at (ParamIDs::downpourOn) == 1.0f);
-        CHECK (rig.parameters.at (ParamIDs::downpourRain) == 0.0f);   // no rain until STORM brings it: the sound as approved
-        const auto routed = std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
-                                         { return r.source == "macro3" && r.destination == ParamIDs::downpourRain && r.amount > 0.5f; });
-        CHECK (routed);
+        if (i < 7)
+            CHECK (rig.name == kept[i]);
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (rig.modulation.macroNames[2] == "GRAVITY");
+        CHECK (rig.notes.contains ("GRAVITY ("));
+        CHECK_FALSE (rig.notes.contains ("STORM"));
+        CHECK (value (ParamIDs::downpourOn) != 1.0f);   // no rain left in the bank
+        CHECK (value (ParamIDs::blackholeOn) == 1.0f);
+        CHECK (value (ParamIDs::blackholeMix) == 0.0f);   // at the macro's left, nothing added
+        CHECK (std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
+                            { return r.source == "macro3" && r.destination == ParamIDs::blackholeMix && r.amount >= 0.3f; }));
+        CHECK (std::none_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
+                             { return r.destination.startsWith ("downpour"); }));
+        if (i < 7)
+            continue;
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerAlphaJuno());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")   // MACRO 3 reaches only the haze
+                CHECK ((r.destination == ParamIDs::blackholeMix || r.destination == ParamIDs::blackholeHold));
+        for (const auto* word : { "Nord", "Moog", "Vangel", "Froese", "LD ", "PD ", "BS ", "SY ", "FX " })
+            CHECK_FALSE (rig.name.contains (word));
     }
-    CHECK (count == 18);
 }
 
 TEST_CASE ("SANDSEA: MACRO 3 is POLYMETER on every preset, resting at its left; every note can be struck; the libraries' versions are real", "[rigs][expansions][polymeter]")
@@ -2288,7 +2332,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 25, &libraries::zamplerTranceFuture(), { ParamIDs::echoOn } },
                          { 2, &libraries::zamplerStringTheory(), { ParamIDs::afterglowOn } },
                          { 47, &libraries::zamplerAenigma(), { ParamIDs::spectreOn } },
-                         { 34, &libraries::zamplerCastor(), { ParamIDs::sweepOn } } };
+                         { 34, &libraries::zamplerCastor(), { ParamIDs::sweepOn } },
+                         { 0, &libraries::zamplerAlphaJuno(), { ParamIDs::blackholeOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
@@ -2299,8 +2344,9 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
     for (const auto& bank : banks)
         for (const auto& rig : expansionRigs (bank.expansion))
         {
-            if (rig.sfz.empty())
-                continue;   // STARCOURT's five kept presets: PR7-K's own synth, not a Zampler patch
+            if (rig.sfz.empty() && bank.expansion != 0)
+                continue;   // STARCOURT's five kept presets: PR7-K's own synth, not a Zampler patch (NEON RAIN's seven
+                            // kept ones are checked too: their MACRO 3 was replaced in 1.22.0)
             INFO (rig.name);
             const auto render = [&] (bool effect)
             {

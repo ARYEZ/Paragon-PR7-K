@@ -8,6 +8,42 @@
 
 namespace synth::sfz
 {
+    // (1.22.0) A sample as the program names it, or, when no file is there, one whose name differs only in letter
+    // case (Zampler's Alpha Juno programs ask for "...C1.WAV" where the files are "...C1.wav": the same file on
+    // Windows and macOS, a missing one on Linux). Only looked for when the exact name isn't found.
+    static juce::File findFile (const juce::File& folder, const juce::String& relative)
+    {
+        const auto exact = folder.getChildFile (relative);
+        if (exact.existsAsFile())
+            return exact;
+        auto at = folder;
+        const auto parts = juce::StringArray::fromTokens (relative, "/", "");
+        for (int i = 0; i < parts.size(); ++i)
+        {
+            if (parts[i].isEmpty() || parts[i] == ".")
+                continue;
+            if (parts[i] == "..")
+            {
+                at = at.getParentDirectory();
+                continue;
+            }
+            auto next = at.getChildFile (parts[i]);
+            if (! next.exists())
+            {
+                for (const auto& entry : juce::RangedDirectoryIterator (at, false, "*", juce::File::findFilesAndDirectories))
+                    if (entry.getFile().getFileName().equalsIgnoreCase (parts[i]))
+                    {
+                        next = entry.getFile();
+                        break;
+                    }
+            }
+            if (! next.exists())
+                return exact;
+            at = next;
+        }
+        return at.existsAsFile() ? at : exact;
+    }
+
     namespace
     {
         using Opcodes = std::map<juce::String, juce::String>;
@@ -680,7 +716,7 @@ namespace synth::sfz
             // LOOP_MODE (0.73.0): what the region asks for; without it, the file's own loop if it has one.
             const auto loopMode = get (op, "loop_mode", get (op, "loopmode")).trim().toLowerCase();
             const auto relative = (defaultPath + samplePath).replaceCharacter ('\\', '/');
-            const auto file = folder.getChildFile (relative);
+            const auto file = findFile (folder, relative);
             const auto path = file.getFullPathName();
             int index = -1;
             if (const auto it = sampleIndex.find (path); it != sampleIndex.end())
