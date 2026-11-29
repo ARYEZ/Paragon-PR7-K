@@ -117,6 +117,7 @@ namespace libraries
     // (1.16.0) Zampler's Trance Future, the owner's own copy: HYPERDRIVE's presets play it.
     const Library& zamplerTranceFuture();
     const Library& zamplerStringTheory();
+    const Library& zamplerAenigma();
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 

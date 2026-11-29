@@ -1104,8 +1104,10 @@ namespace
         for (const auto& patch : patches)
         {
             const juce::String type (patch.type);
-            const auto lead = type == "Lead", pad = type == "Pad" || type == "Vox", bass = type == "Bass", fx = type == "FX";
-            const auto what = lead ? "lead" : type == "Vox" ? "vocal" : pad ? "pad" : bass ? "bass" : fx ? "effect"
+            const auto lead = type == "Lead", pad = type == "Pad" || type == "Vox" || type == "Atmos", bass = type == "Bass",
+                       fx = type == "FX";
+            const auto what = lead ? "lead" : type == "Vox" ? "vocal" : type == "Atmos" ? "atmosphere" : pad ? "pad"
+                                   : bass ? "bass" : fx ? "effect"
                                    : type == "Pluck" ? "pluck" : type == "Xtra" ? "extra" : "synth";
             auto b = x.make (patch.name, ++number, { type, "Sampled", bankTitle },
                 juce::String (library.name) + "'s \"" + patch.file + "\" patch, the " + what + " exactly as it was sampled (a note "
@@ -8790,6 +8792,69 @@ namespace
             afterglow (b, Glow::keep());
             macros (b, "ECHO", "SPACE", "GLOW");
         }, 5);
+    }
+
+    // SANCTUM (1.18.0, a new expansion: bank Rig::numBanks + 47, SN01-SN36; the owner's name, "Aenigma" itself echoing a
+    // band's): the 36 patches the owner starred from Zampler's Aenigma after playing all 64 (4 leads, 23 pads, 3
+    // atmospheres, 4 basses, 2 instruments filed as keys), each as sampled. The owner's Zampler rules (no stand-ins,
+    // NEEDS AENIGMA without it; the folder "AENIGMA" holds the .sfz files). MACRO 3 is SPECTRE (the owner's choice): on
+    // at MIX 0, which adds exactly nothing (at the macro's left each preset is the patch exactly as starred, tested bit
+    // for bit), the macro bringing in the breathy ghost as CYBERSHRINE's `haunt` does: a whisper (MIX 0.25-0.3) on the
+    // leads, pads and bells, the pads' ghost a little larger (SHIFT -0.25), the basses' louder and lifted (SHIFT +0.5:
+    // their own sound is mostly below the ghost's thinned lows). Names: a song title and a film's trademark out
+    // (Nothing Else, Revenge Bass) and two misspellings put right (Ancient Nightlife, Connoisseur); the files keep theirs.
+    void sanctum (Expansion x)
+    {
+        static const Patch patches[] {
+            { "Lead", "Gregorians", "LD Gregorians", 4.09f },
+            { "Lead", "Lonely Chanter", "LD Lonely Chanter", 0.66f },
+            { "Lead", "Ohonis", "LD Ohonis", 6.96f },
+            { "Lead", "Teutonic Flush", "LD Teutonic Flush", 3.71f },
+            { "Pad", "Akkon Will Fall", "PD Akkon Will Fall", 1.06f },
+            { "Pad", "Ancient Nightlife", "PD Ancient Nighlife", -2.32f },
+            { "Pad", "Angels In Anger", "PD Angels In Anger", -2.18f },
+            { "Pad", "Aquatica", "PD Aquatica", 1.49f },
+            { "Pad", "Connoisseur", "PD Conasseur", -2.33f },
+            { "Pad", "Deep Meditation", "PD Deep Meditation", -3.16f },
+            { "Pad", "Deep Sea", "PD Deep Sea", -2.16f },
+            { "Pad", "Eleyson", "PD Eleyson", -4.17f },
+            { "Pad", "Floating", "PD Floating", 2.55f },
+            { "Pad", "Freedom Arrives", "PD Freedom Arrives", -1.26f },
+            { "Pad", "Gregorian Mantras", "PD Gregorian Mantras", 1.40f },
+            { "Pad", "Mantra Mentor", "PD Mantra Mentor", -3.62f },
+            { "Pad", "Midnight Mass", "PD Midnight Mass", 0.08f },
+            { "Pad", "Mixed Choir Beta", "PD Mixed Choir Beta", -0.44f },
+            { "Pad", "Mixed Choir Centauri", "PD Mixed Choir Centauri", 1.88f },
+            { "Pad", "Monk Ceremony", "PD Monk Ceremony", -1.78f },
+            { "Pad", "Nighttime Prayer", "PD Nighttime Prayer", 0.27f },
+            { "Pad", "Nothing Else", "PD Nothing Else Matters", -1.57f },
+            { "Pad", "Power Flutes", "PD Power Flutes", -6.09f },
+            { "Pad", "Raving Monks", "PD Raving Monks", -1.08f },
+            { "Pad", "Relief", "PD Relief", -0.07f },
+            { "Pad", "Tamed Time", "PD Tamed Time", -0.66f },
+            { "Pad", "Zar Pulsar", "PD Zar Pulsar", -1.99f },
+            { "Atmos", "Almost A Pad", "AT Almost A Pad", 3.68f },
+            { "Atmos", "Ghostly Monks", "AT Ghostly Monks", 4.13f },
+            { "Atmos", "Positivity", "AT Positivity", 5.30f },
+            { "Bass", "Revenge Bass", "BS Avengers Revenge", 4.01f },
+            { "Bass", "Goth In The Machine", "BS Goth In The Machine", -0.31f },
+            { "Bass", "Sacral Union", "BS Sacral Union", 1.09f },
+            { "Bass", "Spaghetti Bass", "BS Spaghetti Bass", -3.66f },
+            { "Keys", "Bells Of Perception", "IN Bells Of Perception", -1.23f },
+            { "Keys", "Harmony", "IN Harmony", 7.96f },
+        };
+        zamplerBank (x, libraries::zamplerAenigma(), patches, "Aenigma",
+                     "SPECTRE (a whispered ghost following the sound; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            const auto pad = type == "Pad" || type == "Atmos", bass = type == "Bass";
+            b.set (ParamIDs::spectreOn, 1.0f).set (ParamIDs::spectreMix, 0.0f).set (ParamIDs::spectreTrail, 0.3f)
+             .set (ParamIDs::spectreLinger, 0.45f).set (ParamIDs::spectreAir, 0.6f).set (ParamIDs::spectreDrift, 0.6f)
+             .set (ParamIDs::spectreShift, pad ? -0.25f : bass ? 0.5f : 0.0f);
+            route (b, "macro3", ParamIDs::spectreMix, bass ? 0.6f : pad ? 0.25f : 0.3f);
+            route (b, "macro3", ParamIDs::spectreLinger, 0.15f);
+            macros (b, "ECHO", "SPACE", "SPECTRE");
+        });
     }
 
     // GRAND CINEMA (0.74.0, the owner's name): the modern film and trailer piano, a balanced mix of intimate (soft,
@@ -21680,6 +21745,7 @@ std::vector<Rig> makeExpansionRigs()
     nightReign ({ Rig::numBanks + 44, rigs });
     sunthrone ({ Rig::numBanks + 45, rigs });
     gameOver ({ Rig::numBanks + 46, rigs });
+    sanctum ({ Rig::numBanks + 47, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
     return rigs;

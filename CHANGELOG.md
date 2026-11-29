@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.18.0
+
+**SANCTUM, a new expansion: your Aenigma patches.**
+
+- **SANCTUM** (SN01-SN36) is the 36 patches you starred from Zampler's Aenigma, each exactly as it was sampled, with the DELAY and REVERB on: 4 leads, 23 pads, 3 atmospheres, 4 basses and 2 instruments (Bells Of Perception and Harmony, filed as keys). It's a bank of its own, after GAME OVER; no other bank changed.
+- **MACRO 3 is SPECTRE**, as you chose: a breathy ghost of the sound following it, keeping its vowel and brightness but not its pitch. At the macro's left SPECTRE sits at MIX 0 and adds nothing at all, so each preset is the patch exactly as you starred it; the test that requires that sample for sample covers SANCTUM too (checked on your real samples). Turned up it's a whisper on the leads, pads and bells, a little larger on the pads, and louder and higher on the basses (most of a bass sits below the ghost). MACRO 1 is ECHO, MACRO 2 SPACE.
+- **Names:** "Nothing Else Matters" (a famous song's title) is Nothing Else, "Avengers Revenge" (a film trademark) is Revenge Bass, and two spellings are put right: Ancient Nightlife, Connoisseur. The files keep their names. "Aenigma" isn't the bank's name on the plugin because it echoes a band's: SANCTUM is your choice.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "AENIGMA" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there the presets are silent and PR7-K says NEEDS AENIGMA.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
 ## 1.17.0
 
 **STARCOURT rebuilt: the five presets you kept, then your String Theory patches.**

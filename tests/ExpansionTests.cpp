@@ -143,7 +143,7 @@ namespace
 
     juce::String typeOf (const Rig& rig)
     {
-        for (const auto* type : { "Lead", "Pad", "Bass", "Keys", "Arp", "Pluck", "FX", "Vox", "Xtra" })
+        for (const auto* type : { "Lead", "Pad", "Bass", "Keys", "Arp", "Pluck", "FX", "Vox", "Xtra", "Atmos" })
             if (rig.tags[0] == type)
                 return type;
         return {};
@@ -198,6 +198,25 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Pad"] == 4);
             CHECK (perType["FX"] == 2);
             CHECK (perType["Keys"] == 8);
+            continue;
+        }
+        if (x == 47)
+        {
+            // SANCTUM (1.18.0): the 36 Aenigma patches the owner chose, not the 18-preset shape.
+            REQUIRE (rigs.size() == 36);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SN" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("SANCTUM"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 4);
+            CHECK (perType["Pad"] == 23);
+            CHECK (perType["Atmos"] == 3);
+            CHECK (perType["Bass"] == 4);
+            CHECK (perType["Keys"] == 2);
             continue;
         }
         if (x == 2)
@@ -668,6 +687,42 @@ TEST_CASE ("ATOMIC AGE: MACRO 3 is SPRING on every preset, the tank brought in b
         CHECK (routed);
     }
     CHECK (count == 18);
+}
+
+TEST_CASE ("SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO 3 SPECTRE resting at its left", "[rigs][expansions][spectre]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerAenigma().folder);
+    const auto rigs = expansionRigs (47);
+    REQUIRE (rigs.size() == 36);
+    for (const auto& rig : rigs)
+    {
+        INFO (rig.name);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerAenigma());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        CHECK (value (ParamIDs::spectreOn) == 1.0f);
+        CHECK (value (ParamIDs::spectreMix) == 0.0f);   // at the macro's left, nothing added
+        CHECK (rig.modulation.macroNames[2] == "SPECTRE");
+        int mix = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK ((r.destination == ParamIDs::spectreMix || r.destination == ParamIDs::spectreLinger));   // nothing else
+                mix += r.destination == ParamIDs::spectreMix ? 1 : 0;
+            }
+        CHECK (mix == 1);
+        for (const auto* word : { "Matters", "Avengers" })
+            CHECK_FALSE (rig.name.contains (word));
+    }
 }
 
 TEST_CASE ("STARCOURT: five kept presets, then the owner's String Theory patches as sampled, MACRO 3 GLOW resting at its left", "[rigs][expansions][afterglow]")
@@ -2170,7 +2225,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 16, &libraries::zamplerPolarFox(), { ParamIDs::overchargeOn } },
                          { 21, &libraries::zamplerDeathToTheKore(), { ParamIDs::osc (0, "Insert"), ParamIDs::ins (0, "WahOn") } },
                          { 25, &libraries::zamplerTranceFuture(), { ParamIDs::echoOn } },
-                         { 2, &libraries::zamplerStringTheory(), { ParamIDs::afterglowOn } } };
+                         { 2, &libraries::zamplerStringTheory(), { ParamIDs::afterglowOn } },
+                         { 47, &libraries::zamplerAenigma(), { ParamIDs::spectreOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).

@@ -365,10 +365,27 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerAenigma()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Aenigma";
+            l.folder = "AENIGMA";
+            l.sfz = "PD Gregorian Mantras.sfz";
+            l.credit = "Aenigma by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "AENIGMA";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
-                 &zamplerStringTheory() };
+                 &zamplerStringTheory(), &zamplerAenigma() };
     }
 
     juce::String refFor (const Library& library)

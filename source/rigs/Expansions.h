@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 47> list
+    inline constexpr std::array<Expansion, 48> list
     {{
         { "NEON RAIN", "NR",
           "Inspired by the 1982 neo-noir sci-fi film score: CS-80-style brass, rain-soaked pads, smoky leads, glassy "
@@ -315,5 +315,10 @@ namespace expansions
           "over squares, a rival's race, an extra life. MACRO 3, CARTRIDGE: the synth forced through an old game "
           "console's sound chip a limit at a time, up to chords played as buzzing 60 Hz arpeggios and a glitching "
           "cartridge. Our own sounds; no game, film, character or music named." },
+        { "SANCTUM", "SN",
+          "36 patches from Zampler's Aenigma, the ones you chose: Gregorian chant and monks, mixed choirs, sacred pads, "
+          "dark atmospheres, basses and bells, each exactly as it was sampled, with echoes and reverb. Needs your own copy "
+          "of Aenigma in PR7-K's Libraries folder (silent without it). MACRO 3, SPECTRE: a whispered ghost following the "
+          "sound, none at all at its left." },
     }};
 }
