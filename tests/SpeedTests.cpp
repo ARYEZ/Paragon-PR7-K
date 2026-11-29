@@ -134,6 +134,34 @@ TEST_CASE ("Speed-ups: renders of each heavy effect to compare before and after,
         { "preset-supersaw", {}, "Mastered Supersaw" },
         { "preset-strings", {}, "Unison Strings" },
         { "preset-echo-pluck", {}, "Echo Pluck" },
+        // (1.20.0, the full optimization pass) every heavy effect on its own.
+        { "reverb", { { ParamIDs::reverbOn, 1.0f } } },
+        { "delay", { { ParamIDs::delayOn, 1.0f } } },
+        { "aeon", { { ParamIDs::modOn, 1.0f }, { ParamIDs::modType, 1.0f } } },
+        { "rotary", { { ParamIDs::modOn, 1.0f }, { ParamIDs::modType, 6.0f } } },
+        { "rabid", { { "osc1Insert", 1.0f }, { "ins1DriveOn", 1.0f }, { "ins1DriveModel", 0.0f } } },
+        { "cosmonaut", { { "osc1Insert", 1.0f }, { "ins1DriveOn", 1.0f }, { "ins1DriveModel", 2.0f } } },
+        { "halo", { { "osc1Insert", 1.0f }, { "ins1DriveOn", 1.0f }, { "ins1DriveModel", 3.0f } } },
+        { "chimera", { { "osc1Insert", 1.0f }, { "ins1DriveOn", 1.0f }, { "ins1DriveModel", 5.0f } } },
+        { "abyss", { { "osc1Insert", 1.0f }, { "ins1DriveOn", 1.0f }, { "ins1DriveModel", 6.0f } } },
+        { "redline", { { ParamIDs::redlineOn, 1.0f }, { ParamIDs::redlineThrottle, 1.0f } } },
+        { "overcharge", { { ParamIDs::overchargeOn, 1.0f }, { ParamIDs::overchargeCharge, 1.0f } } },
+        { "nuclearspring", { { ParamIDs::springOn, 1.0f }, { ParamIDs::springMix, 0.6f } } },
+        { "colossus", { { ParamIDs::colossusOn, 1.0f }, { ParamIDs::colossusSize, 1.0f } } },
+        { "bloom", { { ParamIDs::bloomOn, 1.0f }, { ParamIDs::bloomAmount, 1.0f } } },
+        { "legion", { { ParamIDs::legionOn, 1.0f }, { ParamIDs::legionSize, 1.0f } } },
+        { "crossroads", { { ParamIDs::crossOn, 1.0f }, { ParamIDs::crossAmount, 1.0f } } },
+        { "afterglow", { { ParamIDs::afterglowOn, 1.0f }, { ParamIDs::afterglowAge, 0.5f }, { ParamIDs::afterglowDrift, 0.5f },
+                         { ParamIDs::afterglowEnsemble, 0.7f }, { ParamIDs::afterglowTape, 0.5f } } },
+        { "lighttrail", { { ParamIDs::trailOn, 1.0f }, { ParamIDs::trailMix, 0.5f }, { ParamIDs::trailRise, 7.0f } } },
+        { "leviathan", { { ParamIDs::leviathanOn, 1.0f }, { ParamIDs::leviathanMix, 0.6f } } },
+        { "remnant", { { ParamIDs::remnantOn, 1.0f }, { ParamIDs::remnantMix, 0.5f } } },
+        { "sweep", { { ParamIDs::sweepOn, 1.0f }, { ParamIDs::sweepAmount, 1.0f } } },
+        { "wobble", { { ParamIDs::wobbleOn, 1.0f }, { ParamIDs::wobbleAmount, 1.0f } } },
+        { "gearworks", { { ParamIDs::gearOn, 1.0f }, { ParamIDs::gearAmount, 1.0f } } },
+        { "lockstep", { { ParamIDs::lockstepOn, 1.0f }, { ParamIDs::lockstepAmount, 1.0f } } },
+        { "scratch", { { ParamIDs::scratchOn, 1.0f }, { ParamIDs::scratchAmount, 1.0f } } },
+        { "flip", { { ParamIDs::flipOn, 1.0f }, { ParamIDs::flipAmount, 1.0f } } },
     };
     const auto folder = juce::SystemStats::getEnvironmentVariable ("PARAGON_SPEED_DIR", {});
     const auto only = juce::SystemStats::getEnvironmentVariable ("PARAGON_SPEED_ONLY", {});   // (1.13.1) one scenario, for profiling
@@ -141,7 +169,9 @@ TEST_CASE ("Speed-ups: renders of each heavy effect to compare before and after,
     {
         if (only.isNotEmpty() && only != scenario.name)
             continue;
-        const auto [out, seconds] = render (scenario, only.isNotEmpty() ? 4.0 : 10.0);
+        // (1.20.0) PARAGON_SPEED_FULL=1 renders a chosen one at full length, to compare it with a full run.
+        const auto full = only.isEmpty() || juce::SystemStats::getEnvironmentVariable ("PARAGON_SPEED_FULL", {}) == "1";
+        const auto [out, seconds] = render (scenario, full ? 10.0 : 4.0);
         WARN (scenario.name << ": " << seconds / 10.0 * 100.0 << "% of a core");
         if (folder.isNotEmpty())
         {

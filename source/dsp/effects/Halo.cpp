@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 
 namespace effects
 {
@@ -106,9 +107,44 @@ namespace effects
         const auto emitterG = gTop * (wiperG - gTop) / wiperG;
         const auto emitterExtra = dcOnly ? 0.0 : -gTop * bypassHistory / wiperG;
 
+        // (PR7-K 1.20.0) The resistors' and capacitors' share of the Jacobian is the same at every step of a
+        // sample: worked out once here, in the same order of additions as before, and copied in at each step
+        // (each entry is the same sum, so the solve is bit-identical). Only the residual is worked out again.
+        double linear[numNodes][numNodes] = {};
+        {
+            const auto branchJ = [&] (int p, int q, double g)
+            {
+                if (p >= 0)
+                {
+                    linear[p][p] += g;
+                    if (q >= 0)
+                        linear[p][q] -= g;
+                }
+                if (q >= 0)
+                {
+                    linear[q][q] += g;
+                    if (p >= 0)
+                        linear[q][p] -= g;
+                }
+            };
+            const auto toFixedJ = [&] (int node, double ohms) { linear[node][node] += 1.0 / ohms; };
+            if (! dcOnly)
+                toFixedJ (b1, inputOhms);
+            toFixedJ (c1, q1CollectorOhms);
+            toFixedJ (c2, supplySideOhms + collectorSideOhms);
+            branchJ (e2, b1, 1.0 / feedbackOhms);
+            branchJ (e2, -1, emitterG);
+            branchJ (c1, b1, 1.0 / leakageOhms);
+            branchJ (c2, c1, 1.0 / leakageOhms);
+            if (! dcOnly)
+                for (const auto& cap : junctions)
+                    branchJ (cap.p, cap.q, cap.g);
+        }
+
         for (int iteration = 0; iteration < maxIterations; ++iteration)
         {
-            double jacobian[numNodes][numNodes] = {};
+            double jacobian[numNodes][numNodes];
+            std::memcpy (jacobian, linear, sizeof (jacobian));
             double residual[numNodes] = {};   // the current leaving each node
             const auto volts = [this] (int node) { return node < 0 ? 0.0 : v[(size_t) node]; };
 
@@ -117,25 +153,14 @@ namespace effects
             {
                 const auto amps = g * (volts (p) - volts (q)) + extraAmps;
                 if (p >= 0)
-                {
                     residual[p] += amps;
-                    jacobian[p][p] += g;
-                    if (q >= 0)
-                        jacobian[p][q] -= g;
-                }
                 if (q >= 0)
-                {
                     residual[q] -= amps;
-                    jacobian[q][q] += g;
-                    if (p >= 0)
-                        jacobian[q][p] -= g;
-                }
             };
             // A resistor from a node to a fixed voltage (the supply, the input).
             const auto toFixed = [&] (int node, double ohms, double fixedVolts)
             {
                 residual[node] += (v[(size_t) node] - fixedVolts) / ohms;
-                jacobian[node][node] += 1.0 / ohms;
             };
             // An Ebers-Moll transistor: the currents into its collector, base and emitter.
             const auto transistor = [&] (int c, int b, int e)

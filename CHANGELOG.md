@@ -2,6 +2,20 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.20.0
+
+**An optimization pass: lighter on CPU, and every sound exactly as it was.**
+
+The same rule as the earlier speed passes: nothing may change what you hear, not by a single bit. Each change does exactly the same sums in exactly the same order; only work that was repeated or made to wait is gone. To prove it, 40 renders of heavy sounds (every heavy effect on its own, the insert drives, the Zampler-style sampled set-up and three factory presets) came out byte-for-byte identical before and after.
+
+- **NUCLEARSPRING about 40% lighter.** Its six springs each pass through 40 all-pass stages, and each stage waits for the one before. They used to run one spring after another; now all six step through the stages together, so the processor works on them at the same time.
+- **The pitch shifter 8-15% lighter** in everything that uses it: LIGHTTRAIL, REDLINE, CROSSROADS, OVERCHARGE, COLOSSUS and the DELAY's pitch modes. When it looks for where to splice, it compares about 320 samples for each possible jump; it now scores four jumps at once instead of one after another.
+- **HALO about 10% lighter.** Its circuit solver rebuilt the resistors' and capacitors' part of its equations on every step, up to 12 times a sample at 8x oversampling. It's now built once a sample, from the same numbers.
+- **The REVERB about 5% lighter.** Delay lengths and rates that only change once a block are no longer worked out again at every sample.
+- **The LIMITER a little lighter.** It found its place in its look-ahead buffers with eight 64-bit divisions a sample, per side, at up to 8x the rate; those are now counters that wrap. AEON's buffer lost its division too.
+- **What's still heavy, and why:** the insert drives (HALO about 33% of a core with a chord held, COSMONAUT and ABYSS about 15%, CHIMERA 11%, RABID 9%) and DOMINION (6-9%). They solve their circuits' transistors and diodes with exponentials every oversampled sample, and making them much faster means changing that maths, which changes the sound, however slightly. I haven't done that without asking you. I also tried reordering DOMINION's filters: the sound came out the same, but it was slower, so it was put back.
+- The timings on this machine vary by about 5% from run to run, so the percentages are the best of several runs each.
+
 ## 1.19.0
 
 **LAST DAY rebuilt: the seven presets you kept, then your Castor patches.**
