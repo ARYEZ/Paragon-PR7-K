@@ -8731,7 +8731,7 @@ namespace
     // nothing: at the macro's left each preset is the patch exactly as starred, tested bit for bit), the macro bringing
     // the old polysynth's glow in as the kept presets' Glow::keep does. Names: three are the very same recordings as
     // HYPERDRIVE's (Air Stringz Pad, Combined Choir Pad, Atoms of Atoms Synth), LIGHTCYCLE already has a Warmpad (a
-    // different recording: String Warmpad here), and trademarks are taken out (Sampler 05, Ensemble Boards, Tape
+    // different recording: String Warmpad here), LAST DAY has a String Machine (String Machine Pad here), and trademarks are taken out (Sampler 05, Ensemble Boards, Tape
     // Strings 300B, Tape Flute, Tape Violins); the files keep their names.
     void starcourt (Expansion x)
     {
@@ -8768,7 +8768,7 @@ namespace
             { "Pad", "Silver Strings", "PD Silver Strings", -6.54f },
             { "Pad", "Spaceport", "PD Spaceport", -6.40f },
             { "Pad", "String Hole", "PD String Hole", 1.12f },
-            { "Pad", "String Machine", "PD String Machine", 3.12f },
+            { "Pad", "String Machine Pad", "PD String Machine", 3.12f },
             { "Pad", "String Mood", "PD String Mood", -1.50f },
             { "Pad", "Synthpad", "PD Synthpad", -0.95f },
             { "Pad", "Thin Strings", "PD Thin Strings", -3.16f },
