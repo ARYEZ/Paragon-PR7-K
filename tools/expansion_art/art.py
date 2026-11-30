@@ -679,59 +679,70 @@ def unspokenflat():
     compose(15, sc.render(), s, a, sh, 'unspokenflat', 'UNF')
 
 def cybershrine():
-    # A flooded canal between towers at night, signs of glowing glyphs, a row of shrine lanterns along the water, and
-    # a great koi of light swimming through the air above it all, a ghost in the machine.
-    sc = Scene(); r = random.Random(64); hz = 820
-    sc.sky(hz, low=(60, 6, 30), high=(4, 0, 4), power=2.2)
-    for side in (-1, 1):                               # towers walling the canal, nearer ones bigger
-        for k in range(7):
-            t = k / 6; x = W / 2 + side * (120 + t * 360); w = 50 + t * 90; h = 300 + t * 520
-            x0, x1 = (x, x + w) if side > 0 else (x - w, x)
-            sc.d.rectangle([x0, hz - h, x1, hz], fill=(8, 0, 6))
-            sc.tube([(x0, hz), (x0, hz - h), (x1, hz - h), (x1, hz)], dim(hue(0.5 + side * 0.4 * t), 0.35 + 0.4 * t), 1, 5)
-            sy = hz - h + 40 + r.randint(0, 100)           # a vertical sign of glyphs on it
-            sx = x0 + 8 if side < 0 else x1 - 26
-            col = hue(r.random())
-            sc.g.rectangle([sx, sy, sx + 18, sy + 120 + 60 * t], outline=col, width=4)
-            for j in range(int(4 + 2 * t)):
-                yy = sy + 10 + j * 22
-                sc.d.line([(sx + 4, yy), (sx + 14, yy), (sx + 9, yy + 4), (sx + 9, yy + 12)], fill=mix(col, WHITE, 0.3), width=2)
-    for y in range(hz, H):                             # the canal's water, the city in it
-        t = (y - hz) / (H - hz); sc.d.line([(0, y), (W, y)], fill=mix((24, 2, 12), (4, 0, 2), t))
-    refl = sc.art.crop((0, hz - (H - hz), W, hz)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur((3, 12)))
-    sc.art.paste(ImageChops.add(sc.art.crop((0, hz, W, H)), ImageChops.multiply(refl, Image.new('RGB', refl.size, (120, 120, 120)))), (0, hz))
-    for k in range(12):                                # lanterns along both banks, receding
-        t = (k / 11) ** 1.6
-        for side in (-1, 1):
-            x = W / 2 + side * (60 + t * 420); y = hz - 10 + t * 260; rad = 4 + 14 * t
-            sc.h.ellipse([x - rad * 3, y - rad * 3, x + rad * 3, y + rad * 3], fill=(130, 40, 24))
-            sc.d.ellipse([x - rad, y - rad * 1.3, x + rad, y + rad * 1.3], fill=(255, 130, 80))
-            sc.t.line([(x, y + rad * 1.4 + 6), (x, y + rad * 1.4 + 40 * t + 10)], fill=dim(ORANGE, 0.35), width=max(1, int(3 * t)))
-    # a hologram of a seated figure, meditating, hovering over the canal: lines of light, rings behind it, scan
-    # lines across it, a beam of light from the water holding it up
-    cx, cy = W // 2, 545
-    for k, rad in enumerate((215, 178, 145)):          # rings behind it, a shrine's halo
-        sc.tube([(cx + rad * math.cos(i / 40 * 2 * math.pi), cy - 60 + rad * math.sin(i / 40 * 2 * math.pi)) for i in range(41)],
-                dim(hue(0.15 + 0.35 * k), 0.75 - 0.15 * k), 2, 8)
-    for i in range(24):                                 # ticks round the outer ring, a dial of light
-        a_ = i / 24 * 2 * math.pi; r0, r1 = 225, 242 if i % 3 == 0 else 233
-        sc.g.line([(cx + r0 * math.cos(a_), cy - 60 + r0 * math.sin(a_)), (cx + r1 * math.cos(a_), cy - 60 + r1 * math.sin(a_))], fill=dim(ORANGE, 0.7), width=3)
-    head = [(cx + 38 * math.cos(i / 30 * 2 * math.pi), cy - 170 + 46 * math.sin(i / 30 * 2 * math.pi)) for i in range(31)]
-    body = [(cx - 22, cy - 124), (cx - 30, cy - 104), (cx - 96, cy - 80), (cx - 112, cy - 20), (cx - 104, cy + 70),   # shoulders, arms
-            (cx - 60, cy + 92), (cx - 170, cy + 140), (cx - 150, cy + 176), (cx, cy + 186), (cx + 150, cy + 176),   # crossed legs
-            (cx + 170, cy + 140), (cx + 60, cy + 92), (cx + 104, cy + 70), (cx + 112, cy - 20), (cx + 96, cy - 80),
-            (cx + 30, cy - 104), (cx + 22, cy - 124)]
-    sc.d.polygon(body, fill=(14, 2, 10)); sc.d.polygon(head, fill=(14, 2, 10))
-    sc.tube(body, mix(PINK, WHITE, 0.3), 2, 10); sc.tube(head, mix(PINK, WHITE, 0.3), 2, 10, closed=True)
-    sc.tube([(cx - 60, cy + 92), (cx - 40, cy + 60), (cx, cy + 74), (cx + 40, cy + 60), (cx + 60, cy + 92)], dim(ORANGE, 0.8), 2, 6)   # hands in the lap
-    for y in range(int(cy - 220), int(cy + 190), 9):    # scan lines across the hologram
-        sc.t.line([(cx - 120, y), (cx + 120, y)], fill=(40, 6, 22), width=1)
-    for (x0, y0, x1, y1) in ((cx, cy - 104, cx, cy + 40), (cx, cy - 40, cx - 60, cy - 10), (cx, cy - 10, cx + 60, cy + 20)):   # circuit lines inside
-        sc.g.line([(x0, y0), (x1, y1)], fill=dim(ORANGE, 0.55), width=3); sc.g.ellipse([x1 - 5, y1 - 5, x1 + 5, y1 + 5], fill=ORANGE)
-    sc.g.ellipse([cx - 6, cy - 182, cx + 6, cy - 170], fill=WHITE)                 # a point of light at the brow
-    sc.h.polygon([(cx - 40, 820), (cx + 40, 820), (cx + 190, cy + 190), (cx - 190, cy + 190)], fill=(70, 14, 40))   # the beam from the water
-    sc.g.ellipse([cx - 190, cy + 176, cx + 190, cy + 204], outline=dim(PINK, 0.6), width=4)
-    rain(sc, 600, seed=12)
+    # Inspired by a poster's layout the owner sent (our own drawing, no character): a great machine ring over the city
+    # with cables hanging from it, a calm android face of light within it, eyes closed, towers with glyph signs below,
+    # and a lone figure on a rooftop looking up at it.
+    sc = Scene(); r = random.Random(64); hz = 880
+    sc.sky(hz, low=(130, 22, 56), high=(4, 0, 4), power=2.4)
+    cx, cy = W // 2, 525
+    for k in range(12):                                # cables drooping from the ring's lower half down behind the city
+        a0 = math.pi * (0.08 + 0.84 * k / 11); sx, sy = cx + 262 * math.cos(a0), cy + 262 * math.sin(a0)
+        ex = cx + (sx - cx) * r.uniform(1.6, 2.4); ey = hz - r.randint(150, 230); sag = r.uniform(50, 120)
+        pts = [(sx + (ex - sx) * t, sy + (ey - sy) * t + sag * math.sin(math.pi * t)) for t in [i / 30 for i in range(31)]]
+        sc.d.line(pts, fill=(10, 1, 6), width=16); sc.tube(pts, dim(hue(k / 11), 0.28), 1, 4)
+    ring = lambda rad: [(cx + rad * math.cos(i / 80 * 2 * math.pi), cy + rad * math.sin(i / 80 * 2 * math.pi)) for i in range(81)]
+    for rad, col, w in ((262, ORANGE, 9), (238, RED, 8), (200, PINK, 7)):
+        sc.tube(ring(rad), dim(col, 0.8), 2, w)
+    for i in range(16):                                # the ring's machinery: segments and clamps between its bands
+        a_ = i / 16 * 2 * math.pi
+        p0 = (cx + 202 * math.cos(a_), cy + 202 * math.sin(a_)); p1 = (cx + 260 * math.cos(a_), cy + 260 * math.sin(a_))
+        sc.tube([p0, p1], dim(RED, 0.6), 1, 5)
+        if i % 4 == 1:
+            m = (cx + 250 * math.cos(a_ + 0.1), cy + 250 * math.sin(a_ + 0.1))
+            sc.g.rectangle([m[0] - 12, m[1] - 12, m[0] + 12, m[1] + 12], outline=ORANGE, width=3)
+    sc.h.ellipse([cx - 200, cy - 200, cx + 200, cy + 200], fill=(70, 16, 40))      # light inside the ring
+    # the face: a calm mask of light, eyes closed, lines for its seams
+    face = [(cx + 112 * math.sin(t) * (1 - 0.42 * max(0, -math.cos(t)) ** 1.6), cy - 20 - 160 * math.cos(t)) for t in [i / 60 * 2 * math.pi for i in range(61)]]
+    sc.d.polygon(face, fill=(12, 2, 8)); sc.tube(face, mix(PINK, WHITE, 0.35), 2, 10, closed=True)
+    for side in (-1, 1):
+        ex_ = cx + side * 50
+        sc.tube([(ex_ - 30, cy - 50), (ex_ - 10, cy - 40), (ex_ + 10, cy - 40), (ex_ + 30, cy - 50)], mix(PINK, WHITE, 0.4), 2, 6)   # closed eyes
+        sc.tube([(ex_ - 32, cy - 80), (ex_ + 30, cy - 86)], dim(PINK, 0.7), 1, 5)                                                    # brows
+        sc.tube([(cx + side * 104, cy - 70), (cx + side * 78, cy + 10), (cx + side * 30, cy + 40)], dim(RED, 0.5), 1, 4)              # seams
+    sc.tube([(cx, cy - 40), (cx - 8, cy + 30), (cx + 6, cy + 36)], dim(PINK, 0.7), 1, 5)                                              # nose
+    sc.tube([(cx - 26, cy + 76), (cx, cy + 82), (cx + 26, cy + 76)], mix(PINK, WHITE, 0.3), 2, 6)                                     # mouth
+    sc.tube([(cx - 90, cy - 120), (cx, cy - 150), (cx + 90, cy - 120)], dim(ORANGE, 0.6), 1, 5)                                     # the crown's seam
+    for y in range(int(cy - 180), int(cy + 140), 8):  # scan lines over it
+        sc.t.line([(cx - 115, y), (cx + 115, y)], fill=(34, 6, 18), width=1)
+    # the city: two rows of towers with glyph signs, the nearer darker and taller
+    for row, (base, hmin, hmax, shade) in enumerate(((hz, 90, 230, 0.7), (hz + 180, 130, 280, 1.0))):
+        x = -20
+        while x < W:
+            w = r.randint(50, 110); h = r.randint(hmin, hmax)
+            if row == 1 and abs(x + w / 2 - cx) < 90: h = 110             # the rooftop the figure stands on
+            sc.d.rectangle([x, base - h, x + w, H], fill=(10 + 8 * (1 - row), 1, 7))
+            sc.g.rectangle([x, base - h, x + w, H], fill=(0, 0, 0))     # hides the ring's light behind it
+            sc.h.rectangle([x, base - h, x + w, H], fill=(0, 0, 0))
+            sc.tube([(x, H), (x, base - h), (x + w, base - h), (x + w, H)], dim(hue(x / W), shade * 0.55), 1, 4)
+            for wy in range(base - h + 16, min(H, base + 200), 26):
+                for wx in range(x + 8, x + w - 8, 16):
+                    if r.random() < 0.22: sc.d.rectangle([wx, wy, wx + 6, wy + 9], fill=dim(hue(wx / W), 0.5 * shade + 0.15))
+            if r.random() < 0.35:
+                col = hue(r.random()); sx = x + w - 22; sy = base - h + 30
+                sc.g.rectangle([sx, sy, sx + 14, sy + 90], outline=col, width=3)
+                for j in range(4):
+                    yy = sy + 10 + j * 20; sc.d.line([(sx + 3, yy), (sx + 11, yy), (sx + 7, yy + 4), (sx + 7, yy + 10)], fill=mix(col, WHITE, 0.3), width=2)
+            x += w + r.randint(0, 12)
+    ry = hz + 180 - 110                                 # the lone figure on the rooftop, looking up, rim-lit
+    fx = cx; k_ = 1.15
+    P = lambda pts: [(fx + x * k_, ry + y * k_) for x, y in pts]
+    sc.h.ellipse([fx - 90, ry - 30, fx + 90, ry + 20], fill=(90, 24, 40))
+    sc.d.polygon(P([(-12, 0), (-16, -60), (-10, -92), (10, -92), (16, -60), (12, 0)]), fill=(0, 0, 0))
+    sc.d.ellipse([fx - 10 * k_, ry - 114 * k_, fx + 10 * k_, ry - 92 * k_], fill=(0, 0, 0))
+    sc.tube(P([(-12, 0), (-16, -60), (-10, -92)]), PINK, 1, 5)
+    sc.tube(P([(12, 0), (16, -60), (10, -92)]), ORANGE, 1, 5)
+    sc.tube([(fx + 10 * k_ * math.cos(t / 8), ry + (-103 + 11 * math.sin(t / 8)) * k_) for t in range(51)], PINK, 1, 5)
+    rain(sc, 500, seed=12)
     s, a, sh = title('CYBERSHRINE', 'ZenDots-Regular.ttf', 104, 130, 'tube', spacing=4)
     compose(16, sc.render(), s, a, sh, 'cybershrine', 'CS')
 
