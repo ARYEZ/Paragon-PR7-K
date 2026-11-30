@@ -2,6 +2,23 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.26.0
+
+**Artwork for the next eight expansions: batch 2.**
+
+These are the mock-ups you approved, exactly:
+
+- **NEGATIVE SPACE**: a piano's keys running away into the dark, one key lit, dust in a single beam of light; a thin, airy title.
+- **NIGHTDRIVE**: a highway at night, the road's dashes racing to the skyline, streetlights passing, tail lights ahead under a low moon; a hot-pink neon script.
+- **UNSPOKEN**: from inside a dark chamber, a vast glass wall of tall panes, a huge shape half seen in the glowing mist beyond it, a lone figure with a hand raised to the glass. This one is painted, with soft mist, as you chose; the others are line art.
+- **CYBERSHRINE**: a great machine ring over a city of glyph-signed towers, cables hanging from it, a calm android face of light inside with its eyes glowing, and a lone figure on a rooftop looking up. Inspired by the layout of the poster you sent; nothing taken from its character.
+- **STOWAWAY**: a ship's dark corridor of ribs, steam, a motion scanner's sweep with something on it, getting closer.
+- **CHROMEFURY**: a war rig charging across the desert under a lightning storm: long-nosed cab, spiked ram, twin stacks throwing fire, a spiked tanker; a rough, rusted title.
+- **ASCENSION**: ancient spires under a vast ring arching across the sky, a beam of light rising from the tallest; carved letters.
+- **REFRACTION**: a shimmering dome over a forest of crystal trees, light split into bands, the title split into three colours as light through a prism.
+
+Batch 1's eight pictures are unchanged. This batch adds about 1.1 MB to the plugin. The next eight follow once you approve their mock-ups.
+
 ## 1.25.0
 
 **The expansions get their own artwork in the preset list: batch 1, the first eight banks.**
