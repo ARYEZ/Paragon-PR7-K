@@ -634,6 +634,50 @@ def unspoken():
     s, a, sh = title('UNSPOKEN', 'JosefinSans%5Bwght%5D.ttf', 120, 110, 'clean', spacing=40, variation=[200], shadeExtra=0.2)
     compose(15, sc.render(), s, a, sh, 'unspoken', 'UN')
 
+
+def unspokenflat():
+    # Inside the vessel's dark chamber, looking at the vast glass wall: beyond it, bright swirling mist and a dark
+    # shape half seen in it; a lone figure stands small at the foot of the glass, a hand raised to it.
+    sc = Scene(); r = random.Random(53)
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((10, 2, 4), (2, 0, 1), y / H))
+    gx0, gy0, gx1, gy1 = 150, 300, 950, 1020          # the glass
+    for y in range(gy0, gy1):                          # the glass: a dark gradient, lit a little at the top
+        t = (y - gy0) / (gy1 - gy0); sc.d.line([(gx0, y), (gx1, y)], fill=mix((22, 5, 10), (5, 1, 3), t))
+    for k in range(6):                                 # the mist as a few slow lines of light drifting across
+        y0 = gy0 + 70 + k * 110; amp = r.randint(14, 26); ph = r.random() * 6; fr = r.uniform(0.007, 0.011)
+        pts = [(x, y0 + amp * math.sin(x * fr + ph) + 8 * math.sin(x * fr * 2.7 + ph)) for x in range(gx0 + 10, gx1 - 10, 6)]
+        sc.tube(pts, dim(hue(k / 5), 0.15 + 0.05 * (k % 2)), 1, 6)
+        if k % 2 == 0:
+            cx_ = r.randint(gx0 + 100, gx1 - 100); cy_ = y0 + amp * math.sin(cx_ * fr + ph)
+            curl = [(cx_ + (30 - i) * math.cos(i * 0.4), cy_ - 22 + (30 - i) * 0.8 * math.sin(i * 0.4)) for i in range(30)]
+            sc.tube(curl, dim(hue(k / 5), 0.28), 1, 5)
+    # something vast behind the glass: a great dark body high up, long limbs reaching down into the mist,
+    # only its edges lit
+    body = [(560 + 150 * math.cos(2 * math.pi * i / 60), 520 + 120 * math.sin(2 * math.pi * i / 60)) for i in range(61)]
+    sc.d.polygon(body, fill=(6, 1, 3)); sc.tube(body, dim(PINK, 0.5), 1, 8)
+    for k, (bx, ex) in enumerate(((450, 250), (510, 380), (610, 690), (670, 840))):
+        limb = [(bx + (ex - bx) * t + 30 * math.sin(t * 3 + k), 600 + 400 * t) for t in [i / 20 for i in range(21)]]
+        sc.d.line(limb, fill=(6, 1, 3), width=14); sc.tube(limb, dim(hue(0.2 + k * 0.2), 0.4), 1, 6)
+    sc.h.rectangle([gx0 - 20, gy0 - 20, gx1 + 20, gy1 + 20], fill=(36, 12, 16))      # the glass's light spilling out
+    sc.tube([(gx0, gy0), (gx1, gy0), (gx1, gy1), (gx0, gy1)], mix(PINK, WHITE, 0.35), 2, 8, closed=True)
+    for k in range(1, 4):                              # the frame's bars: tall panes, a ledge across
+        x = gx0 + k * (gx1 - gx0) / 4; sc.d.rectangle([x - 7, gy0, x + 7, gy1], fill=(4, 0, 2))
+        sc.tube([(x, gy0), (x, gy1)], dim(hue(k / 4), 0.55), 1, 5)
+    sc.d.rectangle([gx0, gy1 - 60, gx1, gy1 - 48], fill=(4, 0, 2)); sc.tube([(gx0, gy1 - 54), (gx1, gy1 - 54)], dim(ORANGE, 0.5), 1, 5)
+    for y in range(gy1, H):                            # the chamber's floor, the glass reflected in it
+        t = (y - gy1) / (H - gy1); sc.d.line([(0, y), (W, y)], fill=mix((40, 12, 16), (4, 0, 2), t ** 0.5))
+    fx, fy = 470, gy1 + 30                             # the figure, a hand raised to the glass
+    sc.d.polygon([(fx - 14, fy), (fx - 18, fy - 70), (fx - 12, fy - 104), (fx + 12, fy - 104), (fx + 18, fy - 70), (fx + 14, fy)], fill=(0, 0, 0))
+    sc.d.ellipse([fx - 11, fy - 128, fx + 11, fy - 104], fill=(0, 0, 0))
+    sc.d.line([(fx + 12, fy - 98), (fx + 30, fy - 140), (fx + 34, fy - 170)], fill=(0, 0, 0), width=8)
+    sc.h.ellipse([fx - 160, fy - 40, fx + 160, fy + 40], fill=(60, 20, 26))
+    sc.tube([(fx - 14, fy), (fx - 18, fy - 70), (fx - 12, fy - 104)], dim(PINK, 0.7), 1, 4)
+    sc.tube([(fx + 14, fy), (fx + 18, fy - 70), (fx + 12, fy - 98), (fx + 30, fy - 140), (fx + 34, fy - 170)], dim(ORANGE, 0.7), 1, 4)
+    sc.tube([(fx + 11 * math.cos(a / 8), fy - 116 + 12 * math.sin(a / 8)) for a in range(51)], dim(PINK, 0.7), 1, 4)
+    sc.g.ellipse([fx + 24, fy - 186, fx + 46, fy - 162], fill=(255, 190, 180))            # where the hand meets the glass
+    s, a, sh = title('UNSPOKEN', 'JosefinSans%5Bwght%5D.ttf', 120, 110, 'clean', spacing=40, variation=[200], shadeExtra=0.2)
+    compose(15, sc.render(), s, a, sh, 'unspokenflat', 'UNF')
+
 def cybershrine():
     # A flooded canal between towers at night, signs of glowing glyphs, a row of shrine lanterns along the water, and
     # a great koi of light swimming through the air above it all, a ghost in the machine.
@@ -914,7 +958,7 @@ def refraction():
 
 BATCH2 = [('negativespace', negativespace), ('nightdrive', nightdrive), ('unspoken', unspoken), ('cybershrine', cybershrine),
           ('stowaway', stowaway), ('chromefury', chromefury), ('ascension', ascension), ('refraction', refraction)]
-EXTRA = [('chromefurysoft', chromefurysoft)]
+EXTRA = [('chromefurysoft', chromefurysoft), ('unspokenflat', unspokenflat)]
 for name, fn in EXTRA + BATCH2 + [('neonrain', neonrain), ('hellforge', hellforge), ('starcourt', starcourt), ('sandsea', sandsea), ('lightcycle', lightcycle),
                  ('lastlight', lastlight), ('hardwired', hardwired), ('dreamstate', dreamstate)]:
     if (only is None and (name, fn) not in BATCH2 + EXTRA) or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2))):
