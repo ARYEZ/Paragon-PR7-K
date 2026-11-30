@@ -1758,19 +1758,32 @@ def finaldivide():
         sc.d.polygon(tower, fill=(14, 1, 4)); sc.g.polygon(tower, fill=(0, 0, 0))
         sc.tube(tower, dim(mix(RED, ORANGE, r.random() * 0.5), 0.85), 1, 5)
         for j in range(int(h / 40)): sc.d.rectangle([x + 8, top + 14 + j * 40, x + 36, top + 26 + j * 40], fill=dim(mix(RED, ORANGE, r.random()), 0.6))
-    wx, wy = cx + 300, hz - 470                        # the wheel, on fire
-    sc.tube(circle(wx, wy, 90, 48), ORANGE, 2, 9)
-    for k in range(12): a = k * math.pi / 6; sc.tube([(wx, wy), (wx + 90 * math.cos(a), wy + 90 * math.sin(a))], dim(mix(RED, ORANGE, k / 11), 0.7), 1, 4)
-    sc.tube([(wx - 40, hz - 380), (wx, wy), (wx + 40, hz - 380)], dim(RED, 0.6), 1, 4)
-    for k in range(18):
-        a = r.uniform(0, 2 * math.pi); x0, y0 = wx + 90 * math.cos(a), wy + 90 * math.sin(a); L = r.randint(20, 60)
-        sc.g.polygon([(x0 - 7, y0), (x0 + 7, y0), (x0 + r.randint(-8, 8), y0 - L)], fill=dim(mix(RED, ORANGE, r.random() * 0.6), 0.6))
-    hx, hy = cx + 160, hz - 420                        # the sign with horns on the tallest tower
-    sc.tube([(hx - 50, hy + 40), (hx - 50, hy - 10), (hx + 50, hy - 10), (hx + 50, hy + 40)], RED, 2, 8, closed=True)
-    for side in (-1, 1):
-        sc.tube([(hx + side * 30, hy - 10), (hx + side * 48, hy - 50), (hx + side * 62, hy - 70), (hx + side * 52, hy - 40), (hx + side * 44, hy - 10)], ORANGE, 2, 8)
-    sc.d.text((hx - 38, hy - 2), 'SINS', fill=(255, 210, 180), font=ImageFont.truetype(FONTS + '/Rye-Regular.ttf', 28))
-    sc.g.text((hx - 38, hy - 2), 'SINS', fill=RED, font=ImageFont.truetype(FONTS + '/Rye-Regular.ttf', 28))
+    mx, my, mr = cx + 280, hz - 470, 140               # a huge blood-red moon over the city, smoke drifting across it
+    sc.h.ellipse([mx - mr - 120, my - mr - 120, mx + mr + 120, my + mr + 120], fill=(130, 14, 10))
+    sc.d.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(200, 36, 22)); sc.g.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(90, 10, 6))
+    sc.tube(circle(mx, my, mr, 80), dim(RED, 0.9), 2, 10)
+    for (dx, dy, rr) in ((-40, -30, 26), (30, 20, 18), (-10, 60, 14), (50, -50, 12), (-60, 40, 10), (20, -10, 8)):
+        sc.d.ellipse([mx + dx - rr, my + dy - rr, mx + dx + rr, my + dy + rr], fill=(120, 16, 10))
+    for k in range(4):                                 # smoke across its face
+        y = my - 60 + k * 38; sc.d.line([(mx - mr - 40, y + 10 * math.sin(k)), (mx + mr + 60, y - 14)], fill=(60, 8, 6), width=8 + k * 3)
+        sc.g.line([(mx - mr - 40, y + 10 * math.sin(k)), (mx + mr + 60, y - 14)], fill=(0, 0, 0), width=8 + k * 3)
+    # the welcome sign: a long diamond on two posts, WELCOME in a row of circles, TO FABULOUS, SIN CITY, a star on top
+    sx, sy = cx + 150, hz - 230
+    sc.tube([(sx - 40, sy + 70), (sx - 40, hz)], dim(ORANGE, 0.6), 2, 6); sc.tube([(sx + 40, sy + 70), (sx + 40, hz)], dim(ORANGE, 0.6), 2, 6)
+    sign = [(sx - 150, sy), (sx - 120, sy - 70), (sx, sy - 92), (sx + 120, sy - 70), (sx + 150, sy), (sx + 120, sy + 70), (sx, sy + 92), (sx - 120, sy + 70)]
+    sc.d.polygon(sign, fill=(40, 6, 8)); sc.g.polygon(sign, fill=(0, 0, 0)); sc.h.polygon(sign, fill=(0, 0, 0)); sc.tube(sign, (255, 120, 80), 2, 9, closed=True)
+    sc.tube([(sx - 140, sy - 4), (sx - 112, sy - 62), (sx, sy - 82), (sx + 112, sy - 62), (sx + 140, sy - 4), (sx + 112, sy + 62), (sx, sy + 82), (sx - 112, sy + 62)], dim(ORANGE, 0.7), 1, 4, closed=True)
+    for i, ch in enumerate('WELCOME'):                 # the row of circles, a letter in each
+        x = sx - 84 + i * 28; y = sy - 50 - 6 * math.sin(math.pi * i / 6)
+        sc.d.ellipse([x - 12, y - 12, x + 12, y + 12], fill=(250, 220, 200)); sc.g.ellipse([x - 13, y - 13, x + 13, y + 13], outline=RED, width=3)
+        sc.d.text((x - 5, y - 11), ch, fill=(160, 20, 20), font=ImageFont.truetype(FONTS + '/BebasNeue-Regular.ttf', 20))
+    sc.d.text((sx - 44, sy - 32), 'TO FABULOUS', fill=(255, 220, 200), font=ImageFont.truetype(FONTS + '/KaushanScript-Regular.ttf', 18))
+    f = ImageFont.truetype(FONTS + '/Rye-Regular.ttf', 40)
+    sc.d.text((sx - 100, sy - 10), 'SIN CITY', fill=(255, 225, 205), font=f); sc.g.text((sx - 100, sy - 10), 'SIN CITY', fill=RED, font=f)
+    for k in range(10):                                # the star on top
+        a = k * math.pi / 5; L = 26 if k % 2 == 0 else 12; sc.tube([(sx, sy - 120), (sx + L * math.cos(a - math.pi / 2), sy - 120 + L * math.sin(a - math.pi / 2))], ORANGE, 2, 6)
+    sc.tube([(sx, sy - 92), (sx, sy - 108)], dim(ORANGE, 0.8), 1, 4)
+    for k in range(13): sc.g.ellipse([sx - 150 + k * 25 - 2, sy + 100 - 2, sx - 150 + k * 25 + 2, sy + 100 + 2], fill=dim(ORANGE, 0.8))
     for _ in range(160):                               # embers rising
         x, y = cx + r.randint(10, W - cx - 10), r.randint(120, hz); b_ = r.random()
         sc.t.point((x, y), fill=dim(mix(ORANGE, (255, 220, 160), b_), 0.4 + 0.6 * b_))
