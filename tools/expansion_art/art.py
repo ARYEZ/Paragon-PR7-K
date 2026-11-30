@@ -2311,8 +2311,10 @@ def ronin():
     compose(48, sc.render(), s, a, sh, 'ronin', 'RN')
 
 def nightreign():
-    # A vampire's castle: gothic towers on a cliff against a full moon, a great rose window burning red, bats
-    # streaming from the spires, mist in the valley, a winding road up to the gate. A gothic title.
+    # A vampire's castle: gothic towers on a cliff against a full moon, windows and a great rose window burning
+    # blood red, bats swarming across the moon, red mist in the valley, a winding road up to the gate; below, a
+    # graveyard with a coffin standing open and glowing; in front, on the battlements, a caped figure of our own
+    # (high collar, cape spread like wings, red eyes) against it all. A gothic title.
     sc = Scene(); r = random.Random(105); hz = 900; cx = W // 2
     sc.sky(hz, low=(80, 6, 20), high=(4, 0, 4), power=1.6); sc.stars(200, 600, seed=105)
     mx, my, mr = cx + 60, 470, 230
@@ -2328,7 +2330,7 @@ def nightreign():
         sc.tube([(x - w, base - h), (x - w, base)], dim(RED, 0.5), 1, 4); sc.tube([(x + w, base - h), (x + w, base)], dim(RED, 0.5), 1, 4)
         for k in range(int(h / 70)):
             yy = base - h + 30 + k * 70
-            sc.d.rectangle([x - 5, yy, x + 5, yy + 26], fill=(255, 90, 50)); sc.d.pieslice([x - 5, yy - 5, x + 5, yy + 5], 180, 360, fill=(255, 90, 50)); sc.g.rectangle([x - 5, yy, x + 5, yy + 26], fill=(120, 20, 10))
+            sc.d.rectangle([x - 5, yy, x + 5, yy + 26], fill=(255, 40, 50)); sc.d.pieslice([x - 5, yy - 5, x + 5, yy + 5], 180, 360, fill=(255, 40, 50)); sc.g.rectangle([x - 5, yy, x + 5, yy + 26], fill=(150, 6, 16))
     for x, w, h in ((380, 30, 300), (460, 22, 380), (640, 22, 360), (720, 32, 280), (300, 20, 200), (800, 20, 210)): tower(x, w, h, 770)
     sc.d.rectangle([420, 560, 680, 770], fill=(12, 2, 5))                        # the great hall
     sc.d.polygon([(410, 560), (550, 440), (690, 560)], fill=(12, 2, 5)); sc.tube([(410, 560), (550, 440), (690, 560)], ORANGE, 2, 7)
@@ -2339,12 +2341,47 @@ def nightreign():
     sc.d.rectangle([530, 700, 570, 770], fill=(255, 80, 40)); sc.d.pieslice([530, 680, 570, 720], 180, 360, fill=(255, 80, 40)); sc.g.rectangle([530, 690, 570, 770], fill=(140, 20, 10))
     road = [(550, 772), (620, 820), (500, 880), (700, 960), (420, 1060), (620, H)]
     sc.tube(road, dim(ORANGE, 0.45), 2, 6)
-    for k in range(5): sc.h.rectangle([0, 860 + k * 50, W, 880 + k * 50], fill=(60, 20, 30))   # mist
-    for _ in range(60):                                                          # bats streaming from the spires
+    for k in range(5): sc.h.rectangle([0, 860 + k * 50, W, 880 + k * 50], fill=(90, 8, 20))   # red mist
+    sc.h.ellipse([mx - mr - 60, my - mr - 60, mx + mr + 60, my + mr + 60], fill=(120, 10, 24))
+    for _ in range(140):                                                         # bats streaming from the spires
         t = r.random(); x = 470 + t * 560 + r.gauss(0, 40); y = 330 - t * 160 + r.gauss(0, 50) + 80 * math.sin(t * 6)
         s_ = 6 + 10 * t
         sc.d.polygon([(x - s_, y - s_ * 0.3), (x - s_ * 0.4, y), (x, y - s_ * 0.2), (x + s_ * 0.4, y), (x + s_, y - s_ * 0.3), (x, y + s_ * 0.3)], fill=(0, 0, 0))
-    s, a, sh = title('NIGHT REIGN', 'PirataOne-Regular.ttf', 140, 70, 'metal', spacing=4)
+    # the graveyard below the cliff, a coffin standing open
+    for x, y, kind in ((640, 1150, 'stone'), (720, 1120, 'cross'), (820, 1160, 'stone'), (900, 1110, 'cross'), (980, 1170, 'stone'), (1050, 1120, 'cross'), (760, 1210, 'cross'), (600, 1220, 'stone')):
+        if kind == 'stone':
+            g_ = [(x - 22, y), (x - 22, y - 50), (x - 12, y - 64), (x + 12, y - 64), (x + 22, y - 50), (x + 22, y)]
+            sc.d.polygon(g_, fill=(10, 2, 4)); sc.tube(g_, dim(PINK, 0.45), 1, 3)
+        else:
+            sc.d.rectangle([x - 5, y - 80, x + 5, y], fill=(10, 2, 4)); sc.d.rectangle([x - 22, y - 62, x + 22, y - 52], fill=(10, 2, 4))
+            sc.tube([(x, y), (x, y - 80)], dim(ORANGE, 0.45), 1, 3); sc.tube([(x - 22, y - 57), (x + 22, y - 57)], dim(ORANGE, 0.45), 1, 3)
+    cfx, cfy = 860, 1240                                # the open coffin, propped up, glowing red inside
+    coffin = [(cfx - 34, cfy), (cfx - 48, cfy - 120), (cfx - 26, cfy - 170), (cfx + 26, cfy - 170), (cfx + 48, cfy - 120), (cfx + 34, cfy)]
+    sc.d.polygon(coffin, fill=(200, 20, 36)); sc.g.polygon(coffin, fill=(170, 10, 24)); sc.tube(coffin, ORANGE, 2, 7, closed=True)
+    sc.h.ellipse([cfx - 160, cfy - 220, cfx + 160, cfy + 40], fill=(180, 20, 30))
+    lid = [(cfx + 40, cfy + 4), (cfx + 70, cfy - 110), (cfx + 64, cfy - 166), (cfx + 100, cfy - 150), (cfx + 120, cfy - 100), (cfx + 106, cfy + 10)]
+    sc.d.polygon(lid, fill=(16, 3, 6)); sc.tube(lid, dim(RED, 0.8), 1, 5, closed=True)
+    # the battlements in front, and the caped figure on them
+    bat = [(0, H), (0, 1050)]
+    for k in range(6): x0 = k * 90; bat += [(x0, 1050), (x0, 1020), (x0 + 50, 1020), (x0 + 50, 1050)]
+    bat += [(540, 1050), (560, H)]
+    sc.d.polygon(bat, fill=(5, 1, 2)); sc.tube(bat[1:-1], dim(RED, 0.7), 1, 5)
+    for gl in (sc.glow, sc.halo): gl.paste((0, 0, 0), (0, 1020, 560, H))
+    vx, vy, k = 250, 1020, 1.9                         # feet on the battlement, cape spread like wings
+    P = lambda pts: [(vx + x * k, vy + y * k) for x, y in pts]
+    half = [(-24, -172), (-80, -180), (-150, -188), (-150, -150), (-128, -140), (-120, -100), (-98, -106), (-84, -60), (-62, -66), (-50, -22), (-30, -26), (-16, 0)]
+    cape = P(half + [(-x, y) for x, y in reversed(half)])
+    body = P([(-18, 0), (-20, -150), (-14, -172), (14, -172), (20, -150), (18, 0)])
+    collar = P([(-24, -172), (-36, -230), (-14, -200), (14, -200), (36, -230), (24, -172)])
+    head = [vx - 12 * k, vy - 222 * k, vx + 12 * k, vy - 194 * k]
+    m = Image.new('L', (W, H)); md = ImageDraw.Draw(m); md.polygon(cape, fill=255); md.polygon(collar, fill=255); md.ellipse(head, fill=255)
+    sc.glow.paste((0, 0, 0), (0, 0), m); sc.halo.paste((0, 0, 0), (0, 0), m)
+    sc.d.polygon(cape, fill=(120, 6, 20))                                          # the cape's blood-red lining
+    for j in range(1, 6): sc.d.line([P([(-20 - j * 22, -170)])[0], P([(-14 - j * 6, -10)])[0]], fill=(80, 2, 12), width=2); sc.d.line([P([(20 + j * 22, -170)])[0], P([(14 + j * 6, -10)])[0]], fill=(80, 2, 12), width=2)
+    sc.d.polygon(body, fill=(4, 1, 2)); sc.d.polygon(collar, fill=(4, 1, 2)); sc.d.ellipse(head, fill=(4, 1, 2))
+    sc.tube(cape, dim(PINK, 0.8), 1, 7, closed=True); sc.tube(collar, dim(RED, 0.9), 1, 5)
+    for ex in (-5, 5): sc.g.ellipse([vx + ex * k - 3, vy - 210 * k - 2, vx + ex * k + 3, vy - 210 * k + 2], fill=(255, 30, 40)); sc.d.ellipse([vx + ex * k - 2, vy - 210 * k - 1, vx + ex * k + 2, vy - 210 * k + 1], fill=(255, 120, 120))
+    s, a, sh = title('NIGHT REIGN', 'PirataOne-Regular.ttf', 140, 70, 'carved', spacing=4)
     compose(49, sc.render(), s, a, sh, 'nightreign', 'NG')
 
 def sunthrone():
