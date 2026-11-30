@@ -5463,6 +5463,51 @@ TEST_CASE ("The arp randomizer's added scales: Phrygian dominant, double harmoni
     CHECK (synth::arp::scaleNames.indexOf ("Whole Tone") == 13);   // the old ones keep their places
 }
 
+TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for the banks that have one", "[expansions][rigs]")
+{
+    // (1.25.0) The owner's design: each expansion a picture and its title in the list's empty middle, drawn as approved
+    // a batch at a time (tools/expansion_art). Batch 1: the first eight expansions.
+    const char* batch1[] { "NEON RAIN", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE" };
+    for (int k = 0; k < 8; ++k)
+    {
+        const auto bank = Rig::numBanks + k;
+        INFO (Rig::bankName (bank));
+        CHECK (Rig::bankName (bank) == batch1[k]);
+        const auto image = RigBrowser::artworkFor (bank);
+        REQUIRE (image.isValid());
+        CHECK (image.getWidth() == 1100);
+        CHECK (image.getHeight() == 1260);
+    }
+    CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
+    CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());
+
+    ParagonX1AudioProcessor processor;
+    RigBrowser browser (processor);
+    browser.setSize (1576, 670);   // as on the PRESETS page
+    const auto shot = [&browser] (int bank)
+    {
+        browser.showFilter (0, bank);
+        return browser.createComponentSnapshot (browser.getLocalBounds(), true, 1.0f);
+    };
+    const auto brightness = [] (juce::Colour c) { return c.getRed() + c.getGreen() + c.getBlue(); };
+
+    auto withArt = shot (Rig::numBanks);   // NEON RAIN
+    REQUIRE (browser.hasArtwork());
+    const auto art = browser.getArtworkBounds();
+    CHECK (art.getHeight() > 500);
+    // The picture's middle is lit (the city and its title), well over the bare list's colour.
+    int lit = 0, samples = 0;
+    for (int y = art.getY() + art.getHeight() / 5; y < art.getBottom() - art.getHeight() / 5; y += 7)
+        for (int x = art.getCentreX() - 60; x <= art.getCentreX() + 60; x += 20, ++samples)
+            if (brightness (withArt.getPixelAt (x, y)) > brightness (juce::Colour (0xff0e0e10)) + 60) ++lit;
+    CHECK (lit > samples / 6);
+
+    shot (0);   // bank A: no picture, the bare list's colour in the middle
+    CHECK_FALSE (browser.hasArtwork());
+    shot (-1);  // every bank: none either
+    CHECK_FALSE (browser.hasArtwork());
+}
+
 TEST_CASE ("Expansions: the browser's list scrolls, so every bank can be reached however many there are", "[expansions][rigs]")
 {
     ParagonX1AudioProcessor processor;

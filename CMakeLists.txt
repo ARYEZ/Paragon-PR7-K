@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.24)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 
-project(ParagonX1 VERSION 1.24.0 LANGUAGES C CXX)
+project(ParagonX1 VERSION 1.25.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -43,6 +43,13 @@ juce_add_binary_data(ParagonX1Fonts
         resources/fonts/Inter-Regular.ttf
         resources/fonts/Inter-SemiBold.ttf
         resources/fonts/InterDisplay-BlackItalic.ttf)
+
+# (1.25.0) The expansions' artwork for the preset list: pictures made by tools/expansion_art/art.py, one a bank.
+file(GLOB PARAGON_EXPANSION_ART CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/resources/expansion-art/*.jpg)
+juce_add_binary_data(ParagonX1Art
+    HEADER_NAME ParagonArt.h
+    NAMESPACE   ParagonArt
+    SOURCES     ${PARAGON_EXPANSION_ART})
 
 target_sources(ParagonX1
     PRIVATE
@@ -226,6 +233,7 @@ set_source_files_properties(source/thirdparty/dmc_unrar/dmc_unrar.c PROPERTIES
 target_link_libraries(ParagonX1
     PRIVATE
         ParagonX1Fonts
+        ParagonX1Art
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_recommended_warning_flags   # strict warnings for our code only

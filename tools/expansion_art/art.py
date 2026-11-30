@@ -1,0 +1,755 @@
+# The expansions' artwork for the preset list (1.25.0, the owner's design and approval, a batch at a time).
+# Each bank: a scene in the Tron look (the family's pink -> red -> orange, glowing tubes, THE GRID's floor) and its
+# title in a font that suits it. Writes resources/expansion-art/art_<code>.jpg: the scene and title over the list's
+# own background (0xff0e0e10), faded at the edges, which RigBrowser draws behind the rows of that bank. With a
+# folder of 2x PRESETS-page screenshots (bank<n>.png, from PARAGON_SNAPSHOT_BANK=n) it also writes mock-ups.
+#
+#   python3 tools/expansion_art/fetch_fonts.sh <fonts folder>      (the open-licence fonts, from google/fonts)
+#   python3 -I tools/expansion_art/art.py <fonts folder> <out folder> [screenshots folder] [bank names...]
+#
+# The fonts are only used here: the plugin ships the finished pictures, not the fonts.
+import math, random, sys
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageFont
+
+FONTS = sys.argv[1]
+OUT = sys.argv[2]
+import os as _os
+SHOTS = sys.argv[3] if len(sys.argv) > 3 and _os.path.isdir(sys.argv[3]) else None
+only = [a for a in sys.argv[3:] if not _os.path.isdir(a)] or None
+HERE = __import__('os').path.dirname(__import__('os').path.abspath(__file__))
+LIST_BG = (14, 14, 16)
+W, H = 1100, 1260
+X0, Y0 = 680, 216
+PINK, RED, ORANGE, GRIDC = (255, 45, 110), (255, 42, 46), (255, 106, 36), (192, 16, 44)
+WHITE = (255, 236, 228)
+
+def mix(a, b, t):
+    t = max(0.0, min(1.0, t))
+    return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3))
+
+def hue(t):
+    t = max(0.0, min(1.0, t))
+    return mix(PINK, RED, t * 2) if t < 0.5 else mix(RED, ORANGE, (t - 0.5) * 2)
+
+def dim(c, k): return mix((0, 0, 0), c, k)
+
+class Scene:
+    def __init__(self):
+        self.art = Image.new('RGB', (W, H)); self.d = ImageDraw.Draw(self.art)
+        self.glow = Image.new('RGB', (W, H)); self.g = ImageDraw.Draw(self.glow)
+        self.top = Image.new('RGB', (W, H)); self.t = ImageDraw.Draw(self.top)   # added last (rain, sparks)
+        self.halo = Image.new('RGB', (W, H)); self.h = ImageDraw.Draw(self.halo)   # wide soft light only
+    def tube(self, pts, col, width=2, glowWidth=6, closed=False):
+        if closed: pts = list(pts) + [pts[0]]
+        self.g.line(pts, fill=col, width=glowWidth, joint='curve')
+        self.d.line(pts, fill=mix(col, WHITE, 0.3), width=width, joint='curve')
+    def sky(self, hz, low=(70, 6, 22), high=(6, 0, 4), power=3.0):
+        for y in range(hz):
+            self.d.line([(0, y), (W, y)], fill=mix(high, low, (y / hz) ** power))
+    def floor(self, hz, rows=24, spread=130, col=GRIDC, line=True):
+        for y in range(hz, H):
+            self.d.line([(0, y), (W, y)], fill=mix((22, 0, 8), (4, 0, 2), (y - hz) / (H - hz)))
+        vx = W // 2
+        for i in range(1, rows + 1):
+            t = (i / rows) ** 2.1; y = hz + int(t * (H - hz))
+            self.d.line([(0, y), (W, y)], fill=dim(col, 0.35 + 0.65 * t), width=1 + int(2 * t))
+        for k in range(-18, 19):
+            self.d.line([(vx + k * 6, hz), (vx + k * spread, H)], fill=col, width=2)
+        if line: self.g.line([(0, hz), (W, hz)], fill=PINK, width=8)
+    def stars(self, n, ymax, seed=1):
+        r = random.Random(seed)
+        for _ in range(n):
+            x, y, b = r.randint(0, W), r.randint(0, ymax), r.random()
+            c = mix((0, 0, 0), mix(WHITE, hue(x / W), 0.5), 0.25 + 0.75 * b * b)
+            self.d.point((x, y), fill=c)
+            if b > 0.93: self.g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=c)
+    def render(self):
+        glow = ImageChops.add(self.glow.filter(ImageFilter.GaussianBlur(14)), self.glow.filter(ImageFilter.GaussianBlur(4)))
+        out = ImageChops.add(ImageChops.add(self.art, glow), self.glow)
+        out = ImageChops.add(out, self.halo.filter(ImageFilter.GaussianBlur(40)))
+        return ImageChops.add(out, self.top)
+
+def gradient(x0, x1, colours=None):
+    a = np.zeros((H, W, 3), np.float32)
+    xs = np.clip((np.arange(W) - x0) / max(1, x1 - x0), 0, 1)
+    cols = np.array([hue(t) for t in xs], np.float32)
+    a[:] = cols[None, :, :]
+    return a
+
+def title(text, fontFile, size, y, style='tube', spacing=0, variation=None, shadeExtra=0, broken=None):
+    font = ImageFont.truetype(FONTS + '/' + fontFile, size)
+    if variation is not None:
+        try: font.set_variation_by_axes(variation)
+        except Exception: pass
+    # letters laid out one by one so tracking can widen them
+    widths = [font.getbbox(ch)[2] - font.getbbox(ch)[0] if ch != ' ' else size * 0.32 for ch in text]
+    adv = [font.getlength(ch) for ch in text]
+    total = sum(adv) + spacing * (len(text) - 1)
+    x = (W - total) / 2
+    mask = Image.new('L', (W, H)); md = ImageDraw.Draw(mask)
+    bx = font.getbbox(text)
+    for i, ch in enumerate(text):
+        level = 255 if broken is None or i != broken else 110
+        md.text((x, y), ch, font=font, fill=level)
+        x += adv[i] + spacing
+    m = np.asarray(mask, np.float32) / 255.0
+    left = (W - total) / 2; right = left + total
+    grad = gradient(left, right)
+    ys, xs = np.nonzero(m > 0.05)
+    top, bottom = (ys.min(), ys.max()) if len(ys) else (y, y + size)
+    if style == 'tube':        # neon tube: coloured glass, white-hot core, wide glow
+        core = np.asarray(mask.filter(ImageFilter.MinFilter(5)), np.float32) / 255.0
+        body = grad * m[..., None]
+        coreC = np.array(WHITE, np.float32)[None, None, :] * core[..., None]
+        glowSrc = Image.fromarray(np.clip(body, 0, 255).astype(np.uint8))
+    elif style == 'metal':     # forged: a hot gradient top to bottom, a bright rim
+        vert = np.clip((np.arange(H)[:, None] - top) / max(1, bottom - top), 0, 1)
+        hot = np.stack([255 + 0 * vert, 70 + 150 * (1 - vert), 20 + 60 * (1 - vert) ** 3], -1).astype(np.float32)
+        body = hot * m[..., None]
+        edge = np.asarray(mask.filter(ImageFilter.FIND_EDGES), np.float32) / 255.0
+        coreC = np.array((255, 240, 200), np.float32)[None, None, :] * np.clip(edge, 0, 1)[..., None] * 0.6
+        glowSrc = Image.fromarray(np.clip(grad * m[..., None], 0, 255).astype(np.uint8))
+    elif style == 'stripe':    # 80s chrome stripes: the font's own lines, lit
+        body = grad * m[..., None]
+        vert = (np.arange(H)[:, None] - top) / max(1, bottom - top)
+        shine = np.clip(1.25 - np.abs(vert - 0.45) * 1.5, 0, 1)
+        coreC = np.array(WHITE, np.float32)[None, None, :] * (m * shine * 0.55)[..., None]
+        glowSrc = Image.fromarray(np.clip(body, 0, 255).astype(np.uint8))
+    elif style == 'terminal':  # a phosphor screen: scanlines through the letters, a bright edge
+        lines = ((np.arange(H) % 4) < 3).astype(np.float32)[:, None]
+        body = grad * m[..., None] * (0.55 + 0.45 * lines)[..., None]
+        coreC = np.array(WHITE, np.float32)[None, None, :] * (m * lines * 0.35)[..., None]
+        glowSrc = Image.fromarray(np.clip(grad * m[..., None], 0, 255).astype(np.uint8))
+    else:                      # 'carved' / 'clean': solid letters, lit edge, softer glow
+        vert = np.clip((np.arange(H)[:, None] - top) / max(1, bottom - top), 0, 1)
+        body = grad * m[..., None] * (0.55 + 0.45 * (1 - vert))[..., None]
+        edge = np.asarray(mask.filter(ImageFilter.FIND_EDGES), np.float32) / 255.0
+        coreC = np.array(WHITE, np.float32)[None, None, :] * np.clip(edge * 0.8, 0, 1)[..., None]
+        glowSrc = Image.fromarray(np.clip(body, 0, 255).astype(np.uint8))
+    g1 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(26)), np.float32)
+    g2 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(9)), np.float32)
+    sign = np.clip(g1 * (0.9 if style == 'tube' else 0.6) + g2 * (1.0 if style == 'tube' else 0.6) + body, 0, 255)
+    sign = 255 - (255 - sign) * (255 - coreC) / 255
+    alpha = np.clip(np.maximum(m, np.asarray(mask.filter(ImageFilter.GaussianBlur(30)), np.float32) / 255 * 3), 0, 1)
+    shade = np.zeros((H, W), np.float32); shade[max(0, top - 50):bottom + 60, :] = 0.6 + shadeExtra
+    shade = np.asarray(Image.fromarray((shade * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(40)), np.float32) / 255
+    return sign, alpha, shade
+
+def forgedTitle(text, fontFile, size, y, variation=None, spacing=0):
+    sys.path.insert(0, HERE)
+    from forged import forged
+    layer, al, glow = forged(text, FONTS + '/' + fontFile, size, W, H, y, variation, spacing)
+    L = np.asarray(layer, np.float32); A = np.asarray(al, np.float32) / 255; G = np.asarray(glow, np.float32)
+    sign = L * A[..., None] + G * (1 - A[..., None])
+    alpha = np.clip(np.maximum(A, G.max(axis=2) / 255 * 1.6), 0, 1)
+    ys = np.nonzero(A.max(axis=1) > 0.05)[0]
+    shade = np.zeros((H, W), np.float32); shade[max(0, ys.min() - 50):ys.max() + 60, :] = 0.85
+    shade = np.asarray(Image.fromarray((shade * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(40)), np.float32) / 255
+    return sign, alpha, shade
+
+def blend(region, scene, sign, alpha, shade, strength):
+    xs = np.arange(W); ys = np.arange(H)
+    fx = np.clip(np.minimum(xs / 160, (W - 1 - xs) / 160), 0, 1)
+    fy = np.clip(np.minimum(ys / 90, (H - 1 - ys) / 90), 0, 1)
+    fade = fy[:, None] * fx[None, :]
+    sc = np.asarray(scene, np.float32)
+    lit = 255 - (255 - region) * (255 - sc) / 255
+    k = (fade * strength)[..., None]
+    region = region * (1 - k) + lit * k
+    region = region * (1 - (shade * fx[None, :])[..., None])
+    litT = 255 - (255 - region) * (255 - sign) / 255
+    a = (alpha * fx[None, :])[..., None]
+    return region * (1 - a) + litT * a
+
+def compose(bank, scene, sign, alpha, shade, name, code, strength=0.62):
+    flat = np.zeros((H, W, 3), np.float32) + np.array(LIST_BG, np.float32)
+    art = blend(flat, scene, sign, alpha, shade, strength)
+    Image.fromarray(np.clip(art, 0, 255).astype(np.uint8)).save(f'{OUT}/art_{code}.jpg', quality=86, optimize=True, progressive=True)
+    if SHOTS:
+        base = np.asarray(Image.open(f'{SHOTS}/bank{bank}.png').convert('RGB'), np.float32)
+        base[Y0:Y0 + H, X0:X0 + W] = blend(base[Y0:Y0 + H, X0:X0 + W].copy(), scene, sign, alpha, shade, strength)
+        Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).crop((380, 200, 2360, 1500)).save(f'{SHOTS}/mock-{name}.png')
+
+def rain(sc, n=900, seed=3, hz=None):
+    r = random.Random(seed)
+    for _ in range(n):
+        x, y, L, b = r.randint(-100, W), r.randint(-60, H), r.randint(18, 60), r.random()
+        c = dim(hue(x / W), 0.15 + 0.55 * b * b)
+        sc.t.line([(x, y), (x + L * 0.22, y + L)], fill=c, width=1 if b < 0.85 else 2)
+
+# ---------------------------------------------------------------------------------------------------------------
+def neonrain():
+    # A rain-soaked neon city at night (the scene the owner approved first, kept as drawn).
+    random.seed(7)
+    GRID=GRIDC
+    art=Image.new('RGB',(W,H),(0,0,0)); d=ImageDraw.Draw(art)
+    glow=Image.new('RGB',(W,H),(0,0,0)); g=ImageDraw.Draw(glow)
+    hz=int(H*0.64)
+    # sky haze: a low red glow along the horizon
+    for y in range(hz):
+        t=(y/hz)**3
+        c=mix((6,0,4),(70,6,22),t)
+        d.line([(0,y),(W,y)],fill=c)
+    # towers: back rank dim, front rank brighter, each with a neon edge and window dots
+    def tower(x,w,h,bright,col):
+        top=hz-h
+        d.rectangle([x,top,x+w,hz],fill=(4,0,3))
+        for y in range(top+10,hz-6,14):
+            for xx in range(x+6,x+w-4,10):
+                if random.random()<0.22*bright:
+                    c=mix((0,0,0),ORANGE,0.35+0.5*random.random()*bright)
+                    d.rectangle([xx,y,xx+3,y+5],fill=c)
+        e=mix((0,0,0),col,bright)
+        g.line([(x,hz),(x,top),(x+w,top),(x+w,hz)],fill=e,width=5)
+        d.line([(x,hz),(x,top),(x+w,top),(x+w,hz)],fill=mix(e,(255,255,255),0.25),width=2)
+        if random.random()<0.6:   # an aerial light
+            g.ellipse([x+w//2-6,top-30,x+w//2+6,top-18],fill=RED)
+            d.line([(x+w//2,top),(x+w//2,top-24)],fill=e,width=2)
+    x=-20
+    while x<W:
+        w=random.randint(50,110); h=random.randint(220,520)
+        tower(x,w,h,0.35,hue(x/W)); x+=w+random.randint(4,20)
+    x=-40
+    while x<W:
+        w=random.randint(70,150); h=random.randint(120,380)
+        if random.random()<0.25: h=random.randint(520,700)
+        tower(x,w,h,0.85,hue(x/W)); x+=w+random.randint(30,90)
+    # vertical neon signs: glyph-like bars, no words
+    for sx in (190,610,900):
+        sy=hz-random.randint(320,460); col=hue(sx/W)
+        g.rectangle([sx,sy,sx+22,sy+150],outline=col,width=6)
+        for k in range(5):
+            yy=sy+14+k*27
+            d.rectangle([sx+6,yy,sx+16,yy+12],fill=mix(col,(255,255,255),0.3))
+            g.rectangle([sx+4,yy-2,sx+18,yy+14],fill=col)
+    # flying traffic: light streaks with trails
+    for _ in range(9):
+        fx=random.randint(0,W); fy=random.randint(120,hz-260); L=random.randint(40,120); col=random.choice([ORANGE,PINK,RED])
+        for k in range(L):
+            c=mix((0,0,0),col,(k/L)**2)
+            d.point((fx+k,fy),fill=c); g.point((fx+k,fy),fill=c)
+        g.ellipse([fx+L-5,fy-4,fx+L+5,fy+4],fill=(255,220,200))
+    # the wet grid floor in perspective, the towers' lights smeared in it
+    for y in range(hz,H):
+        t=(y-hz)/(H-hz)
+        d.line([(0,y),(W,y)],fill=mix((20,0,8),(4,0,2),t))
+    refl=art.crop((0,hz-420,W,hz)).transpose(Image.FLIP_TOP_BOTTOM).resize((W,H-hz))
+    refl=refl.filter(ImageFilter.GaussianBlur((2,10)))
+    art.paste(ImageChops.add(art.crop((0,hz,W,H)),ImageChops.multiply(refl,Image.new('RGB',refl.size,(110,110,110)))),(0,hz))
+    vx=W//2
+    for i in range(1,26):        # rows getting closer
+        t=(i/25)**2.1; y=hz+int(t*(H-hz))
+        c=mix((0,0,0),GRID,0.35+0.65*t)
+        d.line([(0,y),(W,y)],fill=c,width=1+int(2*t))
+    for k in range(-18,19):     # lines to the vanishing point
+        xb=vx+k*130
+        d.line([(vx+k*6,hz),(xb,H)],fill=GRID,width=2)
+    g.line([(0,hz),(W,hz)],fill=PINK,width=8)
+    # rain: thin slanted streaks over everything, a few brighter
+    rain=Image.new('RGB',(W,H),(0,0,0)); r=ImageDraw.Draw(rain)
+    for _ in range(900):
+        x=random.randint(-100,W); y=random.randint(-60,H); L=random.randint(18,60); b=random.random()
+        c=mix((0,0,0),hue(min(1,max(0,x/W))),0.15+0.55*b*b)
+        r.line([(x,y),(x+L*0.22,y+L)],fill=c,width=1 if b<0.85 else 2)
+    # splashes on the floor
+    for _ in range(60):
+        x=random.randint(0,W); y=random.randint(hz+20,H-10); w=random.randint(6,18)
+        r.ellipse([x-w,y-w//4,x+w,y+w//4],outline=mix((0,0,0),PINK,0.5))
+    glowb=ImageChops.add(glow.filter(ImageFilter.GaussianBlur(14)),glow.filter(ImageFilter.GaussianBlur(4)))
+    scene=ImageChops.add(ImageChops.add(art,glowb),rain)
+    scene=ImageChops.add(scene,glow)
+    s, a, sh = title('NEON RAIN', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
+    compose(5, scene, s, a, sh, 'neonrain', 'NR')
+
+def starcourt():
+    sc = Scene(); r = random.Random(5); hz = 820
+    sc.sky(hz, low=(80, 8, 40), high=(4, 0, 8), power=2.0)
+    sc.stars(500, hz - 60, seed=9)
+    # the striped retro sun on the horizon
+    cx, cy, R = W // 2, hz - 20, 300
+    sun = Image.new('L', (W, H)); sd = ImageDraw.Draw(sun); sd.ellipse([cx - R, cy - R, cx + R, cy + R], fill=255)
+    for i in range(8):     # the stripes thicken toward the bottom
+        y = cy - 40 + i * 32; sd.rectangle([0, y, W, y + 4 + i * 3], fill=0)
+    sd.rectangle([0, hz, W, H], fill=0)
+    sm = np.asarray(sun, np.float32)[..., None] / 255
+    vert = np.clip((np.arange(H)[:, None] - (cy - R)) / R, 0, 1)
+    sunc = np.stack([255 + 0 * vert, 150 - 105 * vert, 50 + 60 * vert], -1)
+    sunImg = Image.fromarray(np.clip(sunc * sm, 0, 255).astype(np.uint8))
+    sc.art = ImageChops.add(sc.art, sunImg); sc.d = ImageDraw.Draw(sc.art)
+    sc.halo = ImageChops.add(sc.halo, Image.fromarray(np.clip(sunc * sm * 0.35, 0, 255).astype(np.uint8))); sc.h = ImageDraw.Draw(sc.halo)
+    # a mall's neon star sign and a palm on each side
+    def star(cx, cy, R, col):
+        pts = [(cx + R * (1 if i % 2 == 0 else 0.42) * math.cos(-math.pi / 2 + i * math.pi / 5),
+                cy + R * (1 if i % 2 == 0 else 0.42) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10)]
+        sc.tube(pts, col, 3, 10, closed=True)
+    star(180, 520, 70, PINK); star(930, 470, 55, ORANGE)
+    def palm(x, col):
+        trunk = [(x + 6 * math.sin(t / 3), hz - t * 26) for t in range(13)]
+        sc.d.line(trunk, fill=(6, 0, 4), width=14); sc.tube(trunk, dim(col, 0.6), 2, 5)
+        top = trunk[-1]
+        for k in range(7):
+            ang = -math.pi + k * math.pi / 6
+            pts = [top] + [(top[0] + math.cos(ang) * s * 30, top[1] + math.sin(ang) * s * 18 + s * s * 4) for s in range(1, 6)]
+            sc.tube(pts, col, 2, 6)
+    palm(90, PINK); palm(1010, ORANGE)
+    sc.floor(hz, rows=16, spread=140)
+    s, a, sh = title('STARCOURT', 'Monoton-Regular.ttf', 130, 160, 'stripe')
+    compose(7, sc.render(), s, a, sh, 'starcourt', 'SC')
+
+def sandsea():
+    sc = Scene(); r = random.Random(2); hz = 690
+    sc.sky(hz + 200, low=(100, 30, 10), high=(10, 2, 4), power=1.8)
+    # the low sun, the colossus standing on the horizon in front of it
+    sc.h.ellipse([W // 2 - 190, hz - 300, W // 2 + 190, hz + 80], fill=(120, 30, 14))
+    sc.d.ellipse([W // 2 - 140, hz - 250, W // 2 + 140, hz + 30], fill=(235, 70, 40))
+    c0 = W // 2
+    fig = [(c0 - 110, hz + 30), (c0 - 95, hz - 150), (c0 - 150, hz - 190), (c0 - 140, hz - 260), (c0 - 60, hz - 280),
+           (c0 - 38, hz - 300), (c0 - 40, hz - 350), (c0, hz - 380), (c0 + 40, hz - 350), (c0 + 38, hz - 300),
+           (c0 + 60, hz - 280), (c0 + 140, hz - 260), (c0 + 150, hz - 190), (c0 + 95, hz - 150), (c0 + 110, hz + 30)]
+    sc.d.polygon(fig, fill=(12, 2, 2)); sc.tube(fig, RED, 2, 6, closed=True)
+    for bx, bh in ((140, 170), (930, 120)):
+        col = [(bx - 22, hz + 40), (bx - 22, hz - bh), (bx - 5, hz - bh - 18), (bx + 8, hz - bh + 6), (bx + 22, hz - bh - 8), (bx + 22, hz + 40)]
+        sc.d.polygon(col, fill=(10, 1, 1)); sc.tube(col, dim(hue(bx / W), 0.7), 2, 5, closed=True)
+    # dunes: ridges in layers, each a lit crest
+    for layer in range(7):
+        base = hz + 10 + layer * 85; amp = 30 + layer * 14; ph = r.uniform(0, 6)
+        pts = [(x, base - amp * math.sin(x / (160 + layer * 40) + ph) - amp * 0.4 * math.sin(x / 63 + ph * 2)) for x in range(0, W + 10, 10)]
+        sc.d.polygon(pts + [(W, H), (0, H)], fill=mix((30, 6, 4), (6, 1, 1), layer / 6))
+        sc.tube(pts, hue(0.3 + layer * 0.1), 2, 7)
+    # drifting sand
+    for _ in range(500):
+        x, y = r.randint(0, W), r.randint(hz - 200, H); L = r.randint(10, 40)
+        sc.t.line([(x, y), (x + L, y - L * 0.08)], fill=dim(ORANGE, r.uniform(0.1, 0.45)))
+    s, a, sh = title('SANDSEA', 'Cinzel%5Bwght%5D.ttf', 170, 150, 'carved', spacing=28, variation=[900])
+    compose(8, sc.render(), s, a, sh, 'sandsea', 'SS')
+
+def lightcycle():
+    sc = Scene(); hz = 520
+    sc.sky(hz, low=(60, 4, 22), high=(4, 0, 4))
+    sc.floor(hz, rows=30, spread=110)
+    def proj(gx, gz):   # floor coordinates (x across, z away) to the screen
+        z = max(gz, 0.15); return (W / 2 + gx * 520 / z, hz + 300 / z)
+    def trail(path, col):
+        pts = [proj(x, z) for x, z in path]
+        sc.g.line(pts, fill=col, width=20); sc.d.line(pts, fill=mix(col, WHITE, 0.45), width=5)
+        # the wall each trail leaves: its height falls with distance
+        for (x0, z0), (x1, z1) in zip(path, path[1:]):
+            for k in range(16):
+                t = k / 16; x, z = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
+                p = proj(x, z); h = 90 / max(z, 0.15)
+                sc.g.line([p, (p[0], p[1] - h)], fill=dim(col, 0.35), width=3)
+        hx, hy = pts[-1]; sc.g.ellipse([hx - 16, hy - 16, hx + 16, hy + 16], fill=WHITE)
+    trail([(-1.4, 9), (-1.4, 4), (-0.3, 4), (-0.3, 1.6), (0.25, 1.6), (0.25, 0.9)], PINK)
+    trail([(1.8, 10), (1.8, 6), (0.9, 6), (0.9, 2.4), (1.2, 2.4), (1.2, 1.2)], ORANGE)
+    sc.stars(140, hz - 40, seed=4)
+    s, a, sh = title('LIGHTCYCLE', 'Orbitron%5Bwght%5D.ttf', 128, 150, 'tube', spacing=8, variation=[900])
+    compose(9, sc.render(), s, a, sh, 'lightcycle', 'LC')
+
+def lastlight():
+    sc = Scene(); r = random.Random(8)
+    sc.stars(900, H, seed=12)
+    cx, cy = W // 2, 640
+    # the accretion ring, flattened, and its light bent up over the top
+    for k in range(40):
+        t = k / 39; col = hue(t)
+        sc.g.ellipse([cx - 420 + k * 2, cy - 70 + k, cx + 420 - k * 2, cy + 70 - k], outline=dim(col, 0.5), width=3)
+    sc.d.ellipse([cx - 400, cy - 40, cx + 400, cy + 40], outline=mix(ORANGE, WHITE, 0.4), width=3)
+    for k in range(14):
+        sc.h.arc([cx - 210 - k * 3, cy - 220 - k * 3, cx + 210 + k * 3, cy + 220 + k * 3], 180, 360, fill=dim(hue(k / 13), 0.8), width=3)
+        if k % 4 == 0: sc.d.arc([cx - 210 - k * 3, cy - 220 - k * 3, cx + 210 + k * 3, cy + 220 + k * 3], 180, 360, fill=dim(hue(k / 13), 0.9), width=1)
+    sc.d.ellipse([cx - 175, cy - 175, cx + 175, cy + 175], fill=(0, 0, 0))     # the dark at the centre
+    sc.d.arc([cx - 178, cy - 178, cx + 178, cy + 178], 0, 360, fill=mix(PINK, WHITE, 0.3), width=2)
+    sc.d.line([(cx - 400, cy), (cx + 400, cy)], fill=(0, 0, 0), width=2)
+    sc.d.chord([cx - 410, cy - 2, cx + 410, cy + 42], 0, 180, fill=(0, 0, 0))
+    sc.d.arc([cx - 400, cy - 40, cx + 400, cy + 40], 0, 180, fill=mix(ORANGE, WHITE, 0.5), width=4)
+    sc.g.arc([cx - 400, cy - 40, cx + 400, cy + 40], 0, 180, fill=ORANGE, width=14)
+    # a planet's edge below, a lone figure on it, lit by the ring
+    sc.d.ellipse([-900, 1080, W + 900, 2600], fill=(6, 1, 2)); sc.tube([(x, 1080 + (x - W / 2) ** 2 / 9000) for x in range(0, W, 20)], RED, 2, 8)
+    fx = 760; fy = 1080 + (fx - W / 2) ** 2 / 9000
+    sc.d.line([(fx, fy), (fx, fy - 26)], fill=WHITE, width=3); sc.d.ellipse([fx - 4, fy - 34, fx + 4, fy - 26], fill=WHITE)
+    s, a, sh = title('LAST LIGHT', 'CormorantGaramond%5Bwght%5D.ttf', 118, 160, 'clean', spacing=14, variation=[300])
+    compose(10, sc.render(), s, a, sh, 'lastlight', 'LL')
+
+def dreamstate():
+    sc = Scene(); r = random.Random(14); hz = 640
+    # two cities: one on the floor, one hanging from the ceiling, folding toward each other
+    def city(floorY, up, seed):
+        rr = random.Random(seed); x = -20
+        while x < W:
+            w = rr.randint(50, 120); h = rr.randint(80, 300) * (1 - abs(x + w / 2 - W / 2) / W * 0.6)
+            y1 = floorY - h if up else floorY + h
+            sc.d.rectangle([x, min(floorY, y1), x + w, max(floorY, y1)], fill=(6, 0, 4))
+            sc.tube([(x, floorY), (x, y1), (x + w, y1), (x + w, floorY)], dim(hue(x / W), 0.75), 2, 5)
+            for yy in range(int(min(floorY, y1)) + 8, int(max(floorY, y1)) - 4, 16):
+                for xx in range(x + 6, x + w - 4, 12):
+                    if rr.random() < 0.18: sc.d.rectangle([xx, yy, xx + 3, yy + 5], fill=dim(ORANGE, 0.6))
+            x += w + rr.randint(6, 30)
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((40, 2, 16), (4, 0, 4), abs(y - hz) / hz))
+    sc.floor(hz + 160, rows=14, spread=120)
+    ceil = Image.new('RGB', (W, H)); sc_c = ImageDraw.Draw(ceil)
+    city(hz + 160, True, 3)
+    # the ceiling: the floor and its city mirrored, a little darker
+    top = sc.art.crop((0, hz + 160 - 320, W, H)).transpose(Image.FLIP_TOP_BOTTOM)
+    top = ImageChops.multiply(top, Image.new('RGB', top.size, (170, 170, 170)))
+    sc.art.paste(top.crop((0, top.size[1] - (hz - 140), W, top.size[1])), (0, 0))
+    topg = sc.glow.crop((0, hz + 160 - 320, W, H)).transpose(Image.FLIP_TOP_BOTTOM)
+    sc.glow.paste(topg.crop((0, topg.size[1] - (hz - 140), W, topg.size[1])), (0, 0))
+    # an endless staircase floating between them
+    cx, cy = W // 2, hz + 30
+    def iso(x, y, z): return (cx + (x - y) * 60, cy - 60 + (x + y) * 30 - z * 60)
+    steps = [(0, 0), (1, 0), (2, 0), (3, 0), (3, 1), (3, 2), (3, 3), (2, 3), (1, 3), (0, 3), (0, 2), (0, 1)]
+    order = sorted(range(len(steps)), key=lambda i: steps[i][0] + steps[i][1])     # far steps first
+    for i in order:
+        x, y = steps[i]; z = i * 0.32
+        face = [iso(x, y, z), iso(x + 1, y, z), iso(x + 1, y + 1, z), iso(x, y + 1, z)]
+        sc.d.polygon(face, fill=(16, 2, 8))
+        for a_, b_ in ((iso(x, y + 1, z), iso(x, y + 1, z - 0.32 * 3)), (iso(x + 1, y + 1, z), iso(x + 1, y + 1, z - 0.32 * 3))):
+            sc.tube([a_, b_], dim(PINK, 0.6), 1, 4)
+        sc.tube(face, mix(WHITE, hue(i / 11), 0.5), 2, 7, closed=True)
+    s, a, sh = title('DREAMSTATE', 'JuliusSansOne-Regular.ttf', 112, 120, 'clean', spacing=22, shadeExtra=0.3)
+    compose(12, sc.render(), s, a, sh, 'dreamstate', 'DR')
+
+
+def hellforge():
+    # A hell gate: a horned stone arch over a burning rune circle, a lava sea pouring from it, spiked fortress towers
+    # and jagged mountains under a crimson sky, ash and embers in the air.
+    sc = Scene(); r = random.Random(31); hz = 800
+    sc.sky(hz, low=(120, 10, 6), high=(10, 0, 2), power=1.6)
+    for k in range(6):   # storm bands lit from below
+        y = r.randint(120, hz - 250); sc.h.rectangle([0, y, W, y + r.randint(10, 30)], fill=dim(RED, 0.5))
+    # jagged mountains, rims lit
+    pts = [(0, hz)]; x = 0
+    while x < W:
+        x += r.randint(30, 70); pts.append((x, hz - r.randint(60, 260)))
+    pts.append((W, hz)); sc.d.polygon(pts, fill=(14, 1, 2)); sc.tube(pts[1:-1], dim(RED, 0.7), 2, 6)
+    # fortress towers either side: tall, spiked, a lit slit in each
+    for tx, th in ((80, 420), (170, 300), (900, 360), (1000, 470)):
+        w = 56; top = hz - th
+        tw = [(tx - w // 2, hz), (tx - w // 2, top + 40), (tx - w // 2 - 14, top + 20), (tx, top - 50), (tx + w // 2 + 14, top + 20), (tx + w // 2, top + 40), (tx + w // 2, hz)]
+        sc.d.polygon(tw, fill=(8, 0, 1)); sc.tube(tw, dim(hue(tx / W), 0.8), 2, 6)
+        for k in range(3):
+            yy = top + 80 + k * 70; sc.d.rectangle([tx - 4, yy, tx + 4, yy + 26], fill=ORANGE); sc.g.rectangle([tx - 6, yy - 2, tx + 6, yy + 28], fill=ORANGE)
+    # the lava sea and rivers running to us
+    for y in range(hz, H):
+        t = (y - hz) / (H - hz); sc.d.line([(0, y), (W, y)], fill=mix((40, 4, 2), (12, 1, 1), t))
+    cx = W // 2
+    for k in range(-4, 5):
+        pts = [(cx + k * 10, hz + 10)]; x = cx + k * 10; y = hz + 10
+        while y < H:
+            y += r.randint(24, 46); x += k * (6 + (y - hz) / 18) + r.randint(-14, 14); pts.append((x, y))
+        sc.g.line(pts, fill=dim(RED, 0.8), width=10 + abs(k)); sc.d.line(pts, fill=(255, 120, 50), width=3)
+    for i in range(1, 16):   # the grid, faint, under the lava
+        t = (i / 15) ** 2.1; y = hz + int(t * (H - hz)); sc.d.line([(0, y), (W, y)], fill=dim(GRIDC, 0.3 + 0.5 * t))
+    # the gate: a pointed arch of stone with horns, and the portal burning in it
+    gw, gh, gy = 230, 470, hz + 30
+    def arch(w, h):
+        hs = h * 0.45; R = 1.7 * w; ccx = cx + (R - w); ccy = gy - hs
+        tApex = math.acos(-(R - w) / R)
+        left = [(cx - w, gy)]
+        for k in range(25):
+            t = math.pi - (math.pi - tApex) * k / 24
+            left.append((ccx + R * math.cos(t), ccy - R * math.sin(t)))
+        right = [(2 * cx - x, y) for x, y in reversed(left)]
+        return left + right[1:]
+    outer = arch(gw + 60, gh + 70); inner = arch(gw, gh)
+    sc.d.polygon(outer, fill=(18, 2, 2))
+    # portal fire: a swirl of radial flames inside the arch
+    portal = Image.new('L', (W, H)); ImageDraw.Draw(portal).polygon(inner, fill=255)
+    fire = Image.new('RGB', (W, H)); fd = ImageDraw.Draw(fire)
+    pcx, pcy = cx, gy - gh * 0.5
+    for _ in range(420):
+        a = r.uniform(0, 2 * math.pi); r0 = r.uniform(0, 60); r1 = r0 + r.uniform(60, 330); tw_ = r.uniform(0.3, 0.9)
+        p0 = (pcx + math.cos(a) * r0, pcy + math.sin(a) * r0 * 1.2); p1 = (pcx + math.cos(a + tw_) * r1, pcy + math.sin(a + tw_) * r1 * 1.2)
+        fd.line([p0, p1], fill=mix(RED, ORANGE, r.random()), width=r.randint(2, 5))
+    fd.ellipse([pcx - 50, pcy - 60, pcx + 50, pcy + 60], fill=(255, 150, 90))
+    fire = fire.filter(ImageFilter.GaussianBlur(3))
+    sc.art.paste(fire, (0, 0), portal); sc.h.polygon(inner, fill=(150, 20, 10))
+    sc.glow.paste((0, 0, 0), (0, 0), portal)   # nothing behind shows through the gate
+    # the rune circle in the fire: rings and angular marks of our own
+    for rad in (175, 150):
+        sc.d.ellipse([pcx - rad, pcy - rad * 1.15, pcx + rad, pcy + rad * 1.15], outline=(255, 130, 80), width=3)
+    for k in range(18):
+        a = k / 18 * 2 * math.pi; x, y = pcx + math.cos(a) * 162, pcy + math.sin(a) * 162 * 1.15
+        g1 = [(x - 7, y - 9), (x + 7, y - 9), (x - 7, y + 9)] if k % 3 == 0 else [(x, y - 10), (x, y + 10), (x + 8, y)] if k % 3 == 1 else [(x - 8, y), (x + 8, y), (x, y - 10), (x, y + 10)]
+        sc.d.line(g1, fill=(255, 170, 120), width=3)
+    sc.tube(outer, RED, 3, 9, closed=True); sc.tube(inner, ORANGE, 2, 8, closed=True)
+    # the horns curling up from the arch's shoulders
+    for side in (-1, 1):
+        base = (cx + side * (gw + 40), gy - gh * 0.62)
+        horn = [(base[0] + side * (60 * math.sin(t * 2.4)), base[1] - 230 * t + 80 * t * t) for t in [i / 14 for i in range(15)]]
+        sc.d.line(horn, fill=(18, 2, 2), width=30); sc.tube(horn, RED, 3, 10)
+    # ash falling, embers rising
+    for _ in range(300):
+        x, y = r.randint(0, W), r.randint(0, H); sc.t.point((x, y), fill=dim((200, 160, 150), r.uniform(0.1, 0.5)))
+    for _ in range(220):
+        x, y = r.randint(0, W), r.randint(200, H); L = r.randint(4, 14)
+        sc.t.line([(x, y), (x + r.randint(-3, 3), y - L)], fill=dim(ORANGE, r.uniform(0.4, 1)), width=2)
+    s, a, sh = forgedTitle('HELLFORGE', 'BlackHanSans-Regular.ttf', 150, 110)
+    compose(6, sc.render(), s, a, sh, 'hellforge', 'HF')
+
+def hardwired():
+    # Falling code: columns of digits and symbols in the family's colours, a corridor of it closing toward a door of
+    # white light at the far end of the grid, a lone figure walking to it. A terminal's title with a cursor.
+    sc = Scene(); r = random.Random(41); hz = 760
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((14, 0, 4), (2, 0, 1), abs(y - hz) / hz))
+    glyphs = '0123456789ABCDEF<>=+*#:;|/\\'
+    for depth, size, gap, bright in ((2, 16, 20, 0.35), (1, 22, 30, 0.6), (0, 30, 44, 1.0)):
+        font = ImageFont.truetype(FONTS + '/ShareTechMono-Regular.ttf', size)
+        for col in range(-1, W // gap + 1):
+            x = col * gap + r.randint(-4, 4)
+            if abs(x - W / 2) < 120 * (depth + 1) * 0.6 and depth == 0: continue   # leave the corridor open
+            length = r.randint(6, 26); head = r.randint(-200, H)
+            for k in range(length):
+                y = head - k * size
+                if y < -size or y > hz + 40: continue
+                t = k / length
+                if k == 0: c = mix(WHITE, PINK, 0.15)
+                else: c = dim(hue(x / W), bright * (1 - t) ** 1.3)
+                (sc.t if k == 0 else sc.d).text((x, y), r.choice(glyphs), font=font, fill=dim(c, bright if k else 1))
+                if k == 0: sc.g.ellipse([x + size * 0.1, y + size * 0.35, x + size * 0.5, y + size * 0.85], fill=dim(PINK, bright * 0.7))
+    sc.floor(hz, rows=22, spread=120)
+    # code running down the floor's lines toward us, faint
+    for k in range(-9, 10):
+        for j in range(8):
+            t = (j + r.random()) / 8; y = hz + (t ** 2.1) * (H - hz); x = W / 2 + k * 6 + (k * 120 - k * 6) * (t ** 2.1)
+            sc.t.rectangle([x - 2, y - 3, x + 2, y + 3], fill=dim(hue(0.5 + k / 20), 0.5 * t))
+    # the door of light at the corridor's end, and someone walking to it
+    dx, dy = W // 2, hz - 4
+    sc.h.rectangle([dx - 60, dy - 210, dx + 60, dy + 10], fill=(255, 200, 180))
+    sc.d.rectangle([dx - 34, dy - 150, dx + 34, dy], fill=(255, 240, 232)); sc.g.rectangle([dx - 40, dy - 156, dx + 40, dy + 4], fill=WHITE)
+    fx, fy = dx, hz + 230     # someone in a long coat walking to the door, back to us, rim-lit by it
+    coat = [(fx - 30, fy - 150), (fx + 30, fy - 150), (fx + 36, fy - 120), (fx + 52, fy - 26), (fx + 6, fy - 22), (fx, fy - 40),
+            (fx - 6, fy - 22), (fx - 52, fy - 26), (fx - 36, fy - 120)]
+    sc.d.polygon(coat, fill=(0, 0, 0))
+    sc.d.rectangle([fx - 20, fy - 26, fx - 8, fy + 6], fill=(0, 0, 0)); sc.d.rectangle([fx + 8, fy - 26, fx + 20, fy + 6], fill=(0, 0, 0))
+    sc.d.ellipse([fx - 15, fy - 186, fx + 15, fy - 150], fill=(0, 0, 0))
+    rim = mix(WHITE, PINK, 0.4)
+    sc.d.arc([fx - 15, fy - 186, fx + 15, fy - 150], 200, 340, fill=rim, width=2)
+    sc.d.line([(fx - 36, fy - 120), (fx - 30, fy - 150), (fx + 30, fy - 150), (fx + 36, fy - 120)], fill=rim, width=2)
+    sc.g.line([(fx - 36, fy - 120), (fx - 30, fy - 150), (fx + 30, fy - 150), (fx + 36, fy - 120)], fill=dim(PINK, 0.6), width=5)
+    s, a, sh = title('HARDWIRED_', 'VT323-Regular.ttf', 190, 120, 'terminal', spacing=2, shadeExtra=0.3)
+    compose(11, sc.render(), s, a, sh, 'hardwired', 'HW')
+
+
+# ---- batch 2 ----------------------------------------------------------------------------------------------------
+def negativespace():
+    # Almost nothing: a piano's keys running away into the dark, one key lit, dust in a single beam of light.
+    sc = Scene(); r = random.Random(51); hz = 700
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((10, 1, 4), (2, 0, 1), abs(y - hz) / H))
+    sc.h.polygon([(W * 0.58, 0), (W * 0.72, 0), (W * 0.62, H), (W * 0.32, H)], fill=(70, 14, 22))   # the beam
+    def proj(gx, gz):
+        z = max(gz, 0.2); return (W * 0.5 + gx * 420 / z, hz + 260 / z)
+    for i in range(-9, 26):          # white keys, near to far
+        x0, x1 = i * 0.24, (i + 1) * 0.24 - 0.02
+        quad = [proj(x0 - 1.6, 1.0), proj(x1 - 1.6, 1.0), proj(x1 - 1.6, 9), proj(x0 - 1.6, 9)]
+        lit = i == 7
+        sc.d.polygon(quad, fill=(60, 10, 20) if lit else (12, 2, 6))
+        sc.tube([quad[0], quad[3]], dim(hue(0.2 + i / 60), 0.9 if lit else 0.35), 1, 4)
+        if lit: sc.g.polygon(quad, fill=(140, 20, 50))
+    for _ in range(260):             # dust in the beam
+        y = r.uniform(0, H); x = W * 0.45 + (W * 0.2) * (1 - y / H) + r.uniform(-90, 90)
+        sc.t.point((x, y), fill=dim(WHITE, r.uniform(0.2, 0.8)))
+    s, a, sh = title('NEGATIVE SPACE', 'Raleway%5Bwght%5D.ttf', 84, 170, 'clean', spacing=18, variation=[200])
+    compose(13, sc.render(), s, a, sh, 'negativespace', 'NS')
+
+def nightdrive():
+    # A highway at night: the road's dashes racing to a skyline, streetlights passing, a car's tail lights ahead,
+    # a low moon; the title a hot-pink neon script.
+    sc = Scene(); r = random.Random(52); hz = 640
+    sc.sky(hz, low=(110, 14, 50), high=(6, 0, 6), power=2.2)
+    sc.h.ellipse([780, 180, 920, 320], fill=(120, 40, 60)); sc.d.ellipse([805, 205, 895, 295], fill=(255, 170, 160))
+    x = -20
+    while x < W:   # the far city
+        w = r.randint(30, 70); h = r.randint(40, 170)
+        sc.d.rectangle([x, hz - h, x + w, hz], fill=(10, 0, 6)); sc.tube([(x, hz), (x, hz - h), (x + w, hz - h), (x + w, hz)], dim(hue(x / W), 0.5), 1, 4)
+        x += w + r.randint(2, 12)
+    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((24, 2, 10), (4, 0, 2), (y - hz) / (H - hz)))
+    vx = W // 2
+    sc.tube([(vx - 8, hz), (-200, H)], RED, 2, 8); sc.tube([(vx + 8, hz), (W + 200, H)], RED, 2, 8)   # the road's edges
+    for k in range(14):              # the dashes, longer as they come
+        t0 = (k / 14) ** 2.2; t1 = ((k + 0.5) / 14) ** 2.2
+        y0, y1 = hz + t0 * (H - hz), hz + t1 * (H - hz)
+        sc.d.polygon([(vx - 2 - 18 * t0, y0), (vx + 2 + 18 * t0, y0), (vx + 2 + 18 * t1, y1), (vx - 2 - 18 * t1, y1)], fill=(255, 200, 170))
+    for k in range(1, 8):            # streetlights, both sides
+        t = (k / 8) ** 2; y = hz + t * (H - hz)
+        for side in (-1, 1):
+            x = vx + side * (30 + t * 760); top = y - 40 - t * 520
+            sc.d.line([(x, y), (x, top)], fill=dim(ORANGE, 0.5), width=max(1, int(4 * t)))
+            sc.d.line([(x, top), (x - side * 40 * t, top)], fill=dim(ORANGE, 0.5), width=max(1, int(4 * t)))
+            sc.h.ellipse([x - side * 40 * t - 40 * t - 6, top - 10, x - side * 40 * t + 40 * t + 6, top + 50 * t + 10], fill=(160, 70, 30))
+            sc.g.ellipse([x - side * 40 * t - 10 * t - 3, top - 3, x - side * 40 * t + 10 * t + 3, top + 6 * t + 3], fill=ORANGE)
+    cy = hz + 140                     # the car ahead: its body dark, tail lights bright
+    sc.d.rounded_rectangle([vx - 90, cy - 40, vx + 90, cy + 20], 14, fill=(6, 0, 3)); sc.d.polygon([(vx - 60, cy - 40), (vx - 40, cy - 75), (vx + 40, cy - 75), (vx + 60, cy - 40)], fill=(6, 0, 3))
+    sc.tube([(vx - 60, cy - 40), (vx - 40, cy - 75), (vx + 40, cy - 75), (vx + 60, cy - 40)], dim(PINK, 0.6), 1, 4)
+    for side in (-1, 1):
+        sc.g.rectangle([vx + side * 82 - 18, cy - 20, vx + side * 82 + 18, cy - 8], fill=RED); sc.d.rectangle([vx + side * 82 - 14, cy - 18, vx + side * 82 + 14, cy - 10], fill=(255, 120, 110))
+        sc.h.ellipse([vx + side * 82 - 60, cy - 50, vx + side * 82 + 60, cy + 20], fill=(150, 10, 20))
+    s, a, sh = title('Nightdrive', 'Yellowtail-Regular.ttf', 200, 90, 'tube')
+    compose(14, sc.render(), s, a, sh, 'nightdrive', 'ND')
+
+def unspoken():
+    # A vast dark shell hovering over a misty valley, rings of sound spreading from it, tiny lights below.
+    sc = Scene(); r = random.Random(53); hz = 860
+    sc.sky(hz, low=(60, 20, 26), high=(8, 2, 4), power=1.4)
+    for k in range(5):               # mist bands
+        y = hz - 80 + k * 50; sc.h.rectangle([0, y, W, y + 30], fill=(60, 26, 30))
+    for side in (-1, 1):             # the valley's slopes
+        pts = [(W / 2 + side * 120, H)] + [(W / 2 + side * (120 + t * 7), hz + 40 - t * 1.2 + 10 * math.sin(t / 9)) for t in range(0, 90)] + [(W / 2 + side * 900, H)]
+        sc.d.polygon(pts, fill=(12, 2, 4)); sc.tube(pts[1:-1], dim(RED, 0.5), 1, 4)
+    cx, cy = W // 2, 520
+    for k in range(6):               # rings of sound
+        rx = 240 + k * 70; ry = 60 + k * 18
+        sc.g.ellipse([cx - rx, cy + 160 - ry, cx + rx, cy + 160 + ry], outline=dim(hue(k / 5), 0.6 - k * 0.07), width=3)
+    shell = [(cx + 120 * math.sin(a) * (1 - 0.15 * math.cos(a)), cy - 250 * math.cos(a) * 0.96) for a in [i / 60 * 2 * math.pi for i in range(61)]]
+    sc.d.polygon(shell, fill=(6, 1, 2)); sc.tube(shell, mix(PINK, WHITE, 0.2), 2, 9, closed=True)
+    sc.h.ellipse([cx - 60, cy + 180, cx + 60, cy + 240], fill=(120, 40, 50))
+    for _ in range(40):
+        x, y = r.randint(int(W / 2 - 200), int(W / 2 + 200)), r.randint(hz + 60, H - 40); sc.t.point((x, y), fill=dim(ORANGE, 0.9))
+    s, a, sh = title('UNSPOKEN', 'JosefinSans%5Bwght%5D.ttf', 120, 120, 'clean', spacing=40, variation=[200])
+    compose(15, sc.render(), s, a, sh, 'unspoken', 'UN')
+
+def cybershrine():
+    # A shrine gate of neon tubes in a rainy megacity, circuit traces running from it across the ground, paper
+    # lanterns of light, blossom drifting.
+    sc = Scene(); r = random.Random(54); hz = 760
+    sc.sky(hz, low=(70, 6, 30), high=(4, 0, 4), power=2.4)
+    x = -20
+    while x < W:
+        w = r.randint(40, 90); h = r.randint(160, 520)
+        sc.d.rectangle([x, hz - h, x + w, hz], fill=(8, 0, 6)); sc.tube([(x, hz), (x, hz - h), (x + w, hz - h), (x + w, hz)], dim(hue(x / W), 0.35), 1, 4)
+        x += w + r.randint(4, 16)
+    sc.floor(hz, rows=18, spread=130)
+    for k in range(10):              # circuit traces from the gate
+        x0 = W / 2 + (k - 4.5) * 30; y = hz + 4; pts = [(x0, y)]; x = x0
+        for j in range(5):
+            y += r.randint(40, 90); pts.append((x, y)); x += (k - 4.5) * r.randint(20, 50); pts.append((x, y))
+        sc.tube(pts, dim(hue(k / 9), 0.8), 2, 6); sc.g.ellipse([x - 6, y - 6, x + 6, y + 6], fill=WHITE)
+    gx = W // 2; top = hz - 430       # the gate: two posts, a curved top beam, a tie beam
+    for side in (-1, 1):
+        post = [(gx + side * 190, hz), (gx + side * 175, top + 40)]
+        sc.d.line(post, fill=(10, 0, 4), width=30); sc.tube(post, RED, 3, 10)
+    beam = [(gx - 290 + i * 29, top + 10 - 30 * math.sin(i / 20 * math.pi) * 0.4 - (abs(i - 10) ** 1.6) * -0.9) for i in range(21)]
+    sc.tube(beam, RED, 4, 12); sc.tube([(gx - 230, top + 80), (gx + 230, top + 80)], ORANGE, 3, 10)
+    sc.tube([(gx, top + 20), (gx, top + 80)], ORANGE, 2, 6)
+    for lx in (120, 260, 840, 980):    # lanterns
+        ly = hz - r.randint(180, 300)
+        sc.h.ellipse([lx - 40, ly - 50, lx + 40, ly + 50], fill=(150, 50, 30)); sc.d.ellipse([lx - 16, ly - 22, lx + 16, ly + 22], fill=(255, 140, 90))
+    for _ in range(120):               # blossom
+        x, y = r.randint(0, W), r.randint(0, H); sc.t.ellipse([x, y, x + 4, y + 3], fill=dim(PINK, r.uniform(0.4, 0.9)))
+    s, a, sh = title('CYBERSHRINE', 'ZenDots-Regular.ttf', 104, 130, 'tube', spacing=4)
+    compose(16, sc.render(), s, a, sh, 'cybershrine', 'CS')
+
+def stowaway():
+    # Inside a ship's dark corridor of ribs running away from us, steam, and a motion scanner's sweep with
+    # something on it, getting closer.
+    sc = Scene(); r = random.Random(55); vx, vy = W // 2, 600
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=(4, 0, 2))
+    for k in range(14):                # the ribs, far to near
+        t = (k / 13) ** 1.8; w = 60 + t * 620; h = 80 + t * 720
+        rib = [(vx - w * 0.6, vy + h * 0.5), (vx - w * 0.5, vy - h * 0.35), (vx - w * 0.25, vy - h * 0.5), (vx + w * 0.25, vy - h * 0.5),
+               (vx + w * 0.5, vy - h * 0.35), (vx + w * 0.6, vy + h * 0.5)]
+        sc.tube(rib, dim(hue(0.1 + t * 0.6), 0.15 + 0.6 * t), max(1, int(3 * t)), int(4 + 8 * t))
+    sc.h.ellipse([vx - 60, vy - 60, vx + 60, vy + 60], fill=(110, 30, 30))
+    for _ in range(30):                # steam
+        x, y = r.randint(0, W), r.randint(vy, H); sc.h.ellipse([x - 60, y - 20, x + 60, y + 20], fill=(30, 10, 12))
+    cx, cy, R = W // 2, 1020, 150      # the scanner
+    sc.d.pieslice([cx - R, cy - R, cx + R, cy + R], 180, 360, fill=(10, 1, 3))
+    for rr in (50, 100, 150): sc.tube([(cx + rr * math.cos(a / 30 * math.pi), cy - rr * math.sin(a / 30 * math.pi)) for a in range(31)], dim(RED, 0.7), 1, 4)
+    for k in range(30):
+        a = math.pi * (0.62 - k * 0.012); sc.g.line([(cx, cy), (cx + R * math.cos(a), cy - R * math.sin(a))], fill=dim(PINK, 0.5 * (1 - k / 30)), width=3)
+    sc.g.ellipse([cx + 30, cy - 100, cx + 46, cy - 84], fill=WHITE); sc.d.ellipse([cx + 33, cy - 97, cx + 43, cy - 87], fill=WHITE)
+    s, a, sh = title('S T O W A W A Y', 'Michroma-Regular.ttf', 74, 150, 'clean', spacing=10)
+    compose(17, sc.render(), s, a, sh, 'stowaway', 'SW')
+
+def chromefury():
+    # A war truck tearing across the desert under a lightning-lit sandstorm, flames from its stacks, dust behind.
+    sc = Scene(); r = random.Random(56); hz = 720
+    sc.sky(hz, low=(140, 50, 20), high=(30, 6, 4), power=1.2)
+    for _ in range(6):                 # the storm's lightning
+        x = r.randint(100, W - 100); y = 160; pts = [(x, y)]
+        while y < hz - 60:
+            y += r.randint(30, 70); x += r.randint(-50, 50); pts.append((x, y))
+        sc.g.line(pts, fill=(255, 190, 150), width=6); sc.d.line(pts, fill=WHITE, width=2)
+    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((60, 18, 8), (12, 3, 2), (y - hz) / (H - hz)))
+    for k in range(-18, 19): sc.d.line([(W // 2 + k * 6, hz), (W // 2 + k * 140, H)], fill=dim(ORANGE, 0.25), width=2)
+    tx, ty = 560, 960                  # the truck, side-on, heading right
+    body = [(tx - 300, ty), (tx - 300, ty - 90), (tx + 80, ty - 90), (tx + 80, ty - 160), (tx + 200, ty - 160), (tx + 260, ty - 90), (tx + 300, ty - 90), (tx + 300, ty)]
+    sc.d.polygon(body, fill=(10, 2, 2)); sc.tube(body, ORANGE, 3, 9, closed=True)
+    for wx in (tx - 240, tx - 140, tx + 120, tx + 230):
+        sc.d.ellipse([wx - 38, ty - 38, wx + 38, ty + 38], fill=(6, 1, 1)); sc.tube([(wx + 38 * math.cos(a / 8), ty + 38 * math.sin(a / 8)) for a in range(51)], RED, 2, 6)
+    for sx in (tx + 60, tx + 40):      # exhaust stacks, flames
+        sc.tube([(sx, ty - 160), (sx, ty - 230)], ORANGE, 3, 8)
+        for _ in range(40):
+            a = -math.pi / 2 + r.uniform(-0.4, 0.4) - 0.5; L = r.uniform(30, 150)
+            sc.g.line([(sx, ty - 232), (sx + math.cos(a) * L, ty - 232 + math.sin(a) * L)], fill=mix(RED, (255, 190, 90), r.random()), width=4)
+    for _ in range(600):               # dust and sand
+        x, y = r.randint(0, W), r.randint(300, H); L = r.randint(8, 40)
+        sc.t.line([(x, y), (x - L, y + L * 0.1)], fill=dim(ORANGE, r.uniform(0.1, 0.4)))
+    s, a, sh = title('CHROMEFURY', 'RubikDirt-Regular.ttf', 140, 120, 'metal')
+    compose(18, sc.render(), s, a, sh, 'chromefury', 'CF')
+
+def ascension():
+    # Ancient alien spires on a cliff, a beam of light rising from the tallest into the sky, rays fanning like a
+    # cathedral's windows, a lone figure looking up.
+    sc = Scene(); r = random.Random(57); hz = 860
+    sc.sky(hz, low=(80, 16, 30), high=(6, 0, 6), power=1.8)
+    sc.stars(300, 600, seed=21)
+    cx = W // 2
+    for k in range(13):                # the rays
+        a = -math.pi / 2 + (k - 6) * 0.13
+        sc.h.polygon([(cx, 520), (cx + math.cos(a - 0.03) * 1200, 520 + math.sin(a - 0.03) * 1200), (cx + math.cos(a + 0.03) * 1200, 520 + math.sin(a + 0.03) * 1200)], fill=dim(hue(k / 12), 0.35))
+    sc.g.rectangle([cx - 14, 0, cx + 14, 560], fill=(255, 150, 140)); sc.d.rectangle([cx - 4, 0, cx + 4, 560], fill=WHITE)
+    for sx, sh_, w in ((cx, 400, 70), (cx - 220, 250, 50), (cx + 230, 280, 54), (cx - 380, 160, 40), (cx + 390, 180, 40)):
+        spire = [(sx - w, hz), (sx - w * 0.6, hz - sh_ * 0.6), (sx, hz - sh_ - 40), (sx + w * 0.6, hz - sh_ * 0.6), (sx + w, hz)]
+        sc.d.polygon(spire, fill=(10, 1, 4)); sc.tube(spire, dim(hue(sx / W), 0.8), 2, 7, closed=True)
+        sc.tube([(sx, hz - sh_ * 0.2), (sx, hz - sh_ * 0.9)], dim(PINK, 0.6), 1, 4)
+    cliff = [(0, hz), (W, hz), (W, H), (0, H)]; sc.d.polygon(cliff, fill=(8, 1, 3))
+    sc.tube([(x, hz + 6 * math.sin(x / 40)) for x in range(0, W, 10)], dim(RED, 0.8), 2, 6)
+    fx, fy = cx + 120, hz + 70          # the lone figure
+    sc.d.line([(fx, fy), (fx, fy - 40)], fill=WHITE, width=4); sc.d.ellipse([fx - 6, fy - 54, fx + 6, fy - 42], fill=WHITE)
+    s, a, sh = title('ASCENSION', 'MarcellusSC-Regular.ttf', 136, 130, 'carved', spacing=14)
+    compose(19, sc.render(), s, a, sh, 'ascension', 'AS')
+
+def refraction():
+    # A shimmering dome over a forest of crystal trees, light split into bands where it passes through, petals of
+    # strange flowers; the title split into three offset colours, as light through a prism.
+    sc = Scene(); r = random.Random(58); hz = 840
+    sc.sky(hz, low=(60, 12, 30), high=(6, 0, 6), power=1.6)
+    cx, cy, R = W // 2, hz + 60, 520    # the dome's oily shimmer: bands of the family's colours
+    for k in range(18):
+        sc.h.arc([cx - R - k * 6, cy - R - k * 6, cx + R + k * 6, cy + R + k * 6], 180, 360, fill=dim(hue((k % 6) / 5), 0.5), width=6)
+    sc.d.arc([cx - R, cy - R, cx + R, cy + R], 180, 360, fill=mix(PINK, WHITE, 0.4), width=2)
+    for k in range(9):                 # crystal trees: faceted trunks branching into shards
+        x = 140 + k * 105 + r.randint(-20, 20); y = hz + 10; h = r.randint(160, 340)
+        sc.tube([(x, y), (x, y - h)], dim(hue(k / 8), 0.9), 2, 6)
+        for j in range(5):
+            by = y - h * (0.4 + j * 0.13); L = r.randint(30, 90); side = 1 if j % 2 else -1
+            sc.tube([(x, by), (x + side * L, by - L * 0.7)], dim(hue(k / 8 + 0.1), 0.8), 1, 5)
+            sc.g.polygon([(x + side * L, by - L * 0.7 - 10), (x + side * L + 7, by - L * 0.7), (x + side * L, by - L * 0.7 + 10), (x + side * L - 7, by - L * 0.7)], fill=mix(WHITE, hue(k / 8), 0.4))
+    for k in range(3):                 # a beam split three ways
+        sc.g.line([(0, 300), (cx, 520)], fill=dim(WHITE, 0.6), width=4)
+        sc.g.line([(cx, 520), (W, 640 + k * 50)], fill=[PINK, RED, ORANGE][k], width=5)
+    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((18, 2, 8), (4, 0, 2), (y - hz) / (H - hz)))
+    for _ in range(80):
+        x, y = r.randint(0, W), r.randint(hz, H); c = hue(r.random())
+        sc.t.ellipse([x - 3, y - 2, x + 3, y + 2], fill=c)
+    # the title three times, offset, each its own colour, added: white where they overlap
+    font = ImageFont.truetype(FONTS + '/Syncopate-Bold.ttf', 104)
+    sign = np.zeros((H, W, 3), np.float32); alpha = np.zeros((H, W), np.float32)
+    tw = font.getlength('REFRACTION'); x0 = (W - tw) / 2
+    for dx, col in ((-8, PINK), (0, RED), (8, ORANGE)):
+        m = Image.new('L', (W, H)); ImageDraw.Draw(m).text((x0 + dx, 140), 'REFRACTION', font=font, fill=255)
+        M = np.asarray(m, np.float32) / 255; g = np.asarray(m.filter(ImageFilter.GaussianBlur(14)), np.float32) / 255
+        sign += (M[..., None] + g[..., None] * 0.6) * np.array(col, np.float32); alpha = np.maximum(alpha, np.maximum(M, g * 1.5))
+    sign = np.clip(sign, 0, 255); alpha = np.clip(alpha, 0, 1)
+    shade = np.zeros((H, W), np.float32); shade[90:330, :] = 0.6
+    shade = np.asarray(Image.fromarray((shade * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(40)), np.float32) / 255
+    compose(20, sc.render(), sign, alpha, shade, 'refraction', 'RF')
+
+BATCH2 = [('negativespace', negativespace), ('nightdrive', nightdrive), ('unspoken', unspoken), ('cybershrine', cybershrine),
+          ('stowaway', stowaway), ('chromefury', chromefury), ('ascension', ascension), ('refraction', refraction)]
+for name, fn in BATCH2 + [('neonrain', neonrain), ('hellforge', hellforge), ('starcourt', starcourt), ('sandsea', sandsea), ('lightcycle', lightcycle),
+                 ('lastlight', lastlight), ('hardwired', hardwired), ('dreamstate', dreamstate)]:
+    if (only is None and (name, fn) not in BATCH2) or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2))):
+        fn(); print('done', name)

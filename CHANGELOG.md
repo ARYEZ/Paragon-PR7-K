@@ -2,6 +2,23 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.25.0
+
+**The expansions get their own artwork in the preset list: batch 1, the first eight banks.**
+
+The empty space between the presets' names and their tags now shows a picture for the expansion you're browsing, in the Tron look, with the bank's name as its title in a font that suits it. These are the mock-ups you approved, exactly:
+
+- **NEON RAIN**: a rain-soaked neon city, the title a neon sign with one letter half lit.
+- **HELLFORGE**: a horned stone gate over a burning ring of runes, lava pouring out across the grid, spiked towers; the title in heavy forged metal.
+- **STARCOURT**: a striped 80s sun on the grid, neon star signs and palms; a chrome-striped title.
+- **SANDSEA**: glowing dunes and a colossal statue against a red sun; carved letters.
+- **LIGHTCYCLE**: two light trails racing across the grid; squared digital neon.
+- **LAST LIGHT**: a black hole's glowing ring over a lone figure on a planet's edge; a thin elegant serif.
+- **HARDWIRED**: falling code parting into a corridor that leads to a door of light; a terminal title with a cursor.
+- **DREAMSTATE**: a city on the floor and another hanging from the ceiling, an endless staircase between them; a thin dream font.
+
+The picture stays put while the list scrolls, and fades out before the names and tags so they read as before. Banks A-E and All Banks show the plain list. The pictures are made by a script in the repository (with free, open-licence fonts) and added as images, about 140 KB a bank: this batch adds about 1.1 MB to the plugin. The other expansions follow, a batch at a time, as you approve them.
+
 ## 1.24.0
 
 **GRAND CINEMA becomes EPIC 88: one piano bank, thirteen of its cinematic pianos kept, then 17 pianos from your Zampler Patched Grand. MACRO 3 is still BLOOM.**
