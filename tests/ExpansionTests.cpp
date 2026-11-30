@@ -200,6 +200,26 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 8);
             continue;
         }
+        if (x == 26)
+        {
+            // EPIC 88 (1.24.0, GRAND CINEMA's place): the thirteen kept pianos, then the 17 Patched Grand patches.
+            REQUIRE (rigs.size() == 30);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "EP" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("EPIC 88"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 3);
+            CHECK (perType["Pad"] == 3);
+            CHECK (perType["Bass"] == 1);
+            CHECK (perType["Keys"] == 20);
+            CHECK (perType["Arp"] == 2);
+            CHECK (perType["Pluck"] == 1);
+            continue;
+        }
         if (x == 28)
         {
             // HEXTECH (1.23.0, TWIN SPIRES' place): the seven kept presets, then the 43 Trickster patches the owner chose.
@@ -2284,16 +2304,54 @@ TEST_CASE ("FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its 
     CHECK (used.size() == 5);   // Shinyguitar, the orchestra, Meatbass, VCSL, the Kay banjo
 }
 
-TEST_CASE ("GRAND CINEMA: MACRO 3 is BLOOM on every preset, resting at its left; every preset has a real piano version", "[rigs][expansions][bloom]")
+TEST_CASE ("EPIC 88: thirteen kept pianos with real piano versions, then the owner's Patched Grand patches as sampled; MACRO 3 BLOOM resting at its left", "[rigs][expansions][bloom]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 26)   // GRAND CINEMA: the twenty-seventh expansion
+        if (rig.bank != Rig::numBanks + 26)   // EPIC 88 (GRAND CINEMA until 1.24.0): the twenty-seventh expansion
             continue;
         ++count;
         INFO (rig.name);
+        static const char* kept[] { "Lone Melody", "Octave Theme", "Halo Lead", "Piano Over Strings", "Reverse Swell",
+                                    "Cathedral Air", "Low Drone Piano", "Intimate Felt", "Concert Hall Grand", "Epic Grand",
+                                    "Rising Ostinato", "Cascading Light", "Detuned Upright" };
+        if (count > 13)
+        {
+            // A Patched Grand patch as sampled: no stand-in, MACRO 3 only BLOOM.
+            CHECK (rig.sampled == nullptr);
+            REQUIRE (rig.sfz.size() == 1);
+            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerPatchedGrand());
+            CHECK (rig.modulation.macroNames[2] == "BLOOM");
+            CHECK (rig.parameters.at (ParamIDs::bloomOn) == 1.0f);
+            CHECK (rig.parameters.at (ParamIDs::bloomAmount) == 0.0f);
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::bloomAmount);
+            CHECK_FALSE (rig.name.startsWith ("PI "));
+            continue;
+        }
+        CHECK (rig.name == kept[count - 1]);
+        {
+            // At MACRO 3's left a kept preset is bit for bit itself without BLOOM (each render in a fresh plugin).
+            const auto render = [&rig] (bool effect)
+            {
+                Plugin fresh;
+                fresh.load (rig.name);
+                if (! effect)
+                    fresh.processor.getParameters().getParameter (ParamIDs::bloomOn)->setValueNotifyingHost (0.0f);
+                Events e;
+                chord (e, 0.0, 2.0, { 57, 60, 64 });
+                std::vector<float> left, right;
+                fresh.play (3.0, e, &left, &right);
+                left.insert (left.end(), right.begin(), right.end());
+                return left;
+            };
+            const auto as = render (true), without = render (false);
+            REQUIRE (as.size() == without.size());
+            CHECK (std::equal (as.begin(), as.end(), without.begin()));
+        }
         REQUIRE (rig.sampled != nullptr);
         for (const auto* version : { &rig, rig.sampled.get() })
         {
@@ -2331,7 +2389,7 @@ TEST_CASE ("GRAND CINEMA: MACRO 3 is BLOOM on every preset, resting at its left;
                                            + r.destination.fromFirstOccurrenceOf ("osc", false, false).substring (0, 1) + "On") > 0);
         }
     }
-    CHECK (count == 18);
+    CHECK (count == 30);
 }
 
 TEST_CASE ("HELLFORGE: the owner's Viral Injection patches as sampled, no stand-ins, MACRO 3 DESTROY resting at its left", "[rigs][expansions][infernal]")
@@ -2411,7 +2469,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 47, &libraries::zamplerAenigma(), { ParamIDs::spectreOn } },
                          { 34, &libraries::zamplerCastor(), { ParamIDs::sweepOn } },
                          { 0, &libraries::zamplerAlphaJuno(), { ParamIDs::blackholeOn } },
-                         { 28, &libraries::zamplerTrickster(), { ParamIDs::overchargeOn } } };
+                         { 28, &libraries::zamplerTrickster(), { ParamIDs::overchargeOn } },
+                         { 26, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).

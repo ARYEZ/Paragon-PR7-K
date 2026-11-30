@@ -2,6 +2,15 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.24.0
+
+**GRAND CINEMA becomes EPIC 88: one piano bank, thirteen of its cinematic pianos kept, then 17 pianos from your Zampler Patched Grand. MACRO 3 is still BLOOM.**
+
+- **EP01-EP13, the thirteen you kept**, exactly as you approved them: Lone Melody, Octave Theme, Halo Lead, Piano Over Strings, Reverse Swell, Cathedral Air, Low Drone Piano, Intimate Felt, Concert Hall Grand, Epic Grand, Rising Ostinato, Cascading Light and Detuned Upright. Each still plays the Salamander Grand once it's downloaded, and PR7-K's own piano until then. Trailer Boom, Muted Ostinato Bass, Tension Pulse, Prepared Grand and Muted Grand are gone.
+- **EP14-EP30, the 17 Patched Grand pianos you starred**, each exactly as it was sampled, with the echoes and reverb on (MACRO 1 ECHO, MACRO 2 SPACE), as in every Zampler bank. They need your own copy: put the folder "Zampler Patched Grand" in PR7-K's Libraries folder. Without it they're silent and say NEEDS PATCHED GRAND.
+- **MACRO 3 BLOOM on all 30**: the piano's strings ringing along and a hall opening out. At the macro's left it adds nothing at all, so every preset is exactly as you starred or approved it, checked bit for bit.
+- **Names on the plugin**: the "PI" prefix is left off. Four names were already taken in other banks and gain "Piano": Plucky Piano, Prepared Piano, Synthesized Piano, Vintage Piano. The files keep their names.
+
 ## 1.23.0
 
 **TWIN SPIRES becomes HEXTECH: seven of its own presets kept, then 43 patches from your Zampler Trickster, with MACRO 3 still OVERCHARGE.**

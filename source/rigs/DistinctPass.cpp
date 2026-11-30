@@ -34,10 +34,6 @@ Intimate Felt|synth|p|osc4Volume=0.0
 # Lone Melody: held a little (sustain 0.28), brighter, an octave shimmer
 Lone Melody|synth|p|flt1Cutoff=1700
 Lone Melody|synth|p|osc3Volume=0.22
-# Prepared Grand: metallic: the hammer tone 35 cents off the octave, struck harder
-Prepared Grand|synth|p|osc2Transpose=12
-Prepared Grand|synth|p|osc2Fine=35
-Prepared Grand|synth|p|osc1FmAmount=0.2
 # Saloon Piano: honky-tonk: a second string 22 cents sharp, bright, a short ring
 Saloon Piano|synth|p|osc5On=1
 Saloon Piano|synth|p|osc5Wave=3

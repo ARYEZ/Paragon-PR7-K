@@ -8328,7 +8328,8 @@ namespace
         b.rig.sampled = std::make_shared<const Rig> (s.rig);
     }
 
-    void grandCinema (Expansion x)
+    // EPIC 88's thirteen presets kept from GRAND CINEMA (1.24.0): EP01-EP13, as approved, renumbered.
+    void epic88Kept (Expansion x)
     {
         using SPG = synth::mod::ShapePoint;
         // A one-shot envelope rising from nothing to full over `seconds` and staying: a layer swelling in behind the strike.
@@ -8481,34 +8482,7 @@ namespace
         x.add (cathedral);
 
         // ---- BASSES ------------------------------------------------------------------------------------------
-        auto boom = x.make ("Trailer Boom", 7, { "Bass", "Piano", "Impact", "Epic" },
-            "The trailer's low piano hit: a low felt piano note with a sine an octave under it dropping a fifth into the "
-            "note as it lands (the boom), a dark burst of noise for the impact, ringing on into a big hall. Play low "
-            "octaves on the downbeats. MACROS: BOOM (more of the drop), SPACE, BLOOM.");
-        felt (boom);
-        boom.osc (4, "On", 1.0f).osc (4, "Wave", sine).osc (4, "Transpose", -12.0f).osc (4, "Volume", 0.35f).osc (4, "Filter", 0.0f)
-            .osc (4, "PhaseRand", 0.0f)
-            .osc (0, "PitchEnv", 0.0f).osc (1, "PitchEnv", 0.0f).osc (2, "PitchEnv", 0.0f).osc (3, "PitchEnv", 0.0f).osc (5, "PitchEnv", 0.0f)
-            .osc (5, "On", 1.0f).osc (5, "Gain", 0.0f).osc (5, "Noise", 0.5f).osc (5, "NoiseColour", 0.75f).osc (5, "NoiseWidth", 2.0f)
-            .osc (5, "Volume", 0.0f).osc (5, "Filter", 0.0f)
-            .ampEnvelope (2.0f, 4500.0f, 0.0f, 600.0f);
-        pkBend (boom, 7.0f, 0.18f, -0.5f);
-        pkShot (boom, 2, { PK { 0.0f, 1.0f, -0.6f }, PK { 0.15f, 0.0f, 0.0f } });
-        route (boom, "env3", ParamIDs::osc (5, "Volume"), 0.12f);
-        route (boom, "macro1", ParamIDs::osc (4, "Volume"), 0.2f);
-        macros (boom, "BOOM", "SPACE", "BLOOM");
-        reverb (boom, RT::hall, 0.85f, 0.25f, 20.0f, 3.0f);
-        compressor (boom, 2, -16.0f, 3.0f, 2.0f);
-        space (boom);
-        boom.set (ParamIDs::patchLevel, -2.3f);
-        bloom (boom, { 0.5f, 0.6f, 0.8f, 0.3f, 0.35f, 1.0f });
-        grand (boom, { 4, 2500.0f, 0.4f, 0.4f, 3.6f, 1.00f, 0.0f, 300.0f, 1.0f, 900.0f,
-            "The trailer's low piano hit: the Salamander Grand's low notes with a sine an octave under them dropping a "
-            "fifth into the note, a dark burst of noise for the impact, a big hall. Play low octaves on the downbeats.",
-            [] (Builder& s) { s.osc (0, "PitchEnv", 0.0f); } });   // (the drop is the sub's, not the piano's)
-        x.add (boom);
-
-        auto drone = x.make ("Low Drone Piano", 8, { "Bass", "Piano", "Drone", "Dark" },
+        auto drone = x.make ("Low Drone Piano", 7, { "Bass", "Piano", "Drone", "Dark" },
             "Dread under a scene: a low felt piano that doesn't quite die away, a dark saw an octave down swelling in "
             "under it over a second and holding while the key does, a cold room. Hold low notes and clusters. MACROS: "
             "DARK (more of the saw), SPACE, BLOOM.");
@@ -8529,26 +8503,8 @@ namespace
             "them and holding, a cold room. Hold low notes and clusters." });
         x.add (drone);
 
-        auto muted = x.make ("Muted Ostinato Bass", 9, { "Bass", "Piano", "Muted", "Ostinato" },
-            "The driving left hand of an action cue: a low felt piano muted short (a hand on the strings), each note a "
-            "dark thud with a clean sine an octave under it, for eighth-note ostinatos. MACROS: BRIGHT, SPACE, BLOOM.");
-        felt (muted);
-        muted.ampEnvelope (1.0f, 380.0f, 0.0f, 120.0f)
-             .osc (4, "On", 1.0f).osc (4, "Wave", sine).osc (4, "Transpose", -12.0f).osc (4, "Volume", 0.3f).osc (4, "Filter", 0.0f)
-             .osc (4, "PhaseRand", 0.0f)
-             .set (ParamIDs::fltCutoff, 550.0f);
-        macros (muted, "BRIGHT", "SPACE", "BLOOM");
-        reverb (muted, RT::room, 0.4f, 0.1f);
-        space (muted);
-        muted.set (ParamIDs::patchLevel, -1.0f);
-        bloom (muted, { 0.6f, 0.4f, 0.5f, 0.3f, 0.4f, 0.8f });
-        grand (muted, { 4, 1400.0f, 0.4f, 0.4f, 5.3f, 1.00f, 0.0f, 380.0f, 0.0f, 120.0f,
-            "The driving left hand of an action cue: the Salamander Grand's low notes muted short, a clean sine an octave "
-            "under them, for eighth-note ostinatos." });
-        x.add (muted);
-
         // ---- KEYS --------------------------------------------------------------------------------------------
-        auto intimate = x.make ("Intimate Felt", 10, { "Keys", "Piano", "Felt", "Close" },
+        auto intimate = x.make ("Intimate Felt", 8, { "Keys", "Piano", "Felt", "Close" },
             "The centrepiece: the soft piano with a thick felt, heard from inside the lid, the hammers thumping, the "
             "keys and the pedal's dampers audible, a quiet room around it. For the quietest, saddest moments. MACROS: "
             "BRIGHT, SPACE, BLOOM. MOD WHEEL: more of the keys' noise.");
@@ -8566,7 +8522,7 @@ namespace
             "pedal's dampers audible, a quiet room around it." });
         x.add (intimate);
 
-        auto concert = x.make ("Concert Hall Grand", 11, { "Keys", "Piano", "Grand", "Vast" },
+        auto concert = x.make ("Concert Hall Grand", 9, { "Keys", "Piano", "Grand", "Vast" },
             "The concert grand on the stage of an empty hall: brighter and fuller than the felt, the hammers clear, "
             "every chord ringing out into a long, warm hall. MACROS: BRIGHT, SPACE, BLOOM.");
         felt (concert);
@@ -8581,7 +8537,7 @@ namespace
             "out into a long, warm hall." });
         x.add (concert);
 
-        auto epic = x.make ("Epic Grand", 12, { "Keys", "Piano", "Grand", "Epic" },
+        auto epic = x.make ("Epic Grand", 10, { "Keys", "Piano", "Grand", "Epic" },
             "The piano at the climax: hit hard and held together by a compressor, a low triangle reinforcing each note "
             "an octave down, a big hall; for chords that land like an orchestra. MACROS: BRIGHT, SPACE, BLOOM.");
         felt (epic);
@@ -8600,7 +8556,7 @@ namespace
         x.add (epic);
 
         // ---- ARPS --------------------------------------------------------------------------------------------
-        auto rising = x.make ("Rising Ostinato", 13, { "Arp", "Piano", "Ostinato", "Building" },
+        auto rising = x.make ("Rising Ostinato", 11, { "Arp", "Piano", "Ostinato", "Building" },
             "The ostinato that builds a scene: hold a chord and ARP 1 climbs it over two octaves in eighths on the felt "
             "piano, the first of each four accented, in time with your song, a hall around it. MACROS: BRIGHT, SPACE, BLOOM.");
         felt (rising);
@@ -8623,37 +8579,7 @@ namespace
             "Salamander Grand, the first of each four accented, a hall." });
         x.add (rising);
 
-        auto tension = x.make ("Tension Pulse", 14, { "Arp", "Piano", "Pulse", "Dark" },
-            "The clock running down: hold a chord and ARP 1 hammers its root in sixteenths, low and dark, the beat "
-            "accented, the felt piano muted short, in time with your song. MACROS: BRIGHT, SPACE, BLOOM.");
-        felt (tension);
-        pianoOnArp (tension);
-        tension.ampEnvelope (1.0f, 300.0f, 0.0f, 90.0f).set (ParamIDs::fltCutoff, 600.0f)
-               .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::up)
-               .set (ParamIDs::arp (0, "NoteSource"), (float) synth::arp::NoteSource::fixedNote)
-               .set (ParamIDs::arp (0, "Division"), division ("1/16")).set (ParamIDs::arp (0, "Gate"), 0.6f);
-        {
-            auto& p = tension.rig.modulation.arps[0].patterns[0];
-            p = {};
-            for (int k = 0; k < 16; ++k)
-            {
-                auto& blk = p.blocks[(size_t) k];
-                blk.on = true;
-                blk.transpose = k == 14 ? 1 : 0;   // a half step up just before the bar comes round: the tension
-                blk.velocity = k % 4 == 0 ? 1.0f : 0.6f;
-            }
-        }
-        macros (tension, "BRIGHT", "SPACE", "BLOOM");
-        reverb (tension, RT::room, 0.5f, 0.12f);
-        space (tension);
-        tension.set (ParamIDs::patchLevel, 5.5f);
-        bloom (tension, { 0.7f, 0.5f, 0.5f, 0.6f, 0.35f, 0.8f });
-        grand (tension, { 4, 1600.0f, 0.4f, 0.4f, 12.0f, 1.22f, 0.0f, 300.0f, 0.0f, 90.0f,
-            "The clock running down: hold a chord and ARP 1 hammers its root in sixteenths on the Salamander Grand, low, "
-            "dark and muted short, the beat accented." });
-        x.add (tension);
-
-        auto cascade = x.make ("Cascading Light", 15, { "Arp", "Piano", "Cascade", "Bright" },
+        auto cascade = x.make ("Cascading Light", 12, { "Arp", "Piano", "Cascade", "Bright" },
             "Light pouring down: hold a chord and ARP 1 runs it up and down over three octaves in sixteenths on a "
             "brighter felt piano, dotted ping-pong echoes catching every note, a plate. MACROS: BRIGHT, SPACE, BLOOM.");
         felt (cascade);
@@ -8674,41 +8600,7 @@ namespace
         x.add (cascade);
 
         // ---- PLUCKS ------------------------------------------------------------------------------------------
-        auto prepared = x.make ("Prepared Grand", 16, { "Pluck", "Piano", "Prepared", "Dark" },
-            "A prepared piano for a thriller: bolts and felt between the strings, so each note is a short, dull thud "
-            "with a metallic ring that doesn't belong to its pitch (a sine two and three-quarter times up, fading "
-            "fast), a small dark room. MACROS: METAL (more of the ring), SPACE, BLOOM.");
-        felt (prepared);
-        prepared.ampEnvelope (0.5f, 600.0f, 0.0f, 150.0f).set (ParamIDs::fltCutoff, 700.0f)
-                .osc (4, "On", 1.0f).osc (4, "Wave", sine).osc (4, "Transpose", 17.0f).osc (4, "Fine", 56.0f).osc (4, "Filter", 0.0f)
-                .osc (4, "PhaseRand", 0.0f);
-        pkPartial (prepared, 4, 2, 0.12f, 0.35f);
-        route (prepared, "macro1", ParamIDs::osc (4, "Volume"), 0.1f);
-        macros (prepared, "METAL", "SPACE", "BLOOM");
-        reverb (prepared, RT::room, 0.4f, 0.12f, 10.0f, 3.0f);
-        space (prepared);
-        bloom (prepared, { 0.6f, 0.5f, 0.5f, 0.3f, 0.35f, 0.8f, 0.73f });
-        grand (prepared, { 4, 1600.0f, 0.4f, 0.4f, 4.5f, 1.00f, 0.0f, 600.0f, 0.0f, 150.0f,
-            "A prepared piano for a thriller: the Salamander Grand cut short and dull, a metallic ring two and "
-            "three-quarter times up that doesn't belong to its pitch, a small dark room." });
-        pkAdd (x, prepared);
-
-        auto mutedKeys = x.make ("Muted Grand", 17, { "Pluck", "Piano", "Muted", "Staccato" },
-            "Staccato chords from a piano with a hand on the strings: every note stopped after a quarter of a second, "
-            "dark and woody, the felt's thump at the front, a short room. MACROS: BRIGHT, SPACE, BLOOM.");
-        felt (mutedKeys);
-        mutedKeys.ampEnvelope (0.5f, 260.0f, 0.0f, 80.0f).set (ParamIDs::fltCutoff, 800.0f);
-        pkVelocity (mutedKeys, 0.8f, 0.6f, 0.7f);
-        macros (mutedKeys, "BRIGHT", "SPACE", "BLOOM");
-        reverb (mutedKeys, RT::room, 0.4f, 0.1f);
-        space (mutedKeys);
-        bloom (mutedKeys, { 0.7f, 0.4f, 0.5f, 0.3f, 0.4f, 0.8f });
-        grand (mutedKeys, { 4, 2200.0f, 0.4f, 0.4f, 5.7f, 1.00f, 0.0f, 260.0f, 0.0f, 80.0f,
-            "Staccato chords from a piano with a hand on the strings: the Salamander Grand stopped after a quarter of a "
-            "second, dark and woody, a short room." });
-        pkAdd (x, mutedKeys);
-
-        auto upright = x.make ("Detuned Upright", 18, { "Pluck", "Piano", "Upright", "Haunted" },
+        auto upright = x.make ("Detuned Upright", 13, { "Pluck", "Piano", "Upright", "Haunted" },
             "An old upright in an empty house: the felt piano with a second string a fifth of a semitone sharp (the "
             "out-of-tune beating of a neglected piano), worn by an old cassette, a dusty room. MACROS: DETUNE (further "
             "out of tune), SPACE, BLOOM.");
@@ -8732,6 +8624,44 @@ namespace
                 s.rig.sfz[4] = libraries::refFor (libraries::salamanderGrand());
             } });
         pkAdd (x, upright);
+    }
+
+    // EPIC 88 (1.24.0, in GRAND CINEMA's place: bank Rig::numBanks + 26, EP01-EP30; the owner's ask: "combine these
+    // together to make a single piano focused expansion call EPIC 88"): the thirteen presets the owner kept from GRAND
+    // CINEMA (`epic88Kept`, EP01-EP13, as approved, their Salamander versions kept), then the 17 patches the owner
+    // starred from Zampler's Patched Grand (all pianos, filed as keys), each as sampled. The owner's Zampler rules (no
+    // stand-ins, NEEDS PATCHED GRAND without it). MACRO 3 stays BLOOM: on the Patched Grand presets on at AMOUNT 0,
+    // which rests and adds exactly nothing (tested bit for bit). Names lose the file's "PI " prefix; four names were
+    // taken and gain "Piano" (Plucky, Prepared, Synthesized, Vintage). The files keep their names.
+    void epic88 (Expansion x)
+    {
+        epic88Kept (x);
+        static const Patch patches[] {
+            { "Keys", "Alienated", "PI Alienated", 7.45f },
+            { "Keys", "Bells Attached", "PI Bells Attached", 0.95f },
+            { "Keys", "Enhanced", "PI Enhanced", 3.73f },
+            { "Keys", "Far Away", "PI Far Away", 0.65f },
+            { "Keys", "Multimode", "PI Multimode", 6.24f },
+            { "Keys", "Plucky Piano", "PI Plucky", 2.11f },
+            { "Keys", "Prepared Piano", "PI Prepared", 4.75f },
+            { "Keys", "Reversed", "PI Reversed", 5.69f },
+            { "Keys", "Slick", "PI Slick", 12.00f },
+            { "Keys", "Synthesized Piano", "PI Synthesized", 6.78f },
+            { "Keys", "Taped", "PI Taped", 5.76f },
+            { "Keys", "Tonky", "PI Tonky", 4.47f },
+            { "Keys", "Toy Ensemble", "PI Toy Ensemble", 6.23f },
+            { "Keys", "Uptown", "PI Uptown", 7.11f },
+            { "Keys", "Vintage Piano", "PI Vintage", 3.45f },
+            { "Keys", "Vinylized", "PI Vinylized", 8.75f },
+            { "Keys", "Wood Piano", "PI Wood Piano", 2.86f },
+        };
+        zamplerBank (x, libraries::zamplerPatchedGrand(), patches, "Patched Grand",
+                     "BLOOM (the piano's strings ringing along and a hall opening out; none at all at the left).",
+                     [] (Builder& b, const juce::String&)
+        {
+            bloom (b, { 0.6f, 0.5f, 0.5f, 0.3f, 0.4f, 0.8f, 0.6f });
+            macros (b, "ECHO", "SPACE", "BLOOM");
+        }, 13);
     }
 
     // MAESTRO (0.76.0, the owner's name and theme: the epic film-trailer orchestra). Our own sounds and phrases, no
@@ -21038,7 +20968,7 @@ std::vector<Rig> makeExpansionRigs()
     meltdown ({ Rig::numBanks + 23, rigs });
     atomicAge ({ Rig::numBanks + 24, rigs });
     hyperdrive ({ Rig::numBanks + 25, rigs });
-    grandCinema ({ Rig::numBanks + 26, rigs });
+    epic88 ({ Rig::numBanks + 26, rigs });
     maestro ({ Rig::numBanks + 27, rigs });
     hextech ({ Rig::numBanks + 28, rigs });
     stolenSky ({ Rig::numBanks + 29, rigs });

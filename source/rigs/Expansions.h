@@ -141,12 +141,12 @@ namespace expansions
           "Your own copy of Zampler's Trance Future: the 40 patches you starred, each exactly as it was sampled, with the "
           "DELAY and REVERB on. MACRO 3 is ECHOES: what you played coming back in time with the song, none at all at the "
           "left. Needs the \"Zampler Trance Future\" folder in PR7-K's Libraries folder." },
-        { "GRAND CINEMA", "GC",
-          "The modern film and trailer piano: intimate felt pianos heard up close, vast halls where the notes bloom into "
-          "each other, epic low octave hits and driving ostinatos, dark clusters and detuned, prepared pianos, a reversed "
-          "swell. Built round BLOOM (0.74.0), the strings ringing along and a hall opening out, and MACRO 3, BLOOM. Every "
-          "preset plays the Salamander Grand once it's downloaded (free), and PR7-K's own synthesized piano until then. "
-          "Our own sounds." },
+        { "EPIC 88", "EP",
+          "The piano bank, rebuilt in 1.24.0 from GRAND CINEMA: thirteen of its cinematic pianos (felt melodies, octave "
+          "themes, a reversed swell, vast halls, driving ostinatos, a detuned upright), each playing the Salamander Grand "
+          "once it's downloaded (free) and PR7-K's own piano until then, then 17 pianos from the owner's own copy of "
+          "Zampler's Patched Grand, as they were sampled (needs its folder in PR7-K's Libraries). MACRO 3, BLOOM: the "
+          "strings ringing along and a hall opening out (none at all at the left)." },
         { "MAESTRO", "MA",
           "The epic film-trailer orchestra: heroic horns, soaring violins, a lone trumpet, trembling strings, a vast "
           "choir, brass hits, driving cello ostinatos, timpani, celesta, harps and ticking strings. The mod wheel is the "
