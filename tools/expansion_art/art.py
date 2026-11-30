@@ -1693,38 +1693,95 @@ def lastday():
     compose(39, sc.render(), s, a, sh, 'lastday', 'LD')
 
 def playground():
-    # A children's playground at night under a single lamp: a slide, swings with one still moving, a climbing frame,
-    # a hopscotch grid chalked on the ground, a traffic light at the edge showing red.
+    # A children's playground made evil: a blood-red sky, a high fence and barbed wire caging it in, crows on the wire,
+    # a watchtower's searchlight; the swing set leaning, one swing hanging by a broken chain, the other moving on its
+    # own; a cracked slide running down into a black pit; a tilted merry-go-round; the hopscotch's last square
+    # crumbled into the pit; a lone ball left behind; the red light glaring over it all. The title dripping.
     sc = Scene(); r = random.Random(94); hz = 880
-    sc.sky(hz, low=(60, 10, 30), high=(4, 0, 4), power=2.0); sc.stars(160, hz - 200, seed=14)
-    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((30, 6, 14), (6, 1, 3), (y - hz) / (H - hz)))
-    lx = 860                                           # the lamp and its pool of light
-    sc.tube([(lx, hz + 200), (lx, 400), (lx - 60, 380)], dim(ORANGE, 0.7), 2, 6)
-    sc.h.polygon([(lx - 70, 390), (lx - 50, 390), (lx + 300, hz + 300), (lx - 520, hz + 300)], fill=(80, 34, 30))
-    sc.g.ellipse([lx - 78, 378, lx - 46, 404], fill=(255, 220, 180))
-    sw = [(120, hz + 80), (180, 560), (420, 560), (480, hz + 80)]  # the swing frame
+    sc.sky(hz, low=(140, 10, 16), high=(10, 0, 2), power=1.5)
+    sc.h.ellipse([W / 2 - 500, hz - 260, W / 2 + 500, hz + 120], fill=(110, 8, 10))
+    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((40, 4, 6), (6, 0, 1), (y - hz) / (H - hz)))
+    for _ in range(14):                                # cracks across the ground
+        x0, y0 = r.randint(60, W - 60), r.randint(hz + 30, H - 40)
+        sc.d.line(bolt(r, x0, y0, x0 + r.randint(-140, 140), y0 + r.randint(-30, 60), 5, 14), fill=(70, 8, 8), width=2)
+    # the watchtower beyond the fence, its searchlight sweeping
+    tx = 980
+    sc.tube([(tx - 30, hz), (tx - 18, hz - 340), (tx + 18, hz - 340), (tx + 30, hz)], dim(RED, 0.55), 1, 5)
+    sc.d.rectangle([tx - 40, hz - 400, tx + 40, hz - 340], fill=(10, 1, 2)); sc.tube([(tx - 40, hz - 340), (tx - 40, hz - 400), (tx + 40, hz - 400), (tx + 40, hz - 340)], dim(ORANGE, 0.7), 1, 5, closed=True)
+    sc.h.polygon([(tx - 30, hz - 370), (tx - 24, hz - 380), (360, hz + 140), (120, hz + 120)], fill=(120, 40, 40))
+    sc.g.ellipse([tx - 40, hz - 384, tx - 20, hz - 364], fill=(255, 220, 200))
+    # the fence and its barbed wire, crows on it
+    fy = hz + 10
+    for k in range(-1, 12):
+        x = k * 100 + 30; sc.tube([(x, fy), (x - 6, fy - 300), (x + 20, fy - 330)], dim(RED, 0.6), 2, 5)
+    for k in range(12):
+        x0 = k * 100 + 30
+        for j in range(7): sc.d.line([(x0, fy - j * 40), (x0 + 100, fy - (j + 1) * 40)], fill=(60, 8, 10), width=1); sc.d.line([(x0 + 100, fy - j * 40), (x0, fy - (j + 1) * 40)], fill=(60, 8, 10), width=1)
+    for row in (fy - 300, fy - 318):
+        pts = [(x, row + 10 * math.sin(x / 26)) for x in range(-10, W + 10, 8)]
+        sc.tube(pts, dim(ORANGE, 0.5), 1, 3)
+        for x in range(0, W, 26): sc.d.line([(x - 5, row - 5), (x + 5, row + 5)], fill=dim(ORANGE, 0.6), width=2)
+    for x in (230, 270, 640, 690, 870):                # crows
+        y = fy - 300 + 10 * math.sin(x / 26) - 2
+        sc.d.polygon([(x - 14, y), (x - 6, y - 16), (x + 6, y - 18), (x + 16, y - 10), (x + 10, y - 2)], fill=(0, 0, 0))
+        sc.d.polygon([(x + 12, y - 16), (x + 24, y - 14), (x + 14, y - 10)], fill=(0, 0, 0))
+        sc.g.point((x + 10, y - 15), fill=(255, 60, 50))
+    # the swing set, leaning: one swing on a broken chain, the other moving on its own
+    sw = [(110, hz + 120), (190, 560), (430, 590), (490, hz + 120)]
     sc.tube(sw, PINK, 2, 8)
-    for k, (x, ang) in enumerate(((230, 0.0), (370, 0.35))):    # two swings, one still moving
-        ex, ey = x + 260 * math.sin(ang), 560 + 260 * math.cos(ang)
-        sc.tube([(x - 18, 560), (ex - 18, ey)], dim(PINK, 0.6), 1, 4); sc.tube([(x + 18, 560), (ex + 18, ey)], dim(PINK, 0.6), 1, 4)
-        sc.tube([(ex - 30, ey), (ex + 30, ey)], ORANGE, 3, 8)
-    slide = [(560, hz + 60), (560, 620), (600, 620), (820, hz + 40), (860, hz + 60)]
+    sc.tube([(240, 568), (230, 790)], dim(PINK, 0.6), 1, 4); sc.tube([(272, 572), (262, 700)], dim(PINK, 0.6), 1, 4)   # one chain snapped
+    sc.tube([(218, 800), (250, 770)], ORANGE, 3, 8)
+    for k in range(3): sc.d.line([(262, 700 + k * 10), (266 + k * 3, 708 + k * 10)], fill=dim(PINK, 0.6), width=2)
+    sx0, ang = 380, 0.42
+    ex, ey = sx0 + 250 * math.sin(ang), 586 + 250 * math.cos(ang)
+    sc.tube([(sx0 - 16, 586), (ex - 16, ey)], dim(PINK, 0.6), 1, 4); sc.tube([(sx0 + 16, 588), (ex + 16, ey)], dim(PINK, 0.6), 1, 4)
+    sc.tube([(ex - 30, ey), (ex + 30, ey)], ORANGE, 3, 8)
+    for k in range(3): sc.tube(circle(ex - 70 - k * 18, ey - 10, 50 + k * 18, 30, 0.5)[18:26], dim(WHITE, 0.25 - 0.06 * k), 1, 3)   # motion arcs
+    # the slide, cracked, running down into a black pit
+    px, py = 690, hz + 170
+    sc.d.ellipse([px - 130, py - 40, px + 130, py + 40], fill=(0, 0, 0)); sc.tube(circle(px, py, 130, 50, 40 / 130), dim(RED, 0.8), 2, 8)
+    sc.h.ellipse([px - 160, py - 60, px + 160, py + 60], fill=(0, 0, 0))
     sc.tube([(560, hz + 60), (560, 620)], dim(RED, 0.8), 2, 6)
     for k in range(6): sc.tube([(548, 640 + k * 40), (572, 640 + k * 40)], dim(RED, 0.6), 1, 4)
-    sc.tube([(560, 620), (600, 620), (840, hz + 50)], ORANGE, 3, 9); sc.tube([(570, 640), (610, 640), (850, hz + 70)], dim(ORANGE, 0.6), 1, 5)
-    for k in range(4):                                 # a climbing frame
-        x = 650 + k * 50; sc.tube([(x, hz + 60), (x, hz - 90)], dim(PINK, 0.55), 1, 4)
-    for j in range(4): y = hz + 60 - j * 50; sc.tube([(650, y), (800, y)], dim(PINK, 0.55), 1, 4)
-    for k in range(8):                                 # the hopscotch grid in chalk, in perspective
-        y0 = 1210 - k * 42; w = 70 - k * 4
-        sc.tube([(500 - w, y0), (500 + w, y0), (500 + w - 4, y0 - 40), (500 - w + 4, y0 - 40)], dim(WHITE, 0.55), 1, 3, closed=True)
-        sc.d.text((496, y0 - 32), str(k + 1), fill=dim(WHITE, 0.6))
-    tx, ty = 120, 700                                  # the traffic light at the edge, on red
-    sc.d.rectangle([tx - 30, ty - 120, tx + 30, ty + 60], fill=(8, 1, 3)); sc.tube([(tx - 30, ty - 120), (tx + 30, ty - 120), (tx + 30, ty + 60), (tx - 30, ty + 60)], dim(ORANGE, 0.6), 1, 5, closed=True)
-    sc.tube([(tx, ty + 60), (tx, hz + 200)], dim(ORANGE, 0.5), 2, 5)
-    sc.g.ellipse([tx - 20, ty - 108, tx + 20, ty - 68], fill=(255, 40, 50)); sc.h.ellipse([tx - 80, ty - 150, tx + 80, ty - 30], fill=(160, 20, 30))
-    for k, y in enumerate((ty - 48, ty + 12)): sc.tube(circle(tx, y + 8, 18, 24), dim(WHITE, 0.2), 1, 3)
+    sc.tube([(560, 620), (600, 620), (690, py - 10)], ORANGE, 3, 9); sc.tube([(570, 640), (610, 640), (700, py - 2)], dim(ORANGE, 0.6), 1, 5)
+    sc.d.line(bolt(r, 610, 650, 660, 740, 4, 8), fill=(10, 0, 0), width=3)
+    # a tilted merry-go-round, rusted
+    mx, my = 300, hz + 250
+    sc.d.ellipse([mx - 120, my - 30, mx + 120, my + 30], fill=(14, 2, 3)); sc.tube(circle(mx, my, 120, 50, 0.25), dim(ORANGE, 0.7), 2, 7)
+    for k in range(4): a = k * math.pi / 2 + 0.3; sc.tube([(mx + 110 * math.cos(a), my + 27 * math.sin(a)), (mx + 100 * math.cos(a), my + 27 * math.sin(a) - 60)], dim(RED, 0.6), 1, 4)
+    sc.tube([(mx - 100, my - 60), (mx + 100, my - 40)], dim(RED, 0.6), 1, 4)
+    # the hopscotch, its last square crumbled into the pit
+    for k in range(6):
+        y0 = 1220 - k * 38; w = 58 - k * 4; x0 = 560 + k * 18
+        sc.tube([(x0 - w, y0), (x0 + w, y0), (x0 + w - 4, y0 - 34), (x0 - w + 4, y0 - 34)], dim(WHITE, 0.5), 1, 3, closed=True)
+        sc.d.text((x0 - 4, y0 - 28), str(k + 1), fill=dim(WHITE, 0.55))
+    sc.d.text((660, 1000), '7', fill=(90, 10, 10))
+    sc.g.ellipse([840, 1150, 880, 1190], outline=dim(PINK, 0.7), width=3); sc.d.ellipse([842, 1152, 878, 1188], fill=(30, 4, 8))   # the ball
+    sc.d.arc([846, 1156, 874, 1184], 200, 320, fill=dim(PINK, 0.6), width=2)
+    # the traffic light on red, glaring, and the lamp flickering
+    lx, ly = 120, 640
+    sc.d.rectangle([lx - 30, ly - 120, lx + 30, ly + 60], fill=(8, 1, 3)); sc.tube([(lx - 30, ly - 120), (lx + 30, ly - 120), (lx + 30, ly + 60), (lx - 30, ly + 60)], dim(ORANGE, 0.6), 1, 5, closed=True)
+    sc.tube([(lx, ly + 60), (lx, hz + 120)], dim(ORANGE, 0.5), 2, 5)
+    sc.g.ellipse([lx - 22, ly - 110, lx + 22, ly - 66], fill=(255, 30, 40)); sc.h.ellipse([lx - 200, ly - 260, lx + 260, ly + 160], fill=(170, 10, 20))
+    for y in (ly - 46, ly + 14): sc.tube(circle(lx, y + 8, 18, 24), dim(WHITE, 0.15), 1, 3)
+    sc.tube([(840, hz + 60), (840, 420), (780, 400)], dim(ORANGE, 0.55), 2, 6)
+    sc.g.ellipse([764, 398, 796, 424], fill=(200, 120, 90))
     s, a, sh = title('PLAYGROUND', 'Fredoka%5Bwdth,wght%5D.ttf', 104, 100, 'tube', spacing=4, variation=[75, 600])
+    # the title dripping: drips running down from the bottoms of the letters
+    ys, xs = np.nonzero(a > 0.6)
+    bottom = ys.max(); s = s.copy(); a = a.copy()
+    for _ in range(24):
+        cand = xs[ys > bottom - 6]
+        if len(cand) == 0: break
+        x = int(r.choice(list(cand))); L = r.randint(16, 70); w = r.uniform(2.5, 5)
+        for dy in range(L):
+            y = bottom + dy; rr = w * (1 - 0.5 * dy / L)
+            x0, x1 = int(x - rr), int(x + rr) + 1
+            s[y, x0:x1] = np.maximum(s[y, x0:x1], np.array([230, 20, 30], np.float32)); a[y, x0:x1] = 1
+        yy = bottom + L; rr = int(w + 1)
+        for dy in range(-rr, rr + 1):
+            for dx in range(-rr, rr + 1):
+                if dx * dx + dy * dy <= rr * rr: s[yy + dy, x + dx] = (240, 30, 40); a[yy + dy, x + dx] = 1
     compose(40, sc.render(), s, a, sh, 'playground', 'PG')
 
 def finaldivide():
