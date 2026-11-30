@@ -2108,32 +2108,49 @@ def steeltitans():
         for j in range(8): rr = 30 + j * 14; sc.h.ellipse([x0 - rr + j * 8, 700 - j * 60 - rr, x0 + rr + j * 8, 700 - j * 60 + rr], fill=(40, 10, 14))
     for y in range(hz - 40, H): sc.d.line([(0, y), (W, y)], fill=mix((40, 8, 14), (6, 1, 3), (y - hz + 40) / (H - hz + 40)))
     for k in range(-8, 9): sc.d.line([(cx + k * 30, hz - 40), (cx + k * 140, H)], fill=dim(GRIDC, 0.4), width=1)
-    def titan(px, k, d, col, eye):
+    def titan(px, k, d, col, eye, pose):
+        # one titan in a pose: the body (pelvis, torso, head, shoulder) leaned about the hip; the arms and legs by
+        # their joints, so each titan can be put in its own fighting stance
+        hx_, hy_ = pose['hip']; lean = pose['lean']
+        def B(x, y):                                   # a body point (hip at 0, 0) leaned and put on the hip
+            return (hx_ + x * math.cos(lean) - y * math.sin(lean), hy_ + x * math.sin(lean) + y * math.cos(lean))
         L = lambda x, y: (px + d * x * k, hz - 20 + y * k)
         parts = []
         def limb(p0, p1, w0, w1):
             (x0, y0), (x1, y1) = L(*p0), L(*p1); dx, dy = x1 - x0, y1 - y0; n = math.hypot(dx, dy) or 1; nx, ny = -dy / n, dx / n
             parts.append([(x0 + nx * w0 * k, y0 + ny * w0 * k), (x1 + nx * w1 * k, y1 + ny * w1 * k), (x1 - nx * w1 * k, y1 - ny * w1 * k), (x0 - nx * w0 * k, y0 - ny * w0 * k)])
-        def plate(pts): parts.append([L(*p) for p in pts])
-        limb((-20, -300), (-90, -160), 28, 24); limb((-90, -160), (-120, -10), 22, 18); plate([(-150, 0), (-90, 0), (-95, -24), (-140, -24)])   # back leg
-        limb((-110, -440), (-150, -380), 18, 16); limb((-150, -380), (-90, -560), 16, 14); plate([(-115, -545), (-70, -545), (-60, -600), (-110, -605)])   # back arm, cocked
-        plate([(-55, -335), (55, -335), (60, -280), (-60, -280)])                      # pelvis
-        plate([(-75, -330), (75, -330), (100, -470), (65, -525), (-65, -525), (-95, -470)])   # torso
-        plate([(-10, -525), (60, -530), (78, -575), (40, -600), (-5, -585)])           # head
-        limb((20, -300), (90, -175), 28, 24); limb((90, -175), (100, -10), 22, 18); plate([(80, 0), (150, 0), (140, -24), (85, -24)])   # front leg
-        plate([(30, -530), (115, -510), (120, -450), (45, -440)])                      # front shoulder
-        limb((80, -480), (160, -460), 20, 18); limb((160, -460), (230, -495), 18, 16); plate([(225, -525), (285, -520), (290, -470), (230, -465)])   # front arm, punching
+        def plate(pts, body=True): parts.append([L(*(B(*p) if body else p)) for p in pts])
+        def fist(c):
+            x, y = c; plate([(x - 30, y - 28), (x + 30, y - 28), (x + 32, y + 26), (x - 28, y + 28)], False)
+        def foot(c, toe=1):
+            x, y = c; plate([(x - 30 * toe, y), (x + 40 * toe, y), (x + 32 * toe, y - 26), (x - 26 * toe, y - 26)], False)
+        hip = (hx_, hy_); bs, fs = B(-60, -185), B(80, -180)
+        # behind the body: the back leg and back arm
+        limb(hip, pose['bknee'], 28, 24); limb(pose['bknee'], pose['bfoot'], 22, 18); foot(pose['bfoot'], pose.get('btoe', 1))
+        limb(bs, pose['belbow'], 18, 16); limb(pose['belbow'], pose['bfist'], 16, 14); fist(pose['bfist'])
+        plate([(-55, -35), (60, -35), (62, 20), (-58, 20)])                             # pelvis
+        plate([(-75, -30), (75, -30), (100, -170), (65, -225), (-65, -225), (-95, -170)])   # torso
+        plate([(-10, -225), (60, -230), (78, -275), (40, -300), (-5, -285)])            # head
+        limb(hip, pose['fknee'], 28, 24); limb(pose['fknee'], pose['ffoot'], 22, 18); foot(pose['ffoot'], pose.get('ftoe', 1))
+        plate([(30, -230), (115, -210), (120, -150), (45, -140)])                       # front shoulder
+        limb(fs, pose['felbow'], 20, 18); limb(pose['felbow'], pose['ffist'], 18, 16); fist(pose['ffist'])
         m = Image.new('L', (W, H)); md = ImageDraw.Draw(m)
         for q in parts: md.polygon(q, fill=255)
         sc.art.paste((12, 2, 6), (0, 0), m); sc.glow.paste((0, 0, 0), (0, 0), m); sc.halo.paste((0, 0, 0), (0, 0), m)
-        for i, q in enumerate(parts): sc.tube(q, dim(col, 0.9 if i > 4 else 0.6), 2, 7, closed=True)
-        for y in range(-500, -340, 26): sc.tube([L(-60, y), L(80, y + 6)], dim(col, 0.35), 1, 3)   # armour lines
-        vis = [L(30, -568), L(76, -562), L(74, -552), L(32, -556)]
-        sc.d.polygon(vis, fill=eye); sc.g.polygon(vis, fill=eye); sc.h.ellipse([L(50, -560)[0] - 60, L(50, -560)[1] - 60, L(50, -560)[0] + 60, L(50, -560)[1] + 60], fill=dim(eye, 0.5))
-        core = L(20, -430); sc.d.ellipse([core[0] - 16, core[1] - 16, core[0] + 16, core[1] + 16], fill=eye); sc.g.ellipse([core[0] - 26, core[1] - 26, core[0] + 26, core[1] + 26], fill=dim(eye, 0.8))
-        return L(290, -495)
-    f1 = titan(250, 1.05, 1, PINK, (255, 120, 180))
-    f2 = titan(860, 1.05, -1, ORANGE, (255, 150, 70))
+        for i, q in enumerate(parts): sc.tube(q, dim(col, 0.55 if i < 6 else 0.9), 2, 7, closed=True)
+        for y in range(-200, -40, 26): sc.tube([L(*B(-60, y)), L(*B(80, y + 6))], dim(col, 0.35), 1, 3)   # armour lines
+        vis = [L(*B(30, -268)), L(*B(76, -262)), L(*B(74, -252)), L(*B(32, -256))]
+        sc.d.polygon(vis, fill=eye); sc.g.polygon(vis, fill=eye)
+        e = L(*B(50, -260)); sc.h.ellipse([e[0] - 60, e[1] - 60, e[0] + 60, e[1] + 60], fill=dim(eye, 0.5))
+        core = L(*B(20, -130)); sc.d.ellipse([core[0] - 16, core[1] - 16, core[0] + 16, core[1] + 16], fill=eye); sc.g.ellipse([core[0] - 26, core[1] - 26, core[0] + 26, core[1] + 26], fill=dim(eye, 0.8))
+        return L(*pose['ffist'])
+    lunge = dict(hip=(0, -240), lean=0.4, bknee=(-120, -125), bfoot=(-260, 0), fknee=(130, -160), ffoot=(160, 0),
+                 felbow=(290, -405), ffist=(440, -455), belbow=(-70, -330), bfist=(40, -290))      # a lunging straight punch
+    guard = dict(hip=(0, -300), lean=-0.22, bknee=(-70, -160), bfoot=(-130, 0), fknee=(110, -255), ffoot=(100, -110), ftoe=1,
+                 felbow=(150, -410), ffist=(190, -560), belbow=(-190, -390), bfist=(-150, -580))  # blocking high, knee up, the other fist cocked
+    f1 = titan(230, 1.05, 1, PINK, (255, 120, 180), lunge)
+    titan(880, 1.05, -1, ORANGE, (255, 150, 70), guard)
+    f2 = (880 - 170 * 1.05, hz - 20 - 470 * 1.05)        # the orange forearm, where the punch lands
     hx, hy = (f1[0] + f2[0]) / 2, (f1[1] + f2[1]) / 2   # the clash
     sc.h.ellipse([hx - 200, hy - 200, hx + 200, hy + 200], fill=(170, 70, 70))
     sc.g.ellipse([hx - 18, hy - 18, hx + 18, hy + 18], fill=WHITE); sc.d.ellipse([hx - 10, hy - 10, hx + 10, hy + 10], fill=WHITE)
