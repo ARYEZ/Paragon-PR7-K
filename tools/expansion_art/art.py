@@ -1917,118 +1917,111 @@ def darkdescent():
     compose(42, sc.render(), s, a, sh, 'darkdescent', 'DK')
 
 def highnoon():
-    # The old West built by machines. A frontier street at sundown, the sun sinking behind the mesas; the left of the
-    # town real (warm wood, lit windows), the right of it still a blueprint (wireframe fronts, braces, measurements);
-    # the far mesa scanned into contour lines; over the whole valley the faint lattice of a dome: the sky itself is
-    # built. In the street a gunslinger being made, solid from the boots up to a scanning beam, wireframe above it.
-    # The title western type, its lower half breaking into scan lines. Nothing from the show (no skeletal horse, no
-    # player-piano hands, no figure in a circle).
-    sc = Scene(); r = random.Random(97); hz = 820; cx = W // 2
-    sc.sky(hz, low=(200, 70, 30), high=(14, 2, 8), power=1.6)
-    sun = (cx, hz - 150, 150)                           # the sun, its lower half cut in bars
-    sc.h.ellipse([cx - 360, hz - 480, cx + 360, hz + 60], fill=(120, 30, 12))
-    sc.d.ellipse([cx - sun[2], sun[1] - sun[2], cx + sun[2], sun[1] + sun[2]], fill=(245, 64, 40))
-    sc.g.ellipse([cx - sun[2], sun[1] - sun[2], cx + sun[2], sun[1] + sun[2]], fill=(90, 18, 6))
-    for k in range(9):
-        y = sun[1] + 10 + k * 16; t = 2 + k * 1.5
-        sc.g.rectangle([cx - sun[2] - 2, y, cx + sun[2] + 2, y + t], fill=(0, 0, 0))
-        sc.d.rectangle([cx - sun[2] - 2, y, cx + sun[2] + 2, y + t], fill=mix((14, 2, 8), (200, 70, 30), ((y + t / 2) / hz) ** 1.6))
-    R = 760                                            # the dome's lattice over the valley
-    for k in range(1, 8):                              # its rings
-        lat = k / 8 * math.pi / 2; y = hz - R * math.sin(lat); rx = R * math.cos(lat)
-        pts = [(cx + rx * math.cos(t), y - 0.16 * rx * math.sin(t)) for t in np.linspace(0, math.pi, 60)]
-        sc.d.line(pts, fill=dim(PINK, 0.22), width=1)
-    for k in range(-6, 7):                             # its meridians
+    # The old West seen from the operators' side: a control room at night. Through its long slanted window the moon
+    # over the mesas and, faint across the sky, the lattice of the dome the park is built under. On the table below,
+    # the frontier town as a glowing model: the land in contour lines, two mesas, the street's wireframe fronts, a
+    # railroad curving through with its train, a rider half solid, half wireframe. Two operators, black against it.
+    # A clean technical title, its lower half breaking into scan lines. Nothing from the show itself.
+    sc = Scene(); r = random.Random(97); cx = W // 2
+    win = [(20, 280), (1080, 280), (1030, 700), (70, 700)]          # the window, leaning out at the top
+    for y in range(280, 700): sc.d.line([(0, y), (W, y)], fill=mix((6, 0, 4), (60, 10, 18), ((y - 280) / 420) ** 1.4))
+    sc.stars(260, 640, seed=97)
+    sc.h.ellipse([cx - 500, 420, cx + 500, 860], fill=(90, 14, 24))
+    mx, my, mr = 850, 380, 38                          # a crescent moon
+    sc.d.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(255, 210, 190)); sc.g.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(110, 60, 50))
+    sc.d.ellipse([mx - mr + 16, my - mr - 8, mx + mr + 16, my + mr - 8], fill=(10, 1, 5)); sc.g.ellipse([mx - mr + 16, my - mr - 8, mx + mr + 16, my + mr - 8], fill=(0, 0, 0))
+    sc.h.ellipse([mx - 140, my - 140, mx + 140, my + 140], fill=(70, 30, 30))
+    R, hz = 900, 700                                   # the dome's lattice across the sky
+    for k in range(2, 8):
+        lat = k / 9 * math.pi / 2; y = hz - R * math.sin(lat); rx = R * math.cos(lat)
+        sc.d.line([(cx + rx * math.cos(t), y - 0.12 * rx * math.sin(t)) for t in np.linspace(0, math.pi, 60)], fill=dim(PINK, 0.32), width=1)
+    for k in range(-6, 7):
         th = k / 7 * math.pi / 2
-        pts = [(cx + R * math.cos(t) * math.sin(th), hz - R * math.sin(t)) for t in np.linspace(0, math.pi / 2, 40)]
-        sc.d.line(pts, fill=dim(PINK, 0.22), width=1)
-        for t in (0.35, 0.7, 1.05):
-            x, y = cx + R * math.cos(t) * math.sin(th), hz - R * math.sin(t)
-            if y > 250: sc.g.ellipse([x - 2, y - 2, x + 2, y + 2], fill=dim(PINK, 0.8))
-    # the mesas: the left one real, the right one scanned into contour lines
-    left = [(0, hz), (0, hz - 150), (60, hz - 160), (90, hz - 230), (260, hz - 240), (300, hz - 170), (420, hz - 150), (450, hz)]
-    sc.d.polygon(left, fill=(30, 8, 8)); sc.tube(left[1:-1], dim(ORANGE, 0.7), 1, 6)
-    mx0, mx1, top, base = 690, 1020, hz - 260, hz
-    for k in range(16):                                # contour lines, each a little wider
-        y = top + k * (base - top) / 15; w = (k / 15) ** 0.6
-        a0, a1 = mx0 + 40 - 90 * w, mx1 - 40 + 90 * w
-        sc.d.line([(a0, y), (a1, y)], fill=dim(PINK, 0.2 + 0.2 * (k % 4 == 0)), width=1)
-    sc.tube([(mx0 - 50, base), (mx0 + 40, top), (mx1 - 40, top), (mx1 + 50, base)], dim(PINK, 0.7), 1, 5)
-    for k in range(5): x = mx0 + 40 + k * (mx1 - mx0 - 80) / 4; sc.d.line([(x, top), (x + (x - cx) * 0.12, base)], fill=dim(PINK, 0.25), width=1)
-    sc.tube([(mx1 + 70, top - 20), (mx1 + 70, top + 40)], dim(PINK, 0.5), 1, 3)
-    sc.d.text((mx1 + 76, top - 4), '214 M', fill=dim(PINK, 0.7))
-    # the ground: dust over a grid
-    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((80, 26, 12), (10, 3, 2), (y - hz) / (H - hz)))
-    for i in range(1, 15):
-        t = (i / 14) ** 2; y = hz + t * (H - hz)
-        sc.d.line([(cx + 40, y), (W, y)], fill=dim(GRIDC, 0.18 + 0.3 * t), width=1)
-    for k in range(1, 12): sc.d.line([(cx + k * 6, hz), (cx + k * 110, H)], fill=dim(GRIDC, 0.4), width=1)
-    sc.g.line([(cx, hz), (W, hz)], fill=dim(PINK, 0.7), width=4)
-    for side in (-1, 1): sc.tube([(cx + side * 30, hz), (cx + side * 470, H)], dim(ORANGE, 0.35), 1, 3)
-    sign = ImageFont.truetype(FONTS + '/Rye-Regular.ttf', 20)
-    def front(x, w, h, base, name):
-        topY = base - h
-        return [(x, base), (x, topY + 34), (x + 18, topY + 34), (x + 18, topY), (x + w - 18, topY), (x + w - 18, topY + 34), (x + w, topY + 34), (x + w, base)], topY
-    # the real side of the street
-    for x, w, h, base, name in ((20, 220, 300, hz + 90, 'SALOON'), (250, 150, 210, hz + 50, 'BANK')):
-        f, topY = front(x, w, h, base, name)
-        sc.d.polygon(f, fill=(26, 8, 8)); sc.tube(f, dim(ORANGE, 0.85), 2, 7)
-        for k in range(int(w / 12)): sc.d.line([(x + 6 + k * 12, topY + 50), (x + 6 + k * 12, base)], fill=(40, 12, 10), width=1)   # boards
-        sc.d.text((x + w / 2 - 7 * len(name), topY + 8), name, fill=dim(WHITE, 0.85), font=sign)
-        sc.tube([(x - 6, topY + 110), (x + w + 6, topY + 110)], dim(RED, 0.7), 2, 4)
-        for k in range(int(w / 55) + 1): sc.tube([(x + 10 + k * (w - 20) / max(1, int(w / 55)), topY + 110), (x + 10 + k * (w - 20) / max(1, int(w / 55)), base)], dim(RED, 0.45), 1, 3)
-        for wx in (x + w * 0.3, x + w * 0.7):          # windows lit
-            sc.d.rectangle([wx - 18, topY + 52, wx + 18, topY + 92], fill=(255, 110, 50)); sc.g.rectangle([wx - 18, topY + 52, wx + 18, topY + 92], fill=(80, 24, 8))
-        sc.d.rectangle([x + w / 2 - 22, base - 90, x + w / 2 + 22, base], fill=(230, 80, 36)); sc.g.rectangle([x + w / 2 - 22, base - 90, x + w / 2 + 22, base], fill=(70, 20, 6))
-    # the blueprint side: the same kind of fronts, only lines
-    for x, w, h, base, name in ((700, 150, 210, hz + 50, 'HOTEL'), (860, 220, 300, hz + 90, 'GENERAL STORE')):
-        f, topY = front(x, w, h, base, name)
-        sc.tube(f, dim(PINK, 0.85), 1, 5)
-        for k in range(1, int(w / 24)): sc.d.line([(x + k * 24, topY + 34), (x + k * 24, base)], fill=dim(PINK, 0.25), width=1)
-        for k in range(1, int(h / 40)): sc.d.line([(x, base - k * 40), (x + w, base - k * 40)], fill=dim(PINK, 0.25), width=1)
-        sc.d.line([(x, base), (x + w, topY + 34)], fill=dim(PINK, 0.4), width=1); sc.d.line([(x + w, base), (x, topY + 34)], fill=dim(PINK, 0.4), width=1)
-        for px, py in f: sc.g.ellipse([px - 3, py - 3, px + 3, py + 3], fill=PINK)
-        sc.d.line([(x, topY - 16), (x + w, topY - 16)], fill=dim(WHITE, 0.5), width=1)                        # a measurement
-        for xx in (x, x + w): sc.d.line([(xx, topY - 22), (xx, topY - 10)], fill=dim(WHITE, 0.5), width=1)
-        sc.d.text((x + w / 2 - 12, topY - 30), f'{w / 40:.1f}', fill=dim(WHITE, 0.6))
-        sc.d.text((x + w / 2 - 7 * len(name) * (0.8 if len(name) > 8 else 1), topY + 8), name, fill=dim(PINK, 0.6), font=sign if len(name) < 8 else ImageFont.truetype(FONTS + '/Rye-Regular.ttf', 14))
-    # the gunslinger, being made: solid up to the beam, wireframe above it
-    fx, fy, k = cx, 1150, 2.1
-    body = [(-16, 0), (-12, -46), (-34, -52), (-30, -138), (-10, -148), (10, -148), (30, -138), (34, -52), (12, -46), (16, 0), (6, 0), (2, -44), (-2, -44), (-6, 0)]
-    P = [(fx + x * k, fy + y * k) for x, y in body]
-    hat = [(fx + x * k, fy + y * k) for x, y in ((-32, -170), (-14, -172), (-12, -192), (12, -192), (14, -172), (32, -170), (14, -166), (-14, -166))]
-    head = [fx - 10 * k, fy - 168 * k, fx + 10 * k, fy - 146 * k]
-    mask = Image.new('L', (W, H)); md = ImageDraw.Draw(mask)
-    md.polygon(P, fill=255); md.polygon(hat, fill=255); md.ellipse(head, fill=255)
-    scan = int(fy - 100 * k)
-    solid = mask.copy(); ImageDraw.Draw(solid).rectangle([0, 0, W, scan], fill=0)
-    sc.art.paste((8, 2, 3), (0, 0), solid); sc.glow.paste((0, 0, 0), (0, 0), mask); sc.halo.paste((0, 0, 0), (0, 0), solid)
-    sc.tube(P, dim(PINK, 0.6), 1, 3, closed=True); sc.tube(hat, dim(PINK, 0.6), 1, 3, closed=True)
-    sc.d.ellipse(head, outline=mix(PINK, WHITE, 0.3), width=1)
-    m = np.asarray(mask) > 0
-    for y in range(int(fy - 192 * k), scan, 7):        # the unmade part, in slices
-        xs = np.nonzero(m[y])[0]
-        if len(xs): sc.d.line([(xs.min(), y), (xs.max(), y)], fill=dim(PINK, 0.55), width=1)
-    edge = np.asarray(solid.filter(ImageFilter.FIND_EDGES)) > 0     # the made part's rim
-    ys, xs = np.nonzero(edge)
-    for y, x in zip(ys[::2], xs[::2]): sc.g.point((x, y), fill=ORANGE)
-    sc.tube([(fx - 140, scan), (fx + 140, scan)], WHITE, 2, 8)        # the beam
-    sc.h.ellipse([fx - 220, scan - 40, fx + 220, scan + 40], fill=(160, 60, 80))
-    for side in (-1, 1): sc.tube([(fx + side * 150, scan - 10), (fx + side * 150, scan + 10)], ORANGE, 3, 8)
-    sc.d.ellipse([fx - 60, fy - 8, fx + 60, fy + 10], outline=dim(PINK, 0.5), width=1)   # his shadow's footprint
-    s, a, sh = title('HIGHNOON', 'Rye-Regular.ttf', 118, 96, 'metal', spacing=6)
-    # the title's lower half breaking into scan lines
-    ys, xs = np.nonzero(a > 0.7); t0, t1 = ys.min(), ys.max(); cut = int(t0 + 0.58 * (t1 - t0))
-    s = s.copy(); a = a.copy()
-    y = cut
-    while y < t1 + 40:
-        band = r.randint(4, 8); shift = r.randint(-12, 12)
+        sc.d.line([(cx + R * math.cos(t) * math.sin(th), hz - R * math.sin(t)) for t in np.linspace(0, math.pi / 2, 40)], fill=dim(PINK, 0.32), width=1)
+    ridge = [(70, 700), (70, 610), (180, 600), (220, 540), (380, 530), (420, 600), (560, 620), (640, 590), (700, 520), (880, 515), (920, 590), (1030, 600), (1030, 700)]
+    sc.d.polygon(ridge, fill=(16, 3, 6)); sc.tube(ridge[1:-1], dim(ORANGE, 0.55), 1, 5)
+    for _ in range(26):                                # the park's lights, far off
+        x, y = r.randint(120, 980), r.randint(650, 690); sc.d.point((x, y), fill=(255, 150, 90)); sc.g.point((x, y), fill=(160, 60, 30))
+    # the room: everything outside the window dark, the glow kept to the glass
+    room = Image.new('L', (W, H), 255); ImageDraw.Draw(room).polygon(win, fill=0)
+    for y in range(H):
+        pass
+    roomArt = Image.new('RGB', (W, H)); rd = ImageDraw.Draw(roomArt)
+    for y in range(H): rd.line([(0, y), (W, y)], fill=mix((14, 3, 6), (4, 1, 2), y / H))
+    sc.art.paste(roomArt, (0, 0), room); sc.glow.paste((0, 0, 0), (0, 0), room); sc.halo.paste((0, 0, 0), (0, 0), room)
+    sc.tube(win, dim(RED, 0.75), 3, 9, closed=True)
+    for k in range(1, 6):                              # the mullions
+        t = k / 6; top = 20 + t * 1060; bot = 70 + t * 960
+        sc.d.line([(top, 280), (bot, 700)], fill=(10, 2, 4), width=10); sc.tube([(top + 5, 280), (bot + 5, 700)], dim(RED, 0.45), 1, 4)
+    for x0 in (160, 520, 760):                         # reflections on the glass
+        sc.d.line([(x0, 300), (x0 + 120, 680)], fill=(40, 12, 18), width=6)
+    # the console under the window
+    sc.d.polygon([(40, 700), (1060, 700), (1100, 790), (0, 790)], fill=(18, 4, 8)); sc.tube([(40, 700), (1060, 700)], dim(PINK, 0.6), 2, 6)
+    for k in range(9):
+        x = 70 + k * 110; c = hue(k / 8)
+        sc.d.rectangle([x, 718, x + 70, 752], fill=dim(c, 0.25)); sc.tube([(x, 718), (x + 70, 718), (x + 70, 752), (x, 752)], dim(c, 0.8), 1, 4, closed=True)
+        pts = [(x + 4 + j * 6, 742 - 18 * abs(math.sin(j * 0.7 + k))) for j in range(11)]
+        sc.d.line(pts, fill=dim(WHITE, 0.6), width=1)
+        for j in range(4): sc.g.ellipse([x + 8 + j * 16, 764, x + 14 + j * 16, 770], fill=dim(c, 0.9 if (j + k) % 3 else 0.3))
+    # the table and its model of the town
+    tx, ty, trx, tr = cx, 1090, 420, 92
+    sc.d.polygon([(tx - trx, ty), (tx - trx + 30, H), (tx + trx - 30, H), (tx + trx, ty)], fill=(12, 3, 6))
+    sc.d.ellipse([tx - trx, ty - tr, tx + trx, ty + tr], fill=(20, 4, 10)); sc.tube(circle(tx, ty, trx, 90, tr / trx), PINK, 2, 9)
+    sc.tube(circle(tx, ty, trx - 24, 90, tr / trx), dim(ORANGE, 0.5), 1, 5)
+    sc.h.ellipse([tx - trx - 60, ty - 260, tx + trx + 60, ty + 40], fill=(120, 30, 50))
+    def M(u, v, h=0):                                  # the model's place on the table: u across, v away, h up
+        return (tx + u * 370, ty - 170 - v * 100 - h)
+    for k in range(9):                                 # the land in contour lines
+        rr = 1 - k * 0.1
+        pts = [M(rr * math.cos(t) * (1 + 0.08 * math.sin(3 * t + 1)), rr * math.sin(t) * (1 + 0.1 * math.sin(2 * t)), k * 4) for t in np.linspace(0, 2 * math.pi, 120)]
+        sc.d.line(pts, fill=dim(PINK, 0.35), width=1)
+    for mu, mv, mh in ((-0.6, 0.35, 70), (0.55, 0.45, 90)):   # two mesas
+        for k in range(8):
+            w = 0.24 - k * 0.012
+            pts = [M(mu + w * math.cos(t), mv + 0.6 * w * math.sin(t), 30 + k * mh / 8) for t in np.linspace(0, 2 * math.pi, 50)]
+            sc.tube(pts, dim(ORANGE, 0.5 + 0.04 * k), 1, 3)
+    track = [(-0.95, -0.1), (-0.5, 0.05), (-0.1, -0.25), (0.3, -0.35), (0.7, -0.15), (0.95, 0.05)]   # the railroad
+    def tr_at(t):
+        i = min(int(t * (len(track) - 1)), len(track) - 2); f = t * (len(track) - 1) - i
+        (u0, v0), (u1, v1) = track[i], track[i + 1]; return u0 + (u1 - u0) * f, v0 + (v1 - v0) * f
+    rails = [M(*tr_at(t), 34) for t in np.linspace(0, 1, 80)]
+    sc.tube(rails, dim(ORANGE, 0.9), 1, 4)
+    for t in np.linspace(0.02, 0.98, 34):
+        u, v = tr_at(t); a_, b_ = M(u, v - 0.035, 34), M(u, v + 0.035, 34); sc.d.line([a_, b_], fill=dim(ORANGE, 0.6), width=1)
+    for j, t in enumerate((0.70, 0.66, 0.62)):         # the train
+        u, v = tr_at(t); x, y = M(u, v, 34)
+        hgt = 22 if j == 0 else 16
+        sc.tube([(x - 13, y), (x - 13, y - hgt), (x + 13, y - hgt), (x + 13, y)], WHITE if j == 0 else dim(WHITE, 0.6), 1, 4, closed=True)
+        if j == 0: sc.tube([(x + 6, y - hgt), (x + 6, y - hgt - 10)], WHITE, 1, 4); sc.g.ellipse([x + 3, y - hgt - 26, x + 15, y - hgt - 14], fill=dim(WHITE, 0.4))
+    for k in range(5):                                 # the street: tiny wireframe fronts on both sides
+        for side in (-1, 1):
+            u, v = -0.1 + k * 0.07, 0.02 + side * 0.1
+            x, y = M(u, v, 36); w, h = 16, 22 + (k % 2) * 8
+            sc.tube([(x - w / 2, y), (x - w / 2, y - h), (x - w / 2 + 4, y - h), (x - w / 2 + 4, y - h - 6), (x + w / 2 - 4, y - h - 6), (x + w / 2 - 4, y - h), (x + w / 2, y - h), (x + w / 2, y)], hue(0.3 + k * 0.12), 1, 3)
+    x, y = M(-0.32, 0.0, 36)                           # a rider: solid below, wireframe above
+    sc.d.polygon([(x - 14, y), (x - 12, y - 12), (x + 14, y - 14), (x + 16, y), (x + 10, y), (x + 9, y - 6), (x - 8, y - 6), (x - 9, y)], fill=(255, 120, 60))
+    sc.tube([(x - 2, y - 12), (x - 3, y - 28), (x + 4, y - 28), (x + 3, y - 12)], dim(PINK, 0.9), 1, 3, closed=True)
+    sc.tube([(x - 8, y - 32), (x + 8, y - 32)], dim(PINK, 0.9), 1, 3); sc.tube([(x - 3, y - 32), (x - 2, y - 38), (x + 3, y - 38), (x + 4, y - 32)], dim(PINK, 0.9), 1, 3)
+    for k in range(10):                                # the projection rising from the table
+        u = -0.95 + k * 0.21; x0, y0 = tx + u * trx * 0.9, ty - tr * 0.45 * math.sqrt(max(0, 1 - u * u * 0.8))
+        sc.d.line([(x0, y0), M(u * 0.95, 0, 20)], fill=dim(PINK, 0.15), width=1)
+    for y in range(int(ty - 330), int(ty - 60), 5): sc.top.paste((10, 2, 6), (int(tx - 380), y, int(tx + 380), y + 1))
+    # two operators against it
+    for ox, side in ((215, 1), (885, -1)):
+        body = [(ox - 140, H), (ox - 120, 1130), (ox - 70, 1085), (ox - 30, 1075), (ox + 30, 1075), (ox + 70, 1085), (ox + 120, 1130), (ox + 140, H)]
+        sh_ = Image.new('L', (W, H)); dd = ImageDraw.Draw(sh_); dd.polygon(body, fill=255); dd.ellipse([ox - 40, 990, ox + 40, 1082], fill=255)
+        sc.art.paste((3, 1, 2), (0, 0), sh_); sc.glow.paste((0, 0, 0), (0, 0), sh_); sc.halo.paste((0, 0, 0), (0, 0), sh_)
+        rim = [(ox + side * 40 * math.cos(t), 1036 + 46 * math.sin(t)) for t in np.linspace(-1.9, 1.2, 30)]
+        rim += [(ox + side * 30, 1075), (ox + side * 70, 1085), (ox + side * 120, 1130), (ox + side * 140, H)]
+        sc.tube(rim, dim(PINK, 0.85), 2, 8)
+        sc.tube([(ox - side * 40 * math.cos(t), 1036 + 46 * math.sin(t)) for t in np.linspace(-1.4, 0.4, 16)], dim(ORANGE, 0.35), 1, 4)
+    s, a, sh = title('HIGHNOON', 'ChakraPetch-SemiBold.ttf', 116, 98, 'tube', spacing=14)
+    ys, xs = np.nonzero(a > 0.7); t0, t1 = ys.min(), ys.max(); cut = int(t0 + 0.6 * (t1 - t0))
+    s = s.copy(); a = a.copy(); y = cut
+    while y < t1 + 40:                                 # its lower part breaking into scan lines
+        band = r.randint(4, 8); shift = r.randint(-10, 10)
         s[y:y + band] = np.roll(s[y:y + band], shift, axis=1); a[y:y + band] = np.roll(a[y:y + band], shift, axis=1)
-        s[y:y + band] = s[y:y + band] * 0.75 + np.array(PINK, np.float32) * 0.25 * a[y:y + band, :, None]
-        y += band
-        s[y:y + 2] *= 0.25; a[y:y + 2] *= 0.3; y += 2
-    xs2 = np.nonzero(a[cut] > 0.3)[0]
-    if len(xs2): s[cut - 1:cut + 1, xs2.min() - 20:xs2.max() + 20] = np.array((255, 220, 230), np.float32); a[cut - 1:cut + 1, xs2.min() - 20:xs2.max() + 20] = 1
+        y += band; s[y:y + 2] *= 0.25; a[y:y + 2] *= 0.3; y += 2
     compose(43, sc.render(), s, a, sh, 'highnoon', 'HN')
 
 def origin():
