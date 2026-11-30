@@ -1499,8 +1499,19 @@ def neweden():
     # night, ranks of figures standing in rows below.
     sc = Scene(); r = random.Random(88); hz = 960
     sc.sky(hz, low=(60, 8, 20), high=(4, 0, 4), power=1.8)
-    for k, a in enumerate((-0.5, -0.2, 0.25, 0.55)):  # searchlights
-        x0 = 150 + k * 260; sc.h.polygon([(x0 - 8, hz), (x0 + 8, hz), (x0 + 900 * math.sin(a) + 40, hz - 1000), (x0 + 900 * math.sin(a) - 40, hz - 1000)], fill=(70, 20, 30))
+    for tx, a0 in ((95, 0.35), (1005, -0.35)):         # watchtowers at the square's edges, their searchlights crossing
+        top = hz - 520
+        sc.d.polygon([(tx - 40, hz), (tx - 22, top), (tx + 22, top), (tx + 40, hz)], fill=(8, 1, 4))
+        sc.tube([(tx - 40, hz), (tx - 22, top), (tx + 22, top), (tx + 40, hz)], dim(RED, 0.6), 1, 5)
+        for j in range(5): y = hz - j * 100; w = 40 - 18 * j / 5; sc.tube([(tx - w, y), (tx + w * 0.9, y - 100)], dim(RED, 0.3), 1, 3)
+        sc.d.rectangle([tx - 50, top - 60, tx + 50, top], fill=(10, 2, 6)); sc.tube([(tx - 50, top), (tx - 50, top - 60), (tx + 50, top - 60), (tx + 50, top)], ORANGE, 2, 7)
+        sc.tube([(tx - 60, top - 60), (tx, top - 100), (tx + 60, top - 60)], dim(ORANGE, 0.7), 1, 5)
+        lx, ly = tx + (24 if a0 > 0 else -24), top - 30
+        for a in (a0, a0 * 2.2):
+            ex, ey = lx + 1100 * math.sin(a), ly - 1100 * math.cos(a) * 0.55
+            sc.h.polygon([(lx, ly - 6), (lx, ly + 6), (ex + 90, ey), (ex - 90, ey)], fill=(160, 60, 60))
+            sc.g.polygon([(lx, ly - 2), (lx, ly + 2), (ex + 24, ey), (ex - 24, ey)], fill=(70, 26, 26))
+        sc.g.ellipse([lx - 9, ly - 9, lx + 9, ly + 9], fill=(255, 230, 210))
     cx = W // 2                                        # the cathedral front: two towers, a gable, the rose window, doors
     front = [(cx - 330, hz), (cx - 330, 380), (cx - 290, 290), (cx - 250, 380), (cx - 250, 470), (cx, 330), (cx + 250, 470), (cx + 250, 380),
              (cx + 290, 290), (cx + 330, 380), (cx + 330, hz)]
@@ -1515,14 +1526,27 @@ def neweden():
         sc.tube([(x - 50, hz), (x - 50, hz - 150), (x, hz - 210), (x + 50, hz - 150), (x + 50, hz)], dim(PINK, 0.7), 2, 7)
     for x in (cx - 290, cx + 290):                     # banners
         sc.d.rectangle([x - 34, 420, x + 34, 820], fill=(60, 6, 14)); sc.tube([(x - 34, 420), (x - 34, 820), (x, 860), (x + 34, 820), (x + 34, 420)], RED, 2, 8)
-        sc.tube(circle(x, 560, 22, 24), dim(ORANGE, 0.8), 1, 5)
+        sc.tube([(x, 520), (x, 600)], dim(ORANGE, 0.9), 2, 6)                     # a stark winged emblem
+        for sd in (-1, 1):
+            sc.tube([(x, 545), (x + sd * 30, 525), (x + sd * 28, 540), (x + sd * 22, 545), (x + sd * 26, 556), (x + sd * 16, 562), (x, 570)], dim(ORANGE, 0.9), 1, 5)
+        sc.tube([(x - 12, 512), (x, 500), (x + 12, 512)], dim(ORANGE, 0.9), 1, 5)
     for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((24, 4, 10), (6, 1, 3), (y - hz) / (H - hz)))
-    for row in range(4):                               # ranks of figures in the square, smaller further back
+    def soldier(x, y, k, col):                         # a soldier in a helmet, a rifle on the shoulder
+        body = [(x - 10 * k, y), (x - 13 * k, y - 62 * k), (x - 9 * k, y - 76 * k), (x + 9 * k, y - 76 * k), (x + 13 * k, y - 62 * k), (x + 10 * k, y)]
+        sc.d.polygon(body, fill=(0, 0, 0)); sc.d.chord([x - 11 * k, y - 96 * k, x + 11 * k, y - 74 * k], 180, 360, fill=(0, 0, 0))
+        sc.tube(body, col, 1, 3); sc.tube([(x - 13 * k, y - 85 * k), (x - 9 * k, y - 95 * k), (x + 9 * k, y - 95 * k), (x + 13 * k, y - 85 * k)], col, 1, 3)
+        sc.tube([(x + 8 * k, y - 50 * k), (x + 16 * k, y - 110 * k)], col, 1, 3)
+    for row in range(4):                               # ranks of soldiers in formation in the square, smaller further back
         k = 0.45 + row * 0.18; y = hz + 50 + row * 70
         for i in range(-6, 7):
-            x = cx + i * (70 * k + 10)
-            sc.d.polygon([(x - 10 * k, y), (x - 12 * k, y - 60 * k), (x, y - 80 * k), (x + 12 * k, y - 60 * k), (x + 10 * k, y)], fill=(0, 0, 0))
-            sc.tube([(x - 10 * k, y), (x - 12 * k, y - 60 * k), (x, y - 80 * k), (x + 12 * k, y - 60 * k), (x + 10 * k, y)], dim(hue((i + 6) / 12), 0.3 + 0.15 * row), 1, 3)
+            soldier(cx + i * (70 * k + 10), y, k, dim(hue((i + 6) / 12), 0.3 + 0.15 * row))
+    for x in (cx - 105, cx + 105):                     # guards at the main door
+        soldier(x, hz, 1.25, ORANGE)
+    fy = H - 60                                        # barbed wire across the foreground
+    for k in range(-1, 12): sc.tube([(k * 100 + 20, fy + 40), (k * 100 + 20, fy - 70)], dim(RED, 0.7), 2, 5)
+    for j, y in enumerate((fy - 60, fy - 25, fy + 10)):
+        sc.tube([(0, y), (W, y + 6)], dim(ORANGE, 0.45), 1, 3)
+        for x in range(10 + j * 17, W, 34): sc.d.line([(x - 5, y - 5), (x + 5, y + 5)], fill=dim(ORANGE, 0.6), width=2); sc.d.line([(x - 5, y + 5), (x + 5, y - 5)], fill=dim(ORANGE, 0.6), width=2)
     s, a, sh = title('NEW EDEN', 'UnifrakturMaguntia-Book.ttf', 150, 90, 'carved', spacing=6)
     compose(36, sc.render(), s, a, sh, 'neweden', 'NE')
 
