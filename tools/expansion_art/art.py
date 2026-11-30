@@ -1171,27 +1171,27 @@ def paradox():
     # still lake, as the past is in the present.
     sc = Scene(); r = random.Random(77); hz = 820
     sc.sky(hz, low=(50, 6, 24), high=(3, 0, 3), power=2.0)
-    tx = 165                                           # the cooling tower in the clearing left of the rock, its steam
-    th = 430; left, right = [], []
+    tx = 345                                           # the cooling tower set back, left of centre, behind the rock
+    th = 440; left, right = [], []
     for i in range(21):                                # a cooling tower's curved waist
-        t = i / 20; y = hz - th * t; w = 62 + 58 * ((t - 0.72) / 0.72) ** 2
+        t = i / 20; y = hz - th * t; w = (62 + 58 * ((t - 0.72) / 0.72) ** 2) * 0.72
         left.append((tx - w, y)); right.append((tx + w, y))
     sc.d.polygon(left + list(reversed(right)), fill=(12, 2, 6))
-    sc.tube(left, dim(ORANGE, 0.6), 1, 6); sc.tube(right, dim(ORANGE, 0.6), 1, 6); sc.tube([left[-1], right[-1]], dim(ORANGE, 0.7), 1, 6)
-    for i in (4, 8, 12, 16): sc.tube([left[i], right[i]], dim(RED, 0.35), 1, 3)
-    sc.h.ellipse([tx - 70, hz - th - 30, tx + 70, hz - th + 30], fill=(90, 30, 30))
-    for k in range(7): sc.tube(circle(tx + 20 + k * 22, hz - th - 50 - k * 44, 50 + k * 16, 30, 0.5)[2:24], dim(PINK, 0.4 - 0.04 * k), 1, 6)
+    sc.tube(left, dim(ORANGE, 0.42), 1, 5); sc.tube(right, dim(ORANGE, 0.42), 1, 5); sc.tube([left[-1], right[-1]], dim(ORANGE, 0.5), 1, 5)
+    for i in (4, 8, 12, 16): sc.tube([left[i], right[i]], dim(RED, 0.25), 1, 3)
+    sc.h.ellipse([tx - 50, hz - th - 20, tx + 50, hz - th + 20], fill=(60, 20, 20))
+    for k in range(7): sc.tube(circle(tx + 16 + k * 18, hz - th - 40 - k * 36, 38 + k * 13, 30, 0.5)[2:24], dim(PINK, 0.3 - 0.03 * k), 1, 5)
     rock = [(250, hz), (300, hz - 230), (420, hz - 330), (560, hz - 360), (700, hz - 300), (800, hz - 180), (850, hz)]
-    sc.d.polygon(rock, fill=(12, 2, 6)); sc.tube(rock, dim(RED, 0.6), 1, 6)
-    cave = [(470, hz), (480, hz - 140), (550, hz - 210), (620, hz - 140), (630, hz)]
+    sc.d.polygon(rock, fill=(12, 2, 6)); sc.g.polygon(rock, fill=(0, 0, 0)); sc.h.polygon(rock, fill=(0, 0, 0))   # the tower stands behind it
+    sc.tube(rock, dim(RED, 0.6), 1, 6)
+    cave = [(440, hz), (452, hz - 190), (550, hz - 290), (648, hz - 190), (660, hz)]
     sc.d.polygon(cave, fill=(0, 0, 0)); sc.tube(cave, dim(ORANGE, 0.7), 2, 7)
-    sc.h.ellipse([470, hz - 220, 630, hz - 20], fill=(150, 50, 40))
-    for k, rad in enumerate((70, 52, 34)): sc.tube(circle(550, hz - 100, rad, 48), hue(k / 2), 2, 9)
-    sc.g.ellipse([540, hz - 110, 560, hz - 90], fill=WHITE)
+    sc.h.ellipse([430, hz - 300, 670, hz - 10], fill=(160, 54, 40))
+    for k, rad in enumerate((96, 72, 48)): sc.tube(circle(550, hz - 135, rad, 56), hue(k / 2), 2, 10)
+    sc.g.ellipse([536, hz - 149, 564, hz - 121], fill=WHITE)
     for k in range(26):                                # pines: trunks and stacked boughs, nearer ones taller
         x = r.randint(-20, W + 20)
         if 230 < x < 870 and r.random() < 0.8: continue
-        if 40 < x < 300: continue                      # the clearing round the tower
         h = r.randint(420, 760); w = 40 + h * 0.12
         sc.d.polygon([(x, hz - h), (x - w, hz), (x + w, hz)], fill=(4, 0, 2))
         for j in range(6):
