@@ -1133,16 +1133,15 @@ def severed():
 def slingblade():
     # Deep in a mine: a great curved blade standing in the forge's light, hammered steel glowing at its edge;
     # behind it a pyramid of rank (tiers, triangular cells, plain marks, a radiant capstone; the owner's ask, in place
-    # of the headframe's wheel), Mars rising behind it in a starry sky, pistons either side, wolves on the ridge, sparks
+    # of the headframe's wheel), Mars rising behind it in a starry sky, wolves on the ridge, sparks
     # flying. Heavy industrial letters.
     sc = Scene(); r = random.Random(76); hz = 1000
     for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((6, 1, 2), (60, 12, 6), (y / H) ** 2))
     for y in range(hz): sc.d.line([(0, y), (W, y)], fill=mix((3, 1, 4), (30, 7, 8), (y / hz) ** 2.2))   # space
-    mcx, mcy, mr = W // 2 + 40, 350, 320
+    mcx, mcy, mr = W // 2 - 150, 300, 300
     def open_sky(x, y):                                # not on Mars, the pyramid, the pistons or the ground
         if (x - mcx) ** 2 + (y - mcy) ** 2 < (mr + 6) ** 2: return False
         if y > 330 + (hz - 330) * abs(x - W // 2) / 400 - 10 and y > 300: return False
-        if abs(abs(x - W // 2) - 420) < 50 and y > 460: return False
         return y < hz - 30
     sr = random.Random(77)
     for _ in range(900):
@@ -1163,10 +1162,11 @@ def slingblade():
     mk = np.zeros_like(u)
     for k in range(9):                                 # surface markings: soft dark patches
         cu, cv, sz = r.uniform(-0.8, 0.8), r.uniform(-0.6, 0.7), r.uniform(0.12, 0.35)
-        mk += np.exp(-(((u - cu) ** 2) / (sz * sz * 1.8) + ((v - cv) ** 2) / (sz * sz * 0.5))) * r.uniform(0.25, 0.55)
+        mk += np.exp(-(((u - cu) ** 2) / (sz * sz * 1.8) + ((v - cv) ** 2) / (sz * sz * 0.5))) * r.uniform(0.45, 0.8)
     mk += 0.12 * np.sin(u * 13 + 2.1) * np.sin(v * 9 + 0.7)
     cap = np.exp(-((u + 0.12) ** 2 / 0.08 + (v + 0.93) ** 2 / 0.005))
-    base = np.stack([240 - 80 * mk, 90 - 40 * mk, 50 - 26 * mk], -1)
+    mk = np.clip(mk, 0, 1.2)
+    base = np.stack([245 - 120 * mk, 95 - 55 * mk, 52 - 32 * mk], -1)
     base = base * (1 - cap[..., None]) + np.array([235, 200, 190], np.float32) * cap[..., None]
     col = base * (0.06 + 0.94 * lit[..., None])
     art = np.asarray(sc.art, np.float32).copy(); art[inside] = np.clip(col[inside], 0, 255)
@@ -1175,7 +1175,7 @@ def slingblade():
     sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)   # the lit edge's atmosphere
     wx, wy = W // 2, 520
     # behind the blade, a pyramid of rank of our own: tiers from a narrow top to a broad base, the upper tiers cut into
-    # triangular cells (the owner took their marks out: line work only), a radiant capstone at the apex (not the books' own
+    # triangular cells (the owner took their marks out: line work only), the apex glowing at the apex (not the books' own
     # sigils or winged emblem)
     ax, ay, bl, br_ = wx, 330, 150, 950                # apex, base corners at the horizon
     def edgeX(y, side): return ax + side * (ax - bl) * (y - ay) / (hz - ay)
@@ -1197,15 +1197,7 @@ def slingblade():
         xl, xr = edgeX(rows[4], -1), edgeX(rows[4], 1)
         x0 = xl + (xr - xl) * k / 3; x1 = xl + (xr - xl) * (k + 1) / 3
         if k: sc.tube([(x0 + 30, rows[3]), (x0 - 30, rows[4])], dim(ORANGE, 0.6), 1, 5)
-    for k in range(13):                                # the radiant capstone
-        t = math.pi * (0.08 + 0.84 * k / 12); L = 70 + 30 * (k % 2)
-        sc.tube([(ax + 30 * math.cos(t), ay - 40 - 30 * math.sin(t)), (ax + L * math.cos(t), ay - 40 - L * math.sin(t))], ORANGE, 2, 7)
-    sc.d.ellipse([ax - 26, ay - 66, ax + 26, ay - 14], fill=(255, 190, 110)); sc.g.ellipse([ax - 34, ay - 74, ax + 34, ay - 6], fill=(255, 120, 40))
-    sc.h.ellipse([ax - 200, ay - 200, ax + 200, ay + 120], fill=(150, 60, 20))
-    for side in (-1, 1):
-        px = wx + side * 420                           # pistons either side
-        sc.d.rectangle([px - 40, 560, px + 40, 900], fill=(10, 2, 2)); sc.tube([(px - 40, 900), (px - 40, 560), (px + 40, 560), (px + 40, 900)], dim(ORANGE, 0.55), 1, 5)
-        sc.tube([(px, 560), (px, 470)], dim(ORANGE, 0.7), 3, 7)
+    sc.g.ellipse([ax - 10, ay - 10, ax + 10, ay + 10], fill=(255, 200, 140)); sc.h.ellipse([ax - 120, ay - 120, ax + 120, ay + 120], fill=(120, 50, 20))   # the apex glowing
     for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((50, 10, 4), (6, 1, 1), (y - hz) / (H - hz)))
     sc.tube([(0, hz), (W, hz)], dim(ORANGE, 0.6), 2, 8)
     sc.h.ellipse([wx - 260, hz - 120, wx + 260, hz + 120], fill=(170, 60, 20))          # the forge's light at its foot
@@ -1214,8 +1206,10 @@ def slingblade():
         body = [(-40, 0), (-38, -20), (-30, -34), (0, -38), (24, -36), (34, -44)]
         body += [(40, -70), (46, -66), (48, -78), (54, -66), (70, -58), (54, -52)] if howl else [(40, -56), (46, -62), (50, -54), (70, -50), (70, -44), (50, -40)]
         body += [(40, -30), (36, -18), (38, 0), (32, 0), (30, -16), (-14, -18), (-20, 0), (-26, 0), (-28, -16), (-36, -12), (-56, -20), (-58, -16), (-40, -6)]
-        q = P(body); sc.d.polygon(q, fill=(0, 0, 0)); sc.g.line(q[:12], fill=(255, 40, 80), width=3); sc.d.line(q[:12], fill=(255, 90, 120), width=1)
-    for x, kk, d, howl in ((215, 1.7, 1, True), (330, 1.2, 1, False), (790, 1.3, -1, False), (900, 1.7, -1, True)):
+        q = P(body); sc.h.ellipse([x - 70 * k, y - 90 * k, x + 70 * k, y + 10 * k], fill=(110, 14, 34))
+        wm = Image.new('L', (W, H)); ImageDraw.Draw(wm).polygon(q, fill=255); sc.glow.paste((0, 0, 0), (0, 0), wm)
+        sc.d.polygon(q, fill=(0, 0, 0)); sc.g.line(q + [q[0]], fill=(255, 40, 80), width=3); sc.d.line(q + [q[0]], fill=(255, 90, 120), width=1)
+    for x, kk, d, howl in ((205, 2.3, 1, True), (330, 1.3, 1, False), (790, 1.4, -1, False), (895, 1.8, -1, True)):
         sc.d.polygon([(x - 60 * kk, hz), (x - 30 * kk, hz - 16 * kk), (x + 40 * kk, hz - 18 * kk), (x + 70 * kk, hz)], fill=(6, 1, 1))   # a rock under each
         wolf(x, hz - 14 * kk, kk, d, howl)
     # the blade: a long curved sword point-down in the ground, its edge white-hot, the spine dark
