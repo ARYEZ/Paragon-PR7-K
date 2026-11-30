@@ -2262,19 +2262,38 @@ def wickedgame():
     compose(47, sc.render(), s, a, sh, 'wickedgame', 'WG')
 
 def ronin():
-    # Feudal Japan: a castle keep on its stone base against a vast red sun, a mountain behind, a cherry branch with
-    # petals falling, a foreign ship's sails in the bay, a lone swordsman on the hill. A brush-cut title.
+    # Feudal Japan: a castle keep on its stone base against a vast red sun, cranes flying across it,
+    # a mountain behind, a village of tiled roofs and lanterns below the keep, a torii gate standing
+    # in the bay among curling woodblock waves, a foreign ship's sails with its lanterns lit, a cherry branch with
+    # petals falling; on the hill a lone swordsman by a stone lantern and a windswept pine, plain war banners behind
+    # him. Nothing from any one film or series. A brush-cut title.
     sc = Scene(); r = random.Random(104); hz = 860; cx = W // 2
     sc.sky(hz, low=(170, 40, 30), high=(16, 2, 8), power=1.5)
     sun = (cx - 40, 520, 250)
     sc.h.ellipse([sun[0] - 420, sun[1] - 420, sun[0] + 420, sun[1] + 420], fill=(140, 30, 20))
     sc.d.ellipse([sun[0] - sun[2], sun[1] - sun[2], sun[0] + sun[2], sun[1] + sun[2]], fill=(235, 50, 40)); sc.g.ellipse([sun[0] - sun[2], sun[1] - sun[2], sun[0] + sun[2], sun[1] + sun[2]], fill=(80, 10, 6))
     for k in range(4): y = 440 + k * 70; sc.d.line([(0, y), (W, y + 10)], fill=mix((16, 2, 8), (170, 40, 30), (y / hz) ** 1.5), width=6)   # thin clouds over the sun
+    for k, (bx, by, s_) in enumerate(((560, 330, 1.9), (680, 380, 1.6), (470, 410, 1.4), (760, 450, 1.2), (390, 470, 1.0))):   # cranes across the sun
+        P = lambda pts: [(bx + x * s_, by + y * s_) for x, y in pts]
+        sc.d.polygon(P([(-46, -18), (-10, 0), (0, -4), (10, 0), (46, -22), (14, 6), (0, 8), (-14, 6)]), fill=(10, 1, 4))
+        sc.d.line(P([(0, 0), (-30, 10), (-44, 8)]), fill=(10, 1, 4), width=max(2, int(3 * s_)))   # neck
+        sc.d.line(P([(0, 4), (34, 12)]), fill=(10, 1, 4), width=2)                                # legs
+        sc.g.point(P([(-44, 8)])[0], fill=RED)
     mtn = [(80, hz), (430, 470), (470, 455), (520, 470), (900, hz)]
     sc.d.polygon(mtn, fill=(40, 6, 12)); sc.tube(mtn[:4] + [(900, hz)], dim(PINK, 0.5), 1, 5)
     sc.tube([(410, 500), (450, 490), (470, 512), (500, 492), (540, 505)], dim(WHITE, 0.6), 1, 4)
     for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((50, 10, 14), (6, 1, 3), (y - hz) / (H - hz)))
     for k in range(10): y = hz + 12 + k * 14; sc.d.line([(560, y), (W, y)], fill=dim(ORANGE, 0.25 - 0.02 * k), width=1)   # the bay
+    tx0, tbase = 690, hz + 50                          # the torii gate standing in the bay
+    for lx in (tx0 - 50, tx0 + 50): sc.d.rectangle([lx - 7, tbase - 150, lx + 7, tbase], fill=(200, 30, 30)); sc.g.rectangle([lx - 7, tbase - 150, lx + 7, tbase], fill=(120, 10, 10))
+    sc.d.rectangle([tx0 - 72, tbase - 132, tx0 + 72, tbase - 122], fill=(200, 30, 30))
+    kas = [(tx0 - 96, tbase - 168), (tx0 - 70, tbase - 156), (tx0 + 70, tbase - 156), (tx0 + 96, tbase - 168), (tx0 + 88, tbase - 150), (tx0 - 88, tbase - 150)]
+    sc.d.polygon(kas, fill=(220, 40, 34)); sc.g.polygon(kas, fill=(140, 16, 12)); sc.tube(kas, ORANGE, 1, 6, closed=True)
+    for k in range(6): y = tbase + 6 + k * 8; sc.d.line([(tx0 - 60 + k * 3, y), (tx0 + 60 - k * 3, y)], fill=dim((200, 30, 30), 0.5 - 0.07 * k), width=3)   # its reflection
+    for k in range(9):                                 # woodblock waves curling in the bay
+        wx, wy = 590 + k * 62, hz + 92 + (k % 2) * 22
+        sc.tube([(wx - 30, wy + 10), (wx - 10, wy - 6), (wx + 10, wy - 10)] + [(wx + 14 + 10 * math.cos(t), wy + 2 + 10 * math.sin(t)) for t in np.linspace(-math.pi / 2, math.pi * 1.1, 12)], dim(PINK, 0.6), 1, 4)
+        for j in range(3): sc.g.point((wx + 2 + j * 6, wy - 12 - j * 2), fill=WHITE)
     shx, shy = 880, hz + 10                            # the foreign ship
     sc.d.polygon([(shx - 100, shy - 10), (shx + 90, shy - 10), (shx + 70, shy + 20), (shx - 80, shy + 20)], fill=(8, 1, 3))
     for mxp, hgt in ((-50, 170), (10, 200), (60, 140)):
@@ -2283,6 +2302,8 @@ def ronin():
             y0 = shy - 10 - hgt + 20 + j * hgt * 0.42; sw = 34 - j * 4
             sc.d.polygon([(shx + mxp - sw, y0), (shx + mxp + sw, y0), (shx + mxp + sw + 6, y0 + hgt * 0.34), (shx + mxp - sw - 6, y0 + hgt * 0.34)], fill=(30, 8, 10))
             sc.tube([(shx + mxp - sw, y0), (shx + mxp + sw, y0), (shx + mxp + sw + 6, y0 + hgt * 0.34), (shx + mxp - sw - 6, y0 + hgt * 0.34)], dim(WHITE, 0.45), 1, 3, closed=True)
+    for lx in (shx - 70, shx - 10, shx + 50): sc.g.ellipse([lx - 4, shy - 2, lx + 4, shy + 6], fill=(255, 150, 60)); sc.d.ellipse([lx - 2, shy, lx + 2, shy + 4], fill=(255, 220, 160))
+    sc.d.line([(shx - 40, shy + 26), (shx + 30, shy + 30)], fill=dim(ORANGE, 0.4), width=2)
     kx, base = 330, hz + 40                            # the castle keep
     sc.d.polygon([(kx - 170, base), (kx - 130, base - 120), (kx + 130, base - 120), (kx + 170, base)], fill=(18, 4, 8))
     for j in range(5): sc.d.line([(kx - 165 + j * 4, base - j * 24), (kx + 165 - j * 4, base - j * 24)], fill=(40, 10, 12), width=1)
@@ -2294,6 +2315,14 @@ def ronin():
         sc.d.polygon(roof + [(kx + w - 10, y - h - 4), (kx - w + 10, y - h - 4)], fill=(22, 4, 8)); sc.tube(roof, ORANGE if tier % 2 == 0 else RED, 2, 8)
         y -= h + 14
     sc.tube([(kx - 20, y + 14), (kx, y - 10), (kx + 20, y + 14)], ORANGE, 2, 8)
+    for row in range(3):                               # the village below the keep: tiled roofs and lanterns
+        for k in range(7 - row):
+            vx_ = 40 + k * 78 + row * 30 + r.randint(-8, 8); vy_ = base + 30 + row * 46; w = r.randint(28, 40)
+            sc.d.rectangle([vx_ - w + 8, vy_ - 18, vx_ + w - 8, vy_ + 20], fill=(12, 2, 5))
+            roof = [(vx_ - w - 6, vy_ - 14), (vx_ - w + 8, vy_ - 30), (vx_ + w - 8, vy_ - 30), (vx_ + w + 6, vy_ - 14)]
+            sc.d.polygon(roof, fill=(20, 4, 8)); sc.tube(roof, dim(hue(k / 7), 0.6), 1, 4)
+            if r.random() < 0.6: sc.d.rectangle([vx_ - 6, vy_ - 6, vx_ + 4, vy_ + 6], fill=(255, 140, 60)); sc.g.rectangle([vx_ - 6, vy_ - 6, vx_ + 4, vy_ + 6], fill=(110, 40, 10))
+            if r.random() < 0.3: sc.d.ellipse([vx_ + w - 14, vy_ - 10, vx_ + w - 4, vy_ + 4], fill=(255, 60, 50)); sc.g.ellipse([vx_ + w - 18, vy_ - 14, vx_ + w, vy_ + 8], fill=(160, 20, 16))
     br = [(-20, 160), (80, 190), (180, 200), (260, 240), (330, 250)]      # the cherry branch
     sc.tube(br, (60, 10, 20), 6, 2); sc.d.line(br, fill=(20, 4, 8), width=8)
     for _ in range(90):
@@ -2302,11 +2331,26 @@ def ronin():
     for _ in range(40): x, y = r.randint(100, 1000), r.randint(260, 1100); sc.d.ellipse([x - 4, y - 3, x + 4, y + 3], fill=dim(PINK, 0.7))
     hill = [(560, H), (640, 1070), (760, 1030), (900, 1050), (1100, 1010), (1100, H)]
     sc.d.polygon(hill, fill=(4, 1, 2)); sc.tube(hill[1:-1], dim(RED, 0.6), 1, 5)
-    fx, fy = 780, 1032                                 # the swordsman
-    sc.d.polygon([(fx - 26, fy), (fx - 14, fy - 70), (fx - 10, fy - 92), (fx + 12, fy - 92), (fx + 18, fy - 70), (fx + 32, fy)], fill=(0, 0, 0))
-    sc.d.ellipse([fx - 9, fy - 112, fx + 11, fy - 90], fill=(0, 0, 0)); sc.d.polygon([(fx - 30, fy - 104), (fx + 32, fy - 104), (fx + 1, fy - 124)], fill=(0, 0, 0))   # the hat
-    sc.tube([(fx + 14, fy - 60), (fx + 90, fy - 110)], WHITE, 1, 6)       # the blade
-    sc.g.line([(fx - 26, fy), (fx - 14, fy - 70), (fx - 10, fy - 92)], fill=PINK, width=3)
+    for bx, top, col in ((640, 800, RED), (690, 830, ORANGE)):   # plain war banners behind him
+        sc.d.line([(bx, 1050), (bx, top)], fill=(10, 1, 4), width=4); sc.d.line([(bx, top + 4), (bx + 34, top + 4)], fill=(10, 1, 4), width=3)
+        flag = [(bx + 2, top + 6), (bx + 34, top + 6), (bx + 32, top + 190), (bx + 2, top + 186)]
+        sc.d.polygon(flag, fill=dim(col, 0.45)); sc.tube(flag, col, 1, 6, closed=True)
+        for k in range(3): sc.d.line([(bx + 4, top + 50 + k * 50), (bx + 31, top + 50 + k * 50)], fill=dim(col, 0.8), width=2)
+    sc.d.line([(1080, 1015), (1040, 940), (1050, 880), (990, 830)], fill=(8, 1, 3), width=14, joint='curve')   # a windswept pine
+    for px_, py_, w in ((990, 830, 70), (1050, 870, 56), (950, 880, 50), (1040, 935, 44)):
+        sc.d.ellipse([px_ - w, py_ - 16, px_ + w, py_ + 12], fill=(8, 1, 3)); sc.tube([(px_ - w + 10, py_ - 12), (px_ + w - 10, py_ - 14)], dim(PINK, 0.5), 1, 4)
+    lx, ly = 960, 1030                                 # a stone lantern
+    sc.d.rectangle([lx - 26, ly - 12, lx + 26, ly], fill=(10, 2, 4)); sc.d.rectangle([lx - 8, ly - 70, lx + 8, ly - 12], fill=(10, 2, 4))
+    sc.d.rectangle([lx - 20, ly - 108, lx + 20, ly - 70], fill=(10, 2, 4)); sc.d.rectangle([lx - 10, ly - 100, lx + 10, ly - 78], fill=(255, 150, 60)); sc.g.rectangle([lx - 12, ly - 102, lx + 12, ly - 76], fill=(200, 80, 20))
+    roof = [(lx - 36, ly - 104), (lx - 12, ly - 128), (lx + 12, ly - 128), (lx + 36, ly - 104)]
+    sc.d.polygon(roof, fill=(10, 2, 4)); sc.tube(roof, dim(ORANGE, 0.7), 1, 4); sc.h.ellipse([lx - 90, ly - 180, lx + 90, ly - 20], fill=(120, 40, 10))
+    fx, fy, k = 790, 1034, 1.6                         # the swordsman
+    P = lambda pts: [(fx + x * k, fy + y * k) for x, y in pts]
+    sc.d.polygon(P([(-26, 0), (-14, -70), (-10, -92), (12, -92), (18, -70), (32, 0)]), fill=(0, 0, 0))
+    sc.d.ellipse([fx - 9 * k, fy - 112 * k, fx + 11 * k, fy - 90 * k], fill=(0, 0, 0)); sc.d.polygon(P([(-30, -104), (32, -104), (1, -124)]), fill=(0, 0, 0))   # the hat
+    sc.halo.paste((0, 0, 0), (int(fx - 50 * k), int(fy - 125 * k), int(fx + 50 * k), fy))
+    sc.tube(P([(14, -60), (90, -110)]), WHITE, 2, 7)  # the blade
+    sc.g.line(P([(-26, 0), (-14, -70), (-10, -92)]), fill=PINK, width=3); sc.g.line(P([(-30, -104), (1, -124), (32, -104)]), fill=dim(ORANGE, 0.8), width=2)
     s, a, sh = title('RONIN', 'Shojumaru-Regular.ttf', 140, 84, 'carved', spacing=18)
     compose(48, sc.render(), s, a, sh, 'ronin', 'RN')
 
