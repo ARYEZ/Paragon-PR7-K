@@ -1732,7 +1732,7 @@ def finaldivide():
     # the right the way to a city of casinos and neon in the night; a lone figure stands where they part.
     sc = Scene(); r = random.Random(95); hz = 820; cx = W // 2
     for y in range(H):
-        for x0, x1, lo, hi in ((0, cx, (150, 70, 70), (30, 10, 20)), (cx, W, (60, 6, 30), (4, 0, 4))):
+        for x0, x1, lo, hi in ((0, cx, (150, 70, 70), (30, 10, 20)), (cx, W, (190, 34, 8), (20, 0, 2))):
             if y < hz: sc.d.line([(x0, y), (x1, y)], fill=mix(hi, lo, (y / hz) ** 1.6))
     sc.d.line([(cx, 0), (cx, hz)], fill=(10, 2, 6), width=2)
     sc.h.ellipse([80, hz - 160, 420, hz + 60], fill=(170, 90, 70))                 # the dawn
@@ -1742,15 +1742,39 @@ def finaldivide():
     sc.tube([(380, hz), (390, hz - 200), (400, hz)], dim(PINK, 0.7), 1, 5)
     for k in range(6): a = k * math.pi / 3 + 0.3; sc.tube([(390, hz - 200), (390 + 60 * math.cos(a), hz - 200 + 60 * math.sin(a))], dim(PINK, 0.8), 1, 5)
     for k in range(18): x = 20 + k * 26; sc.tube([(x, hz + 10), (x + 4, hz - 40 - 10 * math.sin(k))], dim(ORANGE, 0.45), 1, 3)
-    for k in range(9):                                 # the city of casinos: towers, signs, a spinning wheel
-        x = cx + 40 + k * 55; h = r.randint(120, 380)
-        sc.d.rectangle([x, hz - h, x + 44, hz], fill=(10, 1, 8)); sc.tube([(x, hz), (x, hz - h), (x + 44, hz - h), (x + 44, hz)], dim(hue(r.random()), 0.65), 1, 5)
-        for j in range(int(h / 40)): sc.d.rectangle([x + 8, hz - h + 14 + j * 40, x + 36, hz - h + 26 + j * 40], fill=dim(hue(r.random()), 0.5))
-    wx, wy = cx + 300, hz - 440
-    sc.tube(circle(wx, wy, 90, 48), PINK, 2, 9)
-    for k in range(12): a = k * math.pi / 6; sc.tube([(wx, wy), (wx + 90 * math.cos(a), wy + 90 * math.sin(a))], dim(hue(k / 11), 0.7), 1, 4)
-    sc.tube([(wx - 40, hz - 380), (wx, wy), (wx + 40, hz - 380)], dim(PINK, 0.6), 1, 4)
-    for k in range(40): sc.g.point((cx + r.randint(20, 500), r.randint(100, hz - 400)), fill=hue(r.random()))
+    # hell's own city: a red sky burning up from below, flames licking up behind spiked casino towers, smoke rolling
+    # over, embers rising, the wheel on fire and a neon sign with horns on the tallest tower
+    sc.h.rectangle([cx, hz - 260, W, hz + 40], fill=(170, 40, 10))
+    for k in range(10):                                # smoke rolling over the city
+        x = cx + 30 + k * 55; y = 180 + r.randint(0, 120)
+        sc.tube(circle(x, y, 60 + r.randint(0, 40), 30, 0.45)[1:16], dim(RED, 0.25), 1, 5)
+    for k in range(34):                                # flames behind the towers
+        x = cx + 10 + k * 16 + r.randint(-6, 6); h = r.randint(90, 300); w = r.randint(16, 34)
+        tongue = [(x - w, hz), (x - w * 0.4, hz - h * 0.55), (x + r.randint(-10, 10), hz - h), (x + w * 0.5, hz - h * 0.5), (x + w, hz)]
+        sc.g.polygon(tongue, fill=dim(mix(RED, ORANGE, r.random() * 0.6), 0.42)); sc.d.polygon(tongue, fill=mix((70, 6, 4), (150, 30, 8), r.random()))
+    for k in range(9):                                 # the casino towers, their tops spiked
+        x = cx + 40 + k * 55; h = r.randint(140, 380); top = hz - h
+        tower = [(x, hz), (x, top), (x + 8, top - 26), (x + 16, top), (x + 22, top - 40), (x + 28, top), (x + 36, top - 26), (x + 44, top), (x + 44, hz)]
+        sc.d.polygon(tower, fill=(14, 1, 4)); sc.g.polygon(tower, fill=(0, 0, 0))
+        sc.tube(tower, dim(mix(RED, ORANGE, r.random() * 0.5), 0.85), 1, 5)
+        for j in range(int(h / 40)): sc.d.rectangle([x + 8, top + 14 + j * 40, x + 36, top + 26 + j * 40], fill=dim(mix(RED, ORANGE, r.random()), 0.6))
+    wx, wy = cx + 300, hz - 470                        # the wheel, on fire
+    sc.tube(circle(wx, wy, 90, 48), ORANGE, 2, 9)
+    for k in range(12): a = k * math.pi / 6; sc.tube([(wx, wy), (wx + 90 * math.cos(a), wy + 90 * math.sin(a))], dim(mix(RED, ORANGE, k / 11), 0.7), 1, 4)
+    sc.tube([(wx - 40, hz - 380), (wx, wy), (wx + 40, hz - 380)], dim(RED, 0.6), 1, 4)
+    for k in range(18):
+        a = r.uniform(0, 2 * math.pi); x0, y0 = wx + 90 * math.cos(a), wy + 90 * math.sin(a); L = r.randint(20, 60)
+        sc.g.polygon([(x0 - 7, y0), (x0 + 7, y0), (x0 + r.randint(-8, 8), y0 - L)], fill=dim(mix(RED, ORANGE, r.random() * 0.6), 0.6))
+    hx, hy = cx + 160, hz - 420                        # the sign with horns on the tallest tower
+    sc.tube([(hx - 50, hy + 40), (hx - 50, hy - 10), (hx + 50, hy - 10), (hx + 50, hy + 40)], RED, 2, 8, closed=True)
+    for side in (-1, 1):
+        sc.tube([(hx + side * 30, hy - 10), (hx + side * 48, hy - 50), (hx + side * 62, hy - 70), (hx + side * 52, hy - 40), (hx + side * 44, hy - 10)], ORANGE, 2, 8)
+    sc.d.text((hx - 38, hy - 2), 'SINS', fill=(255, 210, 180), font=ImageFont.truetype(FONTS + '/Rye-Regular.ttf', 28))
+    sc.g.text((hx - 38, hy - 2), 'SINS', fill=RED, font=ImageFont.truetype(FONTS + '/Rye-Regular.ttf', 28))
+    for _ in range(160):                               # embers rising
+        x, y = cx + r.randint(10, W - cx - 10), r.randint(120, hz); b_ = r.random()
+        sc.t.point((x, y), fill=dim(mix(ORANGE, (255, 220, 160), b_), 0.4 + 0.6 * b_))
+        if b_ > 0.9: sc.g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=ORANGE)
     for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((30, 8, 10), (6, 1, 3), (y - hz) / (H - hz)))
     fx, fy = cx, 1090                                  # the road from us splitting left and right
     sc.tube([(cx - 260, H), (fx - 30, fy), (100, hz + 20)], dim(ORANGE, 0.75), 2, 7)
