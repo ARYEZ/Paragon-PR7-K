@@ -2313,8 +2313,8 @@ def ronin():
 def nightreign():
     # A vampire's castle: gothic towers on a cliff against a full moon, windows and a great rose window burning
     # blood red, bats swarming across the moon, red mist in the valley, a winding road up to the gate; below, a
-    # graveyard with a coffin standing open and glowing; in front, on the battlements, a caped figure of our own
-    # (high collar, cape spread like wings, red eyes) against it all. A gothic title.
+    # graveyard with a coffin standing open and glowing; battlements in front (the owner took the caped figure off
+    # them). A gothic title.
     sc = Scene(); r = random.Random(105); hz = 900; cx = W // 2
     sc.sky(hz, low=(80, 6, 20), high=(4, 0, 4), power=1.6); sc.stars(200, 600, seed=105)
     mx, my, mr = cx + 60, 470, 230
@@ -2361,26 +2361,12 @@ def nightreign():
     sc.h.ellipse([cfx - 160, cfy - 220, cfx + 160, cfy + 40], fill=(180, 20, 30))
     lid = [(cfx + 40, cfy + 4), (cfx + 70, cfy - 110), (cfx + 64, cfy - 166), (cfx + 100, cfy - 150), (cfx + 120, cfy - 100), (cfx + 106, cfy + 10)]
     sc.d.polygon(lid, fill=(16, 3, 6)); sc.tube(lid, dim(RED, 0.8), 1, 5, closed=True)
-    # the battlements in front, and the caped figure on them
+    # the battlements in front
     bat = [(0, H), (0, 1050)]
     for k in range(6): x0 = k * 90; bat += [(x0, 1050), (x0, 1020), (x0 + 50, 1020), (x0 + 50, 1050)]
     bat += [(540, 1050), (560, H)]
     sc.d.polygon(bat, fill=(5, 1, 2)); sc.tube(bat[1:-1], dim(RED, 0.7), 1, 5)
     for gl in (sc.glow, sc.halo): gl.paste((0, 0, 0), (0, 1020, 560, H))
-    vx, vy, k = 250, 1020, 1.9                         # feet on the battlement, cape spread like wings
-    P = lambda pts: [(vx + x * k, vy + y * k) for x, y in pts]
-    half = [(-24, -172), (-80, -180), (-150, -188), (-150, -150), (-128, -140), (-120, -100), (-98, -106), (-84, -60), (-62, -66), (-50, -22), (-30, -26), (-16, 0)]
-    cape = P(half + [(-x, y) for x, y in reversed(half)])
-    body = P([(-18, 0), (-20, -150), (-14, -172), (14, -172), (20, -150), (18, 0)])
-    collar = P([(-24, -172), (-36, -230), (-14, -200), (14, -200), (36, -230), (24, -172)])
-    head = [vx - 12 * k, vy - 222 * k, vx + 12 * k, vy - 194 * k]
-    m = Image.new('L', (W, H)); md = ImageDraw.Draw(m); md.polygon(cape, fill=255); md.polygon(collar, fill=255); md.ellipse(head, fill=255)
-    sc.glow.paste((0, 0, 0), (0, 0), m); sc.halo.paste((0, 0, 0), (0, 0), m)
-    sc.d.polygon(cape, fill=(120, 6, 20))                                          # the cape's blood-red lining
-    for j in range(1, 6): sc.d.line([P([(-20 - j * 22, -170)])[0], P([(-14 - j * 6, -10)])[0]], fill=(80, 2, 12), width=2); sc.d.line([P([(20 + j * 22, -170)])[0], P([(14 + j * 6, -10)])[0]], fill=(80, 2, 12), width=2)
-    sc.d.polygon(body, fill=(4, 1, 2)); sc.d.polygon(collar, fill=(4, 1, 2)); sc.d.ellipse(head, fill=(4, 1, 2))
-    sc.tube(cape, dim(PINK, 0.8), 1, 7, closed=True); sc.tube(collar, dim(RED, 0.9), 1, 5)
-    for ex in (-5, 5): sc.g.ellipse([vx + ex * k - 3, vy - 210 * k - 2, vx + ex * k + 3, vy - 210 * k + 2], fill=(255, 30, 40)); sc.d.ellipse([vx + ex * k - 2, vy - 210 * k - 1, vx + ex * k + 2, vy - 210 * k + 1], fill=(255, 120, 120))
     s, a, sh = title('NIGHT REIGN', 'PirataOne-Regular.ttf', 140, 70, 'carved', spacing=4)
     compose(49, sc.render(), s, a, sh, 'nightreign', 'NG')
 
