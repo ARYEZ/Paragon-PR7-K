@@ -707,22 +707,30 @@ def cybershrine():
             sc.h.ellipse([x - rad * 3, y - rad * 3, x + rad * 3, y + rad * 3], fill=(130, 40, 24))
             sc.d.ellipse([x - rad, y - rad * 1.3, x + rad, y + rad * 1.3], fill=(255, 130, 80))
             sc.t.line([(x, y + rad * 1.4 + 6), (x, y + rad * 1.4 + 40 * t + 10)], fill=dim(ORANGE, 0.35), width=max(1, int(3 * t)))
-    # the koi of light: a body curving through the air, its fins and tail trailing, scales as points of light
-    path = [(220 + i * 32, 520 - 90 * math.sin(i / 21 * math.pi * 1.2) + 30 * math.sin(i / 3)) for i in range(22)]
-    for i, (x, y) in enumerate(path):
-        t = i / 21; w = 70 * math.sin(min(1, t * 1.15) * math.pi) ** 0.8 + 6
-        sc.g.ellipse([x - w * 0.6, y - w * 0.45, x + w * 0.6, y + w * 0.45], outline=dim(hue(t), 0.8), width=3)
-    body = [(x, y - (70 * math.sin(min(1, i / 21 * 1.15) * math.pi) ** 0.8 + 6) * 0.4) for i, (x, y) in enumerate(path)] + \
-           [(x, y + (70 * math.sin(min(1, i / 21 * 1.15) * math.pi) ** 0.8 + 6) * 0.4) for i, (x, y) in reversed(list(enumerate(path)))]
-    sc.tube(body, mix(PINK, WHITE, 0.35), 2, 10, closed=True)
-    hx, hy = path[-1]
-    tail = [(path[1][0], path[1][1]), (path[0][0] - 80, path[0][1] - 70), (path[0][0] - 40, path[0][1]), (path[0][0] - 80, path[0][1] + 70)]
-    sc.tube(tail + [tail[0]], ORANGE, 2, 9)
-    for k in (6, 12):                                  # fins
-        x, y = path[k]; sc.tube([(x, y + 26), (x - 30, y + 80), (x + 20, y + 34)], dim(PINK, 0.9), 2, 7)
-    sc.g.ellipse([hx - 10, hy - 14, hx + 2, hy - 2], fill=WHITE)
-    for _ in range(90):
-        i = r.randint(2, 19); x, y = path[i]; sc.t.point((x + r.uniform(-30, 30), y + r.uniform(-18, 18)), fill=dim(WHITE, r.uniform(0.4, 1)))
+    # a hologram of a seated figure, meditating, hovering over the canal: lines of light, rings behind it, scan
+    # lines across it, a beam of light from the water holding it up
+    cx, cy = W // 2, 545
+    for k, rad in enumerate((215, 178, 145)):          # rings behind it, a shrine's halo
+        sc.tube([(cx + rad * math.cos(i / 40 * 2 * math.pi), cy - 60 + rad * math.sin(i / 40 * 2 * math.pi)) for i in range(41)],
+                dim(hue(0.15 + 0.35 * k), 0.75 - 0.15 * k), 2, 8)
+    for i in range(24):                                 # ticks round the outer ring, a dial of light
+        a_ = i / 24 * 2 * math.pi; r0, r1 = 225, 242 if i % 3 == 0 else 233
+        sc.g.line([(cx + r0 * math.cos(a_), cy - 60 + r0 * math.sin(a_)), (cx + r1 * math.cos(a_), cy - 60 + r1 * math.sin(a_))], fill=dim(ORANGE, 0.7), width=3)
+    head = [(cx + 38 * math.cos(i / 30 * 2 * math.pi), cy - 170 + 46 * math.sin(i / 30 * 2 * math.pi)) for i in range(31)]
+    body = [(cx - 22, cy - 124), (cx - 30, cy - 104), (cx - 96, cy - 80), (cx - 112, cy - 20), (cx - 104, cy + 70),   # shoulders, arms
+            (cx - 60, cy + 92), (cx - 170, cy + 140), (cx - 150, cy + 176), (cx, cy + 186), (cx + 150, cy + 176),   # crossed legs
+            (cx + 170, cy + 140), (cx + 60, cy + 92), (cx + 104, cy + 70), (cx + 112, cy - 20), (cx + 96, cy - 80),
+            (cx + 30, cy - 104), (cx + 22, cy - 124)]
+    sc.d.polygon(body, fill=(14, 2, 10)); sc.d.polygon(head, fill=(14, 2, 10))
+    sc.tube(body, mix(PINK, WHITE, 0.3), 2, 10); sc.tube(head, mix(PINK, WHITE, 0.3), 2, 10, closed=True)
+    sc.tube([(cx - 60, cy + 92), (cx - 40, cy + 60), (cx, cy + 74), (cx + 40, cy + 60), (cx + 60, cy + 92)], dim(ORANGE, 0.8), 2, 6)   # hands in the lap
+    for y in range(int(cy - 220), int(cy + 190), 9):    # scan lines across the hologram
+        sc.t.line([(cx - 120, y), (cx + 120, y)], fill=(40, 6, 22), width=1)
+    for (x0, y0, x1, y1) in ((cx, cy - 104, cx, cy + 40), (cx, cy - 40, cx - 60, cy - 10), (cx, cy - 10, cx + 60, cy + 20)):   # circuit lines inside
+        sc.g.line([(x0, y0), (x1, y1)], fill=dim(ORANGE, 0.55), width=3); sc.g.ellipse([x1 - 5, y1 - 5, x1 + 5, y1 + 5], fill=ORANGE)
+    sc.g.ellipse([cx - 6, cy - 182, cx + 6, cy - 170], fill=WHITE)                 # a point of light at the brow
+    sc.h.polygon([(cx - 40, 820), (cx + 40, 820), (cx + 190, cy + 190), (cx - 190, cy + 190)], fill=(70, 14, 40))   # the beam from the water
+    sc.g.ellipse([cx - 190, cy + 176, cx + 190, cy + 204], outline=dim(PINK, 0.6), width=4)
     rain(sc, 600, seed=12)
     s, a, sh = title('CYBERSHRINE', 'ZenDots-Regular.ttf', 104, 130, 'tube', spacing=4)
     compose(16, sc.render(), s, a, sh, 'cybershrine', 'CS')
