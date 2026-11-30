@@ -1172,15 +1172,15 @@ def paradox():
     sc = Scene(); r = random.Random(77); hz = 820
     sc.sky(hz, low=(50, 6, 24), high=(3, 0, 3), power=2.0)
     tx = 345                                           # the cooling tower set back, left of centre, behind the rock
-    th = 440; left, right = [], []
+    th = 690; left, right = [], []
     for i in range(21):                                # a cooling tower's curved waist
-        t = i / 20; y = hz - th * t; w = (62 + 58 * ((t - 0.72) / 0.72) ** 2) * 0.72
+        t = i / 20; y = hz - th * t; w = (62 + 58 * ((t - 0.72) / 0.72) ** 2) * 1.05
         left.append((tx - w, y)); right.append((tx + w, y))
     sc.d.polygon(left + list(reversed(right)), fill=(12, 2, 6))
     sc.tube(left, dim(ORANGE, 0.42), 1, 5); sc.tube(right, dim(ORANGE, 0.42), 1, 5); sc.tube([left[-1], right[-1]], dim(ORANGE, 0.5), 1, 5)
     for i in (4, 8, 12, 16): sc.tube([left[i], right[i]], dim(RED, 0.25), 1, 3)
-    sc.h.ellipse([tx - 50, hz - th - 20, tx + 50, hz - th + 20], fill=(60, 20, 20))
-    for k in range(7): sc.tube(circle(tx + 16 + k * 18, hz - th - 40 - k * 36, 38 + k * 13, 30, 0.5)[2:24], dim(PINK, 0.3 - 0.03 * k), 1, 5)
+    sc.h.ellipse([tx - 70, hz - th - 24, tx + 70, hz - th + 24], fill=(60, 20, 20))
+    for k in range(7): sc.tube(circle(tx + 20 + k * 24, hz - th - 30 - k * 22, 60 + k * 16, 30, 0.5)[2:24], dim(PINK, 0.3 - 0.035 * k), 1, 5)
     rock = [(250, hz), (300, hz - 230), (420, hz - 330), (560, hz - 360), (700, hz - 300), (800, hz - 180), (850, hz)]
     sc.d.polygon(rock, fill=(12, 2, 6)); sc.g.polygon(rock, fill=(0, 0, 0)); sc.h.polygon(rock, fill=(0, 0, 0))   # the tower stands behind it
     sc.tube(rock, dim(RED, 0.6), 1, 6)
