@@ -2459,7 +2459,7 @@ def sunthrone():
 
 def gameover():
     # A pixel world: stepped hills and blocky clouds, coins in the air, a life bar of hearts, a pixel amp stack and an
-    # electric guitar standing on the ground, a question block, a castle far off. The title in a pixel font.
+    # electric guitar standing on the ground, a treasure chest, a castle far off. The title in a pixel font.
     sc = Scene(); r = random.Random(107); P = 12; hz = 900
     sc.sky(hz, low=(120, 20, 50), high=(20, 2, 14), power=1.2)
     def px(x, y, col, glow=False):
@@ -2501,10 +2501,13 @@ def gameover():
             if ch == 'X': px(gx + i, 66 + j, PINK, True)
     for y in range(48, 67): px(gx + 3, y, (255, 200, 160)); px(gx + 4, y, (140, 40, 30))
     for y in range(45, 49): px(gx + 3, y, ORANGE, True); px(gx + 4, y, ORANGE, True)
-    qx, qy = 44, 50                                    # a question block
-    for x in range(qx, qx + 5):
-        for y in range(qy, qy + 5): px(x, y, ORANGE, True)
-    for x, y in ((qx + 1, qy + 1), (qx + 2, qy + 1), (qx + 3, qy + 1), (qx + 3, qy + 2), (qx + 2, qy + 2), (qx + 2, qy + 4)): px(x, y, (60, 14, 10))
+    qx, qy = 43, 50                                    # a treasure chest floating up for grabs
+    chest = ["..XXXXX..", ".XoooooX.", "XXXXXXXXX", "XoooLoooX", "XoooooooX", "XXXXXXXXX"]
+    for j, row in enumerate(chest):
+        for i, ch in enumerate(row):
+            if ch == 'X': px(qx + i, qy + j, ORANGE, True)
+            elif ch == 'o': px(qx + i, qy + j, (120, 30, 20))
+            elif ch == 'L': px(qx + i, qy + j, (255, 230, 200), True)
     for k in range(9):                                 # coins
         cx2, cy2 = 30 + k * 4, 44 - int(4 * math.sin(k / 8 * math.pi))
         for x, y in ((0, 0), (0, 1), (1, 0), (1, 1), (0, -1), (1, -1), (0, 2), (1, 2)): px(cx2 + x, cy2 + y, (255, 170, 60), True)
@@ -2564,6 +2567,6 @@ BATCH6 = [('offworld', offworld), ('steeltitans', steeltitans), ('wickedgame', w
           ('nightreign', nightreign), ('sunthrone', sunthrone), ('gameover', gameover), ('sanctum', sanctum)]
 for name, fn in BATCH6 + BATCH5 + BATCH4 + BATCH3 + BATCH2 + [('neonrain', neonrain), ('hellforge', hellforge), ('starcourt', starcourt), ('sandsea', sandsea), ('lightcycle', lightcycle),
                  ('lastlight', lastlight), ('hardwired', hardwired), ('dreamstate', dreamstate)]:
-    if (only is None and (name, fn) not in BATCH6) or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2)
+    if only is None or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2)
             or ('batch3' in only and (name, fn) in BATCH3) or ('batch4' in only and (name, fn) in BATCH4) or ('batch5' in only and (name, fn) in BATCH5) or ('batch6' in only and (name, fn) in BATCH6))):
         fn(); print('done', name)

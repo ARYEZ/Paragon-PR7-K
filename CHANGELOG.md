@@ -2,6 +2,23 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.30.0
+
+**Artwork for batch 6: every expansion now has its own picture.**
+
+The mock-ups you approved, exactly:
+
+- **OFFWORLD**: an alien plain on the grid under a ringed planet rising, two small moons, a colony of domes and spires, a shuttle climbing away on a trail of light; a wide 1970s title.
+- **STEEL TITANS**: two giant machines of our own squaring off in a city at night, one lit pink, one orange: a lunging punch met by a raised forearm, sparks and lightning where they meet, towers and smoke behind, low buildings round their feet; a heavy condensed title.
+- **WICKED GAME**: a vast walled maze seen from above at dusk (our own layout), towering ivy-hung walls round a grassy clearing with a fire and a lookout, one great door open with light spilling out and a runner heading in; the title in a maze typeface.
+- **RONIN**: a castle keep against a red sun with cranes flying across it, a mountain behind, a village of tiled roofs and lanterns, a torii gate in the bay among woodblock-print waves, a foreign ship with its lanterns lit, a cherry branch, and on the hill a swordsman by a stone lantern, a windswept pine and plain war banners; a brush-cut title.
+- **NIGHT REIGN**: a vampire's castle on a cliff, its windows and rose window burning blood red, bats swarming across the moon, red mist, empty battlements in front and a graveyard below with a coffin standing open and glowing; a gothic title.
+- **SUNTHRONE**: a throne on a stepped dais under a great sun disc patterned like woven cloth, flared towers either side, a maglev arc, acacia trees on the savanna; a geometric title.
+- **GAME OVER**: a pixel world: stepped hills and clouds, a life bar of hearts, coins, a treasure chest, an amp stack and an electric guitar standing on brick ground, a castle far off; a pixel title.
+- **SANCTUM**: a candlelit stone nave of pointed arches going back to a tall stained-glass window, shafts of its light through the incense, rows of hooded figures, candles on their stands; an uncial title.
+
+Batches 1 to 5 are unchanged.
+
 ## 1.29.0
 
 **Artwork for batch 5: forty expansions now have their own picture.**
