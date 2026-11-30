@@ -1562,26 +1562,32 @@ def gunslinger():
     # poncho standing in the road, his long shadow reaching towards us.
     sc = Scene(); r = random.Random(91); hz = 860
     sc.sky(hz, low=(150, 50, 24), high=(20, 4, 6), power=1.4)
-    cx, cy = W // 2, 640
+    cx, cy = W // 2, 470                               # the sun high overhead: noon
     sc.h.ellipse([cx - 320, cy - 320, cx + 320, cy + 320], fill=(170, 70, 40))
     sc.d.ellipse([cx - 200, cy - 200, cx + 200, cy + 200], fill=(255, 140, 70)); sc.g.ellipse([cx - 200, cy - 200, cx + 200, cy + 200], outline=(255, 200, 150), width=8)
-    for k in range(8):                                 # heat shimmer across the sun
-        y = cy + 40 + k * 22; sc.d.line([(cx - 220, y), (cx + 220, y)], fill=mix((255, 140, 70), (60, 14, 10), k / 8 * 0.6 + 0.3), width=3 + k)
     mesa = [(0, hz), (0, hz - 140), (90, hz - 150), (130, hz - 230), (300, hz - 240), (330, hz - 150), (420, hz - 120), (470, hz), (620, hz), (680, hz - 110),
             (760, hz - 200), (950, hz - 210), (990, hz - 120), (W, hz - 100), (W, hz)]
     sc.d.polygon(mesa, fill=(20, 4, 4)); sc.tube(mesa[1:-1], dim(ORANGE, 0.75), 2, 7)
     for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((80, 26, 10), (14, 3, 2), (y - hz) / (H - hz)))
     for side in (-1, 1): sc.tube([(cx + side * 20, hz), (cx + side * 420, H)], dim(ORANGE, 0.5), 1, 5)       # the road
     cactus(sc, 160, hz + 60, 200, dim(RED, 0.85)); cactus(sc, 930, hz + 90, 240, dim(PINK, 0.8)); cactus(sc, 820, hz + 20, 110, dim(RED, 0.6))
-    fx, fy = cx, 1150                                  # the gunslinger: hat, poncho, legs apart, the gun at his hip
-    hat = [(fx - 70, fy - 300), (fx - 30, fy - 310), (fx - 26, fy - 350), (fx + 26, fy - 350), (fx + 30, fy - 310), (fx + 70, fy - 300), (fx + 40, fy - 296), (fx - 40, fy - 296)]
-    poncho = [(fx - 30, fy - 290), (fx - 90, fy - 160), (fx - 60, fy - 150), (fx + 60, fy - 150), (fx + 90, fy - 160), (fx + 30, fy - 290)]
-    legs = [(fx - 40, fy - 150), (fx - 60, fy), (fx - 34, fy), (fx, fy - 110), (fx + 34, fy), (fx + 60, fy), (fx + 40, fy - 150)]
-    for poly in (legs, poncho, hat): sc.d.polygon(poly, fill=(0, 0, 0))
-    sc.d.ellipse([fx - 22, fy - 300, fx + 22, fy - 254], fill=(0, 0, 0))
-    sc.tube(hat, ORANGE, 2, 7, closed=True); sc.tube(poncho, mix(ORANGE, WHITE, 0.2), 2, 7, closed=True); sc.tube(legs, dim(ORANGE, 0.8), 1, 5)
-    sc.tube([(fx + 62, fy - 150), (fx + 78, fy - 110), (fx + 70, fy - 104)], RED, 2, 6)                    # the gun
-    sc.d.polygon([(fx - 60, fy), (fx + 60, fy), (fx + 300, H), (fx - 140, H)], fill=(6, 1, 1))            # his shadow
+    # the town on the horizon where the road leads: false fronts, a water tower, a church steeple
+    tb = hz + 2
+    for x, w, h in ((cx - 170, 50, 46), (cx - 112, 40, 36), (cx - 66, 56, 52), (cx + 4, 44, 40), (cx + 54, 60, 48), (cx + 120, 42, 34)):
+        front = [(x, tb), (x, tb - h + 8), (x + 6, tb - h + 8), (x + 6, tb - h), (x + w - 6, tb - h), (x + w - 6, tb - h + 8), (x + w, tb - h + 8), (x + w, tb)]
+        sc.d.polygon(front, fill=(16, 4, 4)); sc.tube(front, dim(ORANGE, 0.85), 1, 5)
+        sc.d.rectangle([x + w / 2 - 5, tb - h + 18, x + w / 2 + 5, tb - h + 28], fill=dim(ORANGE, 0.6))
+    wx = cx - 220                                      # the water tower
+    sc.tube([(wx - 14, tb), (wx - 10, tb - 50)], dim(ORANGE, 0.6), 1, 3); sc.tube([(wx + 14, tb), (wx + 10, tb - 50)], dim(ORANGE, 0.6), 1, 3)
+    sc.d.rectangle([wx - 18, tb - 80, wx + 18, tb - 50], fill=(16, 4, 4)); sc.tube([(wx - 18, tb - 50), (wx - 18, tb - 80), (wx + 18, tb - 80), (wx + 18, tb - 50)], dim(ORANGE, 0.85), 1, 5, closed=True)
+    sc.tube([(wx - 22, tb - 80), (wx, tb - 94), (wx + 22, tb - 80)], dim(ORANGE, 0.7), 1, 4)
+    sx = cx + 200                                      # the church and its steeple
+    church = [(sx - 26, tb), (sx - 26, tb - 40), (sx, tb - 60), (sx + 26, tb - 40), (sx + 26, tb)]
+    sc.d.polygon(church, fill=(16, 4, 4)); sc.tube(church, dim(ORANGE, 0.85), 1, 5)
+    sc.tube([(sx - 8, tb - 52), (sx - 8, tb - 92), (sx, tb - 110), (sx + 8, tb - 92), (sx + 8, tb - 58)], dim(ORANGE, 0.85), 1, 5)
+    sc.tube([(sx - 6, tb - 124), (sx + 6, tb - 124)], dim(ORANGE, 0.7), 1, 3); sc.tube([(sx, tb - 116), (sx, tb - 132)], dim(ORANGE, 0.7), 1, 3)
+    for k in range(6):                                 # heat haze shimmering over the town and the road
+        y = hz - 4 + k * 9; x0 = cx - 260 + 20 * math.sin(k); sc.t.line([(x0, y), (x0 + 520, y)], fill=dim(ORANGE, 0.22 - 0.025 * k), width=2)
     for _ in range(60): sc.t.point((r.randint(0, W), r.randint(hz, H)), fill=dim(ORANGE, r.uniform(0.2, 0.5)))
     s, a, sh = title('GUNSLINGER', 'Rye-Regular.ttf', 108, 105, 'metal', spacing=6)
     compose(37, sc.render(), s, a, sh, 'gunslinger', 'GS')
