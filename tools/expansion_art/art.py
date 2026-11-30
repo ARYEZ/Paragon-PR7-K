@@ -997,6 +997,7 @@ def bloodwave():
     compose(22, sc.render(), s, a, sh, 'bloodwave', 'BW')
 
 def dustfall():
+    HOLO = _os.environ.get('PARAGON_HOLO', '6389408')
     # Inspired by a picture the owner sent (our own woman, not the film's character): a giant hologram of a woman
     # leaning over the city in the haze, her hand reaching down towards a lone figure in a long coat on a walkway,
     # her light flickering in bands.
@@ -1005,80 +1006,24 @@ def dustfall():
     for k in range(9):                                 # towers faint in the haze
         x = 20 + k * 125 + r.randint(-20, 20); w = r.randint(60, 110); h = r.randint(300, 640)
         sc.tube([(x, hz), (x, hz - h), (x + w, hz - h), (x + w, hz)], dim(ORANGE, 0.12), 1, 3)
-    cx, cy, sc_, rot = 380, 590, 1.25, -0.22           # the face: local coordinates turned and scaled into the scene
-    def T(p):
-        x, y = p; x *= sc_ * 0.9; y *= sc_
-        return (cx + x * math.cos(rot) - y * math.sin(rot), cy + x * math.sin(rot) + y * math.cos(rot))
-    def L(pts, col, w=1, gw=4): sc.tube([T(q) for q in pts], col, w, gw)
-    curve = lambda x0, y0, x1, y1, bend, n=12: [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - bend * math.sin(math.pi * t)) for t in [i / n for i in range(n + 1)]]
-    soft, fine = mix(PINK, WHITE, 0.45), dim(PINK, 0.7)
-    sc.h.ellipse([cx - 330, cy - 330, cx + 330, cy + 380], fill=(70, 18, 34))     # her light in the haze
-    # the hair behind: long strands falling from the crown past the shoulders
-    for k in range(46):
-        t = k / 45; side = -1 if t < 0.5 else 1; u = abs(t - 0.5) * 2
-        x0 = side * 20 * u; y0 = -185 + 10 * u
-        x1 = side * (120 + 40 * u + r.uniform(-8, 8)); y1 = -40 + 60 * u
-        x2 = side * (130 + 60 * u + r.uniform(-14, 14)); y2 = 330 + r.uniform(-40, 60)
-        pts = [((1 - q) ** 2 * x0 + 2 * (1 - q) * q * x1 * 1.15 + q * q * x2, (1 - q) ** 2 * y0 + 2 * (1 - q) * q * y1 + q * q * y2) for q in [i / 18 for i in range(19)]]
-        L(pts, dim(hue(0.15 + 0.6 * u), 0.35 + 0.25 * r.random()), 1, 4)
-    # the neck and shoulders, the line of the collarbone, her arm reaching down and out to the right
-    L([(-40, 128), (-46, 210), (-150, 250), (-260, 300)], dim(PINK, 0.7), 1, 6)
-    L([(40, 128), (50, 205), (170, 240)], dim(PINK, 0.7), 1, 6)
-    L(curve(-120, 262, 10, 262, 10), dim(ORANGE, 0.5), 1, 4)
-    # her arm: from the shoulder down to the forearm and an open hand reaching towards the figure
-    sh = T((175, 240)); el = (sh[0] + 120, sh[1] + 30); wr = (el[0] + 125, el[1] - 15)
-    def side(p0, p1, w0, w1, n=10):
-        dx, dy = p1[0] - p0[0], p1[1] - p0[1]; d = math.hypot(dx, dy); nx, ny = -dy / d, dx / d
-        return ([(p0[0] + dx * t + nx * (w0 + (w1 - w0) * t), p0[1] + dy * t + ny * (w0 + (w1 - w0) * t)) for t in [i / n for i in range(n + 1)]],
-                [(p0[0] + dx * t - nx * (w0 + (w1 - w0) * t), p0[1] + dy * t - ny * (w0 + (w1 - w0) * t)) for t in [i / n for i in range(n + 1)]])
-    a1, b1 = side(sh, el, 40, 28); a2, b2 = side(el, wr, 28, 18)
-    top, low = a1 + a2[1:], b1 + b2[1:]
-    sc.d.polygon(top + list(reversed(low)), fill=(32, 7, 18))
-    sc.tube(low, soft, 1, 7); sc.tube(top, dim(PINK, 0.75), 1, 6)
-    sc.tube([(el[0] - 10, el[1] - 20), (el[0] + 8, el[1] + 6)], dim(PINK, 0.4), 1, 3)          # the elbow's crease
-    hx, hy = wr
-    palm = [(hx, hy - 20), (hx + 50, hy - 22), (hx + 70, hy - 4), (hx + 62, hy + 24), (hx + 10, hy + 22)]
-    sc.d.polygon(palm, fill=(32, 7, 18)); sc.tube(palm, soft, 1, 6, closed=True)
-    for k, (dx, dy, L_) in enumerate(((66, -16, 62), (70, -2, 70), (68, 12, 64), (60, 22, 48))):
-        a_ = 0.28 + k * 0.12
-        sc.tube([(hx + dx, hy + dy), (hx + dx + L_ * 0.55 * math.cos(a_), hy + dy + L_ * 0.55 * math.sin(a_)),
-                 (hx + dx + L_ * math.cos(a_ + 0.12), hy + dy + L_ * math.sin(a_ + 0.12))], soft, 1, 6)
-    sc.tube([(hx + 12, hy + 20), (hx + 32, hy + 52), (hx + 56, hy + 64)], dim(PINK, 0.8), 1, 5)           # thumb
-    tip = (hx + 70 + 70 * math.cos(0.52), hy - 2 + 70 * math.sin(0.52))
-    sc.g.ellipse([tip[0] - 9, tip[1] - 9, tip[0] + 9, tip[1] + 9], fill=(255, 210, 200))
-    # the face itself: outline, brows, downcast eyes, the nose, lips, the jaw and the hair's edge across the brow
-    face = [(112 * math.sin(t) * (1 - 0.42 * max(0, -math.cos(t)) ** 1.6), -20 - 160 * math.cos(t)) for t in [i / 60 * 2 * math.pi for i in range(61)]]
-    sc.d.polygon([T(q) for q in face], fill=(26, 6, 16)); L(face, mix(PINK, WHITE, 0.3), 2, 9)
-    for side in (-1, 1):
-        ex = side * 46
-        L(curve(ex - side * 34, -76, ex + side * 34, -84, 12), fine, 1, 5)                       # brow
-        L(curve(ex - 30, -52, ex + 30, -52, 11), dim(PINK, 0.45), 1, 3)                          # crease
-        lid = [(ex - 30 + 60 * t, -40 + 10 * math.sin(math.pi * t)) for t in [i / 14 for i in range(15)]]
-        L(lid, soft, 2, 6)
-        L(curve(ex - 24, -33, ex + 24, -33, -6), dim(PINK, 0.5), 1, 3)                           # the eye looking down
-        sc.g.ellipse([T((ex, -32))[0] - 5, T((ex, -32))[1] - 4, T((ex, -32))[0] + 5, T((ex, -32))[1] + 4], fill=(255, 220, 210))
-        for k in range(6):
-            t = 0.2 + k * 0.12; x, y = ex - 30 + 60 * t, -40 + 10 * math.sin(math.pi * t)
-            L([(x, y), (x + side * (2 + 3 * t), y + 9)], fine, 1, 3)
-        L(curve(side * 28, 4, side * 92, -24, -8), dim(PINK, 0.4), 1, 3)                         # cheekbone
-        L([(side * 10, -44), (side * 12, 10), (side * 20, 34)], dim(PINK, 0.45), 1, 3)
-        L(curve(side * 6, 42, side * 22, 34, 5, 6), fine, 1, 3)
-        L([(side * 104, -60), (side * 84, 40), (side * 50, 100), (side * 18, 124)], dim(RED, 0.45), 1, 4)   # jaw
-    L(curve(-10, 44, 10, 44, -6, 8), fine, 1, 4)
-    L([(-30, 76), (-14, 68), (-5, 70), (0, 67), (5, 70), (14, 68), (30, 76)], soft, 1, 5)
-    L(curve(-30, 76, 30, 76, -3, 10), mix(PINK, WHITE, 0.3), 2, 6)
-    L(curve(-24, 80, 24, 80, -12, 10), fine, 1, 4)
-    L([(-110, -60), (-90, -150), (-30, -182), (40, -176), (100, -130), (112, -70)], dim(PINK, 0.6), 1, 5)   # the hairline
-    for k in range(9):                                 # hair swept across from a side parting, over her temple
-        t = k / 8
-        L([(-40 + 10 * t, -184), (30 + 40 * t, -168 + 20 * t), (90 + 20 * t, -120 + 40 * t), (118 + 14 * t, -40 + 70 * t)], dim(hue(0.2 + 0.5 * t), 0.55), 1, 4)
-    for y in range(int(cy - 300), int(cy + 420), 7):   # scan lines over the hologram
-        sc.t.line([(cx - 330, y), (cx + 520, y)], fill=(30, 6, 18), width=1)
+    # the woman: a photo traced into a hologram (tools/expansion_art/hologram_<id>.png, made by trace.py)
+    holo = Image.open(HERE + '/hologram_' + HOLO + '.png').convert('RGBA')
+    th = 1000; tw = int(holo.width * th / holo.height); holo = holo.resize((tw, th), Image.LANCZOS)
+    hx0, hy0 = (40, 250) if tw < 760 else (0, 250)
+    rgb = holo.convert('RGB'); al = holo.getchannel('A')
+    lines = Image.new('RGB', (W, H)); lines.paste(rgb, (hx0, hy0), al)
+    fillL = ImageChops.multiply(lines, Image.new('RGB', (W, H), (110, 110, 110)))
+    sc.h.ellipse([hx0 + tw * 0.1, hy0 - 40, hx0 + tw * 0.9, hy0 + th * 0.8], fill=(60, 16, 30))
+    sc.art.paste(ImageChops.add(sc.art, fillL), (0, 0))
+    sc.glow.paste(ImageChops.add(sc.glow, ImageChops.multiply(lines, Image.new('RGB', (W, H), (150, 150, 150)))), (0, 0))
+    cx, cy = hx0 + tw // 2, hy0 + 330
+    for y in range(hy0, hy0 + th, 6):                  # scan lines over the hologram
+        sc.t.line([(hx0, y), (hx0 + tw, y)], fill=(26, 5, 16), width=1)
     for _ in range(5):                                 # flickering bands where the image slips
-        y = r.randint(cy - 240, cy + 380); h = r.randint(4, 12); dx = r.randint(10, 30)
+        y = r.randint(hy0 + 40, hy0 + th - 120); h = r.randint(4, 12); dx = r.randint(10, 30)
         for layer in (sc.art, sc.glow):
             band = layer.crop((0, y, W, y + h)); layer.paste(band, (dx, y))
-        sc.t.line([(cx - 330, y), (cx + 400, y)], fill=(90, 30, 50), width=2)
+        sc.t.line([(hx0, y), (hx0 + tw, y)], fill=(90, 30, 50), width=2)
     # the walkway: a railing in perspective, the lone figure on it looking up at her
     wy = 1110
     sc.d.polygon([(520, wy + 30), (W, wy - 30), (W, H), (480, H)], fill=(8, 2, 4))
@@ -1096,7 +1041,7 @@ def dustfall():
     for _ in range(500):                               # dust in the air
         x, y = r.randint(0, W), r.randint(0, H); sc.t.point((x, y), fill=dim(mix(ORANGE, PINK, r.random()), r.uniform(0.15, 0.5)))
     s, a, sh_ = title('DUSTFALL', 'Jura%5Bwght%5D.ttf', 120, 110, 'clean', spacing=34, variation=[300])
-    compose(23, sc.render(), s, a, sh_, 'dustfall', 'DF')
+    compose(23, sc.render(), s, a, sh_, 'dustfall' + _os.environ.get('PARAGON_HOLO_NAME', ''), 'DF')
 
 def superposition():
     # A corridor of doors running away to a point of light, one door ajar; a figure stands in it three times over,
