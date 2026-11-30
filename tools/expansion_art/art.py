@@ -701,17 +701,63 @@ def cybershrine():
             m = (cx + 250 * math.cos(a_ + 0.1), cy + 250 * math.sin(a_ + 0.1))
             sc.g.rectangle([m[0] - 12, m[1] - 12, m[0] + 12, m[1] + 12], outline=ORANGE, width=3)
     sc.h.ellipse([cx - 200, cy - 200, cx + 200, cy + 200], fill=(70, 16, 40))      # light inside the ring
-    # the face: a calm mask of light, eyes closed, lines for its seams
+    # the face: a calm android face of light, eyes closed; its features in fine lines, panel seams, ports and traces
     face = [(cx + 112 * math.sin(t) * (1 - 0.42 * max(0, -math.cos(t)) ** 1.6), cy - 20 - 160 * math.cos(t)) for t in [i / 60 * 2 * math.pi for i in range(61)]]
+    for side in (-1, 1):                               # the neck and its cables, behind the face
+        sc.tube([(cx + side * 38, cy + 118), (cx + side * 44, cy + 200)], dim(PINK, 0.55), 1, 5)
+        for j in range(3):
+            sx0 = cx + side * (20 + j * 9)
+            sc.tube([(sx0, cy + 130), (sx0 + side * (30 + 26 * j), cy + 200), (sx0 + side * (90 + 40 * j), cy + 222)], dim(hue(0.3 + side * 0.2 + j * 0.1), 0.4), 1, 4)
     sc.d.polygon(face, fill=(12, 2, 8)); sc.tube(face, mix(PINK, WHITE, 0.35), 2, 10, closed=True)
+    L = lambda pts, col, w=1, gw=4: sc.tube(pts, col, w, gw)
+    curve = lambda x0, y0, x1, y1, bend, n=12: [(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t - bend * math.sin(math.pi * t)) for t in [i / n for i in range(n + 1)]]
+    soft, fine, warm = mix(PINK, WHITE, 0.45), dim(PINK, 0.7), dim(ORANGE, 0.65)
+    # the crown: a band across the brow, segmented, a jewel of light at its centre
+    L(curve(cx - 100, cy - 118, cx + 100, cy - 118, 26, 20), warm, 1, 5)
+    L(curve(cx - 104, cy - 102, cx + 104, cy - 102, 28, 20), dim(RED, 0.55), 1, 4)
+    for i in range(1, 10):
+        t = i / 10; x = cx - 100 + 200 * t
+        L([(x, cy - 118 - 26 * math.sin(math.pi * t)), (x, cy - 102 - 28 * math.sin(math.pi * t))], dim(ORANGE, 0.45), 1, 3)
+    sc.tube([(cx, cy - 158), (cx + 9, cy - 146), (cx, cy - 134), (cx - 9, cy - 146)], ORANGE, 1, 6, closed=True)
+    sc.g.ellipse([cx - 3, cy - 149, cx + 3, cy - 143], fill=WHITE)
     for side in (-1, 1):
-        ex_ = cx + side * 50
-        sc.tube([(ex_ - 30, cy - 50), (ex_ - 10, cy - 40), (ex_ + 10, cy - 40), (ex_ + 30, cy - 50)], mix(PINK, WHITE, 0.4), 2, 6)   # closed eyes
-        sc.tube([(ex_ - 32, cy - 80), (ex_ + 30, cy - 86)], dim(PINK, 0.7), 1, 5)                                                    # brows
-        sc.tube([(cx + side * 104, cy - 70), (cx + side * 78, cy + 10), (cx + side * 30, cy + 40)], dim(RED, 0.5), 1, 4)              # seams
-    sc.tube([(cx, cy - 40), (cx - 8, cy + 30), (cx + 6, cy + 36)], dim(PINK, 0.7), 1, 5)                                              # nose
-    sc.tube([(cx - 26, cy + 76), (cx, cy + 82), (cx + 26, cy + 76)], mix(PINK, WHITE, 0.3), 2, 6)                                     # mouth
-    sc.tube([(cx - 90, cy - 120), (cx, cy - 150), (cx + 90, cy - 120)], dim(ORANGE, 0.6), 1, 5)                                     # the crown's seam
+        # traces up the forehead from the crown, ending in nodes
+        for j, (dx, h) in enumerate(((22, 30), (48, 22), (72, 14))):
+            x = cx + side * dx; y = cy - 150 + j * 8
+            L([(x, y), (x, y - h), (x + side * 10, y - h - 10)], dim(ORANGE, 0.4), 1, 3)
+            sc.g.ellipse([x + side * 10 - 3, y - h - 13, x + side * 10 + 3, y - h - 7], fill=dim(ORANGE, 0.8))
+        ex_ = cx + side * 48
+        # brow, arched
+        L(curve(ex_ - side * 34, cy - 74, ex_ + side * 36, cy - 84, 12), fine, 1, 5)
+        L(curve(ex_ - side * 30, cy - 70, ex_ + side * 32, cy - 79, 9), dim(PINK, 0.35), 1, 3)
+        # the closed eye: a lid crease above, the lid's edge, lashes falling from it
+        L(curve(ex_ - 30, cy - 50, ex_ + 30, cy - 50, 12), dim(PINK, 0.5), 1, 3)
+        lid = [(ex_ - 32 + 64 * t, cy - 38 + 11 * math.sin(math.pi * t) - (2 * side * (t - 0.5))) for t in [i / 14 for i in range(15)]]
+        L(lid, soft, 2, 6)
+        for k in range(5):
+            t = 0.25 + k * 0.13; x, y = ex_ - 32 + 64 * t, cy - 38 + 11 * math.sin(math.pi * t)
+            L([(x, y), (x + side * (3 + 3 * t), y + 9)], fine, 1, 3)
+        # the cheekbone, a soft contour under the eye; a panel seam from the temple to the jaw
+        L(curve(cx + side * 30, cy + 2, cx + side * 92, cy - 26, -8), dim(PINK, 0.4), 1, 3)
+        L([(cx + side * 108, cy - 66), (cx + side * 86, cy + 12), (cx + side * 58, cy + 80), (cx + side * 26, cy + 112)], dim(RED, 0.5), 1, 4)
+        for k in range(3):                             # rivets along the seam
+            t = 0.25 + k * 0.25; x = cx + side * (108 - 70 * t); y = cy - 66 + 160 * t
+            sc.g.ellipse([x - 2, y - 2, x + 2, y + 2], fill=dim(ORANGE, 0.8))
+        # a port at the temple: rings and a lit core
+        px = cx + side * 110; py = cy - 38
+        for rr, col in ((18, dim(ORANGE, 0.8)), (11, dim(PINK, 0.7))):
+            sc.tube([(px + rr * math.cos(i / 16 * 2 * math.pi), py + rr * math.sin(i / 16 * 2 * math.pi)) for i in range(17)], col, 1, 4)
+        sc.g.ellipse([px - 4, py - 4, px + 4, py + 4], fill=(255, 200, 160))
+        # the nose's bridge and its wing
+        L([(cx + side * 10, cy - 46), (cx + side * 12, cy + 10), (cx + side * 20, cy + 34)], dim(PINK, 0.5), 1, 3)
+        L(curve(cx + side * 6, cy + 42, cx + side * 22, cy + 34, 5, 6), fine, 1, 3)
+    L(curve(cx - 10, cy + 44, cx + 10, cy + 44, -6, 8), fine, 1, 4)                          # the nose's tip
+    # the lips: the upper with its bow, the line between, the lower's fuller curve, a seam under the chin
+    upper = [(cx - 30, cy + 76), (cx - 14, cy + 68), (cx - 5, cy + 70), (cx, cy + 67), (cx + 5, cy + 70), (cx + 14, cy + 68), (cx + 30, cy + 76)]
+    L(upper, soft, 1, 5)
+    L(curve(cx - 30, cy + 76, cx + 30, cy + 76, -3, 10), mix(PINK, WHITE, 0.3), 2, 6)
+    L(curve(cx - 24, cy + 80, cx + 24, cy + 80, -12, 10), fine, 1, 4)
+    L(curve(cx - 20, cy + 116, cx + 20, cy + 116, -5, 8), dim(RED, 0.5), 1, 3)
     for y in range(int(cy - 180), int(cy + 140), 8):  # scan lines over it
         sc.t.line([(cx - 115, y), (cx + 115, y)], fill=(34, 6, 18), width=1)
     # the city: two rows of towers with glyph signs, the nearer darker and taller
