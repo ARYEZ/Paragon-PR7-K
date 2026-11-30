@@ -10148,7 +10148,8 @@ namespace
         route (b, "macro3", ParamIDs::submergeDepth, d.top);
     }
 
-    void drownedDeco (Expansion x)
+    // DROWNED DECO's five presets kept from the 0.80.0 bank (1.24.0): DD01-DD05, as approved, renumbered.
+    void drownedDecoKept (Expansion x)
     {
         const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
         {
@@ -10178,87 +10179,8 @@ namespace
             dropMacro3 (b);
         };
 
-        // ---- LEADS -------------------------------------------------------------------------------------------
-        auto clarinet = x.make ("Ballroom Clarinet", 1, { "Lead", "Clarinet", "Party", "Jazz" },
-            "The last song at the ballroom's last party: a woody clarinet (a hollow square, its breath, a little "
-            "vibrato coming in late) sliding between notes, the record under it already a few cents out and wavering. "
-            "Play it like a 1940s band leader. MOD WHEEL: more vibrato. MACROS: BRIGHT, SPACE, SUBMERGE.");
-        clarinet.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.7f)
-                .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Volume", 0.25f)
-                .filter (FilterType::lp12, 2200.0f, 0.1f, 0.2f).set (ParamIDs::fltKey, 0.6f)
-                .filterEnvelope (30.0f, 400.0f, 0.7f, 200.0f)
-                .ampEnvelope (25.0f, 300.0f, 0.9f, 180.0f)
-                .mono (45.0f);
-        noiseOsc (clarinet, 2, 0.06f, 0.15f);
-        vibrato (clarinet, 0, 10.0f, 5.2f, 400.0f);
-        vibrato (clarinet, 1, 10.0f, 5.2f, 400.0f);
-        warp (clarinet, 0, 0.35f, { 0, 1 }, 0.05f);
-        route (clarinet, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.15f);
-        route (clarinet, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.15f);
-        route (clarinet, "macro1", ParamIDs::fltCutoff, 0.2f);
-        macros (clarinet, "BRIGHT", "SPACE", "SUBMERGE");
-        reverb (clarinet, RT::room, 0.5f, 0.18f, 15.0f, 5.0f);
-        space (clarinet);
-        clarinet.set (ParamIDs::patchLevel, -8.1f);
-        submerge (clarinet, { 0.5f, 0.55f, 0.5f, 0.45f, 0.6f });
-        orchestra (clarinet, { { { 0, "Woodwinds - Notation/Clarinet Solo Sustain (looped).sfz", 1.0f, 0.0f } },
-                               { 0, 1, 2 }, 2.0f,
-                               "The last song at the ballroom's last party on a solo clarinet, sliding between notes, the "
-                               "room's warm walls round it. Play it like a 1940s band leader.",
-                               30.0f, 300.0f, 1.0f, 250.0f, 40.0f,
-                               [] (Builder& s) { route (s, "macro1", ParamIDs::reverbMix, 0.1f);
-                                                 s.rig.modulation.macroNames[0] = "ROOM"; } });
-        x.add (clarinet);
-
-        auto theremin = x.make ("Mad Theremin", 2, { "Lead", "Theremin", "Fall", "Unstable" },
-            "The mind going: a pure, singing sine that slides slowly from note to note, a wide vibrato, and a pitch that "
-            "wanders on its own, never quite where you put it. Play slow, wide intervals. MOD WHEEL: wilder (more "
-            "vibrato, more wander). MACROS: BRIGHT, SPACE, SUBMERGE.");
-        theremin.osc (0, "Wave", sine).osc (0, "Volume", 0.8f).osc (0, "PhaseRand", 0.0f)
-                .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.06f)
-                .filter (FilterType::lp12, 6000.0f, 0.0f, 0.0f)
-                .ampEnvelope (80.0f, 400.0f, 0.95f, 500.0f)
-                .mono (220.0f);
-        vibrato (theremin, 0, 32.0f, 6.4f, 250.0f);
-        vibrato (theremin, 1, 32.0f, 6.4f, 250.0f);
-        warp (theremin, 0, 0.9f, { 0, 1 }, 0.12f);
-        route (theremin, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.25f);
-        route (theremin, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.25f);
-        route (theremin, "macro1", ParamIDs::osc (1, "Volume"), 0.12f);
-        macros (theremin, "BRIGHT", "SPACE", "SUBMERGE");
-        delay (theremin, "1/4 dotted", 0.35f, 0.14f, true, 4.0f);
-        reverb (theremin, RT::plate, 0.65f, 0.24f, 30.0f, 5.0f);
-        space (theremin);
-        theremin.set (ParamIDs::patchLevel, -6.2f);
-        submerge (theremin, { 0.55f, 0.8f, 0.45f, 0.5f, 0.7f });
-        x.add (theremin);
-
-        auto trumpet = x.make ("Drowned Trumpet", 3, { "Lead", "Trumpet", "Sea", "Distant" },
-            "A muted trumpet still playing somewhere under the water: a brassy saw through a sung OO (the mute), a slow "
-            "vibrato, far away in a long dark hall with an echo behind it. Lonely, slow phrases. MOD WHEEL: the mute "
-            "opens. MACROS: BRIGHT, SPACE, SUBMERGE.");
-        trumpet.osc (0, "Wave", saw).osc (0, "Volume", 0.7f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Fine", 6.0f).osc (1, "Volume", 0.25f)
-               .filter (FilterType::lp24, 2400.0f, 0.1f, 0.3f).set (ParamIDs::fltKey, 0.5f)
-               .filterEnvelope (50.0f, 500.0f, 0.6f, 300.0f)
-               .ampEnvelope (60.0f, 500.0f, 0.85f, 600.0f)
-               .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.1f).set (ParamIDs::voiceSize, 0.5f)
-               .set (ParamIDs::voiceSharp, 0.55f).set (ParamIDs::voiceMix, 1.0f)
-               .mono (60.0f);
-        vibrato (trumpet, 0, 8.0f, 5.0f, 500.0f);
-        vibrato (trumpet, 1, 8.0f, 5.0f, 500.0f);
-        route (trumpet, "modWheel", ParamIDs::voiceVowel, 0.4f);
-        route (trumpet, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (trumpet, "BRIGHT", "SPACE", "SUBMERGE");
-        delay (trumpet, "1/4 dotted", 0.35f, 0.16f, true, 3.0f);
-        reverb (trumpet, RT::hall, 0.85f, 0.3f, 60.0f, 3.5f);
-        space (trumpet);
-        trumpet.set (ParamIDs::patchLevel, -5.9f);
-        submerge (trumpet, { 0.6f, 0.5f, 0.55f, 0.7f, 0.8f });
-        x.add (trumpet);
-
         // ---- PADS --------------------------------------------------------------------------------------------
-        auto chandelier = x.make ("Chandelier Strings", 4, { "Pad", "Strings", "Party", "Warped" },
+        auto chandelier = x.make ("Chandelier Strings", 1, { "Pad", "Strings", "Party", "Warped" },
             "Strings under the ballroom's chandeliers, playing from an old record: violins over violas, each player "
             "their own vibrato, swelling in slowly, the whole section sagging a few cents and back as the disc warps. "
             "MOD WHEEL: more bow (brighter). MACROS: BRIGHT, SPACE, SUBMERGE.");
@@ -10290,7 +10212,7 @@ namespace
         x.add (chandelier);
 
         using SPD = synth::mod::ShapePoint;
-        auto flooding = x.make ("Flooding Halls", 5, { "Pad", "Cluster", "Fall", "Rising" },
+        auto flooding = x.make ("Flooding Halls", 2, { "Pad", "Cluster", "Fall", "Rising" },
             "The water coming into the halls: a dark chord whose upper voices creep slowly upward away from the root "
             "(a semitone over eight seconds), so the longer you hold it the more it grinds, with the rush of water "
             "under it. Hold it. MOD WHEEL: more rush. MACROS: BRIGHT, SPACE, SUBMERGE.");
@@ -10316,7 +10238,7 @@ namespace
         submerge (flooding, { 0.55f, 0.6f, 0.5f, 0.6f, 0.8f });
         x.add (flooding);
 
-        auto choir = x.make ("Abyssal Choir", 6, { "Pad", "Choir", "Sea", "Vast" },
+        auto choir = x.make ("Abyssal Choir", 3, { "Pad", "Choir", "Sea", "Vast" },
             "Voices from the bottom of the sea: a slow choir singing OO, each singer their own vibrato, the vowel "
             "drifting open and closed as if heard through deep water, bass voices under it. Hold long chords. MOD "
             "WHEEL: the vowel opens. MACROS: BRIGHT, SPACE, SUBMERGE.");
@@ -10347,61 +10269,7 @@ namespace
         x.add (choir);
 
         // ---- BASSES ------------------------------------------------------------------------------------------
-        auto upright = x.make ("Upright Swing Bass", 7, { "Bass", "Upright", "Party", "Plucked" },
-            "The band's upright bass walking under the last dance: a round, woody pluck (a triangle and a sine, the "
-            "finger's thump, the string a hair sharp as it's struck), short and swinging. Walk it in quarter notes. "
-            "MACROS: BRIGHT, SPACE, SUBMERGE.");
-        upright.osc (0, "Wave", triangle).osc (0, "Volume", 0.6f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Volume", 0.6f).osc (1, "PhaseRand", 0.0f)
-               .filter (FilterType::lp24, 500.0f, 0.15f, 0.45f).set (ParamIDs::fltKey, 0.5f)
-               .filterEnvelope (0.0f, 220.0f, 0.15f, 120.0f)
-               .ampEnvelope (1.0f, 700.0f, 0.0f, 120.0f).set (ParamIDs::ampDecayCurve, -0.5f);
-        pkStrike (upright, 2, 0, 0.35f, 18.0f, 0.4f);
-        pkBend (upright, 0.3f, 0.05f, -0.5f);
-        pkVelocity (upright, 0.5f, 0.3f, 0.5f);
-        route (upright, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (upright, "BRIGHT", "SPACE", "SUBMERGE");
-        reverb (upright, RT::room, 0.4f, 0.1f);
-        space (upright);
-        upright.set (ParamIDs::patchLevel, 2.9f);
-        submerge (upright, { 0.4f, 0.45f, 0.5f, 0.35f, 0.5f });
-        orchestra (upright, { { { 0, "Strings - Notation/Bass Solo Pizzicato.sfz", 1.4f, 0.0f } },
-                              { 0, 1, 2 }, 12.0f,
-                              "The band's upright bass walking under the last dance: the orchestra's solo bass, plucked. "
-                              "Walk it in quarter notes.",
-                              1.0f, 700.0f, 0.0f, 150.0f, -1.0f,
-                              [] (Builder& s) { route (s, "macro1", ParamIDs::reverbMix, 0.1f);
-                                                s.rig.modulation.macroNames[0] = "ROOM"; } });
-        x.add (upright);
-
-        auto groan = x.make ("Pressure Groan", 8, { "Bass", "Metallic", "Fall", "Growl" },
-            "The city's steel groaning under the sea: two saws a fifth of a semitone apart through a growling "
-            "resonant band, a tube shaper, the pitch sagging and recovering on its own like a hull under strain. MOD "
-            "WHEEL: groan harder. MACROS: BRIGHT, SPACE, SUBMERGE.");
-        groan.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "Fine", -10.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.25f).osc (1, "Volume", 0.4f).osc (1, "Fine", 10.0f)
-             .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", -12.0f).osc (2, "Volume", 0.45f)
-             .osc (2, "Filter", 0.0f).osc (2, "Shp1", 0.0f)
-             .filter (FilterType::bp12, 300.0f, 0.55f, 0.3f).set (ParamIDs::fltKey, 0.7f)
-             .filterEnvelope (0.0f, 600.0f, 0.4f, 300.0f)
-             .ampEnvelope (5.0f, 600.0f, 0.85f, 250.0f)
-             .shaper (0, synth::ShaperModel::tube, 0.4f)
-             .mono (60.0f);
-        warp (groan, 0, 0.45f, { 0, 1 }, 0.15f);
-        groan.set (ParamIDs::lfo (1, "Wave"), (float) synth::mod::LfoWave::smoothRandom).set (ParamIDs::lfo (1, "Rate"), 0.6f)
-             .set (ParamIDs::lfo (1, "Trigger"), (float) synth::mod::LfoTrigger::global);
-        route (groan, "lfo2", ParamIDs::fltCutoff, 0.12f);
-        route (groan, "modWheel", ParamIDs::shp (0, "Drive"), 0.3f);
-        route (groan, "modWheel", ParamIDs::fltRes, 0.2f);
-        route (groan, "macro1", ParamIDs::fltCutoff, 0.25f);
-        macros (groan, "BRIGHT", "SPACE", "SUBMERGE");
-        reverb (groan, RT::plate, 0.5f, 0.12f);
-        space (groan);
-        groan.set (ParamIDs::patchLevel, 6.9f);
-        submerge (groan, { 0.45f, 0.65f, 0.55f, 0.45f, 0.5f });
-        x.add (groan);
-
-        auto trench = x.make ("Trench Drone", 9, { "Bass", "Drone", "Sea", "Deep" },
+        auto trench = x.make ("Trench Drone", 4, { "Bass", "Drone", "Sea", "Deep" },
             "The deepest water, where nothing moves: a sine an octave down under two detuned saws through a closed "
             "filter that breathes open every two bars, the sea's rumble under it. Hold one low note. MOD WHEEL: the "
             "filter opens. MACROS: BRIGHT, SPACE, SUBMERGE.");
@@ -10424,85 +10292,6 @@ namespace
         submerge (trench, { 0.7f, 0.4f, 0.6f, 0.7f, 0.8f });
         x.add (trench);
 
-        // ---- KEYS --------------------------------------------------------------------------------------------
-        auto cocktail = x.make ("Cocktail Piano", 10, { "Keys", "Piano", "Party", "Jazz" },
-            "The lounge piano at the last party: bright and a little honky (its strings slightly apart), a small warm "
-            "room, the tuning drifting a few cents as if the room were tilting. Swing it. MACROS: BRIGHT, SPACE, "
-            "SUBMERGE.");
-        felt (cocktail);
-        cocktail.set (ParamIDs::fltCutoff, 2400.0f).set (ParamIDs::fltEnv, 0.4f).osc (1, "Fine", 7.0f);
-        warp (cocktail, 1, 0.3f, { 0, 1, 2 }, 0.04f);
-        macros (cocktail, "BRIGHT", "SPACE", "SUBMERGE");
-        reverb (cocktail, RT::room, 0.45f, 0.14f, 10.0f, 5.0f);
-        space (cocktail);
-        cocktail.set (ParamIDs::patchLevel, -4.4f);
-        submerge (cocktail, { 0.5f, 0.5f, 0.5f, 0.45f, 0.7f });
-        grand (cocktail, { 4, 6000.0f, 0.4f, 0.4f, 8.7f, 1.0f, 0.0f, 300.0f, 1.0f, 700.0f,
-            "The lounge piano at the last party: the Salamander Grand, bright, in a small warm room, its tuning drifting a "
-            "few cents as if the room were tilting. Swing it.",
-            [] (Builder& s) { route (s, "lfo2", ParamIDs::osc (0, "Fine"), 0.04f); } });
-        x.add (cocktail);
-
-        auto record = x.make ("Broken Record Piano", 11, { "Keys", "Piano", "Fall", "Stutter" },
-            "A gramophone playing a piano record as everything falls apart: the music skips (the STEP SEQUENCER drops "
-            "beats out of every bar, never the same way twice in a bar), and the whole thing sags flat and catches up "
-            "again as the turntable slows. Hold chords. MOD WHEEL: more skipping. MACROS: BRIGHT, SPACE, SUBMERGE.");
-        felt (record);
-        record.set (ParamIDs::fltCutoff, 1600.0f)
-              .set (ParamIDs::ampDecay, 9000.0f)
-              .set (ParamIDs::seqOn, 1.0f).set (ParamIDs::seqMode, (float) synth::seq::Mode::mono)
-              .set (ParamIDs::seqVolMix, 0.75f).set (ParamIDs::seqGate, 0.9f).set (ParamIDs::seqContour, 0.06f)
-              .set (ParamIDs::seqDivision, division ("1/16")).set (ParamIDs::seqLength, 16.0f);
-        {
-            static constexpr bool skips[16] = { 1, 1, 1, 0, 1, 1, 1, 1, 0, 1, 1, 0, 1, 1, 1, 1 };
-            for (int k = 0; k < synth::seq::maxSteps; ++k)
-            {
-                auto& step = record.rig.modulation.stepPattern.rows[0][(size_t) k];
-                step.on = skips[k % 16];
-                step.level = 1.0f;
-            }
-        }
-        record.set (ParamIDs::lfo (1, "Wave"), (float) synth::mod::LfoWave::sawDown)
-              .set (ParamIDs::lfo (1, "Sync"), (float) synth::mod::LfoSync::straight).set (ParamIDs::lfo (1, "Division"), lfoDivision ("2/1"))
-              .set (ParamIDs::lfo (1, "Trigger"), (float) synth::mod::LfoTrigger::global);
-        for (int o = 0; o < 3; ++o)
-            route (record, "lfo2", ParamIDs::osc (o, "Fine"), -0.15f);   // sagging up to 30 cents flat over two bars, then caught
-        route (record, "modWheel", ParamIDs::seqVolMix, 0.25f);
-        macros (record, "BRIGHT", "SPACE", "SUBMERGE");
-        reverb (record, RT::room, 0.5f, 0.16f, 10.0f, 4.0f);
-        space (record);
-        record.set (ParamIDs::patchLevel, -4.8f);
-        submerge (record, { 0.5f, 0.6f, 0.5f, 0.45f, 0.7f });
-        grand (record, { 4, 3500.0f, 0.4f, 0.4f, 8.4f, 1.0f, 0.0f, 300.0f, 1.0f, 700.0f,
-            "A gramophone playing a piano record as everything falls apart: the Salamander Grand skipping beats out of "
-            "every bar and sagging flat as the turntable slows.",
-            [] (Builder& s) { route (s, "lfo2", ParamIDs::osc (0, "Fine"), -0.15f); } });
-        x.add (record);
-
-        auto celesta = x.make ("Sunken Celesta", 12, { "Keys", "Celesta", "Sea", "Bell" },
-            "A celesta in a flooded nursery: soft bell tones (a sine and its octave and a faint high partial, each "
-            "fading on its own) in a long, dark hall, an echo far behind. Play slowly, high. MACROS: BRIGHT, SPACE, "
-            "SUBMERGE.");
-        celesta.osc (0, "Wave", sine).osc (0, "Volume", 0.7f).osc (0, "PhaseRand", 0.0f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f)
-               .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 31.0f).osc (2, "Fine", -14.0f)
-               .ampEnvelope (1.0f, 2500.0f, 0.0f, 900.0f).set (ParamIDs::ampDecayCurve, -0.6f);
-        pkPartial (celesta, 1, 0, 0.3f, 0.9f);
-        pkPartial (celesta, 2, 1, 0.08f, 0.25f);
-        route (celesta, "macro1", ParamIDs::osc (1, "Volume"), 0.15f);
-        macros (celesta, "BRIGHT", "SPACE", "SUBMERGE");
-        delay (celesta, "1/4 dotted", 0.35f, 0.14f, true, 3.0f);
-        reverb (celesta, RT::hall, 0.8f, 0.3f, 40.0f, 3.5f);
-        space (celesta);
-        celesta.set (ParamIDs::patchLevel, -6.3f);
-        submerge (celesta, { 0.55f, 0.5f, 0.5f, 0.65f, 0.8f });
-        orchestra (celesta, { { { 0, "Percussion/Celeste.sfz", 1.16f } }, { 0, 1, 2 }, 12.0f,
-                              "A celesta in a flooded nursery: the orchestra's celeste in a long, dark hall, an echo far "
-                              "behind. Play slowly, high.",
-                              1.0f, 2500.0f, 0.0f, 900.0f, -1.0f,
-                              [hall] (Builder& s) { hall (s); } });
-        x.add (celesta);
-
         // ---- ARPS --------------------------------------------------------------------------------------------
         const auto vibraphone = [&] (Builder& b)
         {
@@ -10516,69 +10305,7 @@ namespace
              .set (ParamIDs::lfo (2, "Trigger"), (float) synth::mod::LfoTrigger::global);
             route (b, "lfo3", ParamIDs::osc (0, "Volume"), 0.08f);
         };
-        auto gin = x.make ("Gin Fizz Swing", 13, { "Arp", "Vibraphone", "Party", "Swing" },
-            "Cocktails at the bar: hold a chord and ARP 1 turns it over on a vibraphone in swung eighths, up and down, "
-            "the motor's tremolo shimmering, a dotted echo. MACROS: BRIGHT, SPACE, SUBMERGE.");
-        vibraphone (gin);
-        gin.osc (0, "Arp", 1.0f).osc (1, "Arp", 1.0f).osc (2, "Arp", 1.0f)
-           .set (ParamIDs::shuffle, 0.35f)
-           .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::upDown)
-           .set (ParamIDs::arp (0, "Division"), division ("1/8")).set (ParamIDs::arp (0, "Octaves"), 2.0f)
-           .set (ParamIDs::arp (0, "Gate"), 0.8f);
-        {
-            auto& p = gin.rig.modulation.arps[0].patterns[0];
-            for (int k = 0; k < 16; ++k)
-                p.blocks[(size_t) k].velocity = k % 2 == 0 ? 0.9f : 0.65f;
-        }
-        route (gin, "macro1", ParamIDs::osc (1, "Volume"), 0.1f);
-        macros (gin, "BRIGHT", "SPACE", "SUBMERGE");
-        delay (gin, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
-        reverb (gin, RT::room, 0.5f, 0.16f, 12.0f, 5.0f);
-        space (gin);
-        gin.set (ParamIDs::patchLevel, -1.5f);
-        submerge (gin, { 0.5f, 0.5f, 0.5f, 0.45f, 0.7f });
-        orchestra (gin, { { { 0, "Percussion/Vibraphone.sfz", 1.1f } }, { 0, 1, 2 }, 12.0f,
-                          "Cocktails at the bar: the orchestra's vibraphone turning a held chord over in swung eighths, a "
-                          "dotted echo.",
-                          1.0f, 1800.0f, 0.0f, 400.0f, -1.0f,
-                          [] (Builder& s) { route (s, "macro1", ParamIDs::reverbMix, 0.1f);
-                                            s.rig.modulation.macroNames[0] = "ROOM"; } });
-        x.add (gin);
-
-        auto panic = x.make ("Panic Pulse", 14, { "Arp", "Ostinato", "Fall", "Accelerating" },
-            "Running through the halls as they flood: hold a chord and ARP 1 hammers it out in eighths that break into "
-            "double and triple hits through the bar, faster and faster, thin, hard saws with the filter climbing. MOD "
-            "WHEEL: the filter opens. MACROS: BRIGHT, SPACE, SUBMERGE.");
-        panic.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "Arp", 1.0f)
-             .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.2f).osc (1, "Fine", 6.0f).osc (1, "Volume", 0.3f).osc (1, "Arp", 1.0f)
-             .filter (FilterType::lp24, 1200.0f, 0.3f, 0.4f).set (ParamIDs::fltKey, 0.5f).filterEnvelope (0.0f, 90.0f, 0.1f, 60.0f)
-             .ampEnvelope (1.0f, 120.0f, 0.1f, 60.0f)
-             .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) synth::arp::Mode::upDown)
-             .set (ParamIDs::arp (0, "Division"), division ("1/8")).set (ParamIDs::arp (0, "Octaves"), 2.0f)
-             .set (ParamIDs::arp (0, "Gate"), 0.5f);
-        {
-            auto& p = panic.rig.modulation.arps[0].patterns[0];
-            for (int k = 0; k < 16; ++k)
-            {
-                p.blocks[(size_t) k].ratchet = k < 4 ? 1 : k < 8 ? 2 : k < 12 ? 3 : 4;   // faster and faster
-                p.blocks[(size_t) k].velocity = k % 4 == 0 ? 1.0f : 0.7f;
-            }
-        }
-        panic.set (ParamIDs::lfo (0, "Wave"), (float) synth::mod::LfoWave::sawUp)
-             .set (ParamIDs::lfo (0, "Sync"), (float) synth::mod::LfoSync::straight).set (ParamIDs::lfo (0, "Division"), lfoDivision ("2/1"))
-             .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global).set (ParamIDs::lfo (0, "Offset"), 1.0f);
-        route (panic, "lfo1", ParamIDs::fltCutoff, 0.2f);
-        route (panic, "modWheel", ParamIDs::fltCutoff, 0.2f);
-        route (panic, "macro1", ParamIDs::fltCutoff, 0.2f);
-        macros (panic, "BRIGHT", "SPACE", "SUBMERGE");
-        delay (panic, "1/16 dotted", 0.25f, 0.1f, true, 4.0f);
-        reverb (panic, RT::plate, 0.45f, 0.12f);
-        space (panic);
-        panic.set (ParamIDs::patchLevel, 3.3f);
-        submerge (panic, { 0.5f, 0.6f, 0.5f, 0.45f, 0.7f });
-        x.add (panic);
-
-        auto sonar = x.make ("Sonar Sweep", 15, { "Arp", "Ping", "Sea", "Slow" },
+        auto sonar = x.make ("Sonar Sweep", 5, { "Arp", "Ping", "Sea", "Slow" },
             "Searching the black water: hold a chord and ARP 1 sends out one ping a beat, up through two octaves, each "
             "a pure sine with a soft chirp, ringing out and echoing back from far away. MACROS: BRIGHT, SPACE, "
             "SUBMERGE.");
@@ -10599,64 +10326,48 @@ namespace
         submerge (sonar, { 0.6f, 0.5f, 0.6f, 0.7f, 0.8f });
         x.add (sonar);
 
-        // ---- PLUCKS ------------------------------------------------------------------------------------------
-        auto toast = x.make ("Vibraphone Toast", 16, { "Pluck", "Vibraphone", "Party", "Mallet" },
-            "Glasses raised to the city: a vibraphone struck with a soft mallet, its high partial gone almost at once, "
-            "the motor's tremolo on the ringing note. Harder playing, a harder mallet. MACROS: BRIGHT, SPACE, SUBMERGE.");
-        vibraphone (toast);
-        toast.ampEnvelope (1.0f, 1200.0f, 0.0f, 300.0f);
-        pkVelocity (toast, 0.0f, 0.0f, 0.6f);
-        route (toast, "velocity", ParamIDs::osc (1, "Volume"), 0.1f);
-        route (toast, "macro1", ParamIDs::osc (1, "Volume"), 0.1f);
-        macros (toast, "BRIGHT", "SPACE", "SUBMERGE");
-        reverb (toast, RT::room, 0.45f, 0.14f, 10.0f, 5.0f);
-        space (toast);
-        submerge (toast, { 0.5f, 0.5f, 0.6f, 0.45f, 0.7f });
-        pkAdd (x, toast);
+    }
 
-        auto snapped = x.make ("Snapped Strings", 17, { "Pluck", "Pizzicato", "Fall", "Frantic" },
-            "A string section losing its nerve: hard pizzicato, every player a little off and each note snapped a hair "
-            "sharp before it settles, the pitch of each pluck never quite the same. Play fast, nervous figures. MACROS: "
-            "BRIGHT, SPACE, SUBMERGE.");
-        snapped.osc (0, "Wave", saw).osc (0, "Volume", 0.6f).osc (0, "Random", -0.15f)
-               .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.35f).osc (1, "Random", -0.15f)
-               .filter (FilterType::lp24, 700.0f, 0.15f, 0.55f).set (ParamIDs::fltKey, 0.6f)
-               .filterEnvelope (0.0f, 140.0f, 0.0f, 90.0f)
-               .ampEnvelope (1.0f, 300.0f, 0.0f, 120.0f).set (ParamIDs::ampDecayCurve, -0.6f);
-        pkSection (snapped, 0, 3, 0.08f, 0.0f, 5.0f, 0.0f);
-        pkBend (snapped, 0.5f, 0.04f, -0.5f);
-        pkVelocity (snapped, 0.6f, 0.3f, 0.5f);
-        route (snapped, "macro1", ParamIDs::fltCutoff, 0.2f);
-        macros (snapped, "BRIGHT", "SPACE", "SUBMERGE");
-        reverb (snapped, RT::hall, 0.6f, 0.18f);
-        space (snapped);
-        submerge (snapped, { 0.5f, 0.6f, 0.55f, 0.5f, 0.7f });
-        orchestra (snapped, { { { 0, "Strings - Notation/All Strings Pizzicato.sfz", 1.0f, 0.0f } },
-                              { 0, 1 }, 10.2f,
-                              "A string section losing its nerve: the orchestra's full section, plucked hard. Play fast, "
-                              "nervous figures.",
-                              1.0f, 300.0f, 0.0f, 150.0f, -1.0f,
-                              [] (Builder& s) { route (s, "macro1", ParamIDs::reverbMix, 0.1f);
-                                                s.rig.modulation.macroNames[0] = "ROOM"; } });
-        pkAdd (x, snapped);
-
-        auto bubble = x.make ("Bubble Pluck", 18, { "Pluck", "Water", "Sea", "Chirp" },
-            "A bubble rising from the wreck: a sine whose pitch climbs into the note as it's struck (as a bubble's does), "
-            "through a soft band-pass, a quick drop of brightness, a wet echo. Short notes, space between. MACROS: "
-            "BRIGHT, SPACE, SUBMERGE.");
-        bubble.osc (0, "Wave", sine).osc (0, "Volume", 1.0f).osc (0, "PhaseRand", 0.0f)
-              .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.0f)
-              .ampEnvelope (0.5f, 350.0f, 0.0f, 150.0f).set (ParamIDs::ampDecayCurve, -0.7f);
-        pkPartial (bubble, 1, 0, 0.2f, 0.06f);
-        pkBend (bubble, -5.0f, 0.05f, 0.4f);
-        pkVelocity (bubble, 0.0f, 0.0f, 0.5f);
-        route (bubble, "macro1", ParamIDs::osc (1, "Volume"), 0.12f);
-        macros (bubble, "BRIGHT", "SPACE", "SUBMERGE");
-        delay (bubble, "1/8 dotted", 0.35f, 0.15f, true, 3.0f);
-        reverb (bubble, RT::hall, 0.7f, 0.22f, 30.0f, 3.5f);
-        space (bubble);
-        submerge (bubble, { 0.55f, 0.5f, 0.8f, 0.6f, 0.8f });
-        pkAdd (x, bubble);
+    // DROWNED DECO (1.24.0, rebuilt: bank Rig::numBanks + 30, DD01-DD26; the owner's ask: "combine these three pics into
+    // the new DROWNED DECO expansion rig"): the five presets the owner kept from the 0.80.0 bank (`drownedDecoKept`,
+    // DD01-DD05, as approved; Chandelier Strings and Abyssal Choir keep their orchestra versions), then the 21 basses
+    // the owner starred from Zampler's Neurobass, each as sampled. The owner's Zampler rules (no stand-ins, NEEDS
+    // NEUROBASS without it). MACRO 3 stays SUBMERGE: on the Neurobass presets on at DEPTH 0, which rests and adds
+    // exactly nothing (tested bit for bit); a bass's water darker and narrower. Names lose the file's "BS " prefix;
+    // Alpha Animal was PSI STORM's (another patch): Alpha Animal Bass. The files keep their names.
+    void drownedDeco (Expansion x)
+    {
+        drownedDecoKept (x);
+        static const Patch patches[] {
+            { "Bass", "Alpha Animal Bass", "BS Alpha Animal", -5.85f },
+            { "Bass", "Birds", "BS Birds", -5.91f },
+            { "Bass", "Bishop", "BS Bishop", -2.86f },
+            { "Bass", "Black Cloud", "BS Black Cloud", -7.29f },
+            { "Bass", "Boggle", "BS Boggle", -6.81f },
+            { "Bass", "Chicken", "BS Chicken", -10.40f },
+            { "Bass", "Darkstar", "BS Darkstar", -4.12f },
+            { "Bass", "Format C", "BS Format C", -0.45f },
+            { "Bass", "Harald", "BS Harald", -5.34f },
+            { "Bass", "Ibis", "BS Ibis", -6.24f },
+            { "Bass", "Moaning", "BS Moaning", -9.98f },
+            { "Bass", "Mover I", "BS Mover I", -7.91f },
+            { "Bass", "Neuro 12", "BS Neuro 12", -2.04f },
+            { "Bass", "Neurosis", "BS Neurosis", -5.87f },
+            { "Bass", "Orion", "BS Orion", -1.04f },
+            { "Bass", "Overweight", "BS Overweight", -6.96f },
+            { "Bass", "Prankster", "BS Prankster", -3.40f },
+            { "Bass", "Transmitter", "BS Transmitter", -3.19f },
+            { "Bass", "Vermin", "BS Vermin", -3.29f },
+            { "Bass", "Wobbo", "BS Wobbo", -7.24f },
+            { "Bass", "Wraith", "BS Wraith", -3.65f },
+        };
+        zamplerBank (x, libraries::zamplerNeurobass(), patches, "Neurobass",
+                     "SUBMERGE (the sound sinking under water: darker, swaying, a sea behind it, bubbles; none at all at the left).",
+                     [] (Builder& b, const juce::String&)
+        {
+            submerge (b, { 0.6f, 0.35f, 0.3f, 0.35f, 0.4f, 0.8f });
+            macros (b, "ECHO", "SPACE", "SUBMERGE");
+        }, 5);
     }
     // ---- NEW EDEN (0.81.0) ------------------------------------------------------------------------------------
     // The owner's theme (a series about a near-future theocracy that took power by force, leaning into its military

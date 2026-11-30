@@ -93,9 +93,6 @@ Campfire Piano|synth|p|osc5PhaseRand=0
 Rationed Piano|synth|p|flt1Cutoff=900
 Rationed Piano|synth|p|amp1Decay=2800
 Rationed Piano|synth|p|osc3Fine=18
-# Cocktail Piano: a bright jazz piano: harder hammers, held a little
-Cocktail Piano|synth|p|amp1Decay=4500
-Cocktail Piano|synth|p|osc3Volume=0.15
 Echo Piano|synth|p|amp1Attack=90
 Echo Piano|synth|p|flt1Cutoff=520
 # Heartbreak Piano: warm and held: more hammer, a held sustain
@@ -118,9 +115,6 @@ Lone Melody|synth|p|amp1Decay=2500
 Saloon Piano|synth|p|amp1Decay=1800
 Saloon Piano|synth|p|osc5Volume=1.0
 Saloon Piano|synth|p|osc5Fine=22
-Cocktail Piano|synth|p|osc1FmAmount=0.16
-Cocktail Piano|synth|p|flt1Cutoff=3000
-Cocktail Piano|synth|p|amp1Sustain=0.12
 Intimate Felt|synth|p|amp1Attack=28
 Intimate Felt|synth|p|flt1Cutoff=500
 Contraband Piano|synth|p|flt1Cutoff=350
@@ -142,12 +136,6 @@ Concert Hall Grand|synth|p|amp1Decay=12000
 # Saucer Song: its upper partial a twelfth up, a wider vibrato
 Saucer Song|synth|p|osc2Transpose=19
 Saucer Song|synth|p|osc2Volume=0.14
-# Mad Theremin: a wide unstable warble, a sour fifth above
-Mad Theremin|synth|p|osc1VibAmount=60
-Mad Theremin|synth|p|osc1VibRate=7.5
-Mad Theremin|synth|p|osc2VibAmount=60
-Mad Theremin|synth|p|osc2VibRate=7.5
-Mad Theremin|synth|p|osc2Fine=25
 # Stairwell Whistle: breathy and pure (no octave)
 Stairwell Whistle|synth|p|osc3Volume=0.12
 Stairwell Whistle|synth|p|osc2Volume=0
@@ -169,9 +157,6 @@ Signal Tone|synth|p|osc2Volume=0.25
 Signal Tone|synth|p|osc1VibAmount=6
 Saucer Song|synth|p|osc1VibAmount=40
 Saucer Song|synth|p|osc2VibAmount=40
-Mad Theremin|synth|p|osc2Transpose=7
-Mad Theremin|synth|p|osc2Volume=0.2
-Mad Theremin|synth|p|amp1Attack=20
 Lonely Flute|synth|p|osc3Volume=0.18
 Lonely Flute|synth|p|osc2Volume=0.3
 Lonely Flute|synth|p|flt1Cutoff=1800

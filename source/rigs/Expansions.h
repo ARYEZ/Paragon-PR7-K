@@ -170,13 +170,11 @@ namespace expansions
           "strings, solo violin, flute and low strings the Sonatina Symphonic Orchestra, once downloaded (free). Our own "
           "sounds." },
         { "DROWNED DECO", "DD",
-          "Inspired by a city built under the sea in the 1940s and its fall: its gilded jazz age, already warped (a "
-          "clarinet, chandelier strings, an upright bass, a cocktail piano, a vibraphone), its fall into madness (a "
-          "theremin, flooding clusters, groaning steel, a skipping record, frantic pizzicato) and the silence of the sea "
-          "after (a drowned trumpet, an abyssal choir, a trench drone, a sunken celesta, sonar). Built round SUBMERGE "
-          "(0.80.0) and MACRO 3, SUBMERGE: the sound sinking under water. Its pianos play the Salamander Grand, and its "
-          "clarinet, strings, choir, bass, celesta, vibraphone and pizzicato the Sonatina Symphonic Orchestra, once "
-          "downloaded (free). Our own sounds." },
+          "A city built under the sea in the 1940s, sunk: rebuilt in 1.24.0 as five of its own presets (the chandelier "
+          "strings, the flooding halls, the abyssal choir, the trench drone, the sonar sweep) and then 21 basses from the "
+          "owner's own copy of Zampler's Neurobass, as they were sampled (needs its folder in PR7-K's Libraries). MACRO "
+          "3, SUBMERGE: the sound sinking under water (none at all at the left). The strings and choir play the Sonatina "
+          "Symphonic Orchestra once downloaded (free)." },
         { "NEW EDEN", "NE",
           "Inspired by a series about a near-future theocracy that took power by force: the church (a cantor, a "
           "sanctuary organ, pedal bourdon, chapel bells, psalm chimes, handbells), the regime (command brass, a state "

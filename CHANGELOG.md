@@ -11,6 +11,13 @@ Each version's notes appear on its GitHub Release page.
 - **MACRO 3 BLOOM on all 30**: the piano's strings ringing along and a hall opening out. At the macro's left it adds nothing at all, so every preset is exactly as you starred or approved it, checked bit for bit.
 - **Names on the plugin**: the "PI" prefix is left off. Four names were already taken in other banks and gain "Piano": Plucky Piano, Prepared Piano, Synthesized Piano, Vintage Piano. The files keep their names.
 
+- **DROWNED DECO rebuilt: five of its own presets kept, then 21 basses from your Zampler Neurobass. MACRO 3 is still SUBMERGE.**
+  - **DD01-DD05, the five you kept**, as you approved them: Chandelier Strings, Flooding Halls, Abyssal Choir, Trench Drone and Sonar Sweep. Chandelier Strings and Abyssal Choir still play the Sonatina orchestra once it's downloaded. The other thirteen are gone.
+  - **DD06-DD26, the 21 Neurobass basses you starred**, each exactly as it was sampled, with the echoes and reverb on. They need your own copy: the folder "Zampler Neurobass" in PR7-K's Libraries folder. Without it they're silent and say NEEDS NEUROBASS.
+  - **MACRO 3 SUBMERGE on all 26**: the sound sinking under water. On the basses the water is darker and narrower. At the macro's left it adds nothing at all, checked bit for bit.
+  - **Names**: the "BS" prefix is left off. Alpha Animal was already PSI STORM's name (a different patch), so here it's Alpha Animal Bass.
+- **Fixed: a moment of hiss when leaving a preset that uses LO-FI.** A preset with LO-FI on and its NOISE at 0 (GRAND CINEMA's Detuned Upright was one), followed by a preset that doesn't use LO-FI, gave a split second of quiet hiss (about -55 dB): NOISE went back to its default as LO-FI faded out. LO-FI now adds no hiss once it's switched off.
+
 ## 1.23.0
 
 **TWIN SPIRES becomes HEXTECH: seven of its own presets kept, then 43 patches from your Zampler Trickster, with MACRO 3 still OVERCHARGE.**

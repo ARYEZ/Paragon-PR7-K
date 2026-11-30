@@ -633,7 +633,9 @@ effects::LoFi::Settings ParagonX1AudioProcessor::loFiSettingsFor (int bus) const
     s.on = value (ParamIDs::lofiOn, 0) > 0.5f;
     s.type = (effects::LoFi::Type) juce::jlimit (0, effects::LoFi::typeNames.size() - 1, juce::roundToInt (value (ParamIDs::lofiType, 1)));
     s.amount = value (ParamIDs::lofiAmount, 2);
-    s.noise = value (ParamIDs::lofiNoise, 3);
+    // (1.24.0) Off, it adds no hiss while it fades out: a preset that leaves LO-FI off sets NOISE back to its default
+    // (3) at the same moment, and the fade-out hissed for a moment (Detuned Upright, NOISE 0, into any preset).
+    s.noise = s.on ? value (ParamIDs::lofiNoise, 3) : 0.0f;
     s.mix = value (ParamIDs::lofiMix, 4);
     s.levelDb = value (ParamIDs::lofiLevel, 5);
     return s;

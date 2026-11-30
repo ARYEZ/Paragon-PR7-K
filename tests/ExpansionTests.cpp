@@ -200,6 +200,23 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 8);
             continue;
         }
+        if (x == 30)
+        {
+            // DROWNED DECO (1.24.0): the five kept presets, then the 21 Neurobass basses the owner chose.
+            REQUIRE (rigs.size() == 26);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "DD" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("DROWNED DECO"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Pad"] == 3);
+            CHECK (perType["Bass"] == 22);
+            CHECK (perType["Arp"] == 1);
+            continue;
+        }
         if (x == 26)
         {
             // EPIC 88 (1.24.0, GRAND CINEMA's place): the thirteen kept pianos, then the 17 Patched Grand patches.
@@ -1199,16 +1216,49 @@ TEST_CASE ("STOLEN SKY: MACRO 3 is AFTERMATH on every preset, resting at its lef
     CHECK (sampled == 9);   // five pianos on the Salamander, four on the orchestra
 }
 
-TEST_CASE ("DROWNED DECO: MACRO 3 is SUBMERGE on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][submerge]")
+TEST_CASE ("DROWNED DECO: five kept presets, then the owner's Neurobass basses as sampled; MACRO 3 SUBMERGE resting at its left; the orchestra's versions are real", "[rigs][expansions][submerge]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0, sampled = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 30)   // DROWNED DECO: the thirty-first expansion
+        if (rig.bank != Rig::numBanks + 30)   // DROWNED DECO: the thirty-first expansion (rebuilt in 1.24.0)
             continue;
         ++count;
         INFO (rig.name);
+        static const char* kept[] { "Chandelier Strings", "Flooding Halls", "Abyssal Choir", "Trench Drone", "Sonar Sweep" };
+        if (count <= 5)
+        {
+            CHECK (rig.name == kept[count - 1]);
+            // At MACRO 3's left a kept preset is bit for bit itself without SUBMERGE (each render in a fresh plugin).
+            const auto render = [&rig] (bool effect)
+            {
+                Plugin fresh;
+                fresh.load (rig.name);
+                if (! effect)
+                    fresh.processor.getParameters().getParameter (ParamIDs::submergeOn)->setValueNotifyingHost (0.0f);
+                Events e;
+                chord (e, 0.0, 2.0, { 57, 60, 64 });
+                std::vector<float> left, right;
+                fresh.play (3.0, e, &left, &right);
+                left.insert (left.end(), right.begin(), right.end());
+                return left;
+            };
+            const auto as = render (true), without = render (false);
+            REQUIRE (as.size() == without.size());
+            CHECK (std::equal (as.begin(), as.end(), without.begin()));
+        }
+        else
+        {
+            // A Neurobass patch as sampled: no stand-in, MACRO 3 only SUBMERGE.
+            CHECK (rig.sampled == nullptr);
+            REQUIRE (rig.sfz.size() == 1);
+            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerNeurobass());
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::submergeDepth);
+            CHECK_FALSE (rig.name.startsWith ("BS "));
+        }
         for (const auto* version : { &rig, rig.sampled.get() })
         {
             if (version == nullptr)
@@ -1258,8 +1308,8 @@ TEST_CASE ("DROWNED DECO: MACRO 3 is SUBMERGE on every preset, resting at its le
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
-    CHECK (sampled == 9);   // two pianos on the Salamander, seven on the orchestra
+    CHECK (count == 26);
+    CHECK (sampled == 2);   // Chandelier Strings and Abyssal Choir on the orchestra
 }
 
 TEST_CASE ("NEW EDEN: MACRO 3 is LOCKSTEP on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][lockstep]")
@@ -2470,7 +2520,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 34, &libraries::zamplerCastor(), { ParamIDs::sweepOn } },
                          { 0, &libraries::zamplerAlphaJuno(), { ParamIDs::blackholeOn } },
                          { 28, &libraries::zamplerTrickster(), { ParamIDs::overchargeOn } },
-                         { 26, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } } };
+                         { 26, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } },
+                         { 30, &libraries::zamplerNeurobass(), { ParamIDs::submergeOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
@@ -5730,4 +5781,20 @@ TEST_CASE ("A phrase on a preset, written as audio", "[.phrase]")
     std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (new juce::FileOutputStream (out), rate, 2, 24, {}, 0));
     REQUIRE (w != nullptr);
     w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples());
+}
+
+TEST_CASE ("LO-FI switched off by the next preset fades out without its hiss", "[rigs][expansions]")
+{
+    // (1.24.0) Detuned Upright's LO-FI (NOISE 0) into a preset without LO-FI: NOISE returns to its default (3) as LO-FI
+    // fades out, and the fade hissed at about -55 dB over silence. Off, LO-FI now adds no hiss.
+    Plugin p;
+    p.load ("Detuned Upright");
+    Events e0;
+    chord (e0, 0.0, 1.0, { 60 });
+    p.play (14.0, e0, nullptr, nullptr, nullptr);
+    p.load ("Alienated");   // (waiting for its library: silent)
+    float after = 0.0f;
+    Events none;
+    p.play (1.5, none, nullptr, nullptr, &after);
+    CHECK (after < 1.0e-6f);
 }
