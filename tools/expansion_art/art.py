@@ -1547,8 +1547,11 @@ def neweden():
     for j, y in enumerate((fy - 60, fy - 25, fy + 10)):
         sc.tube([(0, y), (W, y + 6)], dim(ORANGE, 0.45), 1, 3)
         for x in range(10 + j * 17, W, 34): sc.d.line([(x - 5, y - 5), (x + 5, y + 5)], fill=dim(ORANGE, 0.6), width=2); sc.d.line([(x - 5, y + 5), (x + 5, y - 5)], fill=dim(ORANGE, 0.6), width=2)
-    s, a, sh = title('NEW EDEN', 'UnifrakturMaguntia-Book.ttf', 150, 90, 'carved', spacing=6)
-    compose(36, sc.render(), s, a, sh, 'neweden', 'NE')
+    fonts = {'bebas': ('BebasNeue-Regular.ttf', 170, 80, None, 22), 'saira': ('SairaStencilOne-Regular.ttf', 128, 95, None, 10),
+             'shoulders': ('BigShouldersStencilDisplay%5Bwght%5D.ttf', 168, 80, [900], 14)}
+    f, size, ty, var, sp = fonts[_os.environ.get('PARAGON_NE_FONT', 'bebas')]
+    s, a, sh = title('NEW EDEN', f, size, ty, 'metal', spacing=sp, variation=var)
+    compose(36, sc.render(), s, a, sh, 'neweden' + _os.environ.get('PARAGON_NE_FONT', ''), 'NE')
 
 BATCH2 = [('negativespace', negativespace), ('nightdrive', nightdrive), ('unspoken', unspoken), ('cybershrine', cybershrine),
           ('stowaway', stowaway), ('chromefury', chromefury), ('ascension', ascension), ('refraction', refraction)]
