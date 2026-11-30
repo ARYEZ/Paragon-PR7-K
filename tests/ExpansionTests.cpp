@@ -5466,10 +5466,11 @@ TEST_CASE ("The arp randomizer's added scales: Phrygian dominant, double harmoni
 TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for the banks that have one", "[expansions][rigs]")
 {
     // (1.25.0) The owner's design: each expansion a picture and its title in the list's empty middle, drawn as approved
-    // a batch at a time (tools/expansion_art). Batch 1 (1.25.0) and batch 2 (1.26.0): the first sixteen expansions.
+    // a batch at a time (tools/expansion_art). Batches 1-3 (1.25.0-1.27.0): the first twenty-four expansions.
     const char* drawn[] { "NEON RAIN", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE",
-                          "NEGATIVE SPACE", "NIGHTDRIVE", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION" };
-    for (int k = 0; k < 16; ++k)
+                          "NEGATIVE SPACE", "NIGHTDRIVE", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
+                          "PSI STORM", "BLOODWAVE", "DUSTFALL", "SUPERPOSITION", "SEVERED", "SLINGBLADE", "PARADOX", "MELTDOWN" };
+    for (int k = 0; k < 24; ++k)
     {
         const auto bank = Rig::numBanks + k;
         INFO (Rig::bankName (bank));
@@ -5480,7 +5481,7 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
         CHECK (image.getHeight() == 1260);
     }
     CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
-    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 16).isValid());   // nor the expansions not drawn yet
+    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 24).isValid());   // nor the expansions not drawn yet
     CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());
 
     ParagonX1AudioProcessor processor;

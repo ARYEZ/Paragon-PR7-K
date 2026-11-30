@@ -1257,6 +1257,5 @@ BATCH3 = [('psistorm', psistorm), ('bloodwave', bloodwave), ('dustfall', dustfal
           ('severed', severed), ('slingblade', slingblade), ('paradox', paradox), ('meltdown', meltdown)]
 for name, fn in BATCH3 + BATCH2 + [('neonrain', neonrain), ('hellforge', hellforge), ('starcourt', starcourt), ('sandsea', sandsea), ('lightcycle', lightcycle),
                  ('lastlight', lastlight), ('hardwired', hardwired), ('dreamstate', dreamstate)]:
-    if (only is None and (name, fn) not in BATCH3) or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2)
-                                                                    or ('batch3' in only and (name, fn) in BATCH3))):
+    if only is None or name in only or ('batch2' in only and (name, fn) in BATCH2) or ('batch3' in only and (name, fn) in BATCH3):
         fn(); print('done', name)

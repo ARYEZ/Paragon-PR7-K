@@ -7,7 +7,10 @@ for f in tiltneon/TiltNeon%5BXROT,YROT%5D.ttf blackhansans/BlackHanSans-Regular.
          cinzel/Cinzel%5Bwght%5D.ttf orbitron/Orbitron%5Bwght%5D.ttf cormorantgaramond/CormorantGaramond%5Bwght%5D.ttf \
          vt323/VT323-Regular.ttf sharetechmono/ShareTechMono-Regular.ttf juliussansone/JuliusSansOne-Regular.ttf \
          raleway/Raleway%5Bwght%5D.ttf josefinsans/JosefinSans%5Bwght%5D.ttf zendots/ZenDots-Regular.ttf \
-         michroma/Michroma-Regular.ttf rubikdirt/RubikDirt-Regular.ttf marcellussc/MarcellusSC-Regular.ttf; do
+         michroma/Michroma-Regular.ttf rubikdirt/RubikDirt-Regular.ttf marcellussc/MarcellusSC-Regular.ttf \
+         audiowide/Audiowide-Regular.ttf kaushanscript/KaushanScript-Regular.ttf jura/Jura%5Bwght%5D.ttf \
+         exo2/Exo2%5Bwght%5D.ttf ibmplexmono/IBMPlexMono-Regular.ttf anton/Anton-Regular.ttf \
+         playfairdisplay/PlayfairDisplay%5Bwght%5D.ttf blackopsone/BlackOpsOne-Regular.ttf; do
   curl -sfLO "https://raw.githubusercontent.com/google/fonts/main/ofl/$f"
 done
 for f in yellowtail/Yellowtail-Regular.ttf syncopate/Syncopate-Bold.ttf; do

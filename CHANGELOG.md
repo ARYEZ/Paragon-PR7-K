@@ -2,6 +2,23 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.27.0
+
+**Artwork for the next eight expansions: batch 3.**
+
+These are the mock-ups you approved, exactly:
+
+- **PSI STORM**: a city at the end of a night highway under a psychic storm: a blazing orb in rings of light, lightning forking down to the towers, a lone figure raising a hand to it; a squared neon title.
+- **BLOODWAVE**: Florida, 1989, after midnight: a two-storey motel under its MOTEL / VACANCY sign, palms, a low moon, a long car out front, VHS tracking lines slipping through it; a hot-pink brush script with a red ghost beside it.
+- **DUSTFALL**: a giant hologram of a woman leaning over the hazy city, her hand reaching down to a lone figure on a walkway, scan lines, colour-split edges, an echo, light streaking through her and glitches as she flickers. She is traced from a free photo (Pexels, whose licence allows changing a photo and using it in a product), not drawn from the film; a thin, widely spaced title.
+- **SUPERPOSITION**: a corridor of frames running to a point of light, one door ajar, the same figure standing there three times; the title doubled.
+- **SEVERED**: a vast empty office floor, fluorescent panels overhead, one island of four desks with glowing terminals; a typewriter terminal title.
+- **SLINGBLADE**: a great curved blade standing point-down in a mine's forge light, its edge white-hot, sparks where it meets the ground, a headframe wheel and pistons behind; heavy industrial letters in hot metal.
+- **PARADOX**: a dark pine forest, a cave in the rock with a glowing door of rings at its heart, a cooling tower rising behind the rock with its top behind the title, all of it (the title too) mirrored in a still lake.
+- **MELTDOWN**: a power station broken open at night, a column of light rising from it, a tall banded stack, a fence and a radiation sign in front, the air full of specks; a bold stencil title.
+
+Batches 1 and 2 are unchanged. This batch adds about 1.1 MB to the plugin. The rest follow once you approve their mock-ups.
+
 ## 1.26.0
 
 **Artwork for the next eight expansions: batch 2.**
