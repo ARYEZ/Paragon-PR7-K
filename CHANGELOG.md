@@ -2,6 +2,25 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.28.0
+
+**Artwork for batches 3 and 4: thirty-two expansions now have their own picture.**
+
+1.27.0 (batch 3) was never published on its own; it's in this release. Batch 3: PSI STORM, BLOODWAVE, DUSTFALL (its giant hologram traced from a free Pexels photo), SUPERPOSITION, SEVERED, SLINGBLADE, PARADOX and MELTDOWN, as described under 1.27.0 below.
+
+Batch 4, the mock-ups you approved, exactly:
+
+- **ATOMIC AGE**: the bright 1950s future: a space-age diner with a boomerang roof and a starburst sign, a needle tower crowned by an atom, a flying saucer, a rocket on the horizon; a rounded retro title in chrome stripes.
+- **HYPERDRIVE**: the jump to light speed as a trance drop: stars streaking from a blazing point, rings of a tunnel rushing past, a deck's grid below; a bold neon title.
+- **EPIC 88**: a concert grand side-on, alone on a dark stage under one spotlight, its lid raised, light rising off the strings; a heavy serif title.
+- **MAESTRO**: the conductor from behind, baton raised, the orchestra fanned out before him in arcs of stands and bows; a decorative Roman title.
+- **HEXTECH**: a glowing hexagonal crystal in a brass ring between turning gears, gilded spires above, chimneys below; an engineered neon title.
+- **STOLEN SKY**: a perfect suburb under a false sky of painted panels inside the mountain, one panel fallen out to show the dark rock, a lone figure by the picket fence; a light, friendly title.
+- **DROWNED DECO**: art deco towers under the sea, a great deco arch with a sunburst, light falling through the water, bubbles, a diver's lamp; a thin deco title.
+- **NEW EDEN**: the church and the regime: a cathedral with its rose window, banners with a winged emblem, watchtowers' searchlights crossing above, ranks of soldiers with rifles, guards at the doors, barbed wire in front; a heavy stencil title.
+
+Batches 1 and 2 are unchanged. The rest of the expansions follow once you approve their mock-ups.
+
 ## 1.27.0
 
 **Artwork for the next eight expansions: batch 3.**

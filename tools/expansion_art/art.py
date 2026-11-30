@@ -1547,11 +1547,8 @@ def neweden():
     for j, y in enumerate((fy - 60, fy - 25, fy + 10)):
         sc.tube([(0, y), (W, y + 6)], dim(ORANGE, 0.45), 1, 3)
         for x in range(10 + j * 17, W, 34): sc.d.line([(x - 5, y - 5), (x + 5, y + 5)], fill=dim(ORANGE, 0.6), width=2); sc.d.line([(x - 5, y + 5), (x + 5, y - 5)], fill=dim(ORANGE, 0.6), width=2)
-    fonts = {'bebas': ('BebasNeue-Regular.ttf', 170, 80, None, 22), 'saira': ('SairaStencilOne-Regular.ttf', 128, 95, None, 10),
-             'shoulders': ('BigShouldersStencilDisplay%5Bwght%5D.ttf', 168, 80, [900], 14)}
-    f, size, ty, var, sp = fonts[_os.environ.get('PARAGON_NE_FONT', 'bebas')]
-    s, a, sh = title('NEW EDEN', f, size, ty, 'metal', spacing=sp, variation=var)
-    compose(36, sc.render(), s, a, sh, 'neweden' + _os.environ.get('PARAGON_NE_FONT', ''), 'NE')
+    s, a, sh = title('NEW EDEN', 'SairaStencilOne-Regular.ttf', 128, 95, 'metal', spacing=10)   # the owner's choice of three
+    compose(36, sc.render(), s, a, sh, 'neweden', 'NE')
 
 BATCH2 = [('negativespace', negativespace), ('nightdrive', nightdrive), ('unspoken', unspoken), ('cybershrine', cybershrine),
           ('stowaway', stowaway), ('chromefury', chromefury), ('ascension', ascension), ('refraction', refraction)]
@@ -1561,6 +1558,6 @@ BATCH4 = [('atomicage', atomicage), ('hyperdrive', hyperdrive), ('epic88', epic8
           ('hextech', hextech), ('stolensky', stolensky), ('drowneddeco', drowneddeco), ('neweden', neweden)]
 for name, fn in BATCH4 + BATCH3 + BATCH2 + [('neonrain', neonrain), ('hellforge', hellforge), ('starcourt', starcourt), ('sandsea', sandsea), ('lightcycle', lightcycle),
                  ('lastlight', lastlight), ('hardwired', hardwired), ('dreamstate', dreamstate)]:
-    if (only is None and (name, fn) not in BATCH4) or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2)
-            or ('batch3' in only and (name, fn) in BATCH3) or ('batch4' in only and (name, fn) in BATCH4))):
+    if only is None or name in only or ('batch2' in only and (name, fn) in BATCH2) or ('batch3' in only and (name, fn) in BATCH3) \
+            or ('batch4' in only and (name, fn) in BATCH4):
         fn(); print('done', name)
