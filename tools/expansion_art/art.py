@@ -1132,26 +1132,77 @@ def severed():
 
 def slingblade():
     # Deep in a mine: a great curved blade standing in the forge's light, hammered steel glowing at its edge;
-    # a headframe's wheel and pistons behind, sparks flying. The title in heavy industrial letters.
+    # behind it a pyramid of rank (tiers, triangular cells, plain marks, a radiant capstone; the owner's ask, in place
+    # of the headframe's wheel), pistons either side, wolves on the ridge, sparks flying. Heavy industrial letters.
     sc = Scene(); r = random.Random(76); hz = 1000
     for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((6, 1, 2), (60, 12, 6), (y / H) ** 2))
-    wx, wy = W // 2, 520                               # the headframe's wheel, spoked, and its frame
-    sc.tube(circle(wx, wy, 300, 90), dim(RED, 0.5), 2, 8); sc.tube(circle(wx, wy, 270, 90), dim(RED, 0.35), 1, 5)
-    for k in range(12):
-        a = k / 12 * 2 * math.pi; sc.tube([(wx + 40 * math.cos(a), wy + 40 * math.sin(a)), (wx + 270 * math.cos(a), wy + 270 * math.sin(a))], dim(RED, 0.35), 1, 4)
+    wx, wy = W // 2, 520
+    # behind the blade, a pyramid of rank of our own: tiers from a narrow top to a broad base, the upper tiers cut into
+    # triangular cells, each cell glowing with its own plain mark, a radiant capstone at the apex (not the books' own
+    # sigils or winged emblem)
+    ax, ay, bl, br_ = wx, 330, 150, 950                # apex, base corners at the horizon
+    def edgeX(y, side): return ax + side * (ax - bl) * (y - ay) / (hz - ay)
+    pyr = [(ax, ay), (br_, hz), (bl, hz)]
+    sc.d.polygon(pyr, fill=(16, 4, 4)); sc.tube(pyr, dim(ORANGE, 0.85), 3, 10, closed=True)
+    sc.h.polygon(pyr, fill=(40, 10, 6))
+    rows = [ay, 470, 600, 720, 860, hz]
+    for y in rows[1:-1]: sc.tube([(edgeX(y, -1), y), (edgeX(y, 1), y)], dim(ORANGE, 0.75), 2, 7)
+    def mark(kind, x, y, col, sz=18):
+        if kind == 0: sc.tube(circle(x, y, sz, 30), col, 2, 6)
+        elif kind == 1: sc.tube([(x - sz, y + sz * 0.6), (x, y - sz * 0.8), (x + sz, y + sz * 0.6)], col, 2, 6, closed=True)
+        elif kind == 2: sc.tube([(x - sz, y), (x, y - sz), (x + sz, y), (x, y + sz)], col, 2, 6, closed=True)
+        elif kind == 3:
+            for k in (-1, 0, 1): sc.tube([(x - sz, y + k * sz * 0.5), (x + sz, y + k * sz * 0.5)], col, 2, 5)
+        elif kind == 4: sc.tube([(x - sz, y - sz * 0.5), (x, y + sz * 0.6), (x + sz, y - sz * 0.5)], col, 2, 6)
+        else: sc.tube([(x - sz * 0.8, y - sz * 0.8), (x + sz * 0.8, y + sz * 0.8)], col, 2, 5); sc.tube([(x + sz * 0.8, y - sz * 0.8), (x - sz * 0.8, y + sz * 0.8)], col, 2, 5)
+    kinds = iter([1, 0, 2, 4, 3, 0, 5, 2, 1, 3, 4, 0, 2, 5, 1])
+    for row, cells in ((0, 3), (1, 5)):                # the upper tiers in triangles, pointing up and down in turn
+        y0, y1 = rows[row], rows[row + 1]
+        if row == 0: y0 = rows[0] + 0                  # the first row starts at the apex's capstone line
+        xl0, xr0, xl1, xr1 = edgeX(y0, -1), edgeX(y0, 1), edgeX(y1, -1), edgeX(y1, 1)
+        n = (cells + 1) // 2
+        tops = [xl0 + (xr0 - xl0) * k / max(1, n - 1) for k in range(n)] if n > 1 else [ax]
+        bots = [xl1 + (xr1 - xl1) * k / n for k in range(n + 1)]
+        for k in range(n + 1): pass
+        for k in range(n):
+            sc.tube([(bots[k], y1), (tops[k] if n > 1 else ax, y0), (bots[k + 1], y1)], dim(ORANGE, 0.6), 1, 5)
+        for k in range(cells):
+            cxk = xl1 + (xr1 - xl1) * (k + 1) / (cells + 1); cyk = y0 + (y1 - y0) * (0.62 if k % 2 == 0 else 0.4)
+            mark(next(kinds), cxk, cyk, hue(k / max(1, cells - 1)), 14 if row == 0 else 16)
+    mark(0, ax, rows[3] - 70, dim(WHITE, 0.7), 22); mark(3, ax, rows[3] - 70, dim(PINK, 0.8), 10)   # the middle tier's one mark
+    for k, kind in enumerate((5, 4, 1)):              # the lower tier in three cells
+        xl, xr = edgeX(rows[4], -1), edgeX(rows[4], 1)
+        x0 = xl + (xr - xl) * k / 3; x1 = xl + (xr - xl) * (k + 1) / 3
+        if k: sc.tube([(x0 + 30, rows[3]), (x0 - 30, rows[4])], dim(ORANGE, 0.6), 1, 5)
+        mark(kind, (x0 + x1) / 2, (rows[3] + rows[4]) / 2, hue(k / 2), 22)
+    mark(0, ax + 220, (rows[4] + hz) / 2, dim(RED, 0.9), 22); sc.tube([(ax + 220, (rows[4] + hz) / 2 + 22), (ax + 220, (rows[4] + hz) / 2 + 44)], dim(RED, 0.9), 2, 5)   # the base tier's mark, off to one side of the blade
+    for k in range(13):                                # the radiant capstone
+        t = math.pi * (0.08 + 0.84 * k / 12); L = 70 + 30 * (k % 2)
+        sc.tube([(ax + 30 * math.cos(t), ay - 40 - 30 * math.sin(t)), (ax + L * math.cos(t), ay - 40 - L * math.sin(t))], ORANGE, 2, 7)
+    sc.d.ellipse([ax - 26, ay - 66, ax + 26, ay - 14], fill=(255, 190, 110)); sc.g.ellipse([ax - 34, ay - 74, ax + 34, ay - 6], fill=(255, 120, 40))
+    sc.h.ellipse([ax - 200, ay - 200, ax + 200, ay + 120], fill=(150, 60, 20))
     for side in (-1, 1):
-        sc.tube([(wx + side * 120, wy), (wx + side * 420, hz)], dim(ORANGE, 0.45), 2, 7)
-        sc.tube([(wx + side * 200, wy + 300), (wx + side * 300, wy + 300)], dim(ORANGE, 0.35), 1, 5)
         px = wx + side * 420                           # pistons either side
         sc.d.rectangle([px - 40, 560, px + 40, 900], fill=(10, 2, 2)); sc.tube([(px - 40, 900), (px - 40, 560), (px + 40, 560), (px + 40, 900)], dim(ORANGE, 0.55), 1, 5)
         sc.tube([(px, 560), (px, 470)], dim(ORANGE, 0.7), 3, 7)
     for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((50, 10, 4), (6, 1, 1), (y - hz) / (H - hz)))
     sc.tube([(0, hz), (W, hz)], dim(ORANGE, 0.6), 2, 8)
     sc.h.ellipse([wx - 260, hz - 120, wx + 260, hz + 120], fill=(170, 60, 20))          # the forge's light at its foot
+    def wolf(x, y, k, d, howl=False):                  # a wolf in silhouette on the ridge, rimmed by the glow
+        P = lambda pts: [(x + d * u * k, y + v * k) for u, v in pts]
+        body = [(-40, 0), (-38, -20), (-30, -34), (0, -38), (24, -36), (34, -44)]
+        body += [(40, -70), (46, -66), (48, -78), (54, -66), (70, -58), (54, -52)] if howl else [(40, -56), (46, -62), (50, -54), (70, -50), (70, -44), (50, -40)]
+        body += [(40, -30), (36, -18), (38, 0), (32, 0), (30, -16), (-14, -18), (-20, 0), (-26, 0), (-28, -16), (-36, -12), (-56, -20), (-58, -16), (-40, -6)]
+        q = P(body); sc.d.polygon(q, fill=(0, 0, 0)); sc.g.line(q[:12], fill=ORANGE, width=3); sc.d.line(q[:12], fill=dim(ORANGE, 0.8), width=1)
+    for x, kk, d, howl in ((215, 1.7, 1, True), (330, 1.2, 1, False), (790, 1.3, -1, False), (900, 1.7, -1, True)):
+        sc.d.polygon([(x - 60 * kk, hz), (x - 30 * kk, hz - 16 * kk), (x + 40 * kk, hz - 18 * kk), (x + 70 * kk, hz)], fill=(6, 1, 1))   # a rock under each
+        wolf(x, hz - 14 * kk, kk, d, howl)
     # the blade: a long curved sword point-down in the ground, its edge white-hot, the spine dark
     spine = [(wx - 120 + 150 * math.sin(t * 1.25), 300 + 690 * t) for t in [i / 30 for i in range(31)]]
     edge = [(x + 105 * (1 - (i / 30) ** 2.4) + 6, y - 20 * (i / 30)) for i, (x, y) in enumerate(spine)]
     blade = spine + list(reversed(edge))
+    bm = Image.new('L', (W, H)); ImageDraw.Draw(bm).polygon(blade, fill=255)   # the pyramid's light kept off the blade, the forge's put back
+    sc.glow.paste((0, 0, 0), (0, 0), bm); sc.halo.paste((0, 0, 0), (0, 0), bm); sc.h.ellipse([wx - 260, hz - 120, wx + 260, hz + 120], fill=(170, 60, 20))
     sc.d.polygon(blade, fill=(34, 8, 5)); sc.tube(spine, dim(RED, 0.85), 2, 8)
     sc.tube(edge, (255, 210, 160), 3, 16)
     sc.tube([((sx + ex) / 2 - 18, (sy + ey) / 2) for (sx, sy), (ex, ey) in zip(spine[2:26], edge[2:26])], dim(ORANGE, 0.5), 1, 4)   # the fuller
