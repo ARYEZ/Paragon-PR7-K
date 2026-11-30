@@ -1593,42 +1593,72 @@ def gunslinger():
     compose(37, sc.render(), s, a, sh, 'gunslinger', 'GS')
 
 def machinesupremacy():
-    # A neon megacity seen from the street: towers stacked on towers, sign after sign, flying cars' trails, and over
-    # all of it a colossal machine head on the tallest tower, its eye lit, watching.
-    sc = Scene(); r = random.Random(92); hz = 1100
-    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((60, 8, 30), (4, 0, 4), (1 - y / H) ** 1.5))
-    vx, vy = W // 2, 300
-    for layer in range(3):                             # three layers of towers, the nearer taller and brighter
-        x = -40 + layer * 30
-        while x < W:
-            w = r.randint(60, 120) + layer * 20; h = r.randint(300, 600) + layer * 160
-            if layer == 0 and abs(x + w / 2 - vx) < 120: h = 860                  # the tallest, under the head
-            top = H - h; col = dim(hue(x / W), 0.25 + 0.2 * layer)
-            sc.d.rectangle([x, top, x + w, H], fill=(6 + 4 * layer, 1, 5)); sc.g.rectangle([x, top, x + w, H], fill=(0, 0, 0))   # hides the towers behind
-            sc.tube([(x, H), (x, top), (x + w, top), (x + w, H)], col, 1, 4 + layer)
-            for j in range(int(h / 50)):           # lit floors
-                if r.random() < 0.5: sc.d.line([(x + 6, top + 20 + j * 50), (x + w - 6, top + 20 + j * 50)], fill=dim(col, 0.6), width=2)
-            if r.random() < 0.6:                    # a sign
-                c = hue(r.random()); sy = top + r.randint(30, 160); vert = r.random() < 0.5
-                bw, bh = (24, 120) if vert else (w - 16, 34)
-                sc.g.rectangle([x + 8, sy, x + 8 + bw, sy + bh], outline=c, width=3); sc.d.rectangle([x + 14, sy + 6, x + 2 + bw, sy + bh - 6], fill=dim(c, 0.35))
-            x += w + r.randint(6, 30) - layer * 4
-    for k in range(3):                                 # flying cars' light trails
-        y0 = r.randint(500, 800); x0 = r.randint(-100, 300); L = r.randint(400, 900)
-        sc.tube([(x0 + t * L, y0 - 0.25 * t * L + 30 * math.sin(t * 3)) for t in [i / 20 for i in range(21)]], dim(hue(r.random()), 0.7), 1, 6)
-    hx, hy = vx, 340                                   # the machine head: a faceted skull of plates, one eye lit
-    head = [(hx - 120, hy + 60), (hx - 140, hy - 60), (hx - 90, hy - 160), (hx, hy - 190), (hx + 90, hy - 160), (hx + 140, hy - 60), (hx + 120, hy + 60),
-            (hx + 70, hy + 130), (hx - 70, hy + 130)]
-    sc.d.polygon(head, fill=(12, 2, 8)); sc.tube(head, mix(PINK, WHITE, 0.3), 2, 9, closed=True)
-    for p0, p1 in (((hx - 140, hy - 60), (hx + 140, hy - 60)), ((hx, hy - 190), (hx, hy + 130)), ((hx - 120, hy + 60), (hx + 120, hy + 60)),
-                   ((hx - 90, hy - 160), (hx - 40, hy - 60)), ((hx + 90, hy - 160), (hx + 40, hy - 60))):
-        sc.tube([p0, p1], dim(PINK, 0.45), 1, 4)
-    for side in (-1, 1): sc.tube([(hx + side * 40, hy - 10), (hx + side * 90, hy - 30), (hx + side * 90, hy + 10), (hx + side * 40, hy + 10)], dim(RED, 0.8), 2, 6, closed=True)
-    sc.g.ellipse([hx + 50, hy - 26, hx + 82, hy + 6], fill=(255, 60, 60)); sc.d.ellipse([hx + 60, hy - 16, hx + 72, hy - 4], fill=(255, 230, 220))
-    sc.h.ellipse([hx + 10, hy - 70, hx + 120, hy + 40], fill=(200, 30, 40))
-    for k in range(5): sc.tube([(hx - 50 + k * 25, hy + 90), (hx - 50 + k * 25, hy + 128)], dim(ORANGE, 0.6), 1, 4)   # the grille
-    sc.tube([(hx - 40, hy + 130), (hx - 80, hy + 300)], dim(RED, 0.6), 2, 6); sc.tube([(hx + 40, hy + 130), (hx + 80, hy + 300)], dim(RED, 0.6), 2, 6)
-    rain(sc, 400, seed=19)
+    # Down a rain-soaked neon street at night: towers either side covered in signs, cables strung overhead, and at
+    # the street's end a colossal machine standing over the city, its visor and its core burning red, drones round
+    # its head; the wet street holding the reflection of it all.
+    sc = Scene(); r = random.Random(92); vx, vy = W // 2, 700; hz = 1000
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((50, 8, 26), (4, 0, 4), (1 - min(1, y / vy)) ** 1.3) if y < hz else (6, 1, 4))
+    # the machine rising behind the buildings at the street's end: a sentinel's head and shoulders, one red eye-slit
+    mx, my = vx, 360
+    sc.h.ellipse([mx - 240, my - 160, mx + 240, my + 260], fill=(80, 14, 30))
+    head = [(mx - 58, my - 10), (mx - 70, my - 90), (mx - 40, my - 150), (mx + 40, my - 150), (mx + 70, my - 90), (mx + 58, my - 10), (mx + 30, my + 20), (mx - 30, my + 20)]
+    torso = [(mx - 230, my + 340), (mx - 240, my + 120), (mx - 170, my + 60), (mx - 60, my + 40), (mx + 60, my + 40), (mx + 170, my + 60), (mx + 240, my + 120), (mx + 230, my + 340)]
+    sc.d.polygon(torso, fill=(12, 2, 8)); sc.tube(torso, mix(PINK, WHITE, 0.2), 2, 8, closed=True)
+    for side in (-1, 1):
+        sc.tube([(mx + side * 60, my + 40), (mx + side * 120, my + 200), (mx + side * 60, my + 340)], dim(PINK, 0.45), 1, 4)       # chest plates
+        sc.tube([(mx + side * 240, my + 120), (mx + side * 160, my + 160), (mx + side * 130, my + 340)], dim(PINK, 0.4), 1, 4)
+        for k in range(5): y = my + 180 + k * 26; sc.tube([(mx + side * 150, y), (mx + side * 205, y + 4)], dim(ORANGE, 0.55), 1, 3)   # vents
+        for k in range(3): sc.tube([(mx + side * (20 + k * 10), my + 20), (mx + side * (40 + k * 14), my + 60)], dim(RED, 0.6), 1, 3)  # neck cables
+    for k in range(4): sc.tube([(mx - 50 + k * 4, my + 100 + k * 50), (mx + 50 - k * 4, my + 100 + k * 50)], dim(RED, 0.5), 1, 3)
+    sc.d.polygon(head, fill=(14, 2, 8)); sc.tube(head, mix(PINK, WHITE, 0.3), 2, 9, closed=True)
+    sc.tube([(mx - 40, my - 150), (mx, my - 120), (mx + 40, my - 150)], dim(PINK, 0.5), 1, 4)
+    sc.g.rectangle([mx - 56, my - 84, mx + 56, my - 66], fill=(255, 30, 40)); sc.d.rectangle([mx - 46, my - 79, mx + 46, my - 71], fill=(255, 215, 205))   # the eye-slit
+    sc.h.ellipse([mx - 140, my - 130, mx + 140, my - 20], fill=(220, 30, 40))
+    for _ in range(9):                                 # drones circling its head
+        a = r.uniform(0, 2 * math.pi); rr = r.uniform(150, 240); x, y = mx + rr * math.cos(a), my - 70 + 0.4 * rr * math.sin(a)
+        sc.tube([(x - 10, y), (x + 10, y)], dim(ORANGE, 0.8), 1, 4); sc.g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=(255, 80, 70))
+    # the buildings at the far end of the street, hiding the machine below its chest
+    x = vx - 200
+    while x < vx + 200:
+        w = r.randint(30, 60); h = r.randint(80, 200); top = 700 - h
+        sc.d.rectangle([x, top, x + w, hz], fill=(10, 2, 6)); sc.g.rectangle([x, top, x + w, hz], fill=(0, 0, 0)); sc.h.rectangle([x, top, x + w, hz], fill=(0, 0, 0))
+        sc.tube([(x, hz), (x, top), (x + w, top), (x + w, hz)], dim(hue((x - vx + 200) / 400), 0.55), 1, 4)
+        for wy in range(top + 10, hz - 10, 18):
+            for wx in range(x + 5, x + w - 5, 10):
+                if r.random() < 0.25: sc.d.rectangle([wx, wy, wx + 4, wy + 6], fill=dim(ORANGE, 0.5))
+        x += w + 4
+    # towers lining the street in one-point perspective, covered in signs
+    for side in (-1, 1):
+        for k in range(7):
+            t0, t1 = k / 7, (k + 1) / 7
+            xa = vx + side * (180 + 420 * t0 ** 1.6); xb = vx + side * (180 + 420 * t1 ** 1.6)
+            top_a = 520 - 520 * t0 ** 1.3; top_b = 520 - 520 * t1 ** 1.3
+            bot_a = hz + 40 * t0; bot_b = hz + 40 * t1
+            face = [(xa, top_a), (xb, top_b), (xb, bot_b), (xa, bot_a)]
+            sc.d.polygon(face, fill=(8 + k, 1, 6)); sc.g.polygon(face, fill=(0, 0, 0)); sc.h.polygon(face, fill=(0, 0, 0))
+            sc.tube([(xa, top_a), (xb, top_b)], dim(hue(0.5 + side * 0.45 * t0), 0.7 + 0.3 * t0), 1, 6)
+            sc.tube([(xb, top_b), (xb, bot_b)], dim(hue(0.5 + side * 0.45 * t0), 0.6), 1, 5)
+            sc.tube([(xa, top_a), (xa, bot_a)], dim(hue(0.5 + side * 0.45 * t0), 0.4), 1, 4)
+            for j in range(int(20 + 40 * t0)):           # lit windows in rows
+                u = r.random(); v = r.uniform(0.1, 0.9)
+                x = xa + (xb - xa) * u; yt = top_a + (top_b - top_a) * u; yb = bot_a + (bot_b - bot_a) * u; y = yt + (yb - yt) * v
+                sc.d.rectangle([x - 2 - 3 * t0, y - 3, x + 2 + 3 * t0, y + 3], fill=dim(ORANGE, 0.5))
+            if r.random() < 0.85:                       # a vertical sign hung off the tower
+                c = hue(r.random()); x = xb - side * 10; y0 = top_b + 40 + r.uniform(0, 120); hh = 80 + 220 * t1; ww = 12 + 30 * t1
+                x0_, x1_ = (x, x + ww) if side < 0 else (x - ww, x)
+                sc.d.rectangle([x0_, y0, x1_, y0 + hh], fill=dim(c, 0.25)); sc.g.rectangle([x0_, y0, x1_, y0 + hh], outline=c, width=max(2, int(4 * t1)))
+                for g_ in range(int(3 + 4 * t1)):
+                    gy = y0 + 12 + g_ * (hh - 20) / (3 + 4 * t1); sc.d.line([(x0_ + 4, gy), (x1_ - 4, gy)], fill=mix(c, WHITE, 0.4), width=2)
+    for k in range(4):                                 # cables strung across the street, sagging
+        y0 = 120 + k * 90; L = [(0, y0), (W / 2, y0 + 60 + k * 10), (W, y0 - 10)]
+        sc.tube([(L[0][0] + (L[2][0] - L[0][0]) * t, y0 + (L[2][1] - y0) * t + (60 + k * 10) * math.sin(math.pi * t)) for t in [i / 30 for i in range(31)]], dim(RED, 0.3), 1, 3)
+    # the wet street: the city reflected, the lane lines running to the machine
+    refl = sc.art.crop((0, hz - (H - hz), W, hz)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur((2, 10)))
+    sc.art.paste(ImageChops.add(sc.art.crop((0, hz, W, H)), ImageChops.multiply(refl, Image.new('RGB', refl.size, (110, 110, 110)))), (0, hz))
+    rg = sc.glow.crop((0, hz - (H - hz), W, hz)).transpose(Image.FLIP_TOP_BOTTOM)
+    sc.glow.paste(ImageChops.add(sc.glow.crop((0, hz, W, H)), ImageChops.multiply(rg, Image.new('RGB', rg.size, (80, 80, 80)))), (0, hz))
+    for side in (-1, 1): sc.tube([(vx + side * 30, hz), (vx + side * 360, H)], dim(ORANGE, 0.4), 1, 4)
+    rain(sc, 600, seed=19)
     s, a, sh = title('MACHINE SUPREMACY', 'Bungee-Regular.ttf', 78, 100, 'tube', spacing=4)
     compose(38, sc.render(), s, a, sh, 'machinesupremacy', 'MS')
 
