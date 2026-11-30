@@ -1133,9 +1133,46 @@ def severed():
 def slingblade():
     # Deep in a mine: a great curved blade standing in the forge's light, hammered steel glowing at its edge;
     # behind it a pyramid of rank (tiers, triangular cells, plain marks, a radiant capstone; the owner's ask, in place
-    # of the headframe's wheel), pistons either side, wolves on the ridge, sparks flying. Heavy industrial letters.
+    # of the headframe's wheel), Mars rising behind it in a starry sky, pistons either side, wolves on the ridge, sparks
+    # flying. Heavy industrial letters.
     sc = Scene(); r = random.Random(76); hz = 1000
     for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((6, 1, 2), (60, 12, 6), (y / H) ** 2))
+    for y in range(hz): sc.d.line([(0, y), (W, y)], fill=mix((3, 1, 4), (30, 7, 8), (y / hz) ** 2.2))   # space
+    mcx, mcy, mr = W // 2 + 40, 350, 320
+    def open_sky(x, y):                                # not on Mars, the pyramid, the pistons or the ground
+        if (x - mcx) ** 2 + (y - mcy) ** 2 < (mr + 6) ** 2: return False
+        if y > 330 + (hz - 330) * abs(x - W // 2) / 400 - 10 and y > 300: return False
+        if abs(abs(x - W // 2) - 420) < 50 and y > 460: return False
+        return y < hz - 30
+    sr = random.Random(77)
+    for _ in range(900):
+        x, y, b_ = sr.randint(0, W), sr.randint(0, hz), sr.random()
+        if not open_sky(x, y): continue
+        c = mix((0, 0, 0), mix(WHITE, hue(x / W), 0.4), 0.25 + 0.75 * b_ * b_); sc.d.point((x, y), fill=c)
+        if b_ > 0.9: sc.d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=c)
+    for _ in range(40):                                # a few bright stars with a glint
+        x, y = sr.randint(20, W - 20), sr.randint(20, hz - 200)
+        if not open_sky(x, y): continue
+        c = mix(WHITE, hue(sr.random()), 0.3)
+        sc.d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=c); sc.g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=c)
+        sc.d.line([(x - 6, y), (x + 6, y)], fill=dim(c, 0.5)); sc.d.line([(x, y - 6), (x, y + 6)], fill=dim(c, 0.5))
+    # Mars, behind the pyramid and the title: lit from the upper left, darker markings, a polar cap, a thin atmosphere
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    u, v = (xx - mcx) / mr, (yy - mcy) / mr; rr = u * u + v * v; inside = rr < 1
+    nz = np.sqrt(np.clip(1 - rr, 0, 1)); lit = np.clip(-0.45 * u - 0.25 * v + 0.86 * nz, 0, 1) ** 0.7
+    mk = np.zeros_like(u)
+    for k in range(9):                                 # surface markings: soft dark patches
+        cu, cv, sz = r.uniform(-0.8, 0.8), r.uniform(-0.6, 0.7), r.uniform(0.12, 0.35)
+        mk += np.exp(-(((u - cu) ** 2) / (sz * sz * 1.8) + ((v - cv) ** 2) / (sz * sz * 0.5))) * r.uniform(0.25, 0.55)
+    mk += 0.12 * np.sin(u * 13 + 2.1) * np.sin(v * 9 + 0.7)
+    cap = np.exp(-((u + 0.12) ** 2 / 0.08 + (v + 0.93) ** 2 / 0.005))
+    base = np.stack([240 - 80 * mk, 90 - 40 * mk, 50 - 26 * mk], -1)
+    base = base * (1 - cap[..., None]) + np.array([235, 200, 190], np.float32) * cap[..., None]
+    col = base * (0.06 + 0.94 * lit[..., None])
+    art = np.asarray(sc.art, np.float32).copy(); art[inside] = np.clip(col[inside], 0, 255)
+    sc.art.paste(Image.fromarray(art.astype(np.uint8)))
+    sc.h.ellipse([mcx - mr - 40, mcy - mr - 40, mcx + mr + 40, mcy + mr + 40], fill=(110, 30, 14))
+    sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)   # the lit edge's atmosphere
     wx, wy = W // 2, 520
     # behind the blade, a pyramid of rank of our own: tiers from a narrow top to a broad base, the upper tiers cut into
     # triangular cells, each cell glowing with its own plain mark, a radiant capstone at the apex (not the books' own
