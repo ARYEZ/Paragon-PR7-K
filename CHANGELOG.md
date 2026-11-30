@@ -2,6 +2,14 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.31.0
+
+**SLINGBLADE's artwork, redrawn.**
+
+The mock-up you approved, exactly: the great curved blade as before, the headframe's wheel and the pistons gone. Behind the blade, a pyramid of rank in line work only, its tiers stepping up from a broad base, the upper ones cut into triangles, its apex glowing. Behind that, Mars rising in a starry sky beside the title. At the pyramid's foot, wolves silhouetted in reddish pink, the nearest one howling.
+
+The other 47 pictures are unchanged.
+
 ## 1.30.0
 
 **Artwork for batch 6: every expansion now has its own picture.**
