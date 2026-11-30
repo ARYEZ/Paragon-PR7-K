@@ -2176,43 +2176,88 @@ def steeltitans():
     compose(46, sc.render(), s, a, sh, 'steeltitans', 'ST')
 
 def wickedgame():
-    # Inside the maze: towering walls of stone and ivy either side of a long corridor, far ahead the walls grinding
-    # shut on the light, and a runner sprinting towards us. The title in a maze typeface.
-    sc = Scene(); r = random.Random(103); cx = W // 2; vy = 620
-    sc.sky(vy, low=(150, 30, 30), high=(20, 2, 8), power=1.4)
-    sc.h.ellipse([cx - 160, vy - 220, cx + 160, vy + 80], fill=(200, 90, 50))
-    sc.d.rectangle([cx - 26, 380, cx + 26, vy], fill=(255, 170, 110)); sc.g.rectangle([cx - 26, 380, cx + 26, vy], fill=(160, 70, 30))
-    for side in (-1, 1):                               # the far walls closing on the light
-        x = cx + side * 26
-        sc.d.polygon([(x, 360), (x + side * 70, 340), (x + side * 70, vy + 10), (x, vy)], fill=(22, 6, 6))
-        sc.tube([(x, 360), (x, vy)], WHITE, 2, 10)
-        for k in range(3): sc.tube([(x + side * (12 + k * 10), 380), (x + side * (12 + k * 10), vy - 20)], dim(ORANGE, 0.4 - 0.1 * k), 1, 3)   # motion
-    for side in (-1, 1):                               # the near walls in perspective
-        near, far = cx + side * 560, cx + side * 96
-        wall = [(far, 340), (near, -60), (near, H + 200), (far, vy + 14)]
-        sc.d.polygon(wall, fill=(46, 12, 12)); sc.tube([wall[0], wall[1]], dim(RED, 0.7), 2, 7); sc.tube([wall[3], wall[2]], dim(ORANGE, 0.6), 2, 7)
-        for k in range(1, 16):                         # courses of stone
-            t = (k / 16) ** 1.7
-            x = far + (near - far) * t; y0 = 340 + (-60 - 340) * t; y1 = vy + 14 + (H + 200 - vy - 14) * t
-            sc.d.line([(x, y0), (x, y1)], fill=(100, 28, 22), width=1 + int(3 * t))
-        for k in range(1, 12):
-            f = k / 12
-            sc.d.line([(far, 340 + (vy + 14 - 340) * f), (near, -60 + (H + 260) * f)], fill=(90, 24, 20), width=2)
-        for _ in range(9):                             # ivy hanging down the walls
-            t = r.uniform(0.15, 0.9); x = far + (near - far) * t; ytop = 340 + (-60 - 340) * t
-            pts = [(x + side * 6 * math.sin(j * 0.6), ytop + j * 14 * (0.4 + t)) for j in range(r.randint(10, 26))]
-            sc.tube(pts, dim(PINK, 0.45), 1, 3)
-            for (lx, ly) in pts[::3]: sc.d.ellipse([lx - 4, ly - 3, lx + 4, ly + 3], fill=dim(PINK, 0.5))
-    floor = [(cx - 96, vy + 14), (cx + 96, vy + 14), (cx + 560, H + 200), (cx - 560, H + 200)]
-    sc.d.polygon(floor, fill=(30, 10, 8))
-    for k in range(1, 14): t = (k / 14) ** 2; y = vy + 14 + (H - vy) * t; hw = 96 + (464) * t * (H + 186 - vy) / (H + 186 - vy); sc.d.line([(cx - 96 - 464 * t, y), (cx + 96 + 464 * t, y)], fill=(54, 16, 12), width=1)
-    fx, fy, k = cx + 30, 1080, 2.6                     # the runner, mid-stride
-    P = lambda pts: [(fx + x * k, fy + y * k) for x, y in pts]
-    sc.d.ellipse([fx - 9 * k, fy - 118 * k, fx + 9 * k, fy - 100 * k], fill=(0, 0, 0))
-    sc.d.polygon(P([(-12, -98), (14, -98), (18, -52), (-8, -48)]), fill=(0, 0, 0)); sc.halo.paste((0, 0, 0), (int(fx - 40 * k), int(fy - 125 * k), int(fx + 45 * k), int(fy + 5 * k)))
-    for lg in ([(-4, -54), (-26, -20), (-18, 0)], [(8, -54), (24, -26), (40, -30)], [(-8, -94), (-30, -70), (-22, -52)], [(10, -94), (30, -80), (40, -96)]):
-        sc.d.line(P(lg), fill=(0, 0, 0), width=int(9 * k), joint='curve')
-    sc.g.line(P([(-10, -98), (-6, -50), (-26, -20)]), fill=dim(PINK, 0.8), width=3); sc.g.line(P([(12, -98), (16, -54), (24, -26)]), fill=dim(ORANGE, 0.8), width=3)
+    # A vast walled maze seen from above at dusk: towering walls (a maze of our own, made by a random walk) running
+    # out to the horizon round a grassy clearing in the middle, a fire glowing there by a lookout post, one great door
+    # in the clearing's wall standing open with light spilling into the corridors and a runner heading out; ivy on the
+    # nearest walls. The title in a maze typeface.
+    sc = Scene(); r = random.Random(103); cx = W // 2; hzY = 300
+    sc.sky(hzY + 40, low=(160, 40, 30), high=(14, 2, 8), power=1.4)
+    for y in range(hzY, H): sc.d.line([(0, y), (W, y)], fill=mix((30, 8, 10), (6, 1, 3), (y - hzY) / (H - hzY)))
+    N, R, D, Hc, f, wallH = 25, 10.0, 1.9, 7.0, 290.0, 2.0
+    cell = 2 * R / N
+    def S(u, v, h=0.0):                                # ground (u across, v away, both -R..R) to the screen
+        z = D + (v + R) * 1.0
+        return (cx + f * u / z, hzY + f * (Hc - h) / z)
+    # the maze: a random walk carving passages, the middle 7 x 7 cells left open as the clearing
+    lo, hi = N // 2 - 3, N // 2 + 3
+    walls = {}
+    for i in range(N):
+        for j in range(N):
+            walls[(i, j, 'E')] = i < N - 1; walls[(i, j, 'N')] = j < N - 1
+    seen = set(); stack = [(0, 0)]; seen.add((0, 0))
+    inClear = lambda i, j: lo <= i <= hi and lo <= j <= hi
+    for i in range(lo, hi + 1):
+        for j in range(lo, hi + 1): seen.add((i, j))
+    while stack:
+        i, j = stack[-1]
+        nb = [(i + di, j + dj) for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= i + di < N and 0 <= j + dj < N and (i + di, j + dj) not in seen]
+        if not nb: stack.pop(); continue
+        ni, nj = r.choice(nb); seen.add((ni, nj)); stack.append((ni, nj))
+        if ni != i: walls[(min(i, ni), j, 'E')] = False
+        else: walls[(i, min(j, nj), 'N')] = False
+    for i in range(lo, hi + 1):                        # the clearing open inside, walled round
+        for j in range(lo, hi + 1):
+            if i < hi: walls[(i, j, 'E')] = False
+            if j < hi: walls[(i, j, 'N')] = False
+    mid = N // 2; doors = [(mid, lo - 1, 'N'), (mid, hi, 'N'), (lo - 1, mid, 'E'), (hi, mid, 'E')]
+    for dd in doors: walls[dd] = False                 # the four doors' gaps
+    for i in range(lo, hi + 1):
+        walls[(i, lo - 1, 'N')] = walls.get((i, lo - 1, 'N'), True) if (i, lo - 1, 'N') not in doors else False
+    segs = []
+    for (i, j, side), on in walls.items():
+        if not on: continue
+        if side == 'E': segs.append(((i + 1) * cell - R, j * cell - R, (i + 1) * cell - R, (j + 1) * cell - R))
+        else: segs.append((i * cell - R, (j + 1) * cell - R, (i + 1) * cell - R, (j + 1) * cell - R))
+    segs += [(-R, -R, R, -R), (-R, R, R, R), (-R, -R, -R, R), (R, -R, R, R)]
+    # the clearing's grass, its fire and lookout
+    g0, g1 = lo * cell - R, (hi + 1) * cell - R
+    gr = [S(g0, g0), S(g1, g0), S(g1, g1), S(g0, g1)]
+    sc.d.polygon(gr, fill=(50, 14, 22))
+    for k in range(1, 14): t = k / 14; sc.d.line([S(g0 + (g1 - g0) * t, g0), S(g0 + (g1 - g0) * t, g1)], fill=(70, 20, 30), width=1)
+    fx, fy = S(0.3, 0.6); sc.h.ellipse([fx - 120, fy - 80, fx + 120, fy + 60], fill=(200, 80, 30)); sc.g.ellipse([fx - 8, fy - 10, fx + 8, fy + 4], fill=(255, 150, 60)); sc.d.ellipse([fx - 4, fy - 8, fx + 4, fy + 2], fill=(255, 220, 160))
+    lx, ly = S(-1.6, 1.4); lt = S(-1.6, 1.4, 1.4)
+    sc.tube([(lx - 6, ly), (lt[0] - 3, lt[1]), (lt[0] + 3, lt[1]), (lx + 6, ly)], dim(ORANGE, 0.7), 1, 4)
+    sc.tube([(lt[0] - 12, lt[1]), (lt[0] + 12, lt[1]), (lt[0], lt[1] - 12)], dim(ORANGE, 0.8), 1, 4, closed=True)
+    # the open door nearest us: light spilling out down the corridor
+    du = (mid + 0.5) * cell - R; dv = lo * cell - R
+    beam = [S(du - cell * 0.5, dv), S(du + cell * 0.5, dv), S(du + cell * 0.5, dv - cell * 4), S(du - cell * 0.5, dv - cell * 4)]
+    sc.h.polygon(beam, fill=(200, 110, 60)); sc.d.polygon(beam, fill=(120, 50, 30))
+    # the walls, far to near
+    segs.sort(key=lambda q: -((q[1] + q[3]) / 2))
+    for (u0, v0, u1, v1) in segs:
+        b0, b1, t0, t1 = S(u0, v0), S(u1, v1), S(u0, v0, wallH), S(u1, v1, wallH)
+        near = 1 - ((v0 + v1) / 2 + R) / (2 * R)
+        sc.d.polygon([b0, b1, t1, t0], fill=mix((26, 6, 10), (80, 22, 26), near))
+        if near > 0.4:
+            for q in (0.25, 0.5, 0.75): sc.d.line([(b0[0] + (t0[0] - b0[0]) * q, b0[1] + (t0[1] - b0[1]) * q), (b1[0] + (t1[0] - b1[0]) * q, b1[1] + (t1[1] - b1[1]) * q)], fill=mix((26, 6, 10), (110, 34, 34), near), width=1)
+        col = hue((u0 + u1) / (4 * R) + 0.5)
+        sc.tube([t0, t1], dim(col, 0.35 + 0.6 * near), 1 + int(near * 2), 3 + int(near * 6))
+        if near > 0.55:
+            for (x, y0), (_, y1) in ((b0, t0), (b1, t1)): sc.d.line([(x, y0), (x, y1)], fill=dim(col, 0.4), width=1)
+            if r.random() < 0.6:                       # ivy
+                for _ in range(3):
+                    t = r.random(); x = b0[0] + (b1[0] - b0[0]) * t; ytop = t0[1] + (t1[1] - t0[1]) * t; ybot = b0[1] + (b1[1] - b0[1]) * t
+                    L = r.uniform(0.3, 0.8) * (ybot - ytop)
+                    pts = [(x + 4 * math.sin(j * 0.7), ytop + j * L / 10) for j in range(11)]
+                    sc.d.line(pts, fill=dim(PINK, 0.5), width=2)
+                    for px_, py_ in pts[1::2]: sc.d.ellipse([px_ - 3, py_ - 2, px_ + 3, py_ + 2], fill=dim(PINK, 0.6))
+    # the door itself, swung open, and the runner heading out
+    dl, dr = S(du - cell * 0.5, dv), S(du - cell * 0.5, dv, wallH)
+    sc.tube([dl, dr], WHITE, 2, 10); sc.tube([S(du + cell * 0.5, dv), S(du + cell * 0.5, dv, wallH)], WHITE, 2, 10)
+    rx, ry = S(du, dv - cell * 2.2)
+    sc.d.ellipse([rx - 4, ry - 22, rx + 4, ry - 14], fill=(0, 0, 0)); sc.d.line([(rx, ry - 14), (rx + 2, ry - 4)], fill=(0, 0, 0), width=5)
+    sc.d.line([(rx + 2, ry - 4), (rx - 4, ry + 4)], fill=(0, 0, 0), width=3); sc.d.line([(rx + 2, ry - 4), (rx + 8, ry + 2)], fill=(0, 0, 0), width=3)
+    for k in range(5): sc.h.rectangle([0, hzY + k * 16, W, hzY + 8 + k * 16], fill=(70, 20, 30))   # haze at the far end
     s, a, sh = title('WICKED GAME', 'RubikMaze-Regular.ttf', 118, 86, 'metal', spacing=4)
     compose(47, sc.render(), s, a, sh, 'wickedgame', 'WG')
 
