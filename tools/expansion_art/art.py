@@ -1558,8 +1558,8 @@ def cactus(sc, x, base, h, col):
     sc.tube([(x, base - h * 0.6), (x + 24, base - h * 0.6), (x + 24, base - h * 0.85)], col, 2, 7)
 
 def gunslinger():
-    # High noon on the plain: a vast sun low over the mesas, heat shimmering, cacti, a lone gunslinger in a hat and
-    # poncho standing in the road, his long shadow reaching towards us.
+    # High noon on the plain: the sun high over the mesas, a frontier town on the horizon (false fronts, a water
+    # tower, a church steeple), heat haze, cacti, the road running out to it. (The owner took the centre figure out.)
     sc = Scene(); r = random.Random(91); hz = 860
     sc.sky(hz, low=(150, 50, 24), high=(20, 4, 6), power=1.4)
     cx, cy = W // 2, 470                               # the sun high overhead: noon
@@ -1815,8 +1815,9 @@ def playground():
     compose(40, sc.render(), s, a, sh, 'playground', 'PG')
 
 def finaldivide():
-    # A road splitting in two at a crossroads: on the left the way to a farmhouse and a cornfield in a pale dawn, on
-    # the right the way to a city of casinos and neon in the night; a lone figure stands where they part.
+    # Heaven against hell at a crossroads: on the left the way to a farmhouse and a cornfield in a pale dawn, on the
+    # right a hellish city of casinos under a red sky, smoke and flames, a blood moon, and a welcome sign of our own
+    # (SIN CITY) in the famous sign's shape; a lone figure stands where the roads part.
     sc = Scene(); r = random.Random(95); hz = 820; cx = W // 2
     for y in range(H):
         for x0, x1, lo, hi in ((0, cx, (150, 70, 70), (30, 10, 20)), (cx, W, (190, 34, 8), (20, 0, 2))):
@@ -2049,10 +2050,391 @@ BATCH3 = [('psistorm', psistorm), ('bloodwave', bloodwave), ('dustfall', dustfal
           ('severed', severed), ('slingblade', slingblade), ('paradox', paradox), ('meltdown', meltdown)]
 BATCH4 = [('atomicage', atomicage), ('hyperdrive', hyperdrive), ('epic88', epic88), ('maestro', maestro),
           ('hextech', hextech), ('stolensky', stolensky), ('drowneddeco', drowneddeco), ('neweden', neweden)]
+def offworld():
+    # Off world: an alien plain under a ringed planet rising, two small moons, a colony of domes and spires on the
+    # grid, and a shuttle climbing away on a trail of light. A wide 1970s title.
+    sc = Scene(); r = random.Random(101); hz = 860; cx = W // 2
+    sc.sky(hz, low=(110, 14, 40), high=(4, 0, 6), power=2.0); sc.stars(420, hz - 40, seed=101)
+    px, py, pr = cx + 120, hz - 140, 330                 # the planet, its rings
+    sc.h.ellipse([px - pr - 120, py - pr - 120, px + pr + 120, py + pr + 120], fill=(110, 24, 36))
+    for y in range(int(py - pr), int(hz)):
+        hw = math.sqrt(max(0, pr * pr - (y - py) ** 2))
+        sc.d.line([(px - hw, y), (px + hw, y)], fill=mix((120, 26, 40), (24, 4, 10), (y - py + pr) / (2 * pr)))
+    for k in range(7): yy = py - pr + 60 + k * 70; hw = math.sqrt(max(0, pr * pr - (yy - py) ** 2)); sc.d.line([(px - hw, yy), (px + hw, yy)], fill=(60, 10, 22), width=6)
+    sc.tube([(px + pr * math.cos(t), py + pr * math.sin(t)) for t in np.linspace(math.pi, 2 * math.pi, 80)], dim(ORANGE, 0.8), 2, 9)
+    for k, (rx, col) in enumerate(((560, PINK), (620, RED), (680, ORANGE))):
+        pts = [(px + rx * math.cos(t), py + rx * 0.16 * math.sin(t) - 30) for t in np.linspace(0, 2 * math.pi, 140)]
+        back = [p for i, p in enumerate(pts) if math.sin(i / 139 * 2 * math.pi) < 0]
+        front = [p for i, p in enumerate(pts) if math.sin(i / 139 * 2 * math.pi) >= 0]
+        sc.tube(back, dim(col, 0.35), 1, 4); sc.tube(front, dim(col, 0.8), 2, 8)
+    for mx, my, mr in ((180, 300, 30), (300, 420, 14)):   # two moons
+        sc.d.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(230, 170, 160)); sc.g.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(80, 40, 40))
+        sc.d.ellipse([mx - mr + mr * 0.5, my - mr, mx + mr + mr * 0.5, my + mr], fill=(30, 4, 12))
+    sc.d.rectangle([0, hz - 4, W, H], fill=(0, 0, 0)); sc.floor(hz)
+    for x0, w, h in ((150, 120, 70), (300, 80, 50), (720, 150, 90), (900, 90, 55)):   # the colony's domes
+        sc.d.pieslice([x0 - w, hz - h, x0 + w, hz + h], 180, 360, fill=(20, 4, 12))
+        sc.tube([(x0 + w * math.cos(t), hz - h * math.sin(t)) for t in np.linspace(0, math.pi, 40)], dim(PINK, 0.8), 2, 7)
+        for k in range(1, 4): sc.tube([(x0 + w * (k / 4) * math.cos(t), hz - h * math.sin(t)) for t in np.linspace(0.3, math.pi - 0.3, 20)], dim(PINK, 0.3), 1, 3)
+    for x, h in ((470, 260), (520, 200), (600, 320), (640, 180)):  # spires
+        sc.d.polygon([(x - 14, hz), (x, hz - h), (x + 14, hz)], fill=(14, 3, 8)); sc.tube([(x - 14, hz), (x, hz - h), (x + 14, hz)], dim(ORANGE, 0.8), 1, 6)
+        sc.g.ellipse([x - 4, hz - h - 4, x + 4, hz - h + 4], fill=RED)
+    sx, sy = 380, 520                                    # the shuttle climbing away on its trail
+    trail = [(600 - (600 - sx) * (1 - (1 - t) ** 2), hz - 40 - (hz - 40 - sy) * t) for t in np.linspace(0, 1, 40)]
+    sc.tube(trail, WHITE, 2, 12); sc.h.line(trail, fill=(150, 60, 60), width=40)
+    sc.d.polygon([(sx - 16, sy + 10), (sx - 4, sy - 26), (sx + 8, sy + 8)], fill=(255, 220, 210)); sc.g.ellipse([sx - 20, sy - 30, sx + 12, sy + 14], fill=(160, 90, 80))
+    s, a, sh = title('OFFWORLD', 'KronaOne-Regular.ttf', 92, 104, 'stripe', spacing=10)
+    compose(45, sc.render(), s, a, sh, 'offworld', 'OW')
+
+def steeltitans():
+    # Two titans squaring off in the city at night: giant machines of our own design, one lit pink, one orange,
+    # in fighting stances between the towers, the pink one's punch meeting the orange one's fist in a burst of
+    # sparks; broken towers, smoke, the street below. A heavy condensed industrial title.
+    sc = Scene(); r = random.Random(102); hz = 1080; cx = W // 2
+    sc.sky(hz, low=(110, 14, 30), high=(4, 0, 4), power=1.6)
+    sc.h.ellipse([cx - 300, 320, cx + 300, 760], fill=(160, 60, 60))
+    for layer, (k0, dk, col) in enumerate(((0.3, 0, (14, 3, 8)), (0.6, 0, (10, 2, 5)))):   # the towers, two rows
+        x = -20 + layer * 40
+        while x < W + 40:
+            w = r.randint(50, 110); h = r.randint(260, 640) - layer * 120
+            top = hz - h; broken = r.random() < 0.25
+            body = [(x, hz), (x, top + (30 if broken else 0)), (x + w * 0.5, top + (0 if not broken else r.randint(-10, 50))), (x + w, top + (50 if broken else 0)), (x + w, hz)]
+            sc.d.polygon(body, fill=col); sc.tube(body[1:-1], dim(hue(x / W), 0.35 + 0.25 * layer), 1, 4)
+            for wy in range(int(top + 60), hz - 20, 26):
+                for wx in range(int(x + 8), int(x + w - 10), 16):
+                    if r.random() < 0.3: c = mix((255, 130, 70), (255, 60, 90), r.random()); sc.d.rectangle([wx, wy, wx + 6, wy + 10], fill=dim(c, 0.5 + 0.3 * layer))
+            x += w + r.randint(10, 40)
+    for _ in range(6):                                 # smoke rising
+        x0 = r.randint(80, 1000); 
+        for j in range(8): rr = 30 + j * 14; sc.h.ellipse([x0 - rr + j * 8, 700 - j * 60 - rr, x0 + rr + j * 8, 700 - j * 60 + rr], fill=(40, 10, 14))
+    for y in range(hz - 40, H): sc.d.line([(0, y), (W, y)], fill=mix((40, 8, 14), (6, 1, 3), (y - hz + 40) / (H - hz + 40)))
+    for k in range(-8, 9): sc.d.line([(cx + k * 30, hz - 40), (cx + k * 140, H)], fill=dim(GRIDC, 0.4), width=1)
+    def titan(px, k, d, col, eye):
+        L = lambda x, y: (px + d * x * k, hz - 20 + y * k)
+        parts = []
+        def limb(p0, p1, w0, w1):
+            (x0, y0), (x1, y1) = L(*p0), L(*p1); dx, dy = x1 - x0, y1 - y0; n = math.hypot(dx, dy) or 1; nx, ny = -dy / n, dx / n
+            parts.append([(x0 + nx * w0 * k, y0 + ny * w0 * k), (x1 + nx * w1 * k, y1 + ny * w1 * k), (x1 - nx * w1 * k, y1 - ny * w1 * k), (x0 - nx * w0 * k, y0 - ny * w0 * k)])
+        def plate(pts): parts.append([L(*p) for p in pts])
+        limb((-20, -300), (-90, -160), 28, 24); limb((-90, -160), (-120, -10), 22, 18); plate([(-150, 0), (-90, 0), (-95, -24), (-140, -24)])   # back leg
+        limb((-110, -440), (-150, -380), 18, 16); limb((-150, -380), (-90, -560), 16, 14); plate([(-115, -545), (-70, -545), (-60, -600), (-110, -605)])   # back arm, cocked
+        plate([(-55, -335), (55, -335), (60, -280), (-60, -280)])                      # pelvis
+        plate([(-75, -330), (75, -330), (100, -470), (65, -525), (-65, -525), (-95, -470)])   # torso
+        plate([(-10, -525), (60, -530), (78, -575), (40, -600), (-5, -585)])           # head
+        limb((20, -300), (90, -175), 28, 24); limb((90, -175), (100, -10), 22, 18); plate([(80, 0), (150, 0), (140, -24), (85, -24)])   # front leg
+        plate([(30, -530), (115, -510), (120, -450), (45, -440)])                      # front shoulder
+        limb((80, -480), (160, -460), 20, 18); limb((160, -460), (230, -495), 18, 16); plate([(225, -525), (285, -520), (290, -470), (230, -465)])   # front arm, punching
+        m = Image.new('L', (W, H)); md = ImageDraw.Draw(m)
+        for q in parts: md.polygon(q, fill=255)
+        sc.art.paste((12, 2, 6), (0, 0), m); sc.glow.paste((0, 0, 0), (0, 0), m); sc.halo.paste((0, 0, 0), (0, 0), m)
+        for i, q in enumerate(parts): sc.tube(q, dim(col, 0.9 if i > 4 else 0.6), 2, 7, closed=True)
+        for y in range(-500, -340, 26): sc.tube([L(-60, y), L(80, y + 6)], dim(col, 0.35), 1, 3)   # armour lines
+        vis = [L(30, -568), L(76, -562), L(74, -552), L(32, -556)]
+        sc.d.polygon(vis, fill=eye); sc.g.polygon(vis, fill=eye); sc.h.ellipse([L(50, -560)[0] - 60, L(50, -560)[1] - 60, L(50, -560)[0] + 60, L(50, -560)[1] + 60], fill=dim(eye, 0.5))
+        core = L(20, -430); sc.d.ellipse([core[0] - 16, core[1] - 16, core[0] + 16, core[1] + 16], fill=eye); sc.g.ellipse([core[0] - 26, core[1] - 26, core[0] + 26, core[1] + 26], fill=dim(eye, 0.8))
+        return L(290, -495)
+    f1 = titan(250, 1.05, 1, PINK, (255, 120, 180))
+    f2 = titan(860, 1.05, -1, ORANGE, (255, 150, 70))
+    hx, hy = (f1[0] + f2[0]) / 2, (f1[1] + f2[1]) / 2   # the clash
+    sc.h.ellipse([hx - 200, hy - 200, hx + 200, hy + 200], fill=(170, 70, 70))
+    sc.g.ellipse([hx - 18, hy - 18, hx + 18, hy + 18], fill=WHITE); sc.d.ellipse([hx - 10, hy - 10, hx + 10, hy + 10], fill=WHITE)
+    for k in range(10):
+        ang = r.uniform(0, 2 * math.pi); L_ = r.randint(90, 220)
+        sc.tube(bolt(r, hx, hy, hx + L_ * math.cos(ang), hy + L_ * math.sin(ang), 5, 16), mix(WHITE, hue(r.random()), 0.4), 1, 5)
+    for _ in range(80):                                # sparks flying
+        ang = r.uniform(0, 2 * math.pi); d_ = r.uniform(20, 320); x, y = hx + d_ * math.cos(ang), hy + d_ * math.sin(ang) * 0.8 + d_ * d_ / 900
+        sc.t.ellipse([x - 2, y - 2, x + 2, y + 2], fill=mix(WHITE, ORANGE, r.random()))
+    x = -30                                            # low buildings in front, round the titans' feet
+    while x < W + 30:
+        w = r.randint(60, 120); h = r.randint(70, 170); top = H - 40 - h
+        sc.d.rectangle([x, top, x + w, H], fill=(6, 1, 3)); sc.glow.paste((0, 0, 0), (x, top, x + w, H)); sc.halo.paste((0, 0, 0), (x, top, x + w, H))
+        sc.tube([(x, top), (x + w, top)], dim(hue(x / W), 0.5), 1, 4)
+        for wy in range(top + 14, H - 50, 22):
+            for wx in range(x + 8, x + w - 10, 16):
+                if r.random() < 0.35: sc.d.rectangle([wx, wy, wx + 6, wy + 9], fill=(150, 60, 40))
+        x += w + r.randint(6, 20)
+    for _ in range(30):                                # debris on the street
+        x, y = r.randint(0, W), r.randint(hz - 10, H - 20); w = r.randint(8, 26)
+        sc.d.polygon([(x, y), (x + w, y - r.randint(3, 10)), (x + w + 4, y + 6), (x + 2, y + 8)], fill=(20, 4, 8))
+    s, a, sh = title('STEEL TITANS', 'Teko%5Bwght%5D.ttf', 150, 70, 'metal', spacing=6, variation=[600])
+    compose(46, sc.render(), s, a, sh, 'steeltitans', 'ST')
+
+def wickedgame():
+    # Inside the maze: towering walls of stone and ivy either side of a long corridor, far ahead the walls grinding
+    # shut on the light, and a runner sprinting towards us. The title in a maze typeface.
+    sc = Scene(); r = random.Random(103); cx = W // 2; vy = 620
+    sc.sky(vy, low=(150, 30, 30), high=(20, 2, 8), power=1.4)
+    sc.h.ellipse([cx - 160, vy - 220, cx + 160, vy + 80], fill=(200, 90, 50))
+    sc.d.rectangle([cx - 26, 380, cx + 26, vy], fill=(255, 170, 110)); sc.g.rectangle([cx - 26, 380, cx + 26, vy], fill=(160, 70, 30))
+    for side in (-1, 1):                               # the far walls closing on the light
+        x = cx + side * 26
+        sc.d.polygon([(x, 360), (x + side * 70, 340), (x + side * 70, vy + 10), (x, vy)], fill=(22, 6, 6))
+        sc.tube([(x, 360), (x, vy)], WHITE, 2, 10)
+        for k in range(3): sc.tube([(x + side * (12 + k * 10), 380), (x + side * (12 + k * 10), vy - 20)], dim(ORANGE, 0.4 - 0.1 * k), 1, 3)   # motion
+    for side in (-1, 1):                               # the near walls in perspective
+        near, far = cx + side * 560, cx + side * 96
+        wall = [(far, 340), (near, -60), (near, H + 200), (far, vy + 14)]
+        sc.d.polygon(wall, fill=(46, 12, 12)); sc.tube([wall[0], wall[1]], dim(RED, 0.7), 2, 7); sc.tube([wall[3], wall[2]], dim(ORANGE, 0.6), 2, 7)
+        for k in range(1, 16):                         # courses of stone
+            t = (k / 16) ** 1.7
+            x = far + (near - far) * t; y0 = 340 + (-60 - 340) * t; y1 = vy + 14 + (H + 200 - vy - 14) * t
+            sc.d.line([(x, y0), (x, y1)], fill=(100, 28, 22), width=1 + int(3 * t))
+        for k in range(1, 12):
+            f = k / 12
+            sc.d.line([(far, 340 + (vy + 14 - 340) * f), (near, -60 + (H + 260) * f)], fill=(90, 24, 20), width=2)
+        for _ in range(9):                             # ivy hanging down the walls
+            t = r.uniform(0.15, 0.9); x = far + (near - far) * t; ytop = 340 + (-60 - 340) * t
+            pts = [(x + side * 6 * math.sin(j * 0.6), ytop + j * 14 * (0.4 + t)) for j in range(r.randint(10, 26))]
+            sc.tube(pts, dim(PINK, 0.45), 1, 3)
+            for (lx, ly) in pts[::3]: sc.d.ellipse([lx - 4, ly - 3, lx + 4, ly + 3], fill=dim(PINK, 0.5))
+    floor = [(cx - 96, vy + 14), (cx + 96, vy + 14), (cx + 560, H + 200), (cx - 560, H + 200)]
+    sc.d.polygon(floor, fill=(30, 10, 8))
+    for k in range(1, 14): t = (k / 14) ** 2; y = vy + 14 + (H - vy) * t; hw = 96 + (464) * t * (H + 186 - vy) / (H + 186 - vy); sc.d.line([(cx - 96 - 464 * t, y), (cx + 96 + 464 * t, y)], fill=(54, 16, 12), width=1)
+    fx, fy, k = cx + 30, 1080, 2.6                     # the runner, mid-stride
+    P = lambda pts: [(fx + x * k, fy + y * k) for x, y in pts]
+    sc.d.ellipse([fx - 9 * k, fy - 118 * k, fx + 9 * k, fy - 100 * k], fill=(0, 0, 0))
+    sc.d.polygon(P([(-12, -98), (14, -98), (18, -52), (-8, -48)]), fill=(0, 0, 0)); sc.halo.paste((0, 0, 0), (int(fx - 40 * k), int(fy - 125 * k), int(fx + 45 * k), int(fy + 5 * k)))
+    for lg in ([(-4, -54), (-26, -20), (-18, 0)], [(8, -54), (24, -26), (40, -30)], [(-8, -94), (-30, -70), (-22, -52)], [(10, -94), (30, -80), (40, -96)]):
+        sc.d.line(P(lg), fill=(0, 0, 0), width=int(9 * k), joint='curve')
+    sc.g.line(P([(-10, -98), (-6, -50), (-26, -20)]), fill=dim(PINK, 0.8), width=3); sc.g.line(P([(12, -98), (16, -54), (24, -26)]), fill=dim(ORANGE, 0.8), width=3)
+    s, a, sh = title('WICKED GAME', 'RubikMaze-Regular.ttf', 118, 86, 'metal', spacing=4)
+    compose(47, sc.render(), s, a, sh, 'wickedgame', 'WG')
+
+def ronin():
+    # Feudal Japan: a castle keep on its stone base against a vast red sun, a mountain behind, a cherry branch with
+    # petals falling, a foreign ship's sails in the bay, a lone swordsman on the hill. A brush-cut title.
+    sc = Scene(); r = random.Random(104); hz = 860; cx = W // 2
+    sc.sky(hz, low=(170, 40, 30), high=(16, 2, 8), power=1.5)
+    sun = (cx - 40, 520, 250)
+    sc.h.ellipse([sun[0] - 420, sun[1] - 420, sun[0] + 420, sun[1] + 420], fill=(140, 30, 20))
+    sc.d.ellipse([sun[0] - sun[2], sun[1] - sun[2], sun[0] + sun[2], sun[1] + sun[2]], fill=(235, 50, 40)); sc.g.ellipse([sun[0] - sun[2], sun[1] - sun[2], sun[0] + sun[2], sun[1] + sun[2]], fill=(80, 10, 6))
+    for k in range(4): y = 440 + k * 70; sc.d.line([(0, y), (W, y + 10)], fill=mix((16, 2, 8), (170, 40, 30), (y / hz) ** 1.5), width=6)   # thin clouds over the sun
+    mtn = [(80, hz), (430, 470), (470, 455), (520, 470), (900, hz)]
+    sc.d.polygon(mtn, fill=(40, 6, 12)); sc.tube(mtn[:4] + [(900, hz)], dim(PINK, 0.5), 1, 5)
+    sc.tube([(410, 500), (450, 490), (470, 512), (500, 492), (540, 505)], dim(WHITE, 0.6), 1, 4)
+    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((50, 10, 14), (6, 1, 3), (y - hz) / (H - hz)))
+    for k in range(10): y = hz + 12 + k * 14; sc.d.line([(560, y), (W, y)], fill=dim(ORANGE, 0.25 - 0.02 * k), width=1)   # the bay
+    shx, shy = 880, hz + 10                            # the foreign ship
+    sc.d.polygon([(shx - 100, shy - 10), (shx + 90, shy - 10), (shx + 70, shy + 20), (shx - 80, shy + 20)], fill=(8, 1, 3))
+    for mxp, hgt in ((-50, 170), (10, 200), (60, 140)):
+        sc.tube([(shx + mxp, shy - 10), (shx + mxp, shy - 10 - hgt)], dim(ORANGE, 0.6), 1, 4)
+        for j in range(2):
+            y0 = shy - 10 - hgt + 20 + j * hgt * 0.42; sw = 34 - j * 4
+            sc.d.polygon([(shx + mxp - sw, y0), (shx + mxp + sw, y0), (shx + mxp + sw + 6, y0 + hgt * 0.34), (shx + mxp - sw - 6, y0 + hgt * 0.34)], fill=(30, 8, 10))
+            sc.tube([(shx + mxp - sw, y0), (shx + mxp + sw, y0), (shx + mxp + sw + 6, y0 + hgt * 0.34), (shx + mxp - sw - 6, y0 + hgt * 0.34)], dim(WHITE, 0.45), 1, 3, closed=True)
+    kx, base = 330, hz + 40                            # the castle keep
+    sc.d.polygon([(kx - 170, base), (kx - 130, base - 120), (kx + 130, base - 120), (kx + 170, base)], fill=(18, 4, 8))
+    for j in range(5): sc.d.line([(kx - 165 + j * 4, base - j * 24), (kx + 165 - j * 4, base - j * 24)], fill=(40, 10, 12), width=1)
+    y = base - 120
+    for tier, (w, h) in enumerate(((120, 80), (96, 70), (74, 62), (52, 56))):
+        sc.d.rectangle([kx - w + 20, y - h, kx + w - 20, y], fill=(14, 3, 6))
+        for wx in range(-w + 40, w - 20, 26): sc.d.rectangle([kx + wx, y - h + 22, kx + wx + 10, y - h + 40], fill=(255, 130, 60)); sc.g.rectangle([kx + wx, y - h + 22, kx + wx + 10, y - h + 40], fill=(90, 30, 10))
+        roof = [(kx - w - 18, y - h + 6), (kx - w + 26, y - h - 14), (kx + w - 26, y - h - 14), (kx + w + 18, y - h + 6)]
+        sc.d.polygon(roof + [(kx + w - 10, y - h - 4), (kx - w + 10, y - h - 4)], fill=(22, 4, 8)); sc.tube(roof, ORANGE if tier % 2 == 0 else RED, 2, 8)
+        y -= h + 14
+    sc.tube([(kx - 20, y + 14), (kx, y - 10), (kx + 20, y + 14)], ORANGE, 2, 8)
+    br = [(-20, 160), (80, 190), (180, 200), (260, 240), (330, 250)]      # the cherry branch
+    sc.tube(br, (60, 10, 20), 6, 2); sc.d.line(br, fill=(20, 4, 8), width=8)
+    for _ in range(90):
+        bx, by = r.choice(br); x, y = bx + r.randint(-40, 60), by + r.randint(-30, 50)
+        sc.d.ellipse([x - 7, y - 6, x + 7, y + 6], fill=dim(PINK, r.uniform(0.6, 1))); sc.g.ellipse([x - 4, y - 4, x + 4, y + 4], fill=dim(PINK, 0.6))
+    for _ in range(40): x, y = r.randint(100, 1000), r.randint(260, 1100); sc.d.ellipse([x - 4, y - 3, x + 4, y + 3], fill=dim(PINK, 0.7))
+    hill = [(560, H), (640, 1070), (760, 1030), (900, 1050), (1100, 1010), (1100, H)]
+    sc.d.polygon(hill, fill=(4, 1, 2)); sc.tube(hill[1:-1], dim(RED, 0.6), 1, 5)
+    fx, fy = 780, 1032                                 # the swordsman
+    sc.d.polygon([(fx - 26, fy), (fx - 14, fy - 70), (fx - 10, fy - 92), (fx + 12, fy - 92), (fx + 18, fy - 70), (fx + 32, fy)], fill=(0, 0, 0))
+    sc.d.ellipse([fx - 9, fy - 112, fx + 11, fy - 90], fill=(0, 0, 0)); sc.d.polygon([(fx - 30, fy - 104), (fx + 32, fy - 104), (fx + 1, fy - 124)], fill=(0, 0, 0))   # the hat
+    sc.tube([(fx + 14, fy - 60), (fx + 90, fy - 110)], WHITE, 1, 6)       # the blade
+    sc.g.line([(fx - 26, fy), (fx - 14, fy - 70), (fx - 10, fy - 92)], fill=PINK, width=3)
+    s, a, sh = title('RONIN', 'Shojumaru-Regular.ttf', 140, 84, 'carved', spacing=18)
+    compose(48, sc.render(), s, a, sh, 'ronin', 'RN')
+
+def nightreign():
+    # A vampire's castle: gothic towers on a cliff against a full moon, a great rose window burning red, bats
+    # streaming from the spires, mist in the valley, a winding road up to the gate. A gothic title.
+    sc = Scene(); r = random.Random(105); hz = 900; cx = W // 2
+    sc.sky(hz, low=(80, 6, 20), high=(4, 0, 4), power=1.6); sc.stars(200, 600, seed=105)
+    mx, my, mr = cx + 60, 470, 230
+    sc.h.ellipse([mx - 400, my - 400, mx + 400, my + 400], fill=(120, 40, 50))
+    sc.d.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(235, 150, 150)); sc.g.ellipse([mx - mr, my - mr, mx + mr, my + mr], fill=(70, 20, 24))
+    for _ in range(14): x, y, rr = mx + r.randint(-150, 150), my + r.randint(-150, 150), r.randint(10, 34); sc.d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(210, 125, 130))
+    cliff = [(0, H), (0, 900), (160, 860), (260, 780), (340, 760), (760, 760), (840, 800), (980, 900), (W, 940), (W, H)]
+    sc.d.polygon(cliff, fill=(8, 1, 3)); sc.tube(cliff[1:-1], dim(RED, 0.6), 1, 5)
+    def tower(x, w, h, base):
+        sc.d.rectangle([x - w, base - h, x + w, base], fill=(10, 1, 4))
+        sc.d.polygon([(x - w - 8, base - h), (x, base - h - w * 3.2), (x + w + 8, base - h)], fill=(10, 1, 4))
+        sc.tube([(x - w - 8, base - h), (x, base - h - w * 3.2), (x + w + 8, base - h)], dim(ORANGE, 0.7), 1, 5)
+        sc.tube([(x - w, base - h), (x - w, base)], dim(RED, 0.5), 1, 4); sc.tube([(x + w, base - h), (x + w, base)], dim(RED, 0.5), 1, 4)
+        for k in range(int(h / 70)):
+            yy = base - h + 30 + k * 70
+            sc.d.rectangle([x - 5, yy, x + 5, yy + 26], fill=(255, 90, 50)); sc.d.pieslice([x - 5, yy - 5, x + 5, yy + 5], 180, 360, fill=(255, 90, 50)); sc.g.rectangle([x - 5, yy, x + 5, yy + 26], fill=(120, 20, 10))
+    for x, w, h in ((380, 30, 300), (460, 22, 380), (640, 22, 360), (720, 32, 280), (300, 20, 200), (800, 20, 210)): tower(x, w, h, 770)
+    sc.d.rectangle([420, 560, 680, 770], fill=(12, 2, 5))                        # the great hall
+    sc.d.polygon([(410, 560), (550, 440), (690, 560)], fill=(12, 2, 5)); sc.tube([(410, 560), (550, 440), (690, 560)], ORANGE, 2, 7)
+    rx, ry, rr = 550, 600, 50                                                    # the rose window
+    sc.d.ellipse([rx - rr, ry - rr, rx + rr, ry + rr], fill=(200, 20, 30)); sc.g.ellipse([rx - rr, ry - rr, rx + rr, ry + rr], fill=(200, 10, 20))
+    for k in range(12): t = k / 12 * 2 * math.pi; sc.d.line([(rx, ry), (rx + rr * math.cos(t), ry + rr * math.sin(t))], fill=(40, 4, 8), width=3)
+    sc.tube(circle(rx, ry, rr, 60), ORANGE, 2, 8); sc.tube(circle(rx, ry, rr * 0.45, 40), dim(ORANGE, 0.7), 1, 4)
+    sc.d.rectangle([530, 700, 570, 770], fill=(255, 80, 40)); sc.d.pieslice([530, 680, 570, 720], 180, 360, fill=(255, 80, 40)); sc.g.rectangle([530, 690, 570, 770], fill=(140, 20, 10))
+    road = [(550, 772), (620, 820), (500, 880), (700, 960), (420, 1060), (620, H)]
+    sc.tube(road, dim(ORANGE, 0.45), 2, 6)
+    for k in range(5): sc.h.rectangle([0, 860 + k * 50, W, 880 + k * 50], fill=(60, 20, 30))   # mist
+    for _ in range(60):                                                          # bats streaming from the spires
+        t = r.random(); x = 470 + t * 560 + r.gauss(0, 40); y = 330 - t * 160 + r.gauss(0, 50) + 80 * math.sin(t * 6)
+        s_ = 6 + 10 * t
+        sc.d.polygon([(x - s_, y - s_ * 0.3), (x - s_ * 0.4, y), (x, y - s_ * 0.2), (x + s_ * 0.4, y), (x + s_, y - s_ * 0.3), (x, y + s_ * 0.3)], fill=(0, 0, 0))
+    s, a, sh = title('NIGHT REIGN', 'PirataOne-Regular.ttf', 140, 70, 'metal', spacing=4)
+    compose(49, sc.render(), s, a, sh, 'nightreign', 'NG')
+
+def sunthrone():
+    # An Afrofuturist kingdom: a throne on a stepped dais under a great sun disc patterned like woven cloth, towers
+    # with flared crowns either side, acacia trees on the savanna, a maglev track arcing across. A geometric title.
+    sc = Scene(); r = random.Random(106); hz = 860; cx = W // 2
+    sc.sky(hz, low=(190, 60, 24), high=(30, 4, 10), power=1.3)
+    sx, sy, sr = cx, 520, 270
+    sc.h.ellipse([sx - 480, sy - 480, sx + 480, sy + 480], fill=(130, 30, 12))
+    sc.d.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(230, 60, 30)); sc.g.ellipse([sx - sr, sy - sr, sx + sr, sy + sr], fill=(60, 10, 4))
+    for ring in range(4):                              # the sun's woven pattern
+        rr = sr - 30 - ring * 55; n = 18 + ring * -3
+        for k in range(n):
+            t = k / n * 2 * math.pi + ring * 0.3
+            a0 = (sx + rr * math.cos(t), sy + rr * math.sin(t)); a1 = (sx + (rr - 40) * math.cos(t + math.pi / n), sy + (rr - 40) * math.sin(t + math.pi / n)); a2 = (sx + rr * math.cos(t + 2 * math.pi / n), sy + rr * math.sin(t + 2 * math.pi / n))
+            sc.d.polygon([a0, a1, a2], fill=(170, 24, 30) if (k + ring) % 2 else (250, 100, 44))
+    for k in range(24): t = k / 24 * 2 * math.pi; sc.tube([(sx + (sr + 14) * math.cos(t), sy + (sr + 14) * math.sin(t)), (sx + (sr + 60 + 30 * (k % 2)) * math.cos(t), sy + (sr + 60 + 30 * (k % 2)) * math.sin(t))], ORANGE, 2, 8)
+    sc.tube(circle(sx, sy, sr, 100), WHITE, 2, 10)
+    for side in (-1, 1):                               # the towers
+        for x, h, w in ((cx + side * 400, 520, 46), (cx + side * 500, 380, 34)):
+            body = [(x - w * 0.6, hz), (x - w * 0.4, hz - h), (x - w * 1.2, hz - h - 50), (x + w * 1.2, hz - h - 50), (x + w * 0.4, hz - h), (x + w * 0.6, hz)]
+            sc.d.polygon(body, fill=(20, 4, 8)); sc.tube(body, dim(ORANGE, 0.85), 2, 7)
+            for k in range(int(h / 40)): sc.d.line([(x - w * 0.4, hz - 30 - k * 40), (x + w * 0.4, hz - 30 - k * 40)], fill=(255, 110, 50), width=2)
+            sc.g.ellipse([x - 6, hz - h - 70, x + 6, hz - h - 58], fill=PINK)
+    track = [(cx + 700 * math.cos(t), hz - 60 - 280 * math.sin(t)) for t in np.linspace(0.05, math.pi - 0.05, 80)]
+    sc.tube(track, dim(PINK, 0.8), 2, 7)
+    t0 = 0.6; tr = [(cx + 700 * math.cos(t), hz - 60 - 280 * math.sin(t)) for t in np.linspace(t0, t0 + 0.25, 10)]
+    sc.tube(tr, WHITE, 6, 14)
+    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((90, 30, 12), (10, 3, 2), (y - hz) / (H - hz)))
+    for x, s_ in ((150, 1.0), (930, 0.8), (60, 0.6)):  # acacia trees
+        sc.d.line([(x, hz + 40), (x + 6 * s_, hz - 60 * s_)], fill=(8, 2, 3), width=int(12 * s_))
+        for bx in (-60, -20, 30, 70): sc.d.line([(x + 6 * s_, hz - 50 * s_), (x + bx * s_, hz - 84 * s_)], fill=(8, 2, 3), width=int(6 * s_))
+        sc.d.ellipse([x - 100 * s_, hz - 110 * s_, x + 110 * s_, hz - 78 * s_], fill=(8, 2, 3))
+        sc.tube([(x - 100 * s_ + 10, hz - 100 * s_), (x + 110 * s_ - 10, hz - 104 * s_)], dim(ORANGE, 0.5), 1, 4)
+    steps = 5                                          # the dais and its throne
+    for k in range(steps):
+        w = 360 - k * 50; y = H - 120 - k * 34
+        sc.d.polygon([(cx - w, y + 34), (cx - w + 20, y), (cx + w - 20, y), (cx + w, y + 34)], fill=(16, 4, 6)); sc.tube([(cx - w + 20, y), (cx + w - 20, y)], hue(k / 4), 2, 7)
+    ty = H - 120 - steps * 34
+    th = [(cx - 70, ty), (cx - 70, ty - 120), (cx - 100, ty - 200), (cx - 40, ty - 160), (cx, ty - 230), (cx + 40, ty - 160), (cx + 100, ty - 200), (cx + 70, ty - 120), (cx + 70, ty)]
+    sc.d.polygon(th, fill=(10, 2, 4)); sc.tube(th, ORANGE, 3, 10)
+    sc.g.ellipse([cx - 10, ty - 196, cx + 10, ty - 176], fill=WHITE)
+    s, a, sh = title('SUNTHRONE', 'Tektur%5Bwdth,wght%5D.ttf', 112, 90, 'stripe', spacing=8, variation=[100, 800])
+    compose(50, sc.render(), s, a, sh, 'sunthrone', 'SU')
+
+def gameover():
+    # A pixel world: stepped hills and blocky clouds, coins in the air, a life bar of hearts, a pixel amp stack and an
+    # electric guitar standing on the ground, a question block, a castle far off. The title in a pixel font.
+    sc = Scene(); r = random.Random(107); P = 12; hz = 900
+    sc.sky(hz, low=(120, 20, 50), high=(20, 2, 14), power=1.2)
+    def px(x, y, col, glow=False):
+        sc.d.rectangle([x * P, y * P, x * P + P - 1, y * P + P - 1], fill=col)
+        if glow: sc.g.rectangle([x * P, y * P, x * P + P - 1, y * P + P - 1], fill=dim(col, 0.6))
+    for cx_, cy_ in ((12, 30), (60, 26), (38, 34)):    # clouds
+        for dx in range(-6, 7):
+            for dy in range(-2, 2):
+                if abs(dx) + abs(dy) * 3 < 8: px(cx_ + dx, cy_ + dy, (90, 30, 60))
+    for i, col in enumerate((PINK, RED, ORANGE)):      # the stepped hills
+        for x in range(0, W // P + 1):
+            top = int(66 + i * 3 - (10 - i * 3) * abs(math.sin((x + i * 13) / (9 + i * 3))))
+            for y in range(top, hz // P + 1): px(x, y, dim(col, 0.18 + 0.06 * i))
+            px(x, top, dim(col, 0.8), True)
+    cs = 70                                            # a castle far off
+    for x in range(cs, cs + 12):
+        for y in range(52, 66): px(x, y, (30, 6, 14))
+    for x in range(cs, cs + 12, 3): px(x, 51, (30, 6, 14))
+    px(cs + 5, 60, ORANGE, True); px(cs + 6, 60, ORANGE, True)
+    for y in range(hz // P, H // P + 1):               # the ground: bricks
+        for x in range(0, W // P + 1):
+            c = (60, 14, 16) if (x + (y % 2) * 2) % 4 else (36, 8, 10)
+            px(x, y, c)
+    for x in range(0, W // P + 1): px(x, hz // P, ORANGE, True)
+    ax = 14                                            # the amp stack
+    for y in range(56, 75):
+        for x in range(ax, ax + 16): px(x, y, (20, 4, 8))
+    for x in range(ax, ax + 16): px(x, 56, RED, True); px(x, 65, RED, True)
+    for y in range(56, 75): px(ax, y, RED, True); px(ax + 15, y, RED, True)
+    for x in range(ax + 2, ax + 14, 2): px(x, 58, (255, 120, 60), True)
+    for cxx, cyy in ((ax + 4, 69), (ax + 11, 69)):
+        for dx in range(-2, 3):
+            for dy in range(-2, 3):
+                if dx * dx + dy * dy <= 5: px(cxx + dx, cyy + dy, (50, 10, 20) if dx * dx + dy * dy > 1 else PINK)
+    gx = 66                                            # the guitar standing
+    body = ["..XX....", ".XXXX...", "XXXXXX..", "XXXXXXX.", ".XXXXXX.", "XXXXXXXX", "XXXXXXXX", ".XXXXXX.", "..XXXX.."]
+    for j, row in enumerate(body):
+        for i, ch in enumerate(row):
+            if ch == 'X': px(gx + i, 66 + j, PINK, True)
+    for y in range(48, 67): px(gx + 3, y, (255, 200, 160)); px(gx + 4, y, (140, 40, 30))
+    for y in range(45, 49): px(gx + 3, y, ORANGE, True); px(gx + 4, y, ORANGE, True)
+    qx, qy = 44, 50                                    # a question block
+    for x in range(qx, qx + 5):
+        for y in range(qy, qy + 5): px(x, y, ORANGE, True)
+    for x, y in ((qx + 1, qy + 1), (qx + 2, qy + 1), (qx + 3, qy + 1), (qx + 3, qy + 2), (qx + 2, qy + 2), (qx + 2, qy + 4)): px(x, y, (60, 14, 10))
+    for k in range(9):                                 # coins
+        cx2, cy2 = 30 + k * 4, 44 - int(4 * math.sin(k / 8 * math.pi))
+        for x, y in ((0, 0), (0, 1), (1, 0), (1, 1), (0, -1), (1, -1), (0, 2), (1, 2)): px(cx2 + x, cy2 + y, (255, 170, 60), True)
+    heart = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."]
+    for h in range(5):                                 # the life bar
+        for j, row in enumerate(heart):
+            for i, ch in enumerate(row):
+                if ch == 'X': px(30 + h * 9 + i, 22 + j, (255, 40, 70) if h < 3 else (60, 14, 24), h < 3)
+    s, a, sh = title('GAME OVER', 'PressStart2P-Regular.ttf', 74, 120, 'terminal', spacing=6)
+    compose(51, sc.render(), s, a, sh, 'gameover', 'GO')
+
+def sanctum():
+    # A candlelit sanctum: a stone nave of pointed arches going back to a tall stained-glass window, shafts of its
+    # light through the incense, rows of hooded figures, candles flickering on their stands. An uncial title.
+    sc = Scene(); r = random.Random(108); cx = W // 2; vy = 700
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((20, 4, 8), (6, 1, 3), abs(y - vy) / H))
+    wx, wt, wb, ww = cx, 300, 720, 90                  # the window at the end
+    win = [(wx - ww, wb), (wx - ww, wt + 90)] + [(wx + ww * math.cos(t), wt + 90 - 90 * math.sin(t) * 1.6) for t in np.linspace(math.pi, 0, 30)] + [(wx + ww, wb)]
+    sc.d.polygon(win, fill=(60, 8, 20))
+    cells = [(PINK, -1, 0), (RED, 0, 0), (ORANGE, 1, 0), (ORANGE, -1, 1), (PINK, 0, 1), (RED, 1, 1), (RED, -1, 2), (ORANGE, 0, 2), (PINK, 1, 2)]
+    for col, i, j in cells:
+        x0 = wx - ww + 8 + (i + 1) * (2 * ww - 16) / 3; y0 = wt + 120 + j * 110
+        sc.d.rectangle([x0 + 3, y0, x0 + (2 * ww - 16) / 3 - 3, y0 + 100], fill=dim(col, 0.7)); sc.g.rectangle([x0 + 3, y0, x0 + (2 * ww - 16) / 3 - 3, y0 + 100], fill=dim(col, 0.6))
+    sc.d.ellipse([wx - 50, wt + 10, wx + 50, wt + 110], fill=(255, 160, 120)); sc.g.ellipse([wx - 50, wt + 10, wx + 50, wt + 110], fill=(200, 80, 60))
+    for k in range(6): t = k / 6 * 2 * math.pi; sc.d.line([(wx, wt + 60), (wx + 50 * math.cos(t), wt + 60 + 50 * math.sin(t))], fill=(40, 6, 12), width=3)
+    sc.tube(win, ORANGE, 2, 8)
+    sc.h.polygon([(wx - ww, wt + 100), (wx + ww, wt + 100), (wx + 420, H), (wx - 300, H)], fill=(120, 50, 50))   # its light through the incense
+    for k in range(4):
+        x0 = wx - 60 + k * 40; sc.h.polygon([(x0, wt + 120), (x0 + 16, wt + 120), (x0 + 220 + k * 40, H), (x0 + 150 + k * 40, H)], fill=(80, 30, 30))
+    for depth in range(6):                             # the arches going back
+        t = depth / 6; s_ = 1 - 0.13 * depth
+        hw = 520 * s_; base = vy + 400 * s_ * 0.9 - 220 * t; top = 330 + 170 * t
+        arch = [(cx - hw, base), (cx - hw, top + 200 * s_)] + [(cx + hw * math.cos(a) * 1.0, top + 200 * s_ - 300 * s_ * math.sin(a) ** 0.6) for a in np.linspace(math.pi, 0, 40)] + [(cx + hw, base)]
+        sc.tube(arch, dim(hue(depth / 5), 0.75 - 0.08 * depth), max(1, 3 - depth // 2), 8 - depth)
+        for side in (-1, 1): sc.d.rectangle([cx + side * hw - 18 * s_, top + 200 * s_, cx + side * hw + 18 * s_, base], fill=(12, 2, 5))
+    for y in range(vy + 30, H, 22): sc.d.line([(cx - 40 - (y - vy) * 0.9, y), (cx + 40 + (y - vy) * 0.9, y)], fill=(30, 8, 10), width=1)
+    for row in range(3):                               # rows of hooded figures, backs to us
+        for k in range(-3 + row, 4 - row):
+            if k == 0: continue
+            sz = 1.6 - row * 0.35; x = cx + k * 120 * sz; y = 1240 - row * 120
+            hood = [(x - 46 * sz, y), (x - 40 * sz, y - 90 * sz), (x - 26 * sz, y - 140 * sz), (x, y - 160 * sz), (x + 26 * sz, y - 140 * sz), (x + 40 * sz, y - 90 * sz), (x + 46 * sz, y)]
+            sc.d.polygon(hood, fill=(3, 1, 2)); sc.tube(hood[1:-1], dim(PINK, 0.4), 1, 3)
+    for x, y, hgt in ((150, 980, 220), (950, 980, 220), (260, 900, 150), (840, 900, 150), (330, 850, 110), (770, 850, 110)):   # candles
+        sc.d.line([(x, y), (x, y - hgt)], fill=(40, 10, 10), width=4); sc.d.line([(x - 30, y), (x + 30, y)], fill=(40, 10, 10), width=4)
+        for dx in (-16, 0, 16):
+            cy0 = y - hgt - (8 if dx == 0 else 0)
+            sc.d.rectangle([x + dx - 4, cy0 - 30, x + dx + 4, cy0], fill=(230, 200, 180))
+            sc.d.ellipse([x + dx - 4, cy0 - 46, x + dx + 4, cy0 - 30], fill=(255, 200, 120)); sc.g.ellipse([x + dx - 9, cy0 - 52, x + dx + 9, cy0 - 26], fill=(255, 120, 40))
+        sc.h.ellipse([x - 90, y - hgt - 120, x + 90, y - hgt + 40], fill=(120, 40, 20))
+    s, a, sh = title('SANCTUM', 'UncialAntiqua-Regular.ttf', 130, 84, 'carved', spacing=10)
+    compose(52, sc.render(), s, a, sh, 'sanctum', 'SN')
+
+
 BATCH5 = [('gunslinger', gunslinger), ('machinesupremacy', machinesupremacy), ('lastday', lastday), ('playground', playground),
           ('finaldivide', finaldivide), ('darkdescent', darkdescent), ('highnoon', highnoon), ('origin', origin)]
-for name, fn in BATCH5 + BATCH4 + BATCH3 + BATCH2 + [('neonrain', neonrain), ('hellforge', hellforge), ('starcourt', starcourt), ('sandsea', sandsea), ('lightcycle', lightcycle),
+BATCH6 = [('offworld', offworld), ('steeltitans', steeltitans), ('wickedgame', wickedgame), ('ronin', ronin),
+          ('nightreign', nightreign), ('sunthrone', sunthrone), ('gameover', gameover), ('sanctum', sanctum)]
+for name, fn in BATCH6 + BATCH5 + BATCH4 + BATCH3 + BATCH2 + [('neonrain', neonrain), ('hellforge', hellforge), ('starcourt', starcourt), ('sandsea', sandsea), ('lightcycle', lightcycle),
                  ('lastlight', lastlight), ('hardwired', hardwired), ('dreamstate', dreamstate)]:
-    if (only is None and (name, fn) not in BATCH5) or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2)
-            or ('batch3' in only and (name, fn) in BATCH3) or ('batch4' in only and (name, fn) in BATCH4) or ('batch5' in only and (name, fn) in BATCH5))):
+    if (only is None and (name, fn) not in BATCH6) or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2)
+            or ('batch3' in only and (name, fn) in BATCH3) or ('batch4' in only and (name, fn) in BATCH4) or ('batch5' in only and (name, fn) in BATCH5) or ('batch6' in only and (name, fn) in BATCH6))):
         fn(); print('done', name)

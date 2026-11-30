@@ -2,6 +2,23 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.29.0
+
+**Artwork for batch 5: forty expansions now have their own picture.**
+
+The mock-ups you approved, exactly:
+
+- **GUNSLINGER**: high noon on the plain: the sun high over the mesas, a frontier town on the horizon (false fronts, a water tower, a church steeple), heat haze and cacti; a wanted-poster title.
+- **MACHINE SUPREMACY**: a rain-soaked neon street at night, towers covered in signs and windows, cables overhead, and at its end a colossal sentinel machine rising behind the buildings, its eye slit burning red; the wet street reflecting it all; a heavy block title.
+- **LAST DAY**: a sealed 1970s city of the future: domes joined by tubes and a monorail, a glowing sun-disc over a pyramid, ruins overgrown outside; a squared retro-future title.
+- **PLAYGROUND**: a children's playground made evil: a blood-red sky, a barbed-wire fence with crows, a watchtower's searchlight, a swing hanging from a broken chain and another moving on its own, a cracked slide into a black pit, a tilted merry-go-round, the red light glaring, and far out of reach a clear piggy bank full of money hanging on a chain; a rounded title dripping red.
+- **FINAL DIVIDE**: heaven against hell at a crossroads: dawn farmland on one side, on the other a hellish casino city under a red sky with smoke, flames, a blood moon and a welcome sign reading SIN CITY; an old engraved title.
+- **DARK DESCENT**: a buried silo cut away, floor after floor going down into the dark, a spiral stair through them and a lone figure with a lamp; a terminal title.
+- **HIGHNOON**: the old West from the operators' side: a control room at night, the moonlit mesas under the lattice of a dome through its window, and on the table the frontier town as a glowing hologram model (contour-line land, mesas, the street, a railroad and train, a rider still being made), two operators silhouetted against it; a clean technical title breaking into scan lines.
+- **ORIGIN**: back to where it began: the grid, a horizon and one perfect saw wave of light running across it, its echoes stacked behind it like unison voices; a clean, simple title.
+
+Batches 1 to 4 are unchanged. The rest of the expansions follow once you approve their mock-ups.
+
 ## 1.28.0
 
 **Artwork for batches 3 and 4: thirty-two expansions now have their own picture.**
