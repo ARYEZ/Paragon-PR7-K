@@ -1704,6 +1704,36 @@ def playground():
     for _ in range(14):                                # cracks across the ground
         x0, y0 = r.randint(60, W - 60), r.randint(hz + 30, H - 40)
         sc.d.line(bolt(r, x0, y0, x0 + r.randint(-140, 140), y0 + r.randint(-30, 60), 5, 14), fill=(70, 8, 8), width=2)
+    # far off, out of reach: a clear glass piggy bank hanging high on a chain, full of money, lit from above
+    bx, by, bw, bh = 600, 430, 86, 60
+    sc.h.polygon([(bx - 20, 0), (bx + 20, 0), (bx + 150, by + 90), (bx - 150, by + 90)], fill=(70, 30, 20))
+    sc.h.ellipse([bx - 170, by - 130, bx + 170, by + 130], fill=(150, 70, 30))
+    for k in range(int((by - bh - 10) / 14)):        # the chain, link by link, up out of the picture
+        y = k * 14; sc.d.ellipse([bx - 3, y, bx + 3, y + 12], outline=(120, 60, 40), width=2)
+    sc.tube([(bx, by - bh - 12), (bx, by - bh + 2)], dim(ORANGE, 0.6), 1, 3)
+    sc.d.ellipse([bx - bw, by - bh, bx + bw, by + bh], fill=(26, 8, 8))
+    for k in range(70):                                # the money inside, gold notes and coins piled up
+        u = r.uniform(-1, 1); v = r.uniform(-0.15, 1)
+        if u * u + v * v > 0.82: continue
+        x, y = bx + u * bw, by + v * bh; a0 = r.uniform(0, math.pi); L, T = r.uniform(14, 22), r.uniform(6, 9)
+        c = mix((250, 130, 50), (190, 60, 24), r.random())
+        if r.random() < 0.7:
+            ca, sa = math.cos(a0), math.sin(a0)
+            pts = [(x + l * ca - t * sa, y + (l * sa + t * ca) * 0.5) for l, t in ((L, T), (L, -T), (-L, -T), (-L, T))]
+            sc.d.polygon(pts, fill=c, outline=(110, 30, 12))
+        else:
+            sc.d.ellipse([x - 5, y - 4, x + 5, y + 4], fill=c)
+    sc.g.ellipse([bx - bw * 0.7, by - 4, bx + bw * 0.7, by + bh * 0.8], fill=(70, 18, 4))   # the money's glow
+    sc.tube(circle(bx, by, bw, 60, bh / bw), dim(WHITE, 0.55), 1, 6, closed=True)          # the glass
+    sc.tube([(bx + bw - 4, by - 18), (bx + bw + 22, by - 14), (bx + bw + 22, by + 12), (bx + bw - 4, by + 16)], dim(WHITE, 0.5), 1, 4)   # the snout
+    sc.d.ellipse([bx + bw + 12, by - 6, bx + bw + 16, by - 1], fill=(200, 160, 150)); sc.d.ellipse([bx + bw + 12, by + 3, bx + bw + 16, by + 8], fill=(200, 160, 150))
+    for ex in (bx + 26, bx + 52):                      # the ears
+        sc.tube([(ex - 12, by - bh + 8), (ex, by - bh - 16), (ex + 10, by - bh + 4)], dim(WHITE, 0.5), 1, 4)
+    for lx2 in (bx - 50, bx - 22, bx + 24, bx + 52):    # the legs
+        sc.tube([(lx2 - 8, by + bh - 10), (lx2 - 8, by + bh + 12), (lx2 + 8, by + bh + 12), (lx2 + 8, by + bh - 8)], dim(WHITE, 0.45), 1, 3)
+    sc.tube([(bx - bw - 2, by - 6), (bx - bw - 16, by - 14), (bx - bw - 10, by + 2)], dim(WHITE, 0.4), 1, 3)   # the tail
+    sc.tube([(bx - 14, by - bh + 2), (bx + 14, by - bh + 2)], dim(ORANGE, 0.8), 2, 4)                          # the coin slot
+    sc.tube(circle(bx - 20, by - 10, 50, 30, 0.7)[17:24], dim(WHITE, 0.75), 1, 4)                              # light on the glass
     # the watchtower beyond the fence, its searchlight sweeping
     tx = 980
     sc.tube([(tx - 30, hz), (tx - 18, hz - 340), (tx + 18, hz - 340), (tx + 30, hz)], dim(RED, 0.55), 1, 5)
