@@ -497,23 +497,23 @@ def hardwired():
     glyphs = '0123456789ABCDEF<>=+*#:;|/\\'
     # (1.36.0, the owner's ask: stronger, more like falling code) four layers, the columns closer, some with two streams,
     # longer trails and brighter heads
-    for depth, size, gap, bright in ((3, 12, 13, 0.24), (2, 16, 17, 0.4), (1, 22, 25, 0.66), (0, 30, 36, 1.0)):
+    for depth, size, gap, bright in ((3, 12, 16, 0.15), (2, 16, 19, 0.37), (1, 22, 28, 0.63), (0, 30, 40, 1.0)):   # (the owner: halfway)
         font = ImageFont.truetype(FONTS + '/ShareTechMono-Regular.ttf', size)
         for col in range(-1, W // gap + 1):
             x = col * gap + r.randint(-4, 4)
             if abs(x - W / 2) < 120 * (depth + 1) * 0.6 and depth == 0: continue   # leave the corridor open
-            for _stream in range(1 if r.random() < 0.55 else 2):
-              length = r.randint(10, 34); head = r.randint(-200, H)
+            for _stream in range(1 if r.random() < 0.78 else 2):
+              length = r.randint(8, 30); head = r.randint(-200, H)
               for k in range(length):
                 y = head - k * size
                 if y < -size or y > hz + 40: continue
                 t = k / length
                 if k == 0: c = mix(WHITE, PINK, 0.1)
-                elif k < 3: c = mix(WHITE, hue(x / W), 0.6)
+                elif k < 2: c = mix(WHITE, hue(x / W), 0.6)
                 else: c = dim(hue(x / W), bright * (1 - t) ** 1.1)
                 (sc.t if k == 0 else sc.d).text((x, y), r.choice(glyphs), font=font, fill=dim(c, bright if k else 1))
-                if k == 0: sc.g.text((x, y), r.choice(glyphs), font=font, fill=dim(mix(WHITE, PINK, 0.4), bright * 0.9))   # the head glows as a character
-                elif k < 4 and depth < 2: sc.g.text((x, y), r.choice(glyphs), font=font, fill=dim(hue(x / W), bright * 0.5))
+                if k == 0: sc.g.text((x, y), r.choice(glyphs), font=font, fill=dim(mix(WHITE, PINK, 0.4), bright * 0.6))   # the head glows as a character
+                elif k < 3 and depth < 1: sc.g.text((x, y), r.choice(glyphs), font=font, fill=dim(hue(x / W), bright * 0.5))
     sc.floor(hz, rows=22, spread=120)
     # code running down the floor's lines toward us, faint
     for k in range(-9, 10):
