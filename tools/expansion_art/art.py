@@ -180,8 +180,184 @@ def rain(sc, n=900, seed=3, hz=None):
         sc.t.line([(x, y), (x + L * 0.22, y + L)], fill=c, width=1 if b < 0.85 else 2)
 
 # ---------------------------------------------------------------------------------------------------------------
+def neonGlyphs(sc, x, y, w, rows, col, r, size=1.0):
+    # a vertical neon sign of made-up glyphs: a frame, then a stack of simple strokes (no real writing)
+    cell = w * 1.15
+    h = rows * cell + w * 0.3
+    sc.d.rectangle([x - 3, y - 3, x + w + 3, y + h + 3], fill=(8, 1, 4))
+    sc.tube([(x, y), (x + w, y), (x + w, y + h), (x, y + h)], dim(col, 0.8), 2, 8, closed=True)
+    for k in range(rows):
+        cx, cy = x + w / 2, y + w * 0.25 + k * cell + cell / 2; s = w * 0.32
+        kind = r.randint(0, 5); c = mix(col, WHITE, 0.25)
+        if kind == 0: pts = [(cx - s, cy - s), (cx + s, cy - s), (cx + s, cy + s)]
+        elif kind == 1: pts = [(cx - s, cy), (cx + s, cy), (cx, cy - s), (cx, cy + s)]
+        elif kind == 2: pts = [(cx - s, cy - s), (cx - s, cy + s), (cx + s, cy + s)]
+        elif kind == 3: pts = [(cx - s, cy - s * 0.4), (cx + s, cy - s * 0.4), (cx + s * 0.3, cy + s)]
+        elif kind == 4: pts = [(cx, cy - s), (cx - s, cy + s), (cx + s, cy + s)]
+        else: pts = [(cx - s, cy + s), (cx - s, cy - s), (cx + s, cy - s), (cx + s, cy + s)]
+        if kind == 1: sc.tube(pts[:2], c, 2, 7); sc.tube(pts[2:], c, 2, 7)
+        else: sc.tube(pts, c, 2, 7)
+    sc.h.rectangle([x - w, y, x + 2 * w, y + h], fill=dim(col, 0.22))
+    return h
+
+def neonrainStreet():
+    # (1.37.0, mock-up A) down in a street canyon: towers rising into fog either side, hung with vertical neon signs
+    # of made-up glyphs and a flickering hologram panel; heavy rain lit by the signs; the wet street mirroring the
+    # neon; figures under glowing umbrellas; steam from a vent; a hovercar's lights crossing high up.
+    sc = Scene(); r = random.Random(71); vx, vy = W // 2, 600; street = 760
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((4, 0, 4), (60, 10, 26), (1 - abs(y - vy) / H) ** 3))
+    sc.h.ellipse([vx - 260, vy - 420, vx + 260, vy + 160], fill=(90, 24, 40))          # the fog's glow down the street
+    def block(side, xin, xout, top, bottom, t):
+        # a tower: its front face (dark, window bands lit), its side face running toward the street's vanishing
+        # point (lit by the street's glow), its edge a neon tube; fading into the fog with depth t (1 far)
+        base = mix((14, 3, 8), (70, 22, 38), t ** 1.2)
+        x0, x1 = min(xin, xout), max(xin, xout)
+        sc.d.rectangle([x0, top, x1, bottom], fill=base)
+        k = 0.12                                        # the side face: from the inner edge part way to the VP
+        sx = xin + (vx - xin) * k; stop = top + (vy - top) * k; sbot = bottom + (vy - bottom) * k
+        side_ = [(xin, top), (sx, stop), (sx, sbot), (xin, bottom)]
+        sc.d.polygon(side_, fill=mix(base, (120, 30, 60), 0.35))
+        bright = 0.9 - 0.6 * t
+        for yy in range(int(top) + 14, int(bottom) - 8, 18):     # window bands across the front
+            if r.random() < 0.55:
+                c = mix(base, mix(ORANGE, PINK, r.random()), 0.75 * bright)
+                for xx in range(int(x0) + 6, int(x1) - 4, 9):
+                    if r.random() < 0.7: sc.d.rectangle([xx, yy, xx + 5, yy + 5], fill=c)
+        col = dim(hue(0.1 + 0.8 * r.random()), bright)
+        if t < 0.75: sc.tube([(xin, bottom), (xin, top), (xout, top)], col, 2, 7)   # the far ones lost in the fog
+        if r.random() < 0.5: sc.g.ellipse([(x0 + x1) / 2 - 5, top - 22, (x0 + x1) / 2 + 5, top - 12], fill=dim(RED, bright))
+    for k in range(9, -1, -1):                          # towers in ranks, far to near, each side
+        t = k / 9.0
+        for side in (-1, 1):
+            inner = vx + side * (36 + 330 * (1 - t) ** 1.5)
+            outer = inner + side * (50 + 300 * (1 - t))
+            top = vy - 140 - 880 * (1 - t) ** 1.3 - r.randint(0, 90)
+            bottom = street + 60 * (1 - t)
+            block(side, inner, outer, top, bottom, t)
+            if r.random() < 0.8 and k < 8:              # a vertical sign hanging off the inner edge, over the street
+                w = int(16 + 30 * (1 - t)); rows = r.randint(4, 8)
+                sx = inner - w - 10 if side > 0 else inner + 10
+                sy = top + r.randint(60, 240)
+                neonGlyphs(sc, sx, sy, w, rows, hue(r.random()), r)
+    # a hologram panel on the right: a big glowing glyph, scan lines through it, flickering
+    hx0, hy0, hw, hh = 690, 250, 230, 300
+    holo = Image.new('RGB', (W, H)); hd = ImageDraw.Draw(holo)
+    hd.rectangle([hx0, hy0, hx0 + hw, hy0 + hh], outline=(255, 80, 140), width=3)
+    for k in range(5):
+        hd.arc([hx0 + 30 + k * 12, hy0 + 40 + k * 12, hx0 + hw - 30 - k * 12, hy0 + hh - 60 - k * 12], 200, 340, fill=(255, 120, 90), width=4)
+    hd.polygon([(hx0 + hw / 2, hy0 + 70), (hx0 + hw - 50, hy0 + hh - 50), (hx0 + 50, hy0 + hh - 50)], outline=(255, 60, 120), width=4)
+    ha = np.asarray(holo, np.float32) * np.where((np.arange(H) % 4 < 2), 1.0, 0.35)[:, None, None]
+    sc.glow.paste(Image.fromarray(np.clip(np.asarray(sc.glow, np.float32) + ha * 0.8, 0, 255).astype(np.uint8)))
+    sc.art.paste(Image.fromarray(np.clip(np.asarray(sc.art, np.float32) + ha * 0.4, 0, 255).astype(np.uint8)))
+    sc.h.rectangle([hx0, hy0, hx0 + hw, hy0 + hh], fill=(90, 20, 50))
+    # a hovercar crossing high up, its lights streaking
+    for fx, fy, L, col in ((300, 300, 220, ORANGE), (620, 200, 140, PINK)):
+        for k in range(L):
+            c = dim(col, (k / L) ** 2)
+            sc.g.point((fx + k, fy), fill=c); sc.d.point((fx + k, fy), fill=c)
+        sc.d.polygon([(fx + L - 4, fy - 6), (fx + L + 34, fy - 8), (fx + L + 44, fy + 2), (fx + L - 2, fy + 4)], fill=(6, 1, 3))
+        sc.g.ellipse([fx + L + 36, fy - 4, fx + L + 46, fy + 4], fill=(255, 230, 210))
+        sc.h.polygon([(fx + L + 44, fy), (fx + L + 260, fy + 60), (fx + L + 260, fy - 40)], fill=(70, 30, 20))
+    # the wet street: the scene above mirrored, blurred down, darker, rippled, plus pools of light
+    for y in range(street, H): sc.d.line([(0, y), (W, y)], fill=mix((14, 2, 8), (3, 0, 2), (y - street) / (H - street)))
+    up = ImageChops.add(sc.art, sc.glow.filter(ImageFilter.GaussianBlur(6)))
+    refl = up.crop((0, street - (H - street), W, street)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur((3, 14)))
+    ra = np.asarray(refl, np.float32)
+    ripple = (0.55 + 0.45 * np.sin(np.arange(H - street)[:, None] * 0.35)) * np.linspace(0.75, 0.25, H - street)[:, None]
+    floor = np.asarray(sc.art, np.float32)[street:H]
+    sc.art.paste(Image.fromarray(np.clip(floor + ra * ripple[..., None] * 0.6, 0, 255).astype(np.uint8)), (0, street))
+    for k in range(-6, 7):                             # the street's lines, faint, to the vanishing point
+        sc.d.line([(vx + k * 8, street), (vx + k * 170, H)], fill=dim(GRIDC, 0.35), width=1)
+    # figures under glowing umbrellas, rim-lit by the street's light
+    for fx, fy, s in ((320, 930, 1.0), (770, 990, 1.35), (520, 860, 0.7), (880, 880, 0.8)):
+        col = hue(r.random())
+        body = [(fx - 16 * s, fy), (fx - 13 * s, fy - 46 * s), (fx - 11 * s, fy - 72 * s), (fx + 11 * s, fy - 72 * s),
+                (fx + 13 * s, fy - 46 * s), (fx + 16 * s, fy)]
+        sc.d.polygon(body, fill=(2, 0, 1)); sc.d.ellipse([fx - 8 * s, fy - 90 * s, fx + 8 * s, fy - 72 * s], fill=(2, 0, 1))
+        sc.tube(body, mix(col, WHITE, 0.45), 2, 8); sc.tube(circle(fx, fy - 81 * s, 9 * s, 24), mix(col, WHITE, 0.45), 2, 6)
+        dome = [(fx + 50 * s * math.cos(a), fy - 100 * s + 30 * s * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 24)]
+        sc.d.polygon(dome, fill=dim(col, 0.55)); sc.g.polygon(dome, fill=dim(col, 0.5))
+        sc.tube(dome + [dome[0]], mix(col, WHITE, 0.2), 2, 8)
+        sc.tube([(fx, fy - 130 * s), (fx, fy - 40 * s)], mix(col, WHITE, 0.6), 2, 8)   # the lit shaft
+        sc.h.ellipse([fx - 70 * s, fy - 150 * s, fx + 70 * s, fy - 50 * s], fill=dim(col, 0.35))
+        sc.h.ellipse([fx - 60 * s, fy - 8, fx + 60 * s, fy + 34], fill=dim(col, 0.3))             # its light on the wet street
+    for k in range(8):                                 # steam from a vent
+        sc.h.ellipse([150 - 30 - k * 8, 860 - k * 60 - 40, 150 + 30 + k * 8, 860 - k * 60 + 40], fill=(60 - k * 5, 30 - k * 3, 40 - k * 3))
+    rr = random.Random(9)                              # heavy rain, brighter where it passes the light
+    glowNow = np.asarray(sc.glow.filter(ImageFilter.GaussianBlur(30)), np.float32).max(axis=2)
+    for _ in range(3200):
+        x, y, L, b = rr.randint(-100, W), rr.randint(-60, H), rr.randint(20, 70), rr.random()
+        lit = glowNow[min(H - 1, max(0, y)), min(W - 1, max(0, x))] / 255
+        c = dim(mix(hue(x / W), WHITE, 0.3), min(0.8, 0.08 + 0.3 * b * b + 0.45 * lit))
+        sc.t.line([(x, y), (x + L * 0.12, y + L)], fill=c, width=1)
+    for _ in range(140):                               # splashes on the street
+        x, y, w = rr.randint(0, W), rr.randint(street + 20, H - 10), rr.randint(6, 18)
+        sc.t.ellipse([x - w, y - w // 4, x + w, y + w // 4], outline=dim(PINK, 0.5))
+    s, a, sh = title('NEON RAIN', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
+    compose(5, sc.render(), s, a, sh, 'neonrain', 'NR')
+
+def neonrainCity():
+    # (1.37.0, mock-up B) the megacity from above at night: dark blocks to the horizon in layers of fog, a few towers
+    # rising out of it, flare stacks bursting fire, searchlights sweeping low clouds, hovercars streaking, sheets of rain
+    sc = Scene(); r = random.Random(72); hz = 560
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((3, 0, 3), (70, 14, 30), (1 - abs(y - hz) / H) ** 4))
+    for k in range(6):                                 # low clouds lit from below
+        y = 120 + k * 70; sc.h.ellipse([-200 + r.randint(-100, 100), y - 30, W + 200, y + 30], fill=(50 + k * 6, 12, 26))
+    for k in range(5):                                 # searchlights sweeping up into the clouds
+        bx = 120 + k * 220 + r.randint(-40, 40); ang = math.radians(r.uniform(-25, 25))
+        tx, ty = bx + math.sin(ang) * 700, hz - 700
+        sc.h.polygon([(bx - 6, hz + 40), (bx + 6, hz + 40), (tx + 70, ty), (tx - 70, ty)], fill=(80, 40, 50))
+    # the city: rows of blocks from the horizon toward us, each row bigger, lights in their windows, fog thinning
+    for row in range(14):
+        t = row / 13.0; y = hz + int(700 * t ** 1.6); size = 8 + 90 * t ** 1.5
+        fog = 1 - t
+        x = -r.randint(0, int(size))
+        while x < W:
+            w = size * r.uniform(0.6, 1.4); h = size * r.uniform(0.5, 2.4) * (1.6 if r.random() < 0.08 else 1)
+            base = mix((8, 2, 6), (60, 16, 30), fog * 0.8)
+            sc.d.rectangle([x, y - h, x + w, y + size], fill=base)
+            if size > 5:
+                for yy in range(int(y - h) + 4, int(y + size) - 2, max(4, int(size / 6))):
+                    for xx in range(int(x) + 3, int(x + w) - 2, max(4, int(size / 7))):
+                        if r.random() < 0.3: sc.d.rectangle([xx, yy, xx + max(1, size / 26), yy + max(1, size / 20)], fill=mix(base, mix(ORANGE, PINK, r.random()), 0.8 - 0.45 * fog))
+            x += w + size * r.uniform(0.05, 0.4)
+    for tx, th, tw in ((190, 560, 70), (800, 680, 90), (470, 430, 50), (980, 400, 46)):   # towers rising out of it
+        y0 = hz + 120; sc.d.rectangle([tx, y0 - th, tx + tw, y0 + 200], fill=(10, 2, 6))
+        sc.tube([(tx, y0 + 200), (tx, y0 - th), (tx + tw, y0 - th), (tx + tw, y0 + 200)], dim(hue(tx / W), 0.85), 2, 8)
+        for yy in range(y0 - th + 10, y0 + 200, 12):
+            for xx in range(tx + 6, tx + tw - 4, 9):
+                if r.random() < 0.25: sc.d.rectangle([xx, yy, xx + 3, yy + 4], fill=mix((10, 2, 6), ORANGE, 0.6))
+        sc.g.ellipse([tx + tw // 2 - 5, y0 - th - 16, tx + tw // 2 + 5, y0 - th - 6], fill=RED)
+    for fx, fy, fh in ((330, 800, 150), (640, 760, 120), (110, 860, 180), (930, 820, 140)):   # flare stacks, bursting fire
+        stack = [(fx - 26, fy + 140), (fx - 14, fy), (fx + 14, fy), (fx + 26, fy + 140)]   # a squat industrial chimney
+        sc.d.polygon(stack, fill=(8, 2, 3)); sc.tube(stack, dim(RED, 0.75), 2, 6)
+        for yy in (fy + 30, fy + 70, fy + 110): sc.tube([(fx - 16 - (yy - fy) * 0.08, yy), (fx + 16 + (yy - fy) * 0.08, yy)], dim(ORANGE, 0.5), 1, 4)
+        fh = fh * 1.6
+        for layer, (wk, hk, colL) in enumerate(((1.0, 1.0, (200, 40, 20)), (0.7, 0.8, (255, 110, 30)), (0.4, 0.55, (255, 200, 110)), (0.18, 0.3, (255, 245, 220)))):
+            pts = []
+            for i in range(25):                        # a flame: wide at the base, flickering to a point
+                t = i / 24; w = 52 * wk * math.sin(min(1, t * 1.4) * math.pi * 0.5) * (1 - t) ** 0.7 * (1 + 0.25 * math.sin(t * 17 + fx))
+                pts.append((fx - w, fy - t * fh * hk))
+            pts += [(fx + (fx - x) + 4 * math.sin(i + fx), y) for i, (x, y) in enumerate(reversed(pts))]
+            sc.d.polygon(pts, fill=colL)
+            if layer < 2: sc.g.polygon(pts, fill=dim(colL, 0.6))
+        sc.h.ellipse([fx - 150, fy - fh - 90, fx + 150, fy + 70], fill=(140, 50, 18))
+    for _ in range(14):                                # hovercars streaking over the city
+        fx, fy, L = r.randint(0, W), r.randint(hz - 260, hz + 260), r.randint(60, 220); col = r.choice((ORANGE, PINK, RED))
+        for k in range(L):
+            c = dim(col, (k / L) ** 2); sc.g.point((fx + k, fy + k * 0.08), fill=c); sc.d.point((fx + k, fy + k * 0.08), fill=c)
+        sc.g.ellipse([fx + L - 4, fy + L * 0.08 - 4, fx + L + 4, fy + L * 0.08 + 4], fill=(255, 230, 210))
+    rr = random.Random(10)                             # sheets of rain over it all
+    for _ in range(2600):
+        x, y, L, b = rr.randint(-200, W), rr.randint(-60, H), rr.randint(30, 90), rr.random()
+        sc.t.line([(x, y), (x + L * 0.18, y + L)], fill=dim(mix(hue(x / W), WHITE, 0.25), 0.1 + 0.35 * b * b), width=1)
+    s, a, sh = title('NEON RAIN', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
+    compose(5, sc.render(), s, a, sh, 'neonrain', 'NR')
+
 def neonrain():
     # A rain-soaked neon city at night (the scene the owner approved first, kept as drawn).
+    if _os.environ.get('NR_VARIANT') == 'A': return neonrainStreet()
+    if _os.environ.get('NR_VARIANT') == 'B': return neonrainCity()
     random.seed(7)
     GRID=GRIDC
     art=Image.new('RGB',(W,H),(0,0,0)); d=ImageDraw.Draw(art)
