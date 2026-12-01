@@ -9,7 +9,7 @@
 # Writes wide_<code>.jpg (2130 x 428: the panel at 1.5x) next to the tall pictures in resources/expansion-art.
 import sys, os, math, random
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageChops
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS, OUT = sys.argv[1], sys.argv[2]
@@ -200,7 +200,12 @@ def slingblade():
     art = np.asarray(sc.art, np.float32).copy(); art[inside] = np.clip(col[inside], 0, 255); sc.art.paste(Image.fromarray(art.astype(np.uint8)))
     sc.h.ellipse([mcx - mr - 30, mcy - mr - 30, mcx + mr + 30, mcy + mr + 30], fill=(110, 30, 14))
     sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)
-    g['khopesh'](sc, 893, 422, 1540, angleDeg=3.46, mirror=True, glint=True)   # level: its handle square under the title
+    sword = g['khopesh'](sc, 893, 422, 1540, angleDeg=3.46, mirror=True, shapes=True)
+    gx, gy = sword['tip']                              # a spark where the hook comes to its point
+    sc.h.ellipse([gx - 90, gy - 90, gx + 90, gy + 90], fill=(140, 70, 24)); sc.g.ellipse([gx - 7, gy - 7, gx + 7, gy + 7], fill=(255, 230, 190))
+    for ang, ln in ((0, 46), (90, 46), (45, 18), (135, 18)):
+        dx, dy = math.cos(math.radians(ang)) * ln, math.sin(math.radians(ang)) * ln
+        sc.g.line([(gx - dx, gy - dy), (gx + dx, gy + dy)], fill=(255, 200, 140), width=2)
     for y in range(hz, HH): sc.d.line([(0, y), (WW, y)], fill=mix((50, 10, 4), (6, 1, 1), (y - hz) / (HH - hz)))
     for gl in (sc.glow, sc.halo): gl.paste((0, 0, 0), (0, hz, WW, HH))
     sc.tube([(0, hz), (WW, hz)], dim(ORANGE, 0.6), 2, 8)
@@ -219,7 +224,23 @@ def slingblade():
     _D.Draw(tri).polygon([((550 - 110) * s, apexY), ((950 - 110) * s, (1000 - top) * s), ((150 - 110) * s, (1000 - top) * s)], fill=255)
     tri = np.asarray(tri.filter(ImageFilter.GaussianBlur(1.5)), np.float32)[..., None] / 255
     wide[y0:y0 + ch, x0:x0 + cw] = crop * tri + blend * (1 - tri)
-    finish(wide, wideTitle(call, centreX=760), 'SB')
+    # (1.36.0, the owner's ask) the sword lettered as part of the title: the title's own gradient, scan lines, bright
+    # edge and glow (its 'metal' style), the ribs, inlay and collar cut into it
+    S, A, SH = wideTitle(call, centreX=760)
+    ys, xs = np.nonzero(A > 0.9); left, right = xs.min(), xs.max()
+    m = np.asarray(ImageChops.lighter(sword['blade'], sword['handle']), np.float32) / 255
+    m = m * (1 - np.asarray(sword['cuts'], np.float32) / 255 * 0.85)
+    grad = g['gradient'](left, right)
+    lines = ((np.arange(HH) % 4) < 3).astype(np.float32)[:, None]
+    body = grad * m[..., None] * (0.55 + 0.45 * lines)[..., None]
+    coreC = np.array(g['WHITE'], np.float32)[None, None, :] * (m * lines * 0.35)[..., None]
+    glowSrc = Image.fromarray(np.clip(grad * m[..., None], 0, 255).astype(np.uint8))
+    g1 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(26)), np.float32); g2 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(9)), np.float32)
+    sign = np.clip(g1 * 0.6 + g2 * 0.6 + body, 0, 255); sign = 255 - (255 - sign) * (255 - coreC) / 255
+    mm = Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8))
+    alpha = np.clip(np.maximum(m, np.asarray(mm.filter(ImageFilter.GaussianBlur(30)), np.float32) / 255 * 3), 0, 1)
+    S = np.where(alpha[..., None] > A[..., None], sign, S); A = np.maximum(A, alpha)
+    finish(wide, (S, A, SH), 'SB')
 
 for fn, code, y0, y1, hzT, withStars in SPEC:
     if ONLY and fn not in ONLY:

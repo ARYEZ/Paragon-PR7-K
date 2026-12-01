@@ -1130,7 +1130,7 @@ def severed():
     s, a, sh = title('SEVERED', 'IBMPlexMono-Regular.ttf', 140, 130, 'terminal', spacing=16)
     compose(25, sc.render(), s, a, sh, 'severed', 'SV')
 
-def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=False):
+def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=False, shapes=False):
     # (1.36.0, the owner's reference) A sickle sword in silhouette: a long dark handle with gold inlay, a spike at the
     # neck, the blade sweeping out in a deep hooked curve to a point. Traced by hand from the shape (not the picture):
     # points in the reference's own pixels, the butt at (1880, 900) and the point at (20, 92), turned so the handle-to-
@@ -1175,6 +1175,20 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=Fa
     hm4 = Image.new('L', (W * SS, H * SS)); ImageDraw.Draw(hm4).polygon(big(Hd), fill=255)
     bmask, hmask = shrink(bm4), shrink(hm4); del bm4, hm4
     m = ImageChops.lighter(bmask, hmask)
+    if shapes:                                         # (1.36.0) just the shapes, to letter in the title's own style
+        rib = [((760, 592), (760, 455)), ((662, 595), (690, 494)), ((562, 580), (600, 510)), ((462, 546), (500, 496)),
+               ((382, 502), (420, 462)), ((312, 452), (350, 412)), ((252, 392), (292, 352)), ((212, 322), (256, 290)),
+               ((186, 252), (240, 232))]
+        c4 = Image.new('L', (W * SS, H * SS)); cd = ImageDraw.Draw(c4); cw_ = max(2, int(2.2 * SS * length / 1500))
+        for p, q in rib:
+            p2 = (p[0] + (q[0] - p[0]) * 0.12, p[1] + (q[1] - p[1]) * 0.12); q2 = (q[0] + (p[0] - q[0]) * 0.12, q[1] + (p[1] - q[1]) * 0.12)
+            cd.line(big([T(p2), T(q2)]), fill=255, width=cw_)
+        for t0, t1, s in ((0.06, 0.5, 0.45), (0.56, 0.9, -0.45)):   # the handle's inlay
+            pa = (1084 + ax_ * t0 + nx * s, 610 + ay_ * t0 + ny * s); pb = (1084 + ax_ * t1 + nx * s, 610 + ay_ * t1 + ny * s)
+            cd.line(big([T(pa), T(pb)]), fill=255, width=cw_)
+        ring = [(1084 + nx * 1.1, 610 + ny * 1.1), (1084 - nx * 1.1, 610 - ny * 1.1)]
+        cd.line(big([T(p) for p in ring]), fill=255, width=int(cw_ * 1.6))   # the collar where blade meets handle
+        return dict(blade=bmask, handle=hmask, cuts=shrink(c4), tip=T((20, 92)))
     hard = m.point(lambda v: 255 if v > 8 else 0).filter(ImageFilter.MaxFilter(3))
     for layer in (sc.glow, sc.halo, sc.top): layer.paste((0, 0, 0), (0, 0), hard)   # nothing glows over the silhouette
     sc.art.paste((8, 3, 2), (0, 0), hmask)             # the handle black, as the reference's
