@@ -237,6 +237,26 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Pluck"] == 1);
             continue;
         }
+        if (x == 15)
+        {
+            // REFRACTION (1.33.0): the eight kept presets, then the 25 Alchemist patches the owner chose.
+            REQUIRE (rigs.size() == 33);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "RF" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("REFRACTION"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 7);
+            CHECK (perType["Pad"] == 14);
+            CHECK (perType["FX"] == 1);
+            CHECK (perType["Bass"] == 3);
+            CHECK (perType["Keys"] == 6);
+            CHECK (perType["Pluck"] == 2);
+            continue;
+        }
         if (x == 28)
         {
             // HEXTECH (1.23.0, TWIN SPIRES' place): the seven kept presets, then the 43 Trickster patches the owner chose.
@@ -1051,6 +1071,45 @@ TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; eve
     }
     CHECK (count == 18);
     CHECK (sampled == 18);
+}
+
+TEST_CASE ("REFRACTION: eight kept presets, then the owner's Alchemist patches as sampled; MACRO 3 PRISM resting at its left", "[rigs][expansions]")
+{
+    // (1.33.0) The kept eight are the 0.41.0 bank's own, untouched (their own MUTATE on MACRO 3); the Alchemist patches
+    // play the owner's own copy, no stand-in, MACRO 3 PRISM (LIGHTTRAIL at MIX 0) reaching only the trail. That PRISM
+    // leaves each patch bit for bit as starred is checked in "Zampler banks: at MACRO 3's left...".
+    static const char* kept[] { "Refraction", "Mirror Voice", "Prism Veil", "Overgrowth", "Spore Drift", "Bloom Keys",
+                                "Fungal Kalimba", "Bloom Formant" };
+    int count = 0;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 15)
+            continue;
+        ++count;
+        INFO (rig.name);
+        if (count <= 8)
+        {
+            CHECK (rig.name == kept[count - 1]);
+            CHECK (rig.sfz.empty());
+            CHECK (rig.modulation.macroNames[2] != "PRISM");
+            continue;
+        }
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerAlchemist());
+        CHECK (rig.parameters.at (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (rig.modulation.macroNames[2] == "PRISM");
+        CHECK (rig.notes.contains ("PRISM"));
+        CHECK (rig.parameters.at (ParamIDs::trailOn) == 1.0f);
+        CHECK (rig.parameters.at (ParamIDs::trailMix) == 0.0f);
+        CHECK (rig.parameters.at (ParamIDs::trailRise) > 0.0f);
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+                CHECK ((r.destination == ParamIDs::trailMix || r.destination == ParamIDs::trailLength));
+        for (const auto* word : { "LD ", "PD ", "BS ", "SY ", "FX " })
+            CHECK_FALSE (rig.name.startsWith (word));
+    }
+    CHECK (count == 33);
 }
 
 TEST_CASE ("HEXTECH: seven kept presets, then the owner's Trickster patches as sampled; MACRO 3 OVERCHARGE resting at its left; the orchestra's versions are real", "[rigs][expansions][overcharge]")
@@ -2521,7 +2580,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 0, &libraries::zamplerAlphaJuno(), { ParamIDs::blackholeOn } },
                          { 28, &libraries::zamplerTrickster(), { ParamIDs::overchargeOn } },
                          { 26, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } },
-                         { 30, &libraries::zamplerNeurobass(), { ParamIDs::submergeOn } } };
+                         { 30, &libraries::zamplerNeurobass(), { ParamIDs::submergeOn } },
+                         { 15, &libraries::zamplerAlchemist(), { ParamIDs::trailOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).

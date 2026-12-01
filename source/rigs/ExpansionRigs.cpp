@@ -4470,7 +4470,7 @@ namespace
     // everything is refracted and copied (a quiet folk guitar, light bending into colours, plants and bodies
     // mutating, a vast wailing alien swell). No title, characters, places, terms or music from the film: our own
     // sounds. The owner's ask: otherworldly. MACRO 3 is MUTATE on most: it pushes each sound from lovely to wrong.
-    void refraction (Expansion x)
+    void refractionOriginal (Expansion x)
     {
         using SP15 = synth::mod::ShapePoint;
         using DM = effects::Drive::Model;
@@ -9645,6 +9645,72 @@ namespace
             overcharge (b, k);
             macros (b, "ECHO", "SPACE", "OVERCHARGE");
         }, 7);
+    }
+
+    // REFRACTION (1.33.0, the owner's ask: "combine the presets in all these pics to be the new REFRACTION expansion
+    // rig"): the eight presets the owner kept from the 0.41.0 bank (RF01-RF08, exactly as approved, their own MUTATE
+    // on MACRO 3), then the 25 patches the owner starred from Zampler's Alchemist, each as sampled. The owner's Zampler
+    // rules (no stand-ins, NEEDS ALCHEMIST without it). On the Alchemist presets MACRO 3 is PRISM, the owner's choice:
+    // LIGHTTRAIL on at MIX 0 (untouched bit for bit), the macro bringing in repeats that climb in pitch as they echo,
+    // as light splits through a prism. Names lose the file's type prefix; the files keep their names.
+    void refraction (Expansion x)
+    {
+        std::vector<Rig> old;
+        refractionOriginal ({ x.bank, old });
+        static const char* kept[] { "Refraction", "Mirror Voice", "Prism Veil", "Overgrowth", "Spore Drift", "Bloom Keys",
+                                    "Fungal Kalimba", "Bloom Formant" };
+        int number = 0;
+        for (const auto* name : kept)
+            for (auto& rig : old)
+                if (rig.name == name)
+                {
+                    rig.number = ++number;
+                    x.rigs.push_back (rig);
+                }
+        jassert (number == 8);
+        static const Patch patches[] {
+            { "Lead", "Double Oh Fun", "LD Double Oh Fun", 1.75f },
+            { "Lead", "Heavy Synth", "LD Heavy Synth", 2.37f },
+            { "Lead", "Midnight Feeling", "LD Midnight Feeling", 0.71f },
+            { "Lead", "Sly Is Watching", "LD Sly Is Watching", 0.57f },
+            { "Lead", "Vanilla", "LD Vanilla", -0.40f },
+            { "Pad", "Cloudy Pad", "PD Cloudy Pad", -1.06f },
+            { "Pad", "Drifffffter", "PD Drifffffter", -0.63f },
+            { "Pad", "Falling Stars", "PD Falling Stars", 0.23f },
+            { "Pad", "Hollow Glass", "PD Hollow Glass", -7.68f },
+            { "Pad", "Noise Gof", "PD Noise Gof", -2.65f },
+            { "Pad", "Pulse Pulse Pulse", "PD Pulse Pulse Pulse", 1.97f },
+            { "Pad", "Pure Eighties", "PD Pure Eighties", -4.64f },
+            { "Pad", "Starlight", "PD Starlight", -6.97f },
+            { "Pad", "Strange Phases", "PD Strange Phases", -4.14f },
+            { "Pad", "These Damn Flies", "PD These Damn Flies", -3.76f },
+            { "Pad", "Zyclops Cycle", "PD Zyclops Cycle", -5.81f },
+            { "FX", "Mothermodder", "FX Mothermodder", 11.39f },
+            { "Bass", "Bowed Future", "BS Bowed Future", -1.91f },
+            { "Bass", "Raspy Unit", "BS Raspy Unit", 0.08f },
+            { "Bass", "Rusty", "BS Rusty", 3.45f },
+            { "Keys", "Bed Time Tones", "SY Bed Time Tones", -2.20f },
+            { "Keys", "Dream Of Being Awake", "SY Dream Of Being Awake", -0.95f },
+            { "Keys", "During The Rain", "SY During The Rain", -1.99f },
+            { "Keys", "Matrix Blopper", "SY Matrix Blopper", 6.97f },
+            { "Keys", "Sprinkles", "SY Sprinkles", 5.95f },
+        };
+        zamplerBank (x, libraries::zamplerAlchemist(), patches, "Alchemist",
+                     "PRISM (echoes that climb in pitch as they repeat, like light splitting through a prism; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            // Leads climb a fifth an eighth at a time, pads and FX an octave a quarter, basses an octave a sixteenth
+            // (the climb above the bass), synths a fifth an eighth-note triplet: the spread wide, the light bright.
+            const auto lead = type == "Lead", pad = type == "Pad" || type == "FX", bass = type == "Bass";
+            const int division = lead ? 4 : pad ? 5 : bass ? 2 : 3;            // LightTrail::divisionNames
+            const auto rise = lead ? 7.0f : pad ? 12.0f : bass ? 12.0f : 7.0f;
+            b.set (ParamIDs::trailOn, 1.0f).set (ParamIDs::trailDivision, (float) division).set (ParamIDs::trailRise, rise)
+             .set (ParamIDs::trailLength, pad ? 0.6f : 0.5f).set (ParamIDs::trailTone, 0.8f).set (ParamIDs::trailSpread, 0.9f)
+             .set (ParamIDs::trailMix, 0.0f);
+            route (b, "macro3", ParamIDs::trailMix, pad ? 0.4f : bass ? 0.5f : 0.45f);
+            route (b, "macro3", ParamIDs::trailLength, 0.2f);
+            macros (b, "ECHO", "SPACE", "PRISM");
+        }, 8);
     }
 
     // STOLEN SKY (the owner's name): inspired by a series about a hidden town built inside a mountain after the world

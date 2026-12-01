@@ -467,11 +467,29 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerAlchemist()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Alchemist";
+            l.folder = "Zampler Alchemist";
+            l.sfz = "LD Vanilla.sfz";
+            l.credit = "Alchemist by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ALCHEMIST";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
                  &zamplerStringTheory(), &zamplerAenigma(),
-                 &zamplerCastor(), &zamplerAlphaJuno(), &zamplerTrickster(), &zamplerPatchedGrand(), &zamplerNeurobass() };
+                 &zamplerCastor(), &zamplerAlphaJuno(), &zamplerTrickster(), &zamplerPatchedGrand(), &zamplerNeurobass(),
+                 &zamplerAlchemist() };
     }
 
     juce::String refFor (const Library& library)

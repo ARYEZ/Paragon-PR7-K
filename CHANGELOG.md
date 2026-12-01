@@ -2,6 +2,21 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.33.0
+
+**REFRACTION rebuilt: your eight keepers plus 25 patches from Zampler's Alchemist.**
+
+The bank now has 33 presets:
+
+- **RF01-RF08, kept exactly as approved:** Refraction, Mirror Voice, Prism Veil, Overgrowth, Spore Drift, Bloom Keys, Fungal Kalimba, Bloom Formant, each with its own MUTATE on MACRO 3 as before.
+- **RF09-RF33, the Alchemist patches you starred, each exactly as sampled:** 5 leads (Double Oh Fun, Heavy Synth, Midnight Feeling, Sly Is Watching, Vanilla), 11 pads (Cloudy Pad, Drifffffter, Falling Stars, Hollow Glass, Noise Gof, Pulse Pulse Pulse, Pure Eighties, Starlight, Strange Phases, These Damn Flies, Zyclops Cycle), 1 FX (Mothermodder), 3 basses (Bowed Future, Raspy Unit, Rusty) and 5 synths (Bed Time Tones, Dream Of Being Awake, During The Rain, Matrix Blopper, Sprinkles).
+
+On the Alchemist presets **MACRO 3 is PRISM**, your choice: echoes that climb in pitch as they repeat, like light splitting through a prism. At the macro's left each patch sounds exactly as you starred it, which a test checks bit for bit. MACRO 1 ECHO and MACRO 2 SPACE are as on the other Zampler banks.
+
+The Alchemist presets need your own copy of the bank: put the **Zampler Alchemist** folder in PR7-K's Libraries folder (inside your presets folder). Without it they're silent and say NEEDS ALCHEMIST.
+
+The other ten presets of the old bank are gone.
+
 ## 1.32.0
 
 **The faceplate shows each expansion's own picture.**
