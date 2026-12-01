@@ -1237,6 +1237,71 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=Fa
             sc.d.line([(gx - dx * 0.6, gy - dy * 0.6), (gx + dx * 0.6, gy + dy * 0.6)], fill=(255, 245, 225), width=1)
     return m
 
+def ironRain(sc, streaks, fallDeg=62):
+    # (1.36.0, the owner's ask) a rain of iron: drop capsules falling together at one angle, each a white-hot head and a
+    # long trail of fire behind it (head x, y, trail length, size)
+    fall = math.radians(fallDeg); dxF, dyF = -math.cos(fall), math.sin(fall)
+    for hx, hy, ln, sz in streaks:
+        tx, ty = hx - dxF * ln, hy - dyF * ln; px, py = -dyF, dxF
+        trail = []
+        for k in range(11):
+            t = k / 10; wdt = 6 * sz * (1 - t) ** 1.4 + 0.5
+            trail.append((hx + (tx - hx) * t + px * wdt, hy + (ty - hy) * t + py * wdt))
+        for k in range(10, -1, -1):
+            t = k / 10; wdt = 6 * sz * (1 - t) ** 1.4 + 0.5
+            trail.append((hx + (tx - hx) * t - px * wdt, hy + (ty - hy) * t - py * wdt))
+        sc.g.polygon(trail, fill=dim(ORANGE, 0.55))
+        for k in range(8):
+            t0, t1 = k / 8, (k + 1) / 8
+            col = mix(WHITE, mix(ORANGE, RED, k / 7), min(1, k / 2.5))
+            sc.d.line([(hx + (tx - hx) * t0 * 0.9, hy + (ty - hy) * t0 * 0.9), (hx + (tx - hx) * t1 * 0.9, hy + (ty - hy) * t1 * 0.9)],
+                      fill=dim(col, 1 - 0.85 * t0), width=max(1, int(3 * sz * (1 - t0))))
+        sc.h.ellipse([hx - 40 * sz, hy - 40 * sz, hx + 40 * sz, hy + 40 * sz], fill=(120, 50, 18))
+        sc.g.ellipse([hx - 6 * sz, hy - 6 * sz, hx + 6 * sz, hy + 6 * sz], fill=(255, 220, 170))
+        sc.d.ellipse([hx - 3 * sz, hy - 3 * sz, hx + 3 * sz, hy + 3 * sz], fill=(255, 255, 255))
+
+def swordBehindTitle(sc, sign, alpha, letters, cx, cy, length, angleDeg):
+    # (1.36.0, the owner's choice: option A) the sickle sword on a diagonal behind the title: metal in the title's
+    # gradient, darker than the letters, an even bright rim; the letters (and a thin gap round them) over it; a glint
+    # at its point. Returns the title's sign and alpha with the sword in them.
+    sw = khopesh(sc, cx, cy, length, angleDeg=angleDeg, mirror=True, shapes=True)
+    gx, gy = sw['tip']
+    sc.h.ellipse([gx - 60, gy - 60, gx + 60, gy + 60], fill=(140, 70, 24)); sc.g.ellipse([gx - 5, gy - 5, gx + 5, gy + 5], fill=(255, 230, 190))
+    for ang, ln in ((0, 32), (90, 32), (45, 12), (135, 12)):
+        dx, dy = math.cos(math.radians(ang)) * ln, math.sin(math.radians(ang)) * ln
+        sc.g.line([(gx - dx, gy - dy), (gx + dx, gy + dy)], fill=(255, 200, 140), width=2)
+    m = np.asarray(ImageChops.lighter(sw['blade'], sw['handle']), np.float32) / 255
+    cuts = np.asarray(sw['cuts'], np.float32) / 255 * m
+    ys, xs = np.nonzero(letters > 0.5); grad = gradient(xs.min(), xs.max())
+    pts = sw['bladePath'] + sw['handlePath']; SS = 4
+    X0, Y0 = int(min(p[0] for p in pts)) - 30, int(min(p[1] for p in pts)) - 30
+    X1, Y1 = int(max(p[0] for p in pts)) + 30, int(max(p[1] for p in pts)) + 30
+    U4 = Image.new('L', ((X1 - X0) * SS, (Y1 - Y0) * SS)); ud = ImageDraw.Draw(U4)
+    for poly in (sw['bladePath'], sw['handlePath']): ud.polygon([((x - X0) * SS, (y - Y0) * SS) for x, y in poly], fill=255)
+    def band(size): return ImageChops.subtract(U4.filter(ImageFilter.MaxFilter(size)), U4.filter(ImageFilter.MinFilter(size)))
+    def place(img):
+        out = np.zeros((H, W), np.float32); small = np.asarray(img.resize((X1 - X0, Y1 - Y0), Image.LANCZOS), np.float32) / 255
+        y0c, y1c, x0c, x1c = max(0, Y0), min(H, Y1), max(0, X0), min(W, X1)
+        out[y0c:y1c, x0c:x1c] = small[y0c - Y0:y1c - Y0, x0c - X0:x1c - X0]; return out
+    rim, core = place(band(13)), place(band(5))
+    lines = ((np.arange(H) % 4) < 3).astype(np.float32)[:, None]
+    white = np.array(WHITE, np.float32)[None, None, :]
+    body = grad * (m * 0.62 * (0.85 + 0.15 * lines))[..., None] * (1 - cuts * 0.6)[..., None]
+    lit = grad * np.clip(rim * 1.1, 0, 1)[..., None]
+    s2 = np.maximum(body, lit); s2 = 255 - (255 - s2) * (255 - white * (core * 0.5)[..., None]) / 255
+    glowSrc = Image.fromarray(np.clip(grad * np.clip(m + rim, 0, 1)[..., None], 0, 255).astype(np.uint8))
+    g1 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(22)), np.float32); g2 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(7)), np.float32)
+    s2 = np.clip(s2 + (g1 + g2) * 0.35 * (1 - m[..., None]), 0, 255)
+    mm = Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8))
+    a2 = np.clip(np.maximum(m, np.asarray(mm.filter(ImageFilter.GaussianBlur(30)), np.float32) / 255 * 3), 0, 1)
+    tm = Image.fromarray((np.clip(letters, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.5))
+    lt = (np.asarray(tm, np.float32) / 255)[..., None]
+    sign = sign * lt + np.maximum(sign, s2) * (1 - lt)
+    # the scene darkened under the sword so no stars show through it
+    art = np.asarray(sc.art, np.float32) * (1 - np.clip(m * 1.2, 0, 1)[..., None] * (1 - lt))
+    sc.art.paste(Image.fromarray(np.clip(art, 0, 255).astype(np.uint8)))
+    return sign, np.maximum(alpha, a2)
+
 def slingblade():
     # Deep in a mine: a great curved blade standing in the forge's light, hammered steel glowing at its edge;
     # behind it a pyramid of rank (tiers, triangular cells, plain marks, a radiant capstone; the owner's ask, in place
@@ -1245,9 +1310,12 @@ def slingblade():
     sc = Scene(); r = random.Random(76); hz = 1000
     for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((6, 1, 2), (60, 12, 6), (y / H) ** 2))
     for y in range(hz): sc.d.line([(0, y), (W, y)], fill=mix((3, 1, 4), (30, 7, 8), (y / hz) ** 2.2))   # space
-    mcx, mcy, mr = W // 2 - 150, 300, 300
+    # (1.36.0, the owner's design, as the faceplate's) Mars low on the left, partly behind the pyramid; the sword behind
+    # the title on a diagonal; a rain of iron falling over Mars and the pyramid
+    mcx, mcy, mr = 330, 560, 200
     def open_sky(x, y):                                # not on Mars, the pyramid, the pistons or the ground
         if (x - mcx) ** 2 + (y - mcy) ** 2 < (mr + 6) ** 2: return False
+        if y < 270 and 120 < x < 990: return False      # the title's band
         if y > 330 + (hz - 330) * abs(x - W // 2) / 400 - 10 and y > 300: return False
         return y < hz - 30
     sr = random.Random(77)
@@ -1262,6 +1330,7 @@ def slingblade():
         c = mix(WHITE, hue(sr.random()), 0.3)
         sc.d.ellipse([x - 1, y - 1, x + 1, y + 1], fill=c); sc.g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=c)
         sc.d.line([(x - 6, y), (x + 6, y)], fill=dim(c, 0.5)); sc.d.line([(x, y - 6), (x, y + 6)], fill=dim(c, 0.5))
+    if globals().get('WIDE_CROP'): mcx = -5000          # the faceplate's picture draws its own Mars
     # Mars, behind the pyramid and the title: lit from the upper left, darker markings, a polar cap, a thin atmosphere
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
     u, v = (xx - mcx) / mr, (yy - mcy) / mr; rr = u * u + v * v; inside = rr < 1
@@ -1281,13 +1350,17 @@ def slingblade():
     sc.h.ellipse([mcx - mr - 40, mcy - mr - 40, mcx + mr + 40, mcy + mr + 40], fill=(110, 30, 14))
     sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)   # the lit edge's atmosphere
     wx, wy = W // 2, 520
+    if not globals().get('WIDE_CROP'):
+        ironRain(sc, [(760, 330, 260, 1.0), (930, 480, 330, 1.3), (405, 470, 230, 0.9), (1040, 300, 200, 0.7),
+                      (620, 620, 300, 1.2), (290, 640, 210, 0.8), (870, 700, 260, 1.0), (1080, 620, 240, 0.8)])
     # behind the blade, a pyramid of rank of our own: tiers from a narrow top to a broad base, the upper tiers cut into
     # triangular cells (the owner took their marks out: line work only), the apex glowing at the apex (not the books' own
     # sigils or winged emblem)
     ax, ay, bl, br_ = wx, 330, 150, 950                # apex, base corners at the horizon
     def edgeX(y, side): return ax + side * (ax - bl) * (y - ay) / (hz - ay)
     pyr = [(ax, ay), (br_, hz), (bl, hz)]
-    sc.d.polygon(pyr, fill=(16, 4, 4)); sc.tube(pyr, dim(ORANGE, 0.85), 3, 10, closed=True)
+    sc.d.polygon(pyr, fill=(16, 4, 4)); sc.g.polygon(pyr, fill=(0, 0, 0))   # (1.36.0) the rain behind it hidden
+    sc.tube(pyr, dim(ORANGE, 0.85), 3, 10, closed=True)
     sc.h.polygon(pyr, fill=(40, 10, 6))
     rows = [ay, 470, 600, 720, 860, hz]
     for y in rows[1:-1]: sc.tube([(edgeX(y, -1), y), (edgeX(y, 1), y)], dim(ORANGE, 0.75), 2, 7)
@@ -1319,9 +1392,9 @@ def slingblade():
     for x, kk, d, howl in ((205, 2.3, 1, True), (330, 1.3, 1, False), (790, 1.4, -1, False), (895, 1.8, -1, True)):
         sc.d.polygon([(x - 60 * kk, hz), (x - 30 * kk, hz - 16 * kk), (x + 40 * kk, hz - 18 * kk), (x + 70 * kk, hz)], fill=(6, 1, 1))   # a rock under each
         wolf(x, hz - 14 * kk, kk, d, howl)
-    # (1.36.0, the owner's ask) the sickle sword in silhouette across the face of Mars, rising at 45 degrees
-    khopesh(sc, mcx + 40, mcy + 20, 1.95 * mr)
     s, a, sh = title('SLINGBLADE', 'Anton-Regular.ttf', 150, 90, 'metal', spacing=8)
+    if not globals().get('WIDE_CROP'):                 # the faceplate's picture draws its own
+        s, a = swordBehindTitle(sc, s, a, globals()['LAST_TITLE_MASK'], 575, 215, 620, 24)
     compose(26, sc.render(), s, a, sh, 'slingblade', 'SB')
 
 def paradox():

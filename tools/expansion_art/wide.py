@@ -172,9 +172,8 @@ def slingblade():
     # The approved SLINGBLADE scene with its own Mars taken out, cropped tight round the pyramid, blade and wolves on
     # the right; a big Mars of its own in the middle of a wide starfield; the title on the left.
     g2 = {'__file__': g['__file__']}
-    old = "    mcx, mcy, mr = W // 2 - 150, 300, 300"
-    assert src.count(old) == 1
-    exec(compile(src.replace(old, "    mcx, mcy, mr = -5000, 300, 300"), 'art.py', 'exec'), g2)
+    exec(compile(src, 'art.py', 'exec'), g2)
+    g2['WIDE_CROP'] = True                             # the tall scene without its Mars, rain or sword: drawn here
     scene, call = tallScene('slingblade', g2)
     hz = 546   # (1.36.0) the ground a little lower, room under the title for the sword
     g['W'], g['H'] = WW, HH
