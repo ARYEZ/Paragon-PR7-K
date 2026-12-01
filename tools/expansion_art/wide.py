@@ -200,7 +200,7 @@ def slingblade():
     art = np.asarray(sc.art, np.float32).copy(); art[inside] = np.clip(col[inside], 0, 255); sc.art.paste(Image.fromarray(art.astype(np.uint8)))
     sc.h.ellipse([mcx - mr - 30, mcy - mr - 30, mcx + mr + 30, mcy + mr + 30], fill=(110, 30, 14))
     sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)
-    sword = g['khopesh'](sc, 893, 422, 1540, angleDeg=3.46, mirror=True, shapes=True)
+    sword = g['khopesh'](sc, 905, 428, 1300, angleDeg=3.46, mirror=True, shapes=True)   # (1.36.0) shorter
     gx, gy = sword['tip']                              # a spark where the hook comes to its point
     sc.h.ellipse([gx - 90, gy - 90, gx + 90, gy + 90], fill=(140, 70, 24)); sc.g.ellipse([gx - 7, gy - 7, gx + 7, gy + 7], fill=(255, 230, 190))
     for ang, ln in ((0, 46), (90, 46), (45, 18), (135, 18)):
@@ -229,14 +229,16 @@ def slingblade():
     S, A, SH = wideTitle(call, centreX=760)
     ys, xs = np.nonzero(A > 0.9); left, right = xs.min(), xs.max()
     m = np.asarray(ImageChops.lighter(sword['blade'], sword['handle']), np.float32) / 255
-    m = m * (1 - np.asarray(sword['cuts'], np.float32) / 255 * 0.85)
+    m = m * (1 - np.asarray(sword['cuts'], np.float32) / 255)   # the cuts clean through
     grad = g['gradient'](left, right)
     lines = ((np.arange(HH) % 4) < 3).astype(np.float32)[:, None]
-    body = grad * m[..., None] * (0.55 + 0.45 * lines)[..., None]
-    coreC = np.array(g['WHITE'], np.float32)[None, None, :] * (m * lines * 0.35)[..., None]
+    # (the owner: a bit too bright, clean it up) dimmer, the scan lines faint, a fine bright rim round the shape
+    rim = np.asarray(Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255
+    body = grad * m[..., None] * (0.62 * (0.85 + 0.15 * lines))[..., None]
+    coreC = np.array(g['WHITE'], np.float32)[None, None, :] * np.clip(rim * 0.9 + m * lines * 0.08, 0, 1)[..., None]
     glowSrc = Image.fromarray(np.clip(grad * m[..., None], 0, 255).astype(np.uint8))
     g1 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(26)), np.float32); g2 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(9)), np.float32)
-    sign = np.clip(g1 * 0.6 + g2 * 0.6 + body, 0, 255); sign = 255 - (255 - sign) * (255 - coreC) / 255
+    sign = np.clip(g1 * 0.4 + g2 * 0.4 + body, 0, 255); sign = 255 - (255 - sign) * (255 - coreC) / 255
     mm = Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8))
     alpha = np.clip(np.maximum(m, np.asarray(mm.filter(ImageFilter.GaussianBlur(30)), np.float32) / 255 * 3), 0, 1)
     S = np.where(alpha[..., None] > A[..., None], sign, S); A = np.maximum(A, alpha)
