@@ -206,6 +206,33 @@ def slingblade():
     #   B: a swash under the title: the blade's curve alone, stretched long and lettered like the title
     #   C: in the scene, planted point-down before the pyramid, gold like the reference; the title alone
     VARIANT = os.environ.get('SB_VARIANT', 'A')
+    # (1.36.0, the owner's ask) a rain of iron: a volley of drop capsules falling together out of the sky over Mars and
+    # the pyramid, each a white-hot head and a long trail of fire behind it, all at one angle; drawn before the pyramid
+    # goes on, so those behind it are hidden by it, and after Mars, so those over it fall in front of it
+    fall = math.radians(62)                            # the angle they fall at, from the upper right
+    dxF, dyF = -math.cos(fall), math.sin(fall)
+    rr_ = random.Random(1109)
+    for hx, hy, ln, sz in ((1830, 120, 300, 1.0), (1985, 260, 360, 1.3), (2120, 70, 240, 0.8), (2390, 190, 330, 1.1),
+                           (2560, 330, 420, 1.5), (2690, 110, 260, 0.9), (2250, 360, 280, 1.0), (1700, 300, 220, 0.7),
+                           (2480, 40, 180, 0.6), (2770, 260, 300, 1.0)):
+        tx, ty = hx - dxF * ln, hy - dyF * ln          # the trail runs back up the way it came
+        px, py = -dyF, dxF                             # across the trail
+        trail = []
+        for k in range(11):                            # widest just behind the head, thinning to nothing
+            t = k / 10; wdt = 6 * sz * (1 - t) ** 1.4 + 0.5
+            trail.append((hx + (tx - hx) * t + px * wdt, hy + (ty - hy) * t + py * wdt))
+        for k in range(10, -1, -1):
+            t = k / 10; wdt = 6 * sz * (1 - t) ** 1.4 + 0.5
+            trail.append((hx + (tx - hx) * t - px * wdt, hy + (ty - hy) * t - py * wdt))
+        sc.g.polygon(trail, fill=dim(ORANGE, 0.55))
+        for k in range(8):                             # the fire hotter towards the head: red, orange, then white
+            t0, t1 = k / 8, (k + 1) / 8
+            col = mix(g['WHITE'], mix(ORANGE, g['RED'], k / 7), min(1, k / 2.5))
+            sc.d.line([(hx + (tx - hx) * t0 * 0.9, hy + (ty - hy) * t0 * 0.9), (hx + (tx - hx) * t1 * 0.9, hy + (ty - hy) * t1 * 0.9)],
+                      fill=dim(col, 1 - 0.85 * t0), width=max(1, int(3 * sz * (1 - t0))))
+        sc.h.ellipse([hx - 40 * sz, hy - 40 * sz, hx + 40 * sz, hy + 40 * sz], fill=(120, 50, 18))
+        sc.g.ellipse([hx - 6 * sz, hy - 6 * sz, hx + 6 * sz, hy + 6 * sz], fill=(255, 220, 170))
+        sc.d.ellipse([hx - 3 * sz, hy - 3 * sz, hx + 3 * sz, hy + 3 * sz], fill=(255, 255, 255))
     if VARIANT == 'A':
         sword = g['khopesh'](sc, 770, 280, 1100, angleDeg=25, mirror=True, shapes=True)
     elif VARIANT == 'B':
