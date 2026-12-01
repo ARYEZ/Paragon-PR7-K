@@ -70,7 +70,7 @@ def tallScene(fn, ns=None):
     call = calls[-1] if calls and fn not in DRAWN_TITLES else ('drawn', cap['drawn'], {})
     return cap['scene'].convert('RGB'), call
 
-def wideTitle(call, centreX=820, lines=None):
+def wideTitle(call, centreX=820, lines=None, centreY=None):
     """The bank's title, its own font and style, as large as fits on the left of the wide panel."""
     g['W'], g['H'] = WW, HH
     kind, a, k = call
@@ -124,7 +124,7 @@ def wideTitle(call, centreX=820, lines=None):
         f = min(1.25, 1300 / (xs.max() - xs.min()), 250 / (ys.max() - ys.min())); size *= f
         if abs(f - 1) < 0.03: break
     s, al, sh = make(size); ys, xs = np.nonzero(al > 0.9)
-    dy = int(HH * 0.5 - (ys.min() + ys.max()) / 2); dx = int(centreX - (xs.min() + xs.max()) / 2)
+    dy = int((centreY if centreY is not None else HH * 0.5) - (ys.min() + ys.max()) / 2); dx = int(centreX - (xs.min() + xs.max()) / 2)
     roll = lambda x: np.roll(np.roll(x, dy, 0), dx, 1)
     return roll(s), roll(al), roll(sh) * 0.5
 
@@ -200,7 +200,7 @@ def slingblade():
     art = np.asarray(sc.art, np.float32).copy(); art[inside] = np.clip(col[inside], 0, 255); sc.art.paste(Image.fromarray(art.astype(np.uint8)))
     sc.h.ellipse([mcx - mr - 30, mcy - mr - 30, mcx + mr + 30, mcy + mr + 30], fill=(110, 30, 14))
     sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)
-    sword = g['khopesh'](sc, 905, 428, 1300, angleDeg=3.46, mirror=True, shapes=True, handleLength=1.18)   # (1.36.0) shorter; the handle from under the S
+    sword = g['khopesh'](sc, 905, 390, 1300, angleDeg=3.46, mirror=True, shapes=True, handleLength=1.18)   # its lowest point above the ground line   # (1.36.0) shorter; the handle from under the S
     gx, gy = sword['tip']                              # a spark where the hook comes to its point
     sc.h.ellipse([gx - 90, gy - 90, gx + 90, gy + 90], fill=(140, 70, 24)); sc.g.ellipse([gx - 7, gy - 7, gx + 7, gy + 7], fill=(255, 230, 190))
     for ang, ln in ((0, 46), (90, 46), (45, 18), (135, 18)):
@@ -226,7 +226,7 @@ def slingblade():
     wide[y0:y0 + ch, x0:x0 + cw] = crop * tri + blend * (1 - tri)
     # (1.36.0, the owner's ask) the sword lettered as part of the title: the title's own gradient, scan lines, bright
     # edge and glow (its 'metal' style), the ribs, inlay and collar cut into it
-    S, A, SH = wideTitle(call, centreX=760)
+    S, A, SH = wideTitle(call, centreX=760, centreY=HH * 0.5 - 32)   # (1.36.0) up a little: room for the sword under it
     ys, xs = np.nonzero(A > 0.9); left, right = xs.min(), xs.max()
     m = np.asarray(ImageChops.lighter(sword['blade'], sword['handle']), np.float32) / 255
     cuts = np.asarray(sword['cuts'], np.float32) / 255 * m
