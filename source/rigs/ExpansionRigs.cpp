@@ -5093,7 +5093,7 @@ namespace
     // dirty side of the '80s (driving distorted synths at club tempos, basses pumping under a drum machine, hazy,
     // feverish detuned loops, worn tape, bit-crushed grit, ominous lulls). No title, characters, masks, the city, the
     // phone messages, artists or tracks: our own sounds. MACRO 3 is RAGE on every preset: more drive, crush, wobble.
-    void bloodwave (Expansion x)
+    void bloodwaveOriginal (Expansion x)
     {
         using SP17 = synth::mod::ShapePoint;
         using DM = effects::Drive::Model;
@@ -5565,6 +5565,66 @@ namespace
         reverb (pkPingPong, RT::room, 0.4f, 0.12f);
         space (pkPingPong);
         pkAdd (x, pkPingPong);
+    }
+
+    // BLOODWAVE (1.35.0, the owner's ask: "combine all these together and make this the new bloodwave"): the eleven
+    // presets the owner kept from the bank (as approved, renumbered), then the 25 patches of Zampler's Synthia the owner
+    // starred, each as sampled. MACRO 3 RAGE on the Synthia patches: INFERNAL's parallel distortion (drive, fuzz,
+    // crush) brought in, at MIX 0 at the macro's left so each is exactly as sampled.
+    void bloodwave (Expansion x)
+    {
+        std::vector<Rig> old;
+        bloodwaveOriginal ({ x.bank, old });
+        static const char* kept[] { "Neon Blade", "Fever Lead", "Siren Scream", "Pink Haze", "Night Static", "Comedown",
+                                    "Darkgrind Bass", "Woozy Keys", "VHS Bells", "Rampage Arp", "Hypno Loop" };
+        int number = 0;
+        for (const auto* name : kept)
+            for (auto& rig : old)
+                if (rig.name == name)
+                {
+                    rig.number = ++number;
+                    x.rigs.push_back (rig);
+                }
+        jassert (number == 11);
+        static const Patch patches[] {
+            { "Lead", "Bright Future", "LD Bright Future", -1.37f },
+            { "Lead", "Grittysaw", "LD Grittysaw", 1.79f },
+            { "Lead", "Leading The Game", "LD Leading The Game", -2.57f },
+            { "Lead", "Leado", "LD Leado", 1.60f },
+            { "Lead", "Might And Magic", "LD Might And Magic", 0.71f },
+            { "Lead", "Power Of Life", "LD Power Of Life", -0.82f },
+            { "Lead", "Retrooo", "LD Retrooo", -2.12f },
+            { "Lead", "Scream And Shout", "LD Scream And Shout", -0.28f },
+            { "Lead", "Sober", "LD Sober", -2.42f },
+            { "Lead", "Stronghearted", "LD Stronghearted", 1.45f },
+            { "Lead", "Ultranator", "LD Ultranator", 0.71f },
+            { "Pad", "Dreamers Choice", "PD Dreamers Choice", -6.63f },
+            { "Pad", "Hollower", "PD Hollower", -3.68f },
+            { "Pad", "Moody", "PD Moody", -5.71f },
+            { "Pad", "Nelly The Bell", "PD Nelly The Bell", -4.82f },
+            { "Pad", "Supermeng", "PD Supermeng", -4.94f },
+            { "Pad", "Whistling Ghosts", "PD Whistling Ghosts", -1.60f },
+            { "Bass", "Baby Got Oomph", "BS Baby Got Oomph", -3.96f },
+            { "Bass", "Mister Nice", "BS Mister Nice", 1.08f },
+            { "Bass", "Pumpkin", "BS Pumpkin", -0.55f },
+            { "Bass", "Rozzboxx", "BS Rozzboxx", 1.23f },
+            { "Bass", "Shut It", "BS Shut it", 0.20f },
+            { "Bass", "Smorgasbord", "BS Smorgasbord", 6.94f },
+            { "Bass", "Sub Urban", "BS Sub Urban", 0.75f },
+            { "Keys", "Accord Neon", "SY Accord Neon", 2.17f },
+        };
+        zamplerBank (x, libraries::zamplerSynthia(), patches, "Synthia",
+                     "RAGE (INFERNAL's parallel distortion brought in: drive, fuzz and crush; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            auto h = Hell::keep();   // MIX 0: INFERNAL rests, the sound passes untouched
+            h.crush = 0.25f;         // RAGE: drive, crush, wobble
+            if (type != "Lead")
+                h.mixRise = 0.5f;
+            h.levelDb = type == "Lead" ? -3.0f : type == "Keys" ? -3.5f : 0.0f;
+            hell (b, h);
+            macros (b, "ECHO", "SPACE", "RAGE");
+        }, 11);
     }
 
     // DUSTFALL: inspired by the score of a 2017 science-fiction film, a sequel set thirty years on: colder, bigger and

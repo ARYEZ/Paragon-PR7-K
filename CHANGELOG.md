@@ -4,7 +4,14 @@ Each version's notes appear on its GitHub Release page.
 
 ## 1.35.0
 
-**PRESET and RIG keys on the front panel, and a smaller opening size.**
+**BLOODWAVE rebuilt with your eleven keepers plus 25 patches from Zampler's Synthia; PRESET and RIG keys on the front panel; a smaller opening size.**
+
+BLOODWAVE now has 36 presets:
+
+- **BW01-BW11, kept exactly as approved:** Neon Blade, Fever Lead, Siren Scream, Pink Haze, Night Static, Comedown, Darkgrind Bass, Woozy Keys, VHS Bells, Rampage Arp, Hypno Loop.
+- **BW12-BW36, the Synthia patches you starred, each exactly as sampled:** 11 leads (Bright Future, Grittysaw, Leading The Game, Leado, Might And Magic, Power Of Life, Retrooo, Scream And Shout, Sober, Stronghearted, Ultranator), 6 pads (Dreamers Choice, Hollower, Moody, Nelly The Bell, Supermeng, Whistling Ghosts), 7 basses (Baby Got Oomph, Mister Nice, Pumpkin, Rozzboxx, Shut It, Smorgasbord, Sub Urban) and 1 synth (Accord Neon).
+- **MACRO 3 RAGE on the Synthia patches:** INFERNAL's parallel distortion (drive, fuzz, a little crush) brought in as you turn it, none at all at the left. The kept eleven keep their own RAGE.
+- The Synthia patches need your own copy of Zampler's Synthia: put the "Zampler Synthia" folder in PR7-K's Libraries folder (your presets folder's Libraries). Without it they stay silent and say what they need.
 
 - **PRESET ▲▼ and RIG ▲▼** now sit in a row in the space right of the screen, as in the mock-up you chose. PRESET steps one preset at a time, as the old keys beside the screen did. RIG jumps to the first preset of the next or previous bank (A to E, then the expansions as the browser lists them), going round at the ends.
 - **The window opens at 1536 x 864** (it was up to 1824 x 1026), smaller only on a screen too small for that. You can still drag it to any size from 960 x 540 to 1920 x 1080. Where the window appears on screen is chosen by the host app, not the plugin.

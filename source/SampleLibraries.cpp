@@ -484,6 +484,23 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerSynthia()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Synthia";
+            l.folder = "Zampler Synthia";
+            l.sfz = "LD Leado.sfz";
+            l.credit = "Synthia by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "SYNTHIA";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     const Library& zamplerTitanium()
     {
         static const Library library = []
@@ -506,7 +523,7 @@ namespace libraries
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
                  &zamplerStringTheory(), &zamplerAenigma(),
                  &zamplerCastor(), &zamplerAlphaJuno(), &zamplerTrickster(), &zamplerPatchedGrand(), &zamplerNeurobass(),
-                 &zamplerAlchemist(), &zamplerTitanium() };
+                 &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia() };
     }
 
     juce::String refFor (const Library& library)

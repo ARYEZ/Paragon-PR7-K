@@ -125,6 +125,7 @@ namespace libraries
     const Library& zamplerNeurobass();   // (1.24.0) DROWNED DECO's
     const Library& zamplerAlchemist();   // (1.33.0) REFRACTION's
     const Library& zamplerTitanium();   // (1.34.0) UNSPOKEN's
+    const Library& zamplerSynthia();    // (1.35.0) BLOODWAVE's
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 

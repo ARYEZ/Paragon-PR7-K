@@ -237,6 +237,25 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Pluck"] == 1);
             continue;
         }
+        if (x == 17)
+        {
+            // BLOODWAVE (1.35.0): the eleven kept presets, then the 25 Synthia patches the owner chose.
+            REQUIRE (rigs.size() == 36);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "BW" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("BLOODWAVE"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 14);
+            CHECK (perType["Pad"] == 9);
+            CHECK (perType["Bass"] == 8);
+            CHECK (perType["Keys"] == 3);
+            CHECK (perType["Arp"] == 2);
+            continue;
+        }
         if (x == 10)
         {
             // UNSPOKEN (1.34.0): the twelve kept presets, then the 35 Titanium patches the owner chose.
@@ -851,6 +870,46 @@ TEST_CASE ("UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left
             CHECK (rig.name == kept[count - 1]);
     }
     CHECK (count == 47);
+}
+
+TEST_CASE ("BLOODWAVE: the eleven kept presets as approved, then Synthia's patches with MACRO 3 RAGE", "[rigs][expansions]")
+{
+    // (1.35.0) The kept presets are the old bank's exactly (renumbered); the Synthia patches play as sampled, with
+    // INFERNAL resting at MIX 0 until RAGE brings it in.
+    static const char* kept[] { "Neon Blade", "Fever Lead", "Siren Scream", "Pink Haze", "Night Static", "Comedown",
+                                "Darkgrind Bass", "Woozy Keys", "VHS Bells", "Rampage Arp", "Hypno Loop" };
+    int count = 0;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 17)
+            continue;
+        ++count;
+        INFO (rig.name);
+        CHECK (rig.modulation.macroNames[2] == "RAGE");
+        if (count <= 11)
+        {
+            CHECK (rig.name == kept[count - 1]);
+            CHECK (rig.sfz.empty());
+            continue;
+        }
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerSynthia());
+        CHECK (rig.parameters.at (ParamIDs::infernalOn) == 1.0f);
+        CHECK (rig.parameters.at (ParamIDs::infernalMix) == 0.0f);
+        bool routed = false;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK ((r.destination == ParamIDs::infernalMix || r.destination == ParamIDs::infernalDrive
+                        || r.destination == ParamIDs::infernalNoise));
+                routed = routed || (r.destination == ParamIDs::infernalMix && r.amount >= 0.4f);
+            }
+        CHECK (routed);
+        for (const auto* word : { "LD ", "PD ", "BS ", "SY " })
+            CHECK_FALSE (rig.name.contains (word));
+    }
+    CHECK (count == 36);
 }
 
 TEST_CASE ("CYBERSHRINE: MACRO 3 is SPECTRE on every preset, no ghost at its left", "[rigs][expansions][spectre]")
@@ -2620,7 +2679,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 26, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } },
                          { 30, &libraries::zamplerNeurobass(), { ParamIDs::submergeOn } },
                          { 15, &libraries::zamplerAlchemist(), { ParamIDs::trailOn } },
-                         { 10, &libraries::zamplerTitanium(), { ParamIDs::leviathanOn } } };
+                         { 10, &libraries::zamplerTitanium(), { ParamIDs::leviathanOn } },
+                         { 17, &libraries::zamplerSynthia(), { ParamIDs::infernalOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
