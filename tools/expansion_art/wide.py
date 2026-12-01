@@ -200,7 +200,7 @@ def slingblade():
     art = np.asarray(sc.art, np.float32).copy(); art[inside] = np.clip(col[inside], 0, 255); sc.art.paste(Image.fromarray(art.astype(np.uint8)))
     sc.h.ellipse([mcx - mr - 30, mcy - mr - 30, mcx + mr + 30, mcy + mr + 30], fill=(110, 30, 14))
     sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)
-    sword = g['khopesh'](sc, 905, 428, 1300, angleDeg=3.46, mirror=True, shapes=True)   # (1.36.0) shorter
+    sword = g['khopesh'](sc, 905, 428, 1300, angleDeg=3.46, mirror=True, shapes=True, handleLength=1.18)   # (1.36.0) shorter; the handle from under the S
     gx, gy = sword['tip']                              # a spark where the hook comes to its point
     sc.h.ellipse([gx - 90, gy - 90, gx + 90, gy + 90], fill=(140, 70, 24)); sc.g.ellipse([gx - 7, gy - 7, gx + 7, gy + 7], fill=(255, 230, 190))
     for ang, ln in ((0, 46), (90, 46), (45, 18), (135, 18)):
@@ -235,10 +235,20 @@ def slingblade():
     grad = g['gradient'](left, right)
     # (1.36.0, the owner's ask) a bright outline of the gradient round the black sword: the shape's edge, about 4 px
     # (at the drawn size), a white-hot core in it, a glow round it
-    solid = Image.fromarray((np.clip(m + cuts, 0, 1) * 255).astype(np.uint8))   # the outline round the whole shape, not the cuts
-    ring = ImageChops.subtract(solid.filter(ImageFilter.MaxFilter(5)), solid.filter(ImageFilter.MinFilter(5)))
-    rim = np.asarray(ring.filter(ImageFilter.GaussianBlur(0.9)), np.float32) / 255
-    core = np.asarray(ImageChops.subtract(solid.filter(ImageFilter.MaxFilter(3)), solid.filter(ImageFilter.MinFilter(3))).filter(ImageFilter.GaussianBlur(0.6)), np.float32) / 255
+    # (the owner: still a bit sloppy) the outline made from the smooth shapes at 4x, in a crop round the sword: an even
+    # band either side of the union's edge, then scaled down
+    from PIL import ImageDraw as _D
+    pts = sword['bladePath'] + sword['handlePath']
+    X0, Y0 = int(min(p[0] for p in pts)) - 30, int(min(p[1] for p in pts)) - 30
+    X1, Y1 = int(max(p[0] for p in pts)) + 30, int(max(p[1] for p in pts)) + 30
+    SS = 4; U4 = Image.new('L', ((X1 - X0) * SS, (Y1 - Y0) * SS)); ud = _D.Draw(U4)
+    for poly in (sword['bladePath'], sword['handlePath']): ud.polygon([((x - X0) * SS, (y - Y0) * SS) for x, y in poly], fill=255)
+    def band(size): return ImageChops.subtract(U4.filter(ImageFilter.MaxFilter(size)), U4.filter(ImageFilter.MinFilter(size)))
+    def place(img):
+        out = np.zeros((HH, WW), np.float32); small = np.asarray(img.resize((X1 - X0, Y1 - Y0), Image.LANCZOS), np.float32) / 255
+        y0c, y1c, x0c, x1c = max(0, Y0), min(HH, Y1), max(0, X0), min(WW, X1)
+        out[y0c:y1c, x0c:x1c] = small[y0c - Y0:y1c - Y0, x0c - X0:x1c - X0]; return out
+    rim, core = place(band(17)), place(band(5))
     body = np.array((6, 2, 2), np.float32) * m[..., None] + grad * (m * 0.14)[..., None]
     lit = grad * np.clip(rim * 1.3 + cuts * 0.5, 0, 1)[..., None]
     lit = 255 - (255 - lit) * (255 - np.array(g['WHITE'], np.float32)[None, None, :] * (core * 0.55)[..., None]) / 255

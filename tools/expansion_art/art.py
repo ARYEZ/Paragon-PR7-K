@@ -1130,7 +1130,7 @@ def severed():
     s, a, sh = title('SEVERED', 'IBMPlexMono-Regular.ttf', 140, 130, 'terminal', spacing=16)
     compose(25, sc.render(), s, a, sh, 'severed', 'SV')
 
-def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=False, shapes=False):
+def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=False, shapes=False, handleLength=1.0):
     # (1.36.0, the owner's reference) A sickle sword in silhouette: a long dark handle with gold inlay, a spike at the
     # neck, the blade sweeping out in a deep hooked curve to a point. Traced by hand from the shape (not the picture):
     # points in the reference's own pixels, the butt at (1880, 900) and the point at (20, 92), turned so the handle-to-
@@ -1151,7 +1151,8 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=Fa
         return (cx + fx * k * (x * ca - y * sa), cy + k * (x * sa + y * ca))
     hw = 36                                            # the handle: neck to butt, rounded off
     ax_, ay_ = 1880 - 1084, 900 - 610; al = math.hypot(ax_, ay_); nx, ny = -ay_ / al * hw, ax_ / al * hw
-    handle = [(1084 + nx, 610 + ny), (1880 + nx, 900 + ny), (1890, 900), (1880 - nx, 900 - ny), (1084 - nx, 610 - ny)]
+    bx_, by_ = 1084 + ax_ * handleLength, 610 + ay_ * handleLength   # (1.36.0) the butt, square; the handle can be longer
+    handle = [(1084 + nx, 610 + ny), (bx_ + nx, by_ + ny), (bx_ - nx, by_ - ny), (1084 - nx, 610 - ny)]
     # (1.36.0, the owner's ask: "rough around the edges") the traced points joined by smooth curves (Catmull-Rom),
     # sharp only at the real corners: the neck, the spike, the hook's point, the tip
     def spline(run, steps=14):
@@ -1188,7 +1189,7 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=Fa
             cd.line(big([T(pa), T(pb)]), fill=255, width=cw_)
         ring = [(1084 + nx * 1.1, 610 + ny * 1.1), (1084 - nx * 1.1, 610 - ny * 1.1)]
         cd.line(big([T(p) for p in ring]), fill=255, width=int(cw_ * 1.6))   # the collar where blade meets handle
-        return dict(blade=bmask, handle=hmask, cuts=shrink(c4), tip=T((20, 92)))
+        return dict(blade=bmask, handle=hmask, cuts=shrink(c4), tip=T((20, 92)), bladePath=B, handlePath=Hd)
     hard = m.point(lambda v: 255 if v > 8 else 0).filter(ImageFilter.MaxFilter(3))
     for layer in (sc.glow, sc.halo, sc.top): layer.paste((0, 0, 0), (0, 0), hard)   # nothing glows over the silhouette
     sc.art.paste((8, 3, 2), (0, 0), hmask)             # the handle black, as the reference's
