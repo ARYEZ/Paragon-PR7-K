@@ -580,14 +580,14 @@ TEST_CASE ("The front panel's PRESET and RIG keys sit right of the screen and st
 
     const auto& entries = p.getRigLibrary().getEntries();
     p.loadRig (entries.front());
-    face.getPresetButton (false).triggerClick();
+    face.getPresetButton (false).onClick();
     CHECK (p.getCurrentRig().name == entries[1].rig.name);
-    face.getBankButton (false).triggerClick();
+    face.getBankButton (false).onClick();
     CHECK (p.findCurrentRigEntry() != nullptr);
     CHECK (p.findCurrentRigEntry()->rig.bank != entries.front().rig.bank);
-    face.getBankButton (true).triggerClick();
+    face.getBankButton (true).onClick();
     CHECK (p.getCurrentRig().name == entries.front().rig.name);
-    face.getPresetButton (true).triggerClick();
+    face.getPresetButton (true).onClick();
     CHECK (p.getCurrentRig().name == entries.back().rig.name);
 }
 
