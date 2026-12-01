@@ -50,6 +50,7 @@ OPTIONS = {
     'playground': dict(sky=0.3),                                          # its left edge is the red light's glare
     'machinesupremacy': dict(lines=['MACHINE', 'SUPREMACY']),             # one line came out small
     'finaldivide': dict(fade=90, y=(330, 1000)),                          # more of the dawn farmland on the left
+    'hardwired': dict(code=True),                                         # (1.36.0) falling code across the whole sky
 }
 
 DRAWN_TITLES = {'refraction', 'playground', 'highnoon'}
@@ -161,6 +162,22 @@ def generic(fn, code, y0, y1, hzT, withStars):
         hzW = int((hzT - y0) * HH / (y1 - y0)); sc.floor(hzW, rows=10, spread=260)
     if withStars:
         stars(sc, r, 1400, hzW - 8)
+    if opt.get('code'):                                                  # falling code over the whole sky, as the scene's
+        from PIL import ImageFont as _F
+        rc = random.Random(43); glyphs = '0123456789ABCDEF<>=+*#:;|/\\'
+        for depth, size, gap, bright in ((3, 14, 15, 0.2), (2, 18, 20, 0.34), (1, 24, 28, 0.55), (0, 32, 40, 0.8)):
+            font = _F.truetype(FONTS + '/ShareTechMono-Regular.ttf', size)
+            for col in range(-1, WW // gap + 1):
+                x = col * gap + rc.randint(-4, 4)
+                for _s in range(1 if rc.random() < 0.55 else 2):
+                    length = rc.randint(10, 30); head = rc.randint(-100, hzW + 200)
+                    for k in range(length):
+                        y = head - k * size
+                        if y < -size or y > hzW - 4: continue
+                        t = k / length
+                        c = g['mix'](g['WHITE'], g['PINK'], 0.1) if k == 0 else (g['mix'](g['WHITE'], g['hue'](x / WW), 0.6) if k < 3 else g['dim'](g['hue'](x / WW), bright * (1 - t) ** 1.1))
+                        sc.d.text((x, y), rc.choice(glyphs), font=font, fill=g['dim'](c, bright if k else 0.95))
+                        if k == 0: sc.g.text((x, y), rc.choice(glyphs), font=font, fill=g['dim'](g['mix'](g['WHITE'], g['PINK'], 0.4), bright * 0.8))
     back = np.maximum(np.asarray(sc.render(), np.float32), blur * 0.25 * opt.get('sky', 0.8) / 0.8)
     x0 = WW - cw - 90
     xs = np.arange(cw); fx = np.clip(np.minimum(xs / opt.get('fade', 220), (cw - 1 - xs) / 70), 0, 1)[None, :, None]
