@@ -229,19 +229,21 @@ def slingblade():
     S, A, SH = wideTitle(call, centreX=760)
     ys, xs = np.nonzero(A > 0.9); left, right = xs.min(), xs.max()
     m = np.asarray(ImageChops.lighter(sword['blade'], sword['handle']), np.float32) / 255
-    m = m * (1 - np.asarray(sword['cuts'], np.float32) / 255)   # the cuts clean through
+    cuts = np.asarray(sword['cuts'], np.float32) / 255 * m
+    # (1.36.0, the owner's ask) the sword black, the title's gradient only faint in it: a dim wash, the ribs, inlay and
+    # collar as fine lines of the gradient, a rim of it round the shape, a little glow
     grad = g['gradient'](left, right)
-    lines = ((np.arange(HH) % 4) < 3).astype(np.float32)[:, None]
-    # (the owner: a bit too bright, clean it up) dimmer, the scan lines faint, a fine bright rim round the shape
-    rim = np.asarray(Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(0.8)), np.float32) / 255
-    body = grad * m[..., None] * (0.62 * (0.85 + 0.15 * lines))[..., None]
-    coreC = np.array(g['WHITE'], np.float32)[None, None, :] * np.clip(rim * 0.9 + m * lines * 0.08, 0, 1)[..., None]
-    glowSrc = Image.fromarray(np.clip(grad * m[..., None], 0, 255).astype(np.uint8))
-    g1 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(26)), np.float32); g2 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(9)), np.float32)
-    sign = np.clip(g1 * 0.4 + g2 * 0.4 + body, 0, 255); sign = 255 - (255 - sign) * (255 - coreC) / 255
+    rim = np.asarray(Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.FIND_EDGES).filter(ImageFilter.GaussianBlur(1.1)), np.float32) / 255
+    body = np.array((6, 2, 2), np.float32) * m[..., None] + grad * (m * 0.14)[..., None]
+    lit = grad * np.clip(rim * 1.6 + cuts * 0.55, 0, 1)[..., None]
+    glowSrc = Image.fromarray(np.clip(grad * (rim * 0.8)[..., None], 0, 255).astype(np.uint8))
+    g1 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(14)), np.float32)
+    sign = np.clip(np.maximum(body, lit) + g1 * 0.5 * (1 - m[..., None]), 0, 255)
     mm = Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8))
     alpha = np.clip(np.maximum(m, np.asarray(mm.filter(ImageFilter.GaussianBlur(30)), np.float32) / 255 * 3), 0, 1)
-    S = np.where(alpha[..., None] > A[..., None], sign, S); A = np.maximum(A, alpha)
+    inside = np.clip(m * 1.2, 0, 1)[..., None]           # the black sword over the title's glow; its own faint glow round it
+    S = S * (1 - inside) + sign * inside; S = np.maximum(S, sign * (1 - inside)); A = np.maximum(A, alpha)
+    wide = wide * (1 - np.clip(m * 1.2, 0, 1)[..., None])   # solid: no stars or sky through the black sword
     finish(wide, (S, A, SH), 'SB')
 
 for fn, code, y0, y1, hzT, withStars in SPEC:
