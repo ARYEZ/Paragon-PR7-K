@@ -1152,12 +1152,32 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=Fa
     hw = 36                                            # the handle: neck to butt, rounded off
     ax_, ay_ = 1880 - 1084, 900 - 610; al = math.hypot(ax_, ay_); nx, ny = -ay_ / al * hw, ax_ / al * hw
     handle = [(1084 + nx, 610 + ny), (1880 + nx, 900 + ny), (1890, 900), (1880 - nx, 900 - ny), (1084 - nx, 610 - ny)]
-    B, Hd = [T(p) for p in blade], [T(p) for p in handle]
-    m = Image.new('L', (W, H)); md = ImageDraw.Draw(m); md.polygon(B, fill=255); md.polygon(Hd, fill=255)
-    m = m.filter(ImageFilter.MaxFilter(3))
-    for layer in (sc.glow, sc.halo, sc.top): layer.paste((0, 0, 0), (0, 0), m)   # nothing glows over the silhouette
-    sc.art.paste((8, 3, 2), (0, 0), m)                 # the handle black, as the reference's
-    bmask = Image.new('L', (W, H)); ImageDraw.Draw(bmask).polygon(B, fill=255)
+    # (1.36.0, the owner's ask: "rough around the edges") the traced points joined by smooth curves (Catmull-Rom),
+    # sharp only at the real corners: the neck, the spike, the hook's point, the tip
+    def spline(run, steps=14):
+        out = []
+        for i in range(len(run) - 1):
+            p0, p1, p2 = run[max(i - 1, 0)], run[i], run[i + 1]; p3 = run[min(i + 2, len(run) - 1)]
+            for s in range(steps):
+                t = s / steps; t2, t3 = t * t, t * t * t
+                out.append(tuple(0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2
+                                        + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3) for j in (0, 1)))
+        return out + [run[-1]]
+    corners = [0, 4, 16, 22, len(blade) - 1]
+    runs = [spline(blade[corners[i]:corners[i + 1] + 1]) for i in range(len(corners) - 1)]
+    outline = [p for r_ in runs for p in r_[:-1]] + [blade[-1]]
+    B, Hd = [T(p) for p in outline], [T(p) for p in handle]
+    cutting = [T(p) for p in runs[3]]                  # the outer curve, tip to neck
+    SS = 4                                             # everything drawn at 4x and scaled down: smooth edges
+    def big(pts): return [(x * SS, y * SS) for x, y in pts]
+    def shrink(img): return img.resize((W, H), Image.LANCZOS)
+    bm4 = Image.new('L', (W * SS, H * SS)); ImageDraw.Draw(bm4).polygon(big(B), fill=255)
+    hm4 = Image.new('L', (W * SS, H * SS)); ImageDraw.Draw(hm4).polygon(big(Hd), fill=255)
+    bmask, hmask = shrink(bm4), shrink(hm4); del bm4, hm4
+    m = ImageChops.lighter(bmask, hmask)
+    hard = m.point(lambda v: 255 if v > 8 else 0).filter(ImageFilter.MaxFilter(3))
+    for layer in (sc.glow, sc.halo, sc.top): layer.paste((0, 0, 0), (0, 0), hard)   # nothing glows over the silhouette
+    sc.art.paste((8, 3, 2), (0, 0), hmask)             # the handle black, as the reference's
     bx = [p[0] for p in B]; x0_, x1_ = min(bx), max(bx)  # the blade a dark gold, lit towards its hook
     grad = Image.linear_gradient('L').rotate(90).resize((max(2, int(x1_ - x0_)), H))
     if not mirror: grad = grad.transpose(Image.FLIP_LEFT_RIGHT)
@@ -1165,18 +1185,29 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=Fa
     goldMask.paste(grad, (int(x0_), 0))
     gold.paste((150, 74, 20), (0, 0), goldMask); gold.paste((56, 22, 8), (0, 0), ImageChops.invert(goldMask))
     sc.art.paste(gold, (0, 0), bmask)
-    sc.tube(B, edge, 2, 9, closed=True)                # the blade's edge lit
-    sc.tube(B[22:35], (255, 214, 150), 2, 5)           # its cutting edge (the outer curve) white-hot
+    lines = []                                         # (points, colour, width, glow width, closed)
+    lines.append((B, edge, 2, 9, True))                # the blade's edge lit
+    lines.append((cutting, (255, 214, 150), 2, 5, False))   # its cutting edge (the outer curve) white-hot
     rib = [((760, 592), (760, 455)), ((662, 595), (690, 494)), ((562, 580), (600, 510)), ((462, 546), (500, 496)),
            ((382, 502), (420, 462)), ((312, 452), (350, 412)), ((252, 392), (292, 352)), ((212, 322), (256, 290)),
            ((186, 252), (240, 232))]
-    for p, q in rib: sc.tube([T(p), T(q)], dim(edge, 0.45), 1, 3)
-    sc.tube(Hd, dim(edge, 0.8), 2, 7, closed=True)     # the handle's outline and its inlay
+    for p, q in rib:                                   # kept a little inside the smoothed edges
+        p2 = (p[0] + (q[0] - p[0]) * 0.1, p[1] + (q[1] - p[1]) * 0.1); q2 = (q[0] + (p[0] - q[0]) * 0.1, q[1] + (p[1] - q[1]) * 0.1)
+        lines.append(([T(p2), T(q2)], dim(edge, 0.45), 1, 3, False))
+    lines.append((Hd, dim(edge, 0.8), 2, 7, True))     # the handle's outline and its inlay
     for t0, t1, s in ((0.06, 0.5, 0.45), (0.56, 0.9, -0.45)):
         pa = (1084 + ax_ * t0 + nx * s, 610 + ay_ * t0 + ny * s); pb = (1084 + ax_ * t1 + nx * s, 610 + ay_ * t1 + ny * s)
-        sc.tube([T(pa), T(pb)], dim(edge, 0.7), 1, 4)
+        lines.append(([T(pa), T(pb)], dim(edge, 0.7), 1, 4, False))
     ring = [(1084 + nx * 1.25, 610 + ny * 1.25), (1084 - nx * 1.25, 610 - ny * 1.25)]
-    sc.tube([T(p) for p in ring], edge, 3, 8)          # the collar at the neck
+    lines.append(([T(p) for p in ring], edge, 3, 8, False))   # the collar at the neck
+    art4, glow4 = Image.new('RGB', (W * SS, H * SS)), Image.new('RGB', (W * SS, H * SS))
+    a4, g4 = ImageDraw.Draw(art4), ImageDraw.Draw(glow4)
+    for pts, col, w_, gw, closed in lines:
+        pts = big(list(pts) + ([pts[0]] if closed else []))
+        g4.line(pts, fill=col, width=gw * SS, joint='curve')
+        a4.line(pts, fill=mix(col, WHITE, 0.3), width=w_ * SS, joint='curve')
+    sc.art.paste(ImageChops.lighter(sc.art, shrink(art4))); sc.glow.paste(ImageChops.lighter(sc.glow, shrink(glow4)))
+    del art4, glow4
     if glint:                                          # a spark where the hook comes to its point
         gx, gy = T((20, 92)); s_ = length / 1600
         sc.h.ellipse([gx - 90 * s_, gy - 90 * s_, gx + 90 * s_, gy + 90 * s_], fill=(140, 70, 24))
