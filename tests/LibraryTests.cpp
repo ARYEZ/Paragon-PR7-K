@@ -664,7 +664,7 @@ TEST_CASE ("Libraries: the expansions' pianos play their synthesized fallback un
     CHECK (waveNow() == (float) synth::OscWave::sfz);
     CHECK (processor.getSfzState (0) == ParagonX1AudioProcessor::SfzState::loaded);
     // A preset without one is unchanged.
-    processor.loadRig (*processor.getRigLibrary().findFactory ("Fog Glass"));
+    processor.loadRig (*processor.getRigLibrary().findFactory ("Glass Voice"));
     CHECK (waveNow() != (float) synth::OscWave::sfz);
 }
 

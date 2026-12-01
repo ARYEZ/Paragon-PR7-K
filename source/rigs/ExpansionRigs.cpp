@@ -2539,7 +2539,7 @@ namespace
     // changes how you see time: human voices breathing, murmuring and stuttering in eerie layers, vast swelling
     // drones, circular phrases that run forwards and back, cold fog, quiet awe and grief. No title, characters,
     // terms or music from the film: our own sounds.
-    void unspoken (Expansion x)
+    void unspokenOriginal (Expansion x)
     {
         using SP10 = synth::mod::ShapePoint;
         using GM = effects::Glitch::Mode;
@@ -3031,6 +3031,94 @@ namespace
         space (deep);
         awaken (deep, "WOBBLE (a slow wavering)", { 0.5f, 0, 0.3f, 0.3f, 0.0f, 0.55f, 0.2f });
         pkAdd (x, deep);
+    }
+
+    // UNSPOKEN (1.34.0, the owner's ask: "combine these presets to make the new version of UNSPOKEN"): the twelve presets
+    // the owner kept from the 0.35.0 bank (UN01-UN12, exactly as approved, LEVIATHAN on MACRO 3 with their old jobs, and
+    // Memory Loop's version on the piano), then the 35 patches the owner starred from Zampler's Titanium, each as sampled.
+    // The owner's Zampler rules (no stand-ins, NEEDS TITANIUM without it). MACRO 3 stays LEVIATHAN: on the Titanium
+    // presets on at MIX 0 (untouched bit for bit), the macro bringing up a vast voice singing beneath. Names lose the
+    // file's type prefix; trademarks are taken out (Solina: Classic Ensemble; SH-2: Vintage Mono Lead; SID: Chip Pal),
+    // and two names already in other banks get a word (Titan Warmpad: LIGHTCYCLE has a Warmpad; Pure Saw Bass:
+    // HYPERDRIVE has a Pure Saw). The files keep their names.
+    void unspoken (Expansion x)
+    {
+        std::vector<Rig> old;
+        unspokenOriginal ({ x.bank, old });
+        static const char* kept[] { "Glass Voice", "Distant Call", "Signal Tone", "Breathing Choir", "Circle Drone", "Low Mist",
+                                    "Vast Hull", "Tidal Swell", "Memory Loop", "Circular Time", "Breath Pulse", "Hummed Pluck" };
+        int number = 0;
+        for (const auto* name : kept)
+            for (auto& rig : old)
+                if (rig.name == name)
+                {
+                    rig.number = ++number;
+                    if (rig.sampled != nullptr)   // Memory Loop's version on the piano keeps its slot too
+                    {
+                        auto version = std::make_shared<Rig> (*rig.sampled);
+                        version->number = number;
+                        rig.sampled = version;
+                    }
+                    x.rigs.push_back (rig);
+                }
+        jassert (number == 12);
+        static const Patch patches[] {
+            { "Lead", "Captain", "LD Captain", -4.48f },
+            { "Lead", "Classic Ensemble", "LD Classic Solina", -4.10f },
+            { "Lead", "In Sync With Life", "LD In Sync With Life", 4.83f },
+            { "Lead", "Metallic", "LD Metallic", 1.04f },
+            { "Lead", "Richy Rich", "LD Richy Rich", -0.71f },
+            { "Lead", "Swarm", "LD Swarm", 1.16f },
+            { "Lead", "Synthetique", "LD Synthetique", -1.62f },
+            { "Lead", "Ultraclean", "LD Ultraclean", -0.80f },
+            { "Lead", "Vintage Mono Lead", "LD Vintage SH-2", -0.87f },
+            { "Lead", "Wave On Me", "LD Wave On Me", -1.67f },
+            { "Lead", "Width Of Pulse", "LD Width Of Pulse", -1.15f },
+            { "Pad", "Power Pad", "PD Power Pad", -6.00f },
+            { "Pad", "Remember The Time", "PD Remember The Time", -4.24f },
+            { "Pad", "Soft Glasses", "PD Soft Glasses", 1.40f },
+            { "Pad", "Stalker", "PD Stalker", 0.49f },
+            { "Pad", "Stringer", "PD Stringer", -4.18f },
+            { "Pad", "Synthvoice", "PD Synthvoice", -3.26f },
+            { "Pad", "Tapemaker", "PD Tapemaker", -3.68f },
+            { "Pad", "Titan Warmpad", "PD Warmpad", -4.78f },
+            { "Pad", "Washed Out", "PD Washed Out", -5.05f },
+            { "Bass", "Bazz Stringz", "BS Bazz Stringz", -2.81f },
+            { "Bass", "Horrorist", "BS Horrorist", 0.21f },
+            { "Bass", "Justice", "BS Justice", -0.19f },
+            { "Bass", "Metalwerx", "BS Metalwerx", 2.27f },
+            { "Bass", "Pure Saw Bass", "BS Pure Saw", 2.65f },
+            { "Bass", "Rawness", "BS Rawness", -3.08f },
+            { "Bass", "Reso Traktor", "BS Reso Traktor", -0.66f },
+            { "Bass", "Short Bursts", "BS Short Bursts", 10.90f },
+            { "Bass", "Vanilla Sky", "BS Vanilla Sky", -0.59f },
+            { "Bass", "Virtual Analog", "BS Virtual Analog", -3.41f },
+            { "Keys", "Destruction", "SY Destruction", -7.54f },
+            { "Keys", "Moodmaker", "SY Moodmaker", -8.79f },
+            { "Keys", "SQ-True", "SY SQ-True", -6.22f },
+            { "Keys", "Scary Chord", "SY Scary Chord", -7.36f },
+            { "Keys", "Chip Pal", "SY Sid Pal", -0.84f },
+        };
+        zamplerBank (x, libraries::zamplerTitanium(), patches, "Titanium",
+                     "LEVIATHAN (a vast wordless voice singing beneath your notes; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            // As the kept presets' LEVIATHAN: leads and synths a voice an octave down, pads two octaves and slow,
+            // basses an octave down and quieter (it sits under a bass already).
+            const auto pad = type == "Pad", bass = type == "Bass";
+            Beast v;
+            v.depth = pad ? 1 : 0;
+            v.mixTop = pad ? 0.45f : bass ? 0.25f : 0.4f;
+            v.drift = pad ? 0.6f : 0.4f;
+            v.delay = pad ? 0.35f : 0.15f;
+            v.size = bass ? 0.4f : 0.6f;
+            b.set (ParamIDs::leviathanOn, 1.0f).set (ParamIDs::leviathanMix, 0.0f).set (ParamIDs::leviathanDepth, (float) v.depth)
+             .set (ParamIDs::leviathanDrift, v.drift).set (ParamIDs::leviathanGrowl, v.growl).set (ParamIDs::leviathanDelay, v.delay)
+             .set (ParamIDs::leviathanSize, v.size);
+            route (b, "macro3", ParamIDs::leviathanMix, v.mixTop);
+            route (b, "macro3", ParamIDs::leviathanGrowl, v.growlRise);
+            macros (b, "ECHO", "SPACE", "LEVIATHAN");
+        }, 12);
     }
 
     // CYBERSHRINE's centrepiece (0.67.0, the owner's ask): SPECTRE on every preset, MACRO 3 SPECTRE. Each preset gets

@@ -2,6 +2,23 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.34.0
+
+**UNSPOKEN rebuilt: your twelve keepers plus 35 patches from Zampler's Titanium.**
+
+The bank now has 47 presets:
+
+- **UN01-UN12, kept exactly as approved:** Glass Voice, Distant Call, Signal Tone, Breathing Choir, Circle Drone, Low Mist, Vast Hull, Tidal Swell, Memory Loop (with its version on the piano), Circular Time, Breath Pulse, Hummed Pluck.
+- **UN13-UN47, the Titanium patches you starred, each exactly as sampled:** 11 leads (Captain, Classic Ensemble, In Sync With Life, Metallic, Richy Rich, Swarm, Synthetique, Ultraclean, Vintage Mono Lead, Wave On Me, Width Of Pulse), 9 pads (Power Pad, Remember The Time, Soft Glasses, Stalker, Stringer, Synthvoice, Tapemaker, Titan Warmpad, Washed Out), 10 basses (Bazz Stringz, Horrorist, Justice, Metalwerx, Pure Saw Bass, Rawness, Reso Traktor, Short Bursts, Vanilla Sky, Virtual Analog) and 5 synths (Destruction, Moodmaker, SQ-True, Scary Chord, Chip Pal).
+
+**MACRO 3 stays LEVIATHAN** on all of them: a vast wordless voice singing beneath your notes. At the macro's left each Titanium patch sounds exactly as you starred it, which a test checks bit for bit.
+
+Five names changed on the plugin. Classic Solina, Vintage SH-2 and Sid Pal carried makers' names, so they are now Classic Ensemble, Vintage Mono Lead and Chip Pal. Warmpad and Pure Saw were already taken in other banks, so they are now Titan Warmpad and Pure Saw Bass.
+
+The Titanium presets need your own copy of the bank: put the **Zampler Titanium** folder in PR7-K's Libraries folder. Without it they're silent and say NEEDS TITANIUM.
+
+The other six presets of the old bank are gone.
+
 ## 1.33.0
 
 **REFRACTION rebuilt: your eight keepers plus 25 patches from Zampler's Alchemist.**

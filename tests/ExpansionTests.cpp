@@ -237,6 +237,26 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Pluck"] == 1);
             continue;
         }
+        if (x == 10)
+        {
+            // UNSPOKEN (1.34.0): the twelve kept presets, then the 35 Titanium patches the owner chose.
+            REQUIRE (rigs.size() == 47);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "UN" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("UNSPOKEN"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 14);
+            CHECK (perType["Pad"] == 12);
+            CHECK (perType["Bass"] == 12);
+            CHECK (perType["Keys"] == 6);
+            CHECK (perType["Arp"] == 2);
+            CHECK (perType["Pluck"] == 1);
+            continue;
+        }
         if (x == 15)
         {
             // REFRACTION (1.33.0): the eight kept presets, then the 25 Alchemist patches the owner chose.
@@ -805,14 +825,32 @@ TEST_CASE ("UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left
         ++count;
         INFO (rig.name);
         CHECK (rig.modulation.macroNames[2] == "LEVIATHAN");
-        CHECK (rig.notes.contains ("LEVIATHAN (a vast voice singing beneath it, plus "));
+        // (1.34.0) the twelve kept presets carry their old jobs along; the Titanium patches have LEVIATHAN alone
+        if (count <= 12)
+            CHECK (rig.notes.contains ("LEVIATHAN (a vast voice singing beneath it, plus "));
+        else
+        {
+            CHECK (rig.notes.contains ("LEVIATHAN"));
+            CHECK (rig.sampled == nullptr);
+            REQUIRE (rig.sfz.size() == 1);
+            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerTitanium());
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK ((r.destination == ParamIDs::leviathanMix || r.destination == ParamIDs::leviathanGrowl));
+            for (const auto* word : { "LD ", "PD ", "BS ", "SY ", "Solina", "SH-2", "Sid " })
+                CHECK_FALSE (rig.name.contains (word));
+        }
         CHECK (rig.parameters.at (ParamIDs::leviathanOn) == 1.0f);
         CHECK (rig.parameters.at (ParamIDs::leviathanMix) == 0.0f);   // no voice until the macro: the sound as approved
         const auto routed = std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
                                          { return r.source == "macro3" && r.destination == ParamIDs::leviathanMix && r.amount >= 0.15f; });
         CHECK (routed);
+        static const char* kept[] { "Glass Voice", "Distant Call", "Signal Tone", "Breathing Choir", "Circle Drone", "Low Mist",
+                                    "Vast Hull", "Tidal Swell", "Memory Loop", "Circular Time", "Breath Pulse", "Hummed Pluck" };
+        if (count <= 12)
+            CHECK (rig.name == kept[count - 1]);
     }
-    CHECK (count == 18);
+    CHECK (count == 47);
 }
 
 TEST_CASE ("CYBERSHRINE: MACRO 3 is SPECTRE on every preset, no ghost at its left", "[rigs][expansions][spectre]")
@@ -2581,7 +2619,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 28, &libraries::zamplerTrickster(), { ParamIDs::overchargeOn } },
                          { 26, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } },
                          { 30, &libraries::zamplerNeurobass(), { ParamIDs::submergeOn } },
-                         { 15, &libraries::zamplerAlchemist(), { ParamIDs::trailOn } } };
+                         { 15, &libraries::zamplerAlchemist(), { ParamIDs::trailOn } },
+                         { 10, &libraries::zamplerTitanium(), { ParamIDs::leviathanOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
