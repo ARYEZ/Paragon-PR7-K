@@ -323,10 +323,6 @@ def neonrainCity():
                         if r.random() < 0.42: sc.d.rectangle([xx, yy, xx + max(1, size / 22), yy + max(1, size / 18)], fill=mix(base, mix(mix(ORANGE, WHITE, 0.25), PINK, r.random()), 0.95 - 0.4 * fog))
             x += w + size * r.uniform(0.05, 0.4)
     sc.h.rectangle([0, hz - 40, W, H], fill=(70, 26, 20))          # the city's warm haze
-    for k in range(4):                                 # lit highways curving through it
-        y0 = hz + 140 + k * 150; pts = [(x, y0 + 50 * math.sin(x / 260 + k * 1.7) + (x - W / 2) * 0.05 * (k - 1.5)) for x in range(-20, W + 30, 20)]
-        sc.tube(pts, dim(mix(ORANGE, WHITE, 0.2), 0.75), 2, 9)
-        for i in range(0, len(pts) - 1, 3): sc.t.point(pts[i], fill=(255, 240, 220))
     for tx, th, tw in ((190, 560, 70), (800, 680, 90), (470, 430, 50), (980, 400, 46)):   # towers rising out of it
         y0 = hz + 120; sc.d.rectangle([tx, y0 - th, tx + tw, y0 + 200], fill=(10, 2, 6))
         sc.tube([(tx, y0 + 200), (tx, y0 - th), (tx + tw, y0 - th), (tx + tw, y0 + 200)], dim(hue(tx / W), 0.85), 2, 8)
@@ -338,16 +334,23 @@ def neonrainCity():
         stack = [(fx - 26, fy + 140), (fx - 14, fy), (fx + 14, fy), (fx + 26, fy + 140)]   # a squat industrial chimney
         sc.d.polygon(stack, fill=(8, 2, 3)); sc.tube(stack, dim(RED, 0.75), 2, 6)
         sc.tube([(fx - 16, fy + 14), (fx + 16, fy + 14)], dim(ORANGE, 0.6), 2, 5)   # one lit band near the top
-        fh = fh * 1.6
-        for layer, (wk, hk, colL) in enumerate(((1.0, 1.0, (200, 40, 20)), (0.7, 0.8, (255, 110, 30)), (0.4, 0.55, (255, 200, 110)), (0.18, 0.3, (255, 245, 220)))):
+        fh = fh * 1.9
+        for layer, (wk, hk, colL) in enumerate(((1.0, 1.0, (120, 12, 10)), (0.7, 0.8, (165, 30, 14)), (0.4, 0.55, (190, 55, 22)), (0.18, 0.3, (210, 110, 95)))):
             pts = []
             for i in range(25):                        # a flame: wide at the base, flickering to a point
-                t = i / 24; w = 52 * wk * math.sin(min(1, t * 1.4) * math.pi * 0.5) * (1 - t) ** 0.7 * (1 + 0.25 * math.sin(t * 17 + fx))
+                t = i / 24; w = 64 * wk * math.sin(min(1, t * 1.4) * math.pi * 0.5) * (1 - t) ** 0.7 * (1 + 0.25 * math.sin(t * 17 + fx))
                 pts.append((fx - w, fy - t * fh * hk))
             pts += [(fx + (fx - x) + 4 * math.sin(i + fx), y) for i, (x, y) in enumerate(reversed(pts))]
             sc.d.polygon(pts, fill=colL)
-            if layer < 2: sc.g.polygon(pts, fill=dim(colL, 0.6))
-        sc.h.ellipse([fx - 150, fy - fh - 90, fx + 150, fy + 70], fill=(140, 50, 18))
+            if layer < 2: sc.g.polygon(pts, fill=dim(colL, 0.45))
+        sc.h.ellipse([fx - 150, fy - fh - 90, fx + 150, fy + 70], fill=(110, 22, 12))
+        rs = random.Random(fx)                         # smoke rising from the flame, lit from below; sparks thrown up
+        for k in range(7):
+            sy = fy - fh - 40 - k * 55; sxo = k * 14; rad = 40 + k * 16
+            sc.h.ellipse([fx + sxo - rad, sy - rad * 0.6, fx + sxo + rad, sy + rad * 0.6], fill=(70 - k * 7, 24 - k * 2, 18 - k * 2))
+        for _ in range(26):
+            a_ = rs.uniform(-0.6, 0.6); L = rs.uniform(20, 120); x0, y0 = fx + rs.uniform(-10, 10), fy - fh * rs.uniform(0.3, 0.9)
+            sc.t.line([(x0, y0), (x0 + math.sin(a_) * L * 0.3, y0 - L * 0.3)], fill=mix((255, 180, 130), ORANGE, rs.random()), width=1)
     for _ in range(14):                                # hovercars streaking over the city
         fx, fy, L = r.randint(0, W), r.randint(hz - 260, hz + 260), r.randint(60, 220); col = r.choice((ORANGE, PINK, RED))
         for k in range(L):
@@ -362,8 +365,9 @@ def neonrainCity():
 
 def neonrain():
     # A rain-soaked neon city at night (the scene the owner approved first, kept as drawn).
+    # (1.37.0, the owner's choice) NEON RAIN is now the megacity (B); the street canyon (A) and the first city are kept
     if _os.environ.get('NR_VARIANT') == 'A': return neonrainStreet()
-    if _os.environ.get('NR_VARIANT') == 'B': return neonrainCity()
+    if _os.environ.get('NR_VARIANT', 'B') != 'OLD': return neonrainCity()
     random.seed(7)
     GRID=GRIDC
     art=Image.new('RGB',(W,H),(0,0,0)); d=ImageDraw.Draw(art)

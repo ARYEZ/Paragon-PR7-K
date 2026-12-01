@@ -146,8 +146,8 @@ def stars(sc, r, n, bottom, avoid=None, bright=0.35):
 
 def generic(fn, code, y0, y1, hzT, withStars):
     opt = OPTIONS.get(fn, {})
-    if fn == 'neonrain' and os.environ.get('NR_VARIANT') in ('A', 'B'):   # (1.37.0) the new scenes: no grid or stars, rain
-        opt = dict(opt, rain=True, fade=300, sky=1.0, y=((300, 1090) if os.environ['NR_VARIANT'] == 'A' else (260, 960))); hzT, withStars = -1, False
+    if fn == 'neonrain' and os.environ.get('NR_VARIANT', 'B') in ('A', 'B'):   # (1.37.0) the new scenes: no grid or stars, rain
+        opt = dict(opt, rain=True, fade=300, sky=1.0, y=((300, 1090) if os.environ.get('NR_VARIANT') == 'A' else (260, 960))); hzT, withStars = -1, False
     y0, y1 = opt.get('y', (y0, y1))
     scene, call = tallScene(fn)
     crop = scene.crop((0, y0, 1100, y1)); cw = int(1100 * HH / (y1 - y0))
