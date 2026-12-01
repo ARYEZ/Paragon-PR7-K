@@ -359,7 +359,7 @@ TEST_CASE ("1.36.0: SETTINGS: the answer shown, the key lit by a quiet check, SE
     view->showPage (MainView::Page::settings);
     auto& page = view->getSettingsPage();
     auto& updater = processor.getUpdater();
-    CHECK (page.getCheckUpdatesKey().isShowing());
+    CHECK (page.getCheckUpdatesKey().isVisible());
     CHECK (page.getCheckUpdatesKey().getButtonText() == "CHECK FOR UPDATES");
     CHECK (page.getAutoUpdatesToggle().getToggleState());
     CHECK (! page.getUpdatePanel().isVisible());

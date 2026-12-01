@@ -95,7 +95,7 @@ bool PluginUpdater::getAutoCheck() const
 void PluginUpdater::setAutoCheck (bool on)
 {
     store.set ("updateCheckAuto", on ? "1" : "0");
-    sendChangeMessage();
+    sendSynchronousChangeMessage();   // (always on the message thread: the jobs answer through callAsync)
 }
 
 bool PluginUpdater::checkIfDue()
@@ -140,7 +140,7 @@ void PluginUpdater::takeAnswer (const Answer& a, bool quiet)
     changedAt = juce::Time::getMillisecondCounterHiRes();
     if (quiet)
     {
-        sendChangeMessage();   // (a quiet check only lights the key)
+        sendSynchronousChangeMessage();   // (always on the message thread: the jobs answer through callAsync)   // (a quiet check only lights the key)
         return;
     }
     message = a.reached ? juce::String() : a.error;
@@ -157,7 +157,7 @@ void PluginUpdater::setPhase (Phase p)
 {
     phase = p;
     changedAt = juce::Time::getMillisecondCounterHiRes();
-    sendChangeMessage();
+    sendSynchronousChangeMessage();   // (always on the message thread: the jobs answer through callAsync)
 }
 
 //==============================================================================
@@ -212,7 +212,7 @@ void PluginUpdater::downloadFinished (const Downloaded& result, bool shouldInsta
     if (! shouldInstall)
     {
         message = "DOWNLOADED: " + result.zip.getFullPathName();
-        result.zip.revealToUser();
+        if (inHost) result.zip.revealToUser();   // (never in the tests)
         setPhase (Phase::downloaded);
         return;
     }
@@ -230,14 +230,14 @@ void PluginUpdater::install (const juce::File& unpackedFolder, const juce::Strin
     if (! newBundle.isDirectory())
     {
         message = "THE ZIP HAD NO " + product.toUpperCase() + ". IT'S UNPACKED IN " + unpackedFolder.getFullPathName();
-        unpackedFolder.revealToUser();
+        if (inHost) unpackedFolder.revealToUser();
         setPhase (Phase::installFailed);
         return;
     }
     if (! bundle.isDirectory())
     {
         message = "COULDN'T FIND THE PR7-K THIS DAW LOADED. COPY " + newBundle.getFullPathName() + " INTO YOUR VST3 FOLDER.";
-        newBundle.getParentDirectory().revealToUser();
+        if (inHost) newBundle.getParentDirectory().revealToUser();
         setPhase (Phase::installFailed);
         return;
     }
@@ -246,7 +246,7 @@ void PluginUpdater::install (const juce::File& unpackedFolder, const juce::Strin
         // C:\Program Files\Common Files\VST3 without admin rights.
         message = "PR7-K'S FOLDER (" + bundle.getParentDirectory().getFullPathName() + ") CAN'T BE WRITTEN WITHOUT ADMIN RIGHTS. "
                   "CLOSE " + hostName() + ", THEN COPY " + product.toUpperCase() + " FROM THE FOLDER JUST OPENED OVER THE OLD ONE.";
-        newBundle.getParentDirectory().revealToUser();
+        if (inHost) newBundle.getParentDirectory().revealToUser();
         setPhase (Phase::notWritable);
         return;
     }
@@ -264,7 +264,7 @@ void PluginUpdater::install (const juce::File& unpackedFolder, const juce::Strin
     {
         message = "COULDN'T START THE UPDATE (" + error.toUpperCase() + "). COPY " + product.toUpperCase()
                   + " FROM THE FOLDER JUST OPENED OVER THE OLD ONE, WITH " + hostName() + " CLOSED.";
-        newBundle.getParentDirectory().revealToUser();
+        if (inHost) newBundle.getParentDirectory().revealToUser();
         setPhase (Phase::installFailed);
         return;
     }

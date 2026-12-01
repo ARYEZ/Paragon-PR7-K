@@ -288,7 +288,7 @@ void SettingsPage::resized()
     aboutArea = area.removeFromLeft (area.getWidth() / 2 - 6);
     {
         // ABOUT's title row: CHECK FOR UPDATES and ONCE A DAY at its right (the panel then covers ABOUT).
-        auto row = aboutArea.reduced (24, 18).removeFromTop (24).withTrimmedTop (-3).withTrimmedBottom (-3);
+        auto row = aboutArea.reduced (24, 18).removeFromTop (24);
         checkUpdates.setBounds (row.removeFromRight (170));
         row.removeFromRight (10);
         autoUpdates.setBounds (row.removeFromRight (112));
