@@ -146,6 +146,8 @@ def stars(sc, r, n, bottom, avoid=None, bright=0.35):
 
 def generic(fn, code, y0, y1, hzT, withStars):
     opt = OPTIONS.get(fn, {})
+    if fn == 'neonrain' and os.environ.get('NR_VARIANT') in ('A', 'B'):   # (1.37.0) the new scenes: no grid or stars, rain
+        opt = dict(opt, rain=True, fade=300, sky=1.0, y=((300, 1090) if os.environ['NR_VARIANT'] == 'A' else (260, 960))); hzT, withStars = -1, False
     y0, y1 = opt.get('y', (y0, y1))
     scene, call = tallScene(fn)
     crop = scene.crop((0, y0, 1100, y1)); cw = int(1100 * HH / (y1 - y0))
@@ -153,6 +155,10 @@ def generic(fn, code, y0, y1, hzT, withStars):
     blur = np.asarray(crop.resize((WW, HH), Image.LANCZOS).filter(ImageFilter.GaussianBlur(50)), np.float32)
     prof = np.asarray(crop, np.float32)[:, :160].mean(axis=1)           # the scene's own sky, from its left edge
     prof = np.asarray(Image.fromarray(prof[:, None, :].astype(np.uint8)).resize((1, HH), Image.LANCZOS), np.float32)[:, 0]
+    if opt.get('rain'):                                                  # a plain rainy night behind the title (the scene's
+        yy_ = np.arange(HH)[:, None] / HH                                  # edge, carried across, smeared its lights into lines)
+        prof = (np.array([5, 1, 4], np.float32) * (1 - yy_) + np.array([46, 10, 22], np.float32) * yy_) * (0.75 + 0.25 * np.sin(yy_ * math.pi))
+        blur = blur * 0
     g['W'], g['H'] = WW, HH
     sc = g['Scene'](); r = random.Random(7)
     for y in range(HH): sc.d.line([(0, y), (WW, y)], fill=tuple(int(c * opt.get('sky', 0.8)) for c in prof[y]))
@@ -161,6 +167,11 @@ def generic(fn, code, y0, y1, hzT, withStars):
         hzW = int((hzT - y0) * HH / (y1 - y0)); sc.floor(hzW, rows=10, spread=260)
     if withStars:
         stars(sc, r, 1400, hzW - 8)
+    if opt.get('rain'):                                                  # rain across the whole sky, lit faintly by the neon
+        rr = random.Random(12)
+        for _ in range(5200):
+            x, y, L, b = rr.randint(-150, WW), rr.randint(-60, HH), rr.randint(24, 80), rr.random()
+            sc.t.line([(x, y), (x + L * 0.14, y + L)], fill=g['dim'](g['mix'](g['hue'](x / WW), g['WHITE'], 0.3), 0.08 + 0.32 * b * b), width=1)
     back = np.maximum(np.asarray(sc.render(), np.float32), blur * 0.25 * opt.get('sky', 0.8) / 0.8)
     x0 = WW - cw - 90
     xs = np.arange(cw); fx = np.clip(np.minimum(xs / opt.get('fade', 220), (cw - 1 - xs) / 70), 0, 1)[None, :, None]
