@@ -44,9 +44,15 @@ public:
     // Draws a box round the button (on the header the tabs have none).
     void setOutlined (bool shouldBeOutlined) { outlined = shouldBeOutlined; repaint(); }
 
+    // 1.36.0: a small orange dot at the top right (SETTINGS when an update is ready).
+    void setBadge (bool shouldShow) { if (badge != shouldShow) { badge = shouldShow; repaint(); } }
+    bool hasBadge() const noexcept { return badge; }
+
     void paintButton (juce::Graphics&, bool highlighted, bool down) override;
+    void paintOverChildren (juce::Graphics&) override;
 
 private:
+    bool badge = false;
     Icons::Type icon;
     juce::String text;
     juce::Justification justification;

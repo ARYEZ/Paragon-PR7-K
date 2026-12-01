@@ -19,6 +19,7 @@ add_executable(ParagonX1Tests
     MimicPickTests.cpp
     SfzTests.cpp
     LibraryTests.cpp
+    UpdateTests.cpp
     MatrixTests.cpp
     EnvelopeModTests.cpp
     PitchModuleTests.cpp

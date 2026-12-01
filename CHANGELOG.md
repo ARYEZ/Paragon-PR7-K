@@ -2,6 +2,18 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.36.0
+
+**CHECK FOR UPDATES: PR7-K can now tell you when a new version is out, show what's new, and install it for you when you close your DAW.**
+
+- **CHECK FOR UPDATES** (SETTINGS, at the top right of ABOUT) asks GitHub for PR7-K's releases. It says UP TO DATE, or "x.y.z IS READY" with the notes of every version newer than yours, newest first, and three choices: UPDATE, DOWNLOAD ONLY, LATER.
+- **A quiet check once a day.** When PR7-K's window opens, at most once a day, it asks by itself. Nothing pops up: if a newer version is out, SETTINGS gets an orange dot, the key reads UPDATE READY, and the front panel's screen says so for a moment. Switch it off with ONCE A DAY beside the key.
+- **DOWNLOAD ONLY** downloads the zip into Documents/Paragon/Paragon PR7-K/Updates, with a progress bar and CANCEL, and shows it. A download that's cancelled, fails or comes up short is deleted.
+- **UPDATE** downloads and unpacks it, then gets it ready to install. A plug-in can't replace itself while your DAW has it loaded (Windows locks the file), so a small window called "update" waits for your DAW to close, then copies the new `Paragon PR7-K.vst3` over the one your DAW loaded. The screen says "THE UPDATE INSTALLS WHEN YOU CLOSE" and your DAW's name. Nothing restarts by itself: open your DAW again afterwards. Closing the small window cancels the update.
+- **Without admin rights** (PR7-K in `C:\Program Files\Common Files\VST3`) it can't copy the files in itself: it says so and opens the unpacked folder, so you can copy the new `Paragon PR7-K.vst3` over the old one with your DAW closed.
+- **After an update**, the first time the new version opens it says "UPDATED TO x.y.z", once.
+- The update code is the studio's (PR7-S), shared unchanged, so the family's plug-ins all update the same way.
+
 ## 1.35.0
 
 **BLOODWAVE rebuilt with your eleven keepers plus 25 patches from Zampler's Synthia; PRESET and RIG keys on the front panel; a smaller opening size.**

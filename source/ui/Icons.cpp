@@ -453,3 +453,15 @@ void IconButton::paintButton (juce::Graphics& g, bool highlighted, bool down)
     g.setFont (font);
     g.drawText (text, row, juce::Justification::centredLeft, true);
 }
+
+void IconButton::paintOverChildren (juce::Graphics& g)
+{
+    if (! badge)
+        return;
+    const auto size = juce::jlimit (6.0f, 9.0f, (float) getHeight() * 0.2f);
+    const auto dot = juce::Rectangle<float> (size, size).withPosition ((float) getWidth() - size - 3.0f, 3.0f);
+    g.setColour (ParagonColours::accent.withAlpha (0.35f));
+    g.fillEllipse (dot.expanded (2.0f));
+    g.setColour (ParagonColours::accent);
+    g.fillEllipse (dot);
+}
