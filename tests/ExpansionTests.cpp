@@ -5482,7 +5482,14 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
         REQUIRE (image.isValid());
         CHECK (image.getWidth() == 1100);
         CHECK (image.getHeight() == 1260);
+        // (1.32.0) and its wide picture for the synth's faceplate (tools/expansion_art/wide.py)
+        const auto wide = RigBrowser::wideArtworkFor (bank);
+        REQUIRE (wide.isValid());
+        CHECK (wide.getWidth() == 2130);
+        CHECK (wide.getHeight() == 428);
     }
+    CHECK_FALSE (RigBrowser::wideArtworkFor (0).isValid());
+    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 48).isValid());
     CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
     CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 48).isValid());   // nor a bank past the last expansion
     CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());

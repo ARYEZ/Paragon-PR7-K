@@ -2,6 +2,22 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.32.0
+
+**The faceplate shows each expansion's own picture.**
+
+With the rack hidden, the lower half of the SYNTH page (where THE GRID draws the envelopes) now shows the bank's picture whenever an expansion's preset is loaded, laid out wide for that panel:
+
+- **On the left:** the bank's title, in its own font and style, as large as the panel allows.
+- **On the right:** the heart of the bank's approved picture.
+- **Across the panel:** the scene's own sky, stars and grid floor.
+
+SLINGBLADE has its own layout, the one you approved: a big, crisp Mars in the middle of the sky, the pyramid, blade and wolves on the right. All 48 expansions have one. PLAYGROUND's red glare is kept to its scene, MACHINE SUPREMACY's title stands on two lines, and FINAL DIVIDE shows both sides of its crossroads.
+
+When you move to a preset of another bank, its picture fades in over a quarter of a second (and THE GRID fades back the same way).
+
+Your own banks A to E, and unsaved sounds, keep THE GRID with its envelopes and sparks. Showing the rack is unchanged.
+
 ## 1.31.0
 
 **SLINGBLADE's artwork, redrawn.**

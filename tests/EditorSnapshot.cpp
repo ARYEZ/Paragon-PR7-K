@@ -620,6 +620,7 @@ TEST_CASE ("Render the editor to a PNG", "[.][snapshot]")
         }
         view->getFace().getGrid().updateForTest();
     }
+    view->getFace().getGrid().finishFadeForTest();
 
     const auto image = editor->createComponentSnapshot (editor->getLocalBounds());
     juce::File file (juce::File::getCurrentWorkingDirectory().getChildFile (path));

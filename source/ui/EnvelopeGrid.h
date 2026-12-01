@@ -39,6 +39,14 @@ public:
         juce::Point<float> pointAt (int stage, float progress, float breath = 0.5f) const;
     };
 
+    // (1.32.0, the owner's design) An expansion preset's bank picture, laid out wide (RigBrowser::wideArtworkFor),
+    // shown in THE GRID's place; none (banks A-E, an unsaved sound): THE GRID.
+    void setArtwork (const juce::Image&);
+    bool showsArtwork() const noexcept { return artwork.isValid(); }
+    // A new picture (or THE GRID coming back) fades in over a quarter of a second, a step a timer tick.
+    float getFadeForTest() const noexcept { return fadeIn; }
+    void finishFadeForTest() { fadeIn = 1.0f; fadingOut = {}; repaint(); }
+
     // For tests: the walls as drawn now, and the sparks' places (none: a negative x).
     const Wall& getWall (int which) const { return walls[(size_t) which]; }
     juce::Point<float> getSpark (int which) const { return sparks[(size_t) which].now; }
@@ -68,6 +76,10 @@ private:
     };
     std::array<Spark, 2> sparks;
     float breathPhase = 0.0f;
+
+    juce::Image artwork, fadingOut;   // the picture shown, and the one it's fading in over (none: THE GRID)
+    float fadeIn = 1.0f;
+    void paintPicture (juce::Graphics&, const juce::Image&, float alpha) const;
 
     // The still picture (glass, floor, walls, readouts), redrawn only when what it shows changes.
     juce::Image background;

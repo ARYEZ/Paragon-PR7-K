@@ -10,6 +10,7 @@
 #include "ui/ModSourceStrip.h"
 #include "ui/NeonKeyboard.h"
 #include "ui/ParagonLookAndFeel.h"
+#include "ui/RigBrowser.h"
 
 using Catch::Matchers::WithinAbs;
 
@@ -553,6 +554,48 @@ TEST_CASE ("The front panel: SHOW RACK swaps it with the OSCILLATORS and FILTER 
     CHECK (face.isVisible());
 }
 
+
+TEST_CASE ("The faceplate shows an expansion preset's bank picture in THE GRID's place; banks A-E keep THE GRID", "[ui]")
+{
+    // (1.32.0, the owner's design) Where THE GRID is drawn, a factory preset of an expansion shows its bank's wide
+    // picture (RigBrowser::wideArtworkFor); a bank A preset brings THE GRID back.
+    Window w;
+    w.view->setRackShownForTest (false);
+    auto& grid = w.view->getFace().getGrid();
+    const auto entries = w.processor.getRigLibrary().getEntries();
+    const auto firstOf = [&] (int bank) -> const RigLibrary::Entry*
+    {
+        for (const auto& entry : entries)
+            if (entry.isFactory && entry.rig.bank == bank)
+                return &entry;
+        return nullptr;
+    };
+    for (const auto bank : { Rig::numBanks + 0, Rig::numBanks + 21, Rig::numBanks + 47 })
+    {
+        INFO (Rig::bankName (bank));
+        const auto* entry = firstOf (bank);
+        REQUIRE (entry != nullptr);
+        w.processor.loadRig (*entry);
+        w.view->refreshRigForTest();
+        CHECK (grid.showsArtwork());
+        // a new picture fades in over a quarter of a second (eight ticks of 30 a second)
+        if (bank == Rig::numBanks + 0)
+            CHECK (grid.getFadeForTest() == 0.0f);
+        for (int tick = 0; tick < 8; ++tick)
+            grid.updateForTest();
+        CHECK (grid.getFadeForTest() == 1.0f);
+        // drawn: the picture fills the glass (its middle is the picture's, not THE GRID's floor)
+        const auto shot = grid.createComponentSnapshot (grid.getLocalBounds());
+        const auto wide = RigBrowser::wideArtworkFor (bank);
+        CHECK (shot.getPixelAt (shot.getWidth() / 2, shot.getHeight() / 2).getBrightness()
+               == Catch::Approx (wide.getPixelAt (wide.getWidth() / 2, wide.getHeight() / 2).getBrightness()).margin (0.12));
+    }
+    const auto* bankA = firstOf (0);
+    REQUIRE (bankA != nullptr);
+    w.processor.loadRig (*bankA);
+    w.view->refreshRigForTest();
+    CHECK_FALSE (grid.showsArtwork());
+}
 
 TEST_CASE ("THE GRID: the full faceplate hides the lower panels and the mod sources, the neon keyboard under it; the sparks follow the newest note's envelopes", "[ui]")
 {

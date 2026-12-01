@@ -439,6 +439,17 @@ juce::Image RigBrowser::artworkFor (int bank)
     return {};
 }
 
+juce::Image RigBrowser::wideArtworkFor (int bank)
+{
+    if (bank < Rig::numBanks || bank >= Rig::numBanksWithExpansions())
+        return {};
+    const auto name = "wide_" + juce::String (expansions::list[(size_t) (bank - Rig::numBanks)].code) + "_jpg";
+    int size = 0;
+    if (const auto* data = ParagonArt::getNamedResource (name.toRawUTF8(), size))
+        return juce::ImageCache::getFromMemory (data, size);
+    return {};
+}
+
 void RigBrowser::updateArtwork()
 {
     if (bankFilter == artworkBank)

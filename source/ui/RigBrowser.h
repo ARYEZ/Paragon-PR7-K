@@ -38,6 +38,8 @@ public:
     juce::Rectangle<int> getArtworkBounds() const noexcept { return artworkBounds(); }
     // The picture for a bank (an expansion with one made: tools/expansion_art), else an invalid image.
     static juce::Image artworkFor (int bank);
+    // (1.32.0) The bank's wide picture for the synth's faceplate (tools/expansion_art/wide.py); none for banks A-E.
+    static juce::Image wideArtworkFor (int bank);
 
     void paint (juce::Graphics&) override;
     void resized() override;

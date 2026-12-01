@@ -1,4 +1,5 @@
 #include "MainView.h"
+#include "ui/RigBrowser.h"
 
 #include "ui/Finish.h"
 
@@ -267,12 +268,14 @@ void MainView::refreshRig()
     SynthFace::Screen screen;
     screen.name = rig.name;
     screen.modified = audioProcessor.isRigModified();
+    int faceBank = -1;   // (1.32.0) the bank whose wide picture the faceplate shows, -1 none
     for (const auto& entry : audioProcessor.getRigLibrary().getEntries())
         if ((rig.isUserRig() && entry.file == rig.file) || (! rig.isUserRig() && entry.isFactory && entry.rig.name == rig.factoryName))
         {
             screen.slot = entry.rig.getSlotName();
             screen.bank = Rig::bankName (entry.rig.bank);
             screen.notes = entry.rig.notes;
+            faceBank = entry.rig.bank;
             break;
         }
     // 0.73.1: a library downloading shows on the screen and in the header on every page (it showed only on an
@@ -311,6 +314,7 @@ void MainView::refreshRig()
                 }
     }
     face.setScreen (screen);
+    face.getGrid().setArtwork (RigBrowser::wideArtworkFor (faceBank));
     fxPage.followSignature (rig.name + "|" + rig.file.getFullPathName());   // 0.58.0: the SIGNATURE slot shows the preset's own
     const auto& matrix = audioProcessor.getModMatrix();
     face.setMacroNames ({ matrix.macroName (0), matrix.macroName (1), matrix.macroName (2) });
