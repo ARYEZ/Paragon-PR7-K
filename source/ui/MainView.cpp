@@ -181,6 +181,9 @@ MainView::MainView (ParagonX1AudioProcessor& processorToShow)
 
     showPage (page);   // the front panel or the rack, as last left
     audioProcessor.rigBroadcaster.addChangeListener (this);
+    // CHECK FOR UPDATES (1.36.0): UPDATED TO once after a newer version opens; the daily quiet check (only in a real DAW).
+    audioProcessor.getUpdater().noteThisVersion();
+    audioProcessor.getUpdater().checkIfDue();
     Finish::changes().addChangeListener (this);   // 0.74.1: SETTINGS > FINISH repaints the whole window
     refreshRig();
     startTimerHz (5);
@@ -314,6 +317,32 @@ void MainView::refreshRig()
                     screen.status = "NEEDS " + missing->what + " (ITS FOLDER IN LIBRARIES)";
                     break;
                 }
+    }
+    // CHECK FOR UPDATES (1.36.0): SETTINGS marked while a newer version is out, and its state on the screen
+    // (after a library's, which needs the line more).
+    {
+        auto& updater = audioProcessor.getUpdater();
+        using UP = PluginUpdater::Phase;
+        const bool mark = updater.isKeyLit() || updater.getPhase() == UP::waiting || updater.getPhase() == UP::updated;
+        settingsTab.setBadge (mark);
+        settingsButton.setBadge (mark);
+        if (screen.status.isEmpty())
+        {
+            const auto& answer = updater.getAnswer();
+            switch (updater.getPhase())
+            {
+                case UP::downloading:
+                    screen.status = "DOWNLOADING PR7-K " + updater.getVersion() + " " + juce::String (juce::roundToInt (100.0 * updater.getProgress())) + "%";
+                    screen.progress = (float) updater.getProgress();
+                    break;
+                case UP::waiting: screen.status = "PR7-K " + updater.getVersion() + " INSTALLS WHEN YOU CLOSE " + PluginUpdater::hostName(); break;
+                case UP::updated: if (updater.secondsSinceChange() < 20.0) screen.status = "UPDATED TO " + updater.getVersion(); break;
+                default:
+                    if (updater.isKeyLit() && answer.has_value() && updater.secondsSinceChange() < 20.0)
+                        screen.status = "PR7-K " + answer->newest + " IS OUT: SEE SETTINGS";
+                    break;
+            }
+        }
     }
     face.setScreen (screen);
     face.getGrid().setArtwork (RigBrowser::wideArtworkFor (faceBank));

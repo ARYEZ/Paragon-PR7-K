@@ -5,6 +5,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_utils/juce_audio_utils.h>
 
+#include <map>
 #include <optional>
 
 #include "LevelMeterSource.h"
@@ -17,6 +18,7 @@
 #include "dsp/synth/Wavetable.h"
 #include "dsp/synth/Sfz.h"
 #include "SampleLibraries.h"
+#include "PluginUpdater.h"
 #include "rigs/RigLibrary.h"
 #include "rigs/UndoHistory.h"
 #include "rigs/MidiLinks.h"
@@ -202,6 +204,25 @@ public:
         return nullptr;
     }
     void cancelLibraryDownload() { libraryDownload.cancel(); }
+    // CHECK FOR UPDATES (1.36.0): made on first use (message thread), when the host type is known. Outside a real
+    // host (the tests, pluginval) it never asks GitHub by itself and keeps its settings in memory, not the file.
+    PluginUpdater& getUpdater()
+    {
+        if (updater == nullptr)
+        {
+            const bool inHost = wrapperType != wrapperType_Undefined && ! juce::PluginHostType().isPluginval();
+            if (inHost)
+                updater = std::make_unique<PluginUpdater> (PluginUpdater::settingsFileStore(), true);
+            else
+            {
+                auto memory = std::make_shared<std::map<juce::String, juce::String>>();
+                updater = std::make_unique<PluginUpdater> (PluginUpdater::Store {
+                    [memory] (const juce::String& k) { const auto it = memory->find (k); return it != memory->end() ? it->second : juce::String(); },
+                    [memory] (const juce::String& k, const juce::String& v) { (*memory)[k] = v; } }, false);
+            }
+        }
+        return *updater;
+    }
     const libraries::Download& getLibraryDownload() const noexcept { return libraryDownload; }
     libraries::Download& getLibraryDownloadForTest() noexcept { return libraryDownload; }
     int getRetiredSfzCountForTest() const noexcept { return (int) retiredSfz.size(); }   // (0.82.1) instruments kept for notes still reading them
@@ -729,6 +750,7 @@ private:
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> outputGain;
     juce::SmoothedValue<float> bypassAmount;   // 1: silent
 
+    std::unique_ptr<PluginUpdater> updater;   // (1.36.0, getUpdater)
     std::unique_ptr<Rack> rack = std::make_unique<Rack>();   // made first: the rig folder sets its folders
     std::unique_ptr<RigLibrary> rigLibrary;
     CurrentRig currentRig;

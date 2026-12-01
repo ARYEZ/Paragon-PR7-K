@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.24)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 
-project(ParagonX1 VERSION 1.35.0 LANGUAGES C CXX)
+project(ParagonX1 VERSION 1.36.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -65,6 +65,8 @@ target_sources(ParagonX1
         source/dsp/synth/Sfz.cpp
         source/dsp/synth/SfzStreamer.cpp
         source/SampleLibraries.cpp
+        source/engine/Updates.cpp     # (1.36.0) CHECK FOR UPDATES: PR7-S 0.299.1's, copied unchanged
+        source/PluginUpdater.cpp
         source/RarArchive.cpp
         source/thirdparty/dmc_unrar/dmc_unrar.c   # (1.2.0) RAR archives (GPL-2.0-or-later): see its README
         # PR7-E's effects, kept for the effects rack (a later stage): built and tested, not yet in the sound.
@@ -143,6 +145,7 @@ target_sources(ParagonX1
         source/MimicRefiner.cpp
         source/ui/Icons.cpp
         source/ui/DockPanels.cpp
+        source/ui/UpdatePanel.cpp
         source/ui/SynthControls.cpp
         source/ui/SynthDisplays.cpp
         source/ui/SynthPanels.cpp

@@ -531,7 +531,40 @@ TEST_CASE ("Render the editor to a PNG", "[.][snapshot]")
         }
     }
     else if (page == "settings")
+    {
         view->showPage (MainView::Page::settings);
+        // 1.36.0: PARAGON_SNAPSHOT_UPDATE=ready (a newer version's answer, its notes) / quiet (only the key lit) /
+        // waiting (UPDATE done, waiting for the DAW) / uptodate.
+        const auto update = env ("PARAGON_SNAPSHOT_UPDATE");
+        if (update.isNotEmpty())
+        {
+            auto& updater = processor.getUpdater();
+            juce::String error;
+            auto source = PluginUpdater::updateSource();
+            const auto releases = paragon::updates::parseReleases (R"([
+              { "tag_name": "v1.37.0", "name": "Paragon PR7-K v1.37.0", "draft": false, "prerelease": false, "html_url": "x",
+                "body": "**A new expansion and a faster browser.**\n\n- **NEW BANK**: eighteen presets round a new signature effect.\n- The preset browser opens a third faster.\n\n## Installing\n\nDownload the zip.",
+                "assets": [ { "name": "ParagonPR7-K-v1.37.0-Windows-VST3.zip", "size": 21734210, "browser_download_url": "w" },
+                            { "name": "ParagonPR7-K-v1.37.0-Linux-VST3.zip", "size": 18493018, "browser_download_url": "l" } ] },
+              { "tag_name": "v1.36.1", "name": "Paragon PR7-K v1.36.1", "draft": false, "prerelease": false, "html_url": "y",
+                "body": "**A fix.** UPDATE now names your DAW.\n\n## Installing\n\nx", "assets": [] } ])", error);
+            const auto answer = paragon::updates::answerFrom (update == "uptodate" ? [&] { source.currentVersion = "1.37.0"; return source; }() : source, releases);
+            updater.takeAnswer (answer, update == "quiet");
+            if (update == "uptodate")
+                updater.takeAnswer (paragon::updates::answerFrom (PluginUpdater::updateSource(), {}), false);
+            if (update == "waiting")
+            {
+                const juce::TemporaryFile temp;
+                const auto unpacked = temp.getFile().getChildFile ("1.37.0");
+                unpacked.getChildFile ("Paragon PR7-K.vst3").createDirectory();
+                temp.getFile().getChildFile ("VST3").getChildFile ("Paragon PR7-K.vst3").createDirectory();
+                updater.downloadFolderForTest = temp.getFile();
+                updater.startHelperForReal = false;
+                updater.install (unpacked, "1.37.0", temp.getFile().getChildFile ("VST3").getChildFile ("Paragon PR7-K.vst3"));
+            }
+            view->refreshRigForTest();
+        }
+    }
     else if (page == "mimic")
     {
         // MIMIC's panel, having heard a made note: G3, a held, darkening tone with vibrato from half a second, a
