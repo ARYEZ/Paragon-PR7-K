@@ -155,6 +155,8 @@ MainView::MainView (ParagonX1AudioProcessor& processorToShow)
     addChildComponent (face);
     face.onPrevious = [this] { audioProcessor.stepRig (-1); };
     face.onNext = [this] { audioProcessor.stepRig (1); };
+    face.onPreviousBank = [this] { audioProcessor.stepRigBank (-1); };
+    face.onNextBank = [this] { audioProcessor.stepRigBank (1); };
     face.onScreenClicked = [this] { showPage (Page::presets); };
     rackButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff151217));
     rackButton.setColour (juce::TextButton::textColourOffId, ParagonColours::text);

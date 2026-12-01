@@ -52,6 +52,9 @@ public:
     // The entry `steps` away from `current` in sorted order, wrapping round.
     // With no current rig, +1 gives the first rig and -1 the last.
     const Entry* step (const Entry* current, int steps) const;
+    // 1.35.0: the first preset of the next (+1) or previous (-1) bank holding presets, in the browser's order
+    // (A-E, then the expansions), wrapping round at the ends.
+    const Entry* stepBank (const Entry* current, int direction) const;
 
 private:
     juce::File uniqueFileFor (const juce::String& name) const;

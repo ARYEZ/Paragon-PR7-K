@@ -194,6 +194,43 @@ const RigLibrary::Entry* RigLibrary::step (const Entry* current, int steps) cons
     return &entries[(size_t) (((index + steps) % count + count) % count)];
 }
 
+const RigLibrary::Entry* RigLibrary::stepBank (const Entry* current, int direction) const
+{
+    if (entries.empty())
+        return nullptr;
+
+    const auto count = (int) entries.size();
+    int index = -1;
+    for (int i = 0; i < count; ++i)
+        if (&entries[(size_t) i] == current)
+            index = i;
+
+    // Sorted by bank, so a bank's presets sit together: walk to the first entry of another bank, then to the
+    // first entry of that bank.
+    const auto firstOfBankAt = [&] (int i)
+    {
+        const auto bank = entries[(size_t) i].rig.bank;
+        while (i > 0 && entries[(size_t) (i - 1)].rig.bank == bank)
+            --i;
+        return &entries[(size_t) i];
+    };
+    if (index < 0)
+        return direction > 0 ? &entries[0] : firstOfBankAt (count - 1);
+
+    const auto bank = entries[(size_t) index].rig.bank;
+    if (direction > 0)
+    {
+        for (int i = index + 1; i < count; ++i)
+            if (entries[(size_t) i].rig.bank != bank)
+                return &entries[(size_t) i];
+        return &entries[0];
+    }
+    for (int i = index - 1; i >= 0; --i)
+        if (entries[(size_t) i].rig.bank != bank)
+            return firstOfBankAt (i);
+    return firstOfBankAt (count - 1);
+}
+
 void RigLibrary::loadFactoryFavourites()
 {
     factoryFavourites = juce::StringArray::fromLines (folder.getChildFile (factoryFavouritesFile).loadFileAsString());

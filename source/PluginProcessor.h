@@ -96,6 +96,7 @@ public:
 
     // Loads the next (+1) or previous (-1) preset in the library.
     void stepRig (int direction);
+    void stepRigBank (int direction);   // 1.35.0: the RIG keys: the first preset of the next / previous bank
 
     // Rename, re-file or re-tag a user preset from the browser.
     bool updateRigDetails (const RigLibrary::Entry& entry, const Rig& newDetails);

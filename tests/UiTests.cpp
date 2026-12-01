@@ -112,14 +112,14 @@ TEST_CASE ("The window lays out cleanly at every size", "[ui]")
     }
 }
 
-TEST_CASE ("The window opens as big as fits above the taskbar, up to 1824 x 1026", "[ui]")
+TEST_CASE ("The window opens at 1536 x 864, smaller only where that doesn't fit above the taskbar", "[ui]")
 {
     using Editor = ParagonX1AudioProcessorEditor;
     // 1080p with a 40-pixel taskbar: room left for the DAW's title bar and toolbar.
     const auto fullHd = Editor::openingSize ({ 1920, 1040 });
-    CHECK (fullHd == juce::Point<int> (1706, 959));
+    CHECK (fullHd == juce::Point<int> (1536, 864));   // 1.35.0: the owner's size
     CHECK (fullHd.y + 80 <= 1040);
-    CHECK (Editor::openingSize ({ 2560, 1400 }) == juce::Point<int> (1824, 1026));
+    CHECK (Editor::openingSize ({ 2560, 1400 }) == juce::Point<int> (1536, 864));
     const auto laptop = Editor::openingSize ({ 1366, 728 });
     CHECK (laptop.x <= 1366 - 40);
     CHECK (laptop.y + 80 <= 728);
@@ -554,6 +554,42 @@ TEST_CASE ("The front panel: SHOW RACK swaps it with the OSCILLATORS and FILTER 
     CHECK (face.isVisible());
 }
 
+
+TEST_CASE ("The front panel's PRESET and RIG keys sit right of the screen and step presets and banks", "[ui]")
+{
+    // (1.35.0, the owner's choice of two mock-ups) PRESET up / down and RIG up / down in a row in the space
+    // right of the screen, above AMP's knobs.
+    Window w;
+    w.view->setRackShownForTest (false);
+    auto& face = w.view->getFace();
+    auto& p = w.processor;
+    const auto screen = face.getScreenArea();
+    juce::Rectangle<int> keys;
+    for (auto* b : { &face.getPresetButton (true), &face.getPresetButton (false), &face.getBankButton (true), &face.getBankButton (false) })
+    {
+        CHECK (b->isVisible());
+        CHECK (b->getX() > screen.getRight());
+        CHECK (b->getBottom() < screen.getBottom());
+        keys = keys.isEmpty() ? b->getBounds() : keys.getUnion (b->getBounds());
+    }
+    CHECK (face.getPresetButton (true).getX() < face.getPresetButton (false).getX());
+    CHECK (face.getPresetButton (false).getRight() < face.getBankButton (true).getX());
+    CHECK (face.getBankButton (true).getX() < face.getBankButton (false).getX());
+    CHECK (keys.getRight() < face.getRight());
+    checkLayout (*w.view, "face with RIG keys");
+
+    const auto& entries = p.getRigLibrary().getEntries();
+    p.loadRig (entries.front());
+    face.getPresetButton (false).triggerClick();
+    CHECK (p.getCurrentRig().name == entries[1].rig.name);
+    face.getBankButton (false).triggerClick();
+    CHECK (p.findCurrentRigEntry() != nullptr);
+    CHECK (p.findCurrentRigEntry()->rig.bank != entries.front().rig.bank);
+    face.getBankButton (true).triggerClick();
+    CHECK (p.getCurrentRig().name == entries.front().rig.name);
+    face.getPresetButton (true).triggerClick();
+    CHECK (p.getCurrentRig().name == entries.back().rig.name);
+}
 
 TEST_CASE ("The faceplate shows an expansion preset's bank picture in THE GRID's place; banks A-E keep THE GRID", "[ui]")
 {

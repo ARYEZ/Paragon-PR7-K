@@ -2,6 +2,13 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.35.0
+
+**PRESET and RIG keys on the front panel, and a smaller opening size.**
+
+- **PRESET ▲▼ and RIG ▲▼** now sit in a row in the space right of the screen, as in the mock-up you chose. PRESET steps one preset at a time, as the old keys beside the screen did. RIG jumps to the first preset of the next or previous bank (A to E, then the expansions as the browser lists them), going round at the ends.
+- **The window opens at 1536 x 864** (it was up to 1824 x 1026), smaller only on a screen too small for that. You can still drag it to any size from 960 x 540 to 1920 x 1080. Where the window appears on screen is chosen by the host app, not the plugin.
+
 ## 1.34.0
 
 **UNSPOKEN rebuilt: your twelve keepers plus 35 patches from Zampler's Titanium.**

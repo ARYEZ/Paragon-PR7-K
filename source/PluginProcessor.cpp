@@ -3097,6 +3097,12 @@ void ParagonX1AudioProcessor::stepRig (int direction)
         loadRig (*next);
 }
 
+void ParagonX1AudioProcessor::stepRigBank (int direction)
+{
+    if (const auto* next = rigLibrary->stepBank (findCurrentRigEntry(), direction))
+        loadRig (*next);
+}
+
 bool ParagonX1AudioProcessor::updateRigDetails (const RigLibrary::Entry& entry, const Rig& newDetails)
 {
     if (entry.isFactory)
