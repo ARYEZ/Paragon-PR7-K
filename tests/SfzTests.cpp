@@ -2405,7 +2405,7 @@ TEST_CASE ("SFZ: a bought bank made into user presets, one a patch, each loading
     const Kind kinds[] { { "LD", "Lead", 3, 300.0f }, { "PD", "Pad", 3, 1200.0f }, { "KY", "Keys", 3, 600.0f },
                          { "BS", "Bass", 4, 200.0f }, { "SY", "Synth", 4, 600.0f }, { "AR", "Arp", 4, 600.0f },
                          { "FX", "FX", 3, 1200.0f }, { "DR", "Drum", 4, 300.0f }, { "PL", "Pluck", 3, 600.0f },
-                         { "VOX", "Vox", 3, 1200.0f }, { "AT", "Atmos", 3, 1200.0f }, { "Xtra", "Xtra", 4, 600.0f },
+                         { "VOX", "Vox", 3, 1200.0f }, { "VO", "Vox", 3, 1200.0f }, { "IN", "Instrument", 3, 600.0f }, { "AT", "Atmos", 3, 1200.0f }, { "Xtra", "Xtra", 4, 600.0f },
                          { "", "Other", 4, 600.0f } };   // "": anything no other prefix takes (Trickster's "1 Welcome")
     int numbers[5] {};
     RigLibrary library (out);
