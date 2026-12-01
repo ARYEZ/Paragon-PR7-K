@@ -182,7 +182,24 @@ def slingblade():
     sc.sky(hz, low=(30, 7, 8), high=(3, 1, 4), power=2.2)
     # (1.36.0, the owner's design) no Mars: the sickle sword, large, runs under the right half of the title like an
     # underline, the pyramid and wolves after it on the right
-    stars(sc, r, 2600, hz - 10, bright=0.45)
+    # (1.36.0, the owner's ask) the soft Mars back, partly behind the pyramid and to its left
+    mcx, mcy, mr = 1985, 225, 205
+    stars(sc, r, 2600, hz - 10, avoid=lambda x, y: (x - mcx) ** 2 + (y - mcy) ** 2 < (mr + 12) ** 2, bright=0.45)
+    yy, xx = np.mgrid[0:HH, 0:WW].astype(np.float32)
+    u, v = (xx - mcx) / mr, (yy - mcy) / mr; rr = u * u + v * v; inside = rr < 1
+    nz = np.sqrt(np.clip(1 - rr, 0, 1)); lit = np.clip(-0.45 * u - 0.25 * v + 0.86 * nz, 0, 1) ** 0.7
+    mk = np.zeros_like(u); rm = random.Random(76)
+    for _ in range(9):
+        cu, cv, sz = rm.uniform(-0.8, 0.8), rm.uniform(-0.6, 0.7), rm.uniform(0.12, 0.35)
+        mk += np.exp(-(((u - cu) ** 2) / (sz * sz * 1.8) + ((v - cv) ** 2) / (sz * sz * 0.5))) * rm.uniform(0.45, 0.8)
+    mk += 0.12 * np.sin(u * 13 + 2.1) * np.sin(v * 9 + 0.7); mk = np.clip(mk, 0, 1.2)
+    cap = np.exp(-((u + 0.12) ** 2 / 0.08 + (v + 0.93) ** 2 / 0.005))
+    base = np.stack([245 - 120 * mk, 95 - 55 * mk, 52 - 32 * mk], -1)
+    base = base * (1 - cap[..., None]) + np.array([235, 200, 190], np.float32) * cap[..., None]
+    col = base * (0.06 + 0.94 * lit[..., None])
+    art = np.asarray(sc.art, np.float32).copy(); art[inside] = np.clip(col[inside], 0, 255); sc.art.paste(Image.fromarray(art.astype(np.uint8)))
+    sc.h.ellipse([mcx - mr - 30, mcy - mr - 30, mcx + mr + 30, mcy + mr + 30], fill=(110, 30, 14))
+    sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)
     g['khopesh'](sc, 893, 422, 1540, angleDeg=3.46, mirror=True, glint=True)   # level: its handle square under the title
     for y in range(hz, HH): sc.d.line([(0, y), (WW, y)], fill=mix((50, 10, 4), (6, 1, 1), (y - hz) / (HH - hz)))
     for gl in (sc.glow, sc.halo): gl.paste((0, 0, 0), (0, hz, WW, HH))
@@ -195,7 +212,13 @@ def slingblade():
     x0, y0 = 2249 - cw // 2, hz - int((1000 - top) * s)   # (1.36.0) a little nearer the title now Mars is gone
     fx = np.clip(np.minimum(np.arange(cw) / 60, (cw - 1 - np.arange(cw)) / 60), 0, 1)[None, :, None]
     part = wide[y0:y0 + ch, x0:x0 + cw]
-    wide[y0:y0 + ch, x0:x0 + cw] = np.maximum(part, crop * fx + part * (1 - fx))
+    blend = np.maximum(part, crop * fx + part * (1 - fx))
+    # the pyramid solid in front of Mars: inside its outline the scene's own picture, not the brighter of the two
+    from PIL import ImageDraw as _D
+    tri = Image.new('L', (cw, ch)); apexY = (330 - top) * s
+    _D.Draw(tri).polygon([((550 - 110) * s, apexY), ((950 - 110) * s, (1000 - top) * s), ((150 - 110) * s, (1000 - top) * s)], fill=255)
+    tri = np.asarray(tri.filter(ImageFilter.GaussianBlur(1.5)), np.float32)[..., None] / 255
+    wide[y0:y0 + ch, x0:x0 + cw] = crop * tri + blend * (1 - tri)
     finish(wide, wideTitle(call, centreX=760), 'SB')
 
 for fn, code, y0, y1, hzT, withStars in SPEC:
