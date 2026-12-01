@@ -1130,7 +1130,7 @@ def severed():
     s, a, sh = title('SEVERED', 'IBMPlexMono-Regular.ttf', 140, 130, 'terminal', spacing=16)
     compose(25, sc.render(), s, a, sh, 'severed', 'SV')
 
-def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False):
+def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=False):
     # (1.36.0, the owner's reference) A sickle sword in silhouette: a long dark handle with gold inlay, a spike at the
     # neck, the blade sweeping out in a deep hooked curve to a point. Traced by hand from the shape (not the picture):
     # points in the reference's own pixels, the butt at (1880, 900) and the point at (20, 92), turned so the handle-to-
@@ -1177,6 +1177,15 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False):
         sc.tube([T(pa), T(pb)], dim(edge, 0.7), 1, 4)
     ring = [(1084 + nx * 1.25, 610 + ny * 1.25), (1084 - nx * 1.25, 610 - ny * 1.25)]
     sc.tube([T(p) for p in ring], edge, 3, 8)          # the collar at the neck
+    if glint:                                          # a spark where the hook comes to its point
+        gx, gy = T((20, 92)); s_ = length / 1600
+        sc.h.ellipse([gx - 90 * s_, gy - 90 * s_, gx + 90 * s_, gy + 90 * s_], fill=(140, 70, 24))
+        sc.g.ellipse([gx - 7 * s_, gy - 7 * s_, gx + 7 * s_, gy + 7 * s_], fill=(255, 230, 190))
+        sc.d.ellipse([gx - 3 * s_, gy - 3 * s_, gx + 3 * s_, gy + 3 * s_], fill=(255, 255, 255))
+        for ang, ln in ((0, 46), (90, 46), (45, 18), (135, 18)):
+            dx, dy = math.cos(math.radians(ang)) * ln * s_, math.sin(math.radians(ang)) * ln * s_
+            sc.g.line([(gx - dx, gy - dy), (gx + dx, gy + dy)], fill=(255, 200, 140), width=2)
+            sc.d.line([(gx - dx * 0.6, gy - dy * 0.6), (gx + dx * 0.6, gy + dy * 0.6)], fill=(255, 245, 225), width=1)
     return m
 
 def slingblade():

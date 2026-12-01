@@ -183,15 +183,16 @@ def slingblade():
     # (1.36.0, the owner's design) no Mars: the sickle sword, large, runs under the right half of the title like an
     # underline, the pyramid and wolves after it on the right
     stars(sc, r, 2600, hz - 10, bright=0.45)
-    g['khopesh'](sc, 930, 418, 1620, angleDeg=3.46, mirror=True)   # level: its handle square under the title
+    g['khopesh'](sc, 893, 422, 1540, angleDeg=3.46, mirror=True, glint=True)   # level: its handle square under the title
     for y in range(hz, HH): sc.d.line([(0, y), (WW, y)], fill=mix((50, 10, 4), (6, 1, 1), (y - hz) / (HH - hz)))
     for gl in (sc.glow, sc.halo): gl.paste((0, 0, 0), (0, hz, WW, HH))
     sc.tube([(0, hz), (WW, hz)], dim(ORANGE, 0.6), 2, 8)
     wide = np.asarray(sc.render(), np.float32)
-    top, s = 140, 510 / (1000 - 140)
-    crop = scene.crop((110, top, 990, 1070)); cw, ch = int(880 * s), int((1070 - top) * s)
+    # (1.36.0) the pyramid and wolves 15% bigger, standing on the ground line
+    top, s = 200, 1.15 * 510 / (1000 - 140); bottom = int(1000 + (HH - hz) / s)
+    crop = scene.crop((110, top, 990, bottom)); cw, ch = int(880 * s), int((bottom - top) * s)
     crop = np.asarray(crop.resize((cw, ch), Image.LANCZOS), np.float32)
-    x0, y0 = WW - cw - 330, 10   # (1.36.0) a little nearer the title now Mars is gone
+    x0, y0 = 2249 - cw // 2, hz - int((1000 - top) * s)   # (1.36.0) a little nearer the title now Mars is gone
     fx = np.clip(np.minimum(np.arange(cw) / 60, (cw - 1 - np.arange(cw)) / 60), 0, 1)[None, :, None]
     part = wide[y0:y0 + ch, x0:x0 + cw]
     wide[y0:y0 + ch, x0:x0 + cw] = np.maximum(part, crop * fx + part * (1 - fx))
