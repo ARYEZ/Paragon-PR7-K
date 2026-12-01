@@ -126,6 +126,7 @@ def wideTitle(call, centreX=820, lines=None, centreY=None):
     s, al, sh = make(size); ys, xs = np.nonzero(al > 0.9)
     dy = int((centreY if centreY is not None else HH * 0.5) - (ys.min() + ys.max()) / 2); dx = int(centreX - (xs.min() + xs.max()) / 2)
     roll = lambda x: np.roll(np.roll(x, dy, 0), dx, 1)
+    if 'LAST_TITLE_MASK' in g: g['WIDE_TITLE_MASK'] = roll(g['LAST_TITLE_MASK'])
     return roll(s), roll(al), roll(sh) * 0.5
 
 def finish(back, title, code):
@@ -200,12 +201,23 @@ def slingblade():
     art = np.asarray(sc.art, np.float32).copy(); art[inside] = np.clip(col[inside], 0, 255); sc.art.paste(Image.fromarray(art.astype(np.uint8)))
     sc.h.ellipse([mcx - mr - 30, mcy - mr - 30, mcx + mr + 30, mcy + mr + 30], fill=(110, 30, 14))
     sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)
-    sword = g['khopesh'](sc, 905, 390, 1300, angleDeg=3.46, mirror=True, shapes=True, handleLength=1.18)   # its lowest point above the ground line   # (1.36.0) shorter; the handle from under the S
-    gx, gy = sword['tip']                              # a spark where the hook comes to its point
-    sc.h.ellipse([gx - 90, gy - 90, gx + 90, gy + 90], fill=(140, 70, 24)); sc.g.ellipse([gx - 7, gy - 7, gx + 7, gy + 7], fill=(255, 230, 190))
-    for ang, ln in ((0, 46), (90, 46), (45, 18), (135, 18)):
-        dx, dy = math.cos(math.radians(ang)) * ln, math.sin(math.radians(ang)) * ln
-        sc.g.line([(gx - dx, gy - dy), (gx + dx, gy + dy)], fill=(255, 200, 140), width=2)
+    # (1.36.0) three ways to place the sword, for the owner to choose between (SB_VARIANT):
+    #   A: behind the title on a diagonal, metal in the title's gradient, darker, the letters over it
+    #   B: a swash under the title: the blade's curve alone, stretched long and lettered like the title
+    #   C: in the scene, planted point-down before the pyramid, gold like the reference; the title alone
+    VARIANT = os.environ.get('SB_VARIANT', 'A')
+    if VARIANT == 'A':
+        sword = g['khopesh'](sc, 770, 280, 1100, angleDeg=25, mirror=True, shapes=True)
+    elif VARIANT == 'B':
+        sword = g['khopesh'](sc, 515, 402, 1040, angleDeg=3.46, mirror=True, shapes=True, stretch=(1.75, 0.48), drawHandle=False)
+    else:
+        sword = None
+    if sword is not None:
+        gx, gy = sword['tip']                          # a spark where the hook comes to its point
+        sc.h.ellipse([gx - 90, gy - 90, gx + 90, gy + 90], fill=(140, 70, 24)); sc.g.ellipse([gx - 7, gy - 7, gx + 7, gy + 7], fill=(255, 230, 190))
+        for ang, ln in ((0, 46), (90, 46), (45, 18), (135, 18)):
+            dx, dy = math.cos(math.radians(ang)) * ln, math.sin(math.radians(ang)) * ln
+            sc.g.line([(gx - dx, gy - dy), (gx + dx, gy + dy)], fill=(255, 200, 140), width=2)
     for y in range(hz, HH): sc.d.line([(0, y), (WW, y)], fill=mix((50, 10, 4), (6, 1, 1), (y - hz) / (HH - hz)))
     for gl in (sc.glow, sc.halo): gl.paste((0, 0, 0), (0, hz, WW, HH))
     sc.tube([(0, hz), (WW, hz)], dim(ORANGE, 0.6), 2, 8)
@@ -214,52 +226,69 @@ def slingblade():
     top, s = 200, 1.15 * 510 / (1000 - 140); bottom = int(1000 + (HH - hz) / s)
     crop = scene.crop((110, top, 990, bottom)); cw, ch = int(880 * s), int((bottom - top) * s)
     crop = np.asarray(crop.resize((cw, ch), Image.LANCZOS), np.float32)
-    x0, y0 = 2249 - cw // 2, hz - int((1000 - top) * s)   # (1.36.0) a little nearer the title now Mars is gone
+    x0, y0 = 2249 - cw // 2, hz - int((1000 - top) * s)
     fx = np.clip(np.minimum(np.arange(cw) / 60, (cw - 1 - np.arange(cw)) / 60), 0, 1)[None, :, None]
     part = wide[y0:y0 + ch, x0:x0 + cw]
     blend = np.maximum(part, crop * fx + part * (1 - fx))
-    # the pyramid solid in front of Mars: inside its outline the scene's own picture, not the brighter of the two
-    from PIL import ImageDraw as _D
+    from PIL import ImageDraw as _D                    # the pyramid solid in front of Mars
     tri = Image.new('L', (cw, ch)); apexY = (330 - top) * s
     _D.Draw(tri).polygon([((550 - 110) * s, apexY), ((950 - 110) * s, (1000 - top) * s), ((150 - 110) * s, (1000 - top) * s)], fill=255)
     tri = np.asarray(tri.filter(ImageFilter.GaussianBlur(1.5)), np.float32)[..., None] / 255
     wide[y0:y0 + ch, x0:x0 + cw] = crop * tri + blend * (1 - tri)
-    # (1.36.0, the owner's ask) the sword lettered as part of the title: the title's own gradient, scan lines, bright
-    # edge and glow (its 'metal' style), the ribs, inlay and collar cut into it
-    S, A, SH = wideTitle(call, centreX=760, centreY=HH * 0.5 - 32)   # (1.36.0) up a little: room for the sword under it
+
+    if VARIANT == 'C':
+        # the sword planted point-down a little left of the pyramid's middle, drawn gold like the reference (black
+        # handle with gold inlay, the blade a dark-to-bright gold, its edge lit), in front of the pyramid and Mars
+        g['W'], g['H'] = WW, HH
+        sc2 = g['Scene']()
+        m2 = g['khopesh'](sc2, 2249, 287, 520, angleDeg=-84, glint=True)   # its point on the ground before the pyramid
+        sw = np.asarray(sc2.render(), np.float32); mk2 = np.asarray(m2, np.float32)[..., None] / 255
+        wide = wide * (1 - mk2) + sw * mk2; wide = np.maximum(wide, sw * (1 - mk2))
+        finish(wide, wideTitle(call, centreX=760), 'SB')
+        return
+
+    S, A, SH = wideTitle(call, centreX=760, centreY=HH * 0.5 - (32 if VARIANT == 'B' else 0))
     ys, xs = np.nonzero(A > 0.9); left, right = xs.min(), xs.max()
     m = np.asarray(ImageChops.lighter(sword['blade'], sword['handle']), np.float32) / 255
     cuts = np.asarray(sword['cuts'], np.float32) / 255 * m
-    # (1.36.0, the owner's ask) the sword black, the title's gradient only faint in it: a dim wash, the ribs, inlay and
-    # collar as fine lines of the gradient, a rim of it round the shape, a little glow
     grad = g['gradient'](left, right)
-    # (1.36.0, the owner's ask) a bright outline of the gradient round the black sword: the shape's edge, about 4 px
-    # (at the drawn size), a white-hot core in it, a glow round it
-    # (the owner: still a bit sloppy) the outline made from the smooth shapes at 4x, in a crop round the sword: an even
-    # band either side of the union's edge, then scaled down
-    from PIL import ImageDraw as _D
-    pts = sword['bladePath'] + sword['handlePath']
+    pts = sword['bladePath'] + sword['handlePath']     # an even outline from the smooth shapes at 4x
     X0, Y0 = int(min(p[0] for p in pts)) - 30, int(min(p[1] for p in pts)) - 30
     X1, Y1 = int(max(p[0] for p in pts)) + 30, int(max(p[1] for p in pts)) + 30
     SS = 4; U4 = Image.new('L', ((X1 - X0) * SS, (Y1 - Y0) * SS)); ud = _D.Draw(U4)
-    for poly in (sword['bladePath'], sword['handlePath']): ud.polygon([((x - X0) * SS, (y - Y0) * SS) for x, y in poly], fill=255)
+    for poly in (sword['bladePath'], sword['handlePath']):
+        if poly: ud.polygon([((x - X0) * SS, (y - Y0) * SS) for x, y in poly], fill=255)
     def band(size): return ImageChops.subtract(U4.filter(ImageFilter.MaxFilter(size)), U4.filter(ImageFilter.MinFilter(size)))
     def place(img):
         out = np.zeros((HH, WW), np.float32); small = np.asarray(img.resize((X1 - X0, Y1 - Y0), Image.LANCZOS), np.float32) / 255
         y0c, y1c, x0c, x1c = max(0, Y0), min(HH, Y1), max(0, X0), min(WW, X1)
         out[y0c:y1c, x0c:x1c] = small[y0c - Y0:y1c - Y0, x0c - X0:x1c - X0]; return out
-    rim, core = place(band(17)), place(band(5))
-    body = np.array((6, 2, 2), np.float32) * m[..., None] + grad * (m * 0.14)[..., None]
-    lit = grad * np.clip(rim * 1.3 + cuts * 0.5, 0, 1)[..., None]
-    lit = 255 - (255 - lit) * (255 - np.array(g['WHITE'], np.float32)[None, None, :] * (core * 0.55)[..., None]) / 255
-    glowSrc = Image.fromarray(np.clip(grad * rim[..., None], 0, 255).astype(np.uint8))
-    g1 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(16)), np.float32); g2 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(5)), np.float32)
-    sign = np.clip(np.maximum(body, lit) + (g1 * 0.7 + g2 * 0.5) * (1 - m[..., None]), 0, 255)
+    rim, core = place(band(13)), place(band(5))
+    lines = ((np.arange(HH) % 4) < 3).astype(np.float32)[:, None]
+    white = np.array(g['WHITE'], np.float32)[None, None, :]
+    if VARIANT == 'A':                                 # metal, darker than the letters, a bright rim
+        body = grad * (m * 0.62 * (0.85 + 0.15 * lines))[..., None] * (1 - cuts * 0.6)[..., None]
+        lit = grad * np.clip(rim * 1.1, 0, 1)[..., None]
+        sign = np.maximum(body, lit); sign = 255 - (255 - sign) * (255 - white * (core * 0.5)[..., None]) / 255
+    else:                                              # lettered exactly as the title (its metal style)
+        body = grad * (m * (0.55 + 0.45 * lines))[..., None]
+        sign = 255 - (255 - body) * (255 - white * np.clip(m * lines * 0.35 + core * 0.5, 0, 1)[..., None]) / 255
+    glowSrc = Image.fromarray(np.clip(grad * np.clip(m + rim, 0, 1)[..., None], 0, 255).astype(np.uint8))
+    g1 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(22)), np.float32); g2 = np.asarray(glowSrc.filter(ImageFilter.GaussianBlur(7)), np.float32)
+    k_ = 0.35 if VARIANT == 'A' else 0.55
+    sign = np.clip(sign + (g1 + g2) * k_ * (1 - m[..., None]), 0, 255)
     mm = Image.fromarray((np.clip(m, 0, 1) * 255).astype(np.uint8))
     alpha = np.clip(np.maximum(m, np.asarray(mm.filter(ImageFilter.GaussianBlur(30)), np.float32) / 255 * 3), 0, 1)
-    inside = np.clip(m * 1.2, 0, 1)[..., None]           # the black sword over the title's glow; its own faint glow round it
-    S = S * (1 - inside) + sign * inside; S = np.maximum(S, sign * (1 - inside)); A = np.maximum(A, alpha)
-    wide = wide * (1 - np.clip(m * 1.2, 0, 1)[..., None])   # solid: no stars or sky through the black sword
+    if VARIANT == 'A':                                 # behind the letters: the letters (and a thin dark gap) over it
+        tm = Image.fromarray((np.clip(g['WIDE_TITLE_MASK'], 0, 1) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(1.5))
+        letters = (np.asarray(tm, np.float32) / 255)[..., None]   # the letters and a thin gap round them
+        S = S * letters + np.maximum(S, sign) * (1 - letters)
+        wide = wide * (1 - (np.clip(m * 1.2, 0, 1)[..., None] * (1 - letters)))
+    else:
+        inside = np.clip(m * 1.2, 0, 1)[..., None]
+        S = S * (1 - inside) + sign * inside; S = np.maximum(S, sign * (1 - inside))
+        wide = wide * (1 - inside)
+    A = np.maximum(A, alpha)
     finish(wide, (S, A, SH), 'SB')
 
 for fn, code, y0, y1, hzT, withStars in SPEC:

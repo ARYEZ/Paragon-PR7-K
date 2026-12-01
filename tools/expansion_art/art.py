@@ -134,6 +134,7 @@ def title(text, fontFile, size, y, style='tube', spacing=0, variation=None, shad
     alpha = np.clip(np.maximum(m, np.asarray(mask.filter(ImageFilter.GaussianBlur(30)), np.float32) / 255 * 3), 0, 1)
     shade = np.zeros((H, W), np.float32); shade[max(0, top - 50):bottom + 60, :] = 0.6 + shadeExtra
     shade = np.asarray(Image.fromarray((shade * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(40)), np.float32) / 255
+    globals()['LAST_TITLE_MASK'] = m                 # (1.36.0) the letters alone, for art set behind them
     return sign, alpha, shade
 
 def forgedTitle(text, fontFile, size, y, variation=None, spacing=0):
@@ -1130,7 +1131,7 @@ def severed():
     s, a, sh = title('SEVERED', 'IBMPlexMono-Regular.ttf', 140, 130, 'terminal', spacing=16)
     compose(25, sc.render(), s, a, sh, 'severed', 'SV')
 
-def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=False, shapes=False, handleLength=1.0):
+def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=False, shapes=False, handleLength=1.0, stretch=(1.0, 1.0), drawHandle=True):
     # (1.36.0, the owner's reference) A sickle sword in silhouette: a long dark handle with gold inlay, a spike at the
     # neck, the blade sweeping out in a deep hooked curve to a point. Traced by hand from the shape (not the picture):
     # points in the reference's own pixels, the butt at (1880, 900) and the point at (20, 92), turned so the handle-to-
@@ -1142,13 +1143,14 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=Fa
              (80, 110), (130, 136), (162, 186), (186, 252), (212, 322), (252, 392), (312, 452), (382, 502),
              (462, 546), (562, 580), (662, 595), (760, 592), (850, 578), (950, 596), (1050, 640)]   # the outer curve
     edge = edge or dim(ORANGE, 0.95)
+    if not drawHandle: blade = blade + [(1320, 668)]   # no handle: the blade tapers off to a point instead
     a0 = math.atan2(92 - 900, 20 - 1880); a1 = math.radians(180 + angleDeg)
     fx = -1 if mirror else 1                           # mirror: the handle on the left, the point rising to the right
     ca, sa = math.cos(a1 - a0), math.sin(a1 - a0)
     k = length / math.hypot(1860, 808); mx, my = (1880 + 20) / 2, (900 + 92) / 2
     def T(p):
         x, y = p[0] - mx, p[1] - my
-        return (cx + fx * k * (x * ca - y * sa), cy + k * (x * sa + y * ca))
+        return (cx + stretch[0] * fx * k * (x * ca - y * sa), cy + stretch[1] * k * (x * sa + y * ca))
     hw = 36                                            # the handle: neck to butt, rounded off
     ax_, ay_ = 1880 - 1084, 900 - 610; al = math.hypot(ax_, ay_); nx, ny = -ay_ / al * hw, ax_ / al * hw
     bx_, by_ = 1084 + ax_ * handleLength, 610 + ay_ * handleLength   # (1.36.0) the butt, square; the handle can be longer
@@ -1173,7 +1175,8 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=Fa
     def big(pts): return [(x * SS, y * SS) for x, y in pts]
     def shrink(img): return img.resize((W, H), Image.LANCZOS)
     bm4 = Image.new('L', (W * SS, H * SS)); ImageDraw.Draw(bm4).polygon(big(B), fill=255)
-    hm4 = Image.new('L', (W * SS, H * SS)); ImageDraw.Draw(hm4).polygon(big(Hd), fill=255)
+    hm4 = Image.new('L', (W * SS, H * SS))
+    if drawHandle: ImageDraw.Draw(hm4).polygon(big(Hd), fill=255)
     bmask, hmask = shrink(bm4), shrink(hm4); del bm4, hm4
     m = ImageChops.lighter(bmask, hmask)
     if shapes:                                         # (1.36.0) just the shapes, to letter in the title's own style
@@ -1184,12 +1187,12 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False, glint=Fa
         for p, q in rib:
             p2 = (p[0] + (q[0] - p[0]) * 0.12, p[1] + (q[1] - p[1]) * 0.12); q2 = (q[0] + (p[0] - q[0]) * 0.12, q[1] + (p[1] - q[1]) * 0.12)
             cd.line(big([T(p2), T(q2)]), fill=255, width=cw_)
-        for t0, t1, s in ((0.06, 0.5, 0.45), (0.56, 0.9, -0.45)):   # the handle's inlay
+        for t0, t1, s in (((0.06, 0.5, 0.45), (0.56, 0.9, -0.45)) if drawHandle else ()):   # the handle's inlay
             pa = (1084 + ax_ * t0 + nx * s, 610 + ay_ * t0 + ny * s); pb = (1084 + ax_ * t1 + nx * s, 610 + ay_ * t1 + ny * s)
             cd.line(big([T(pa), T(pb)]), fill=255, width=cw_)
         ring = [(1084 + nx * 1.1, 610 + ny * 1.1), (1084 - nx * 1.1, 610 - ny * 1.1)]
-        cd.line(big([T(p) for p in ring]), fill=255, width=int(cw_ * 1.6))   # the collar where blade meets handle
-        return dict(blade=bmask, handle=hmask, cuts=shrink(c4), tip=T((20, 92)), bladePath=B, handlePath=Hd)
+        if drawHandle: cd.line(big([T(p) for p in ring]), fill=255, width=int(cw_ * 1.6))   # the collar where blade meets handle
+        return dict(blade=bmask, handle=hmask, cuts=shrink(c4), tip=T((20, 92)), bladePath=B, handlePath=Hd if drawHandle else [])
     hard = m.point(lambda v: 255 if v > 8 else 0).filter(ImageFilter.MaxFilter(3))
     for layer in (sc.glow, sc.halo, sc.top): layer.paste((0, 0, 0), (0, 0), hard)   # nothing glows over the silhouette
     sc.art.paste((8, 3, 2), (0, 0), hmask)             # the handle black, as the reference's
