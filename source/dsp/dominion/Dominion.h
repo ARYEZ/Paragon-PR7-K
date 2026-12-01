@@ -127,7 +127,7 @@ namespace dominion
         std::array<double, maxFilters> measure {};   // power smoothing per sample
 
         // Cutting
-        std::array<double, maxFilters> cosW {}, alpha {}, attackSeconds {}, releaseSeconds {};
+        std::array<double, maxFilters> cosW {}, alpha {}, attackSeconds {}, releaseSeconds {}, hardTilt {};
         std::array<int, maxFilters> windowHalf {};   // SOFT's neighbourhood, in filters either side
         // The bells' overlap: how much of bell j's cut lands on filter k (k within reach of j).
         std::array<std::array<float, 2 * 48 + 1>, maxFilters> overlap {};

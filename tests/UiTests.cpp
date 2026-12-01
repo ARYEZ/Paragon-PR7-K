@@ -10,6 +10,7 @@
 #include "ui/ModSourceStrip.h"
 #include "ui/NeonKeyboard.h"
 #include "ui/ParagonLookAndFeel.h"
+#include "ui/RigBrowser.h"
 
 using Catch::Matchers::WithinAbs;
 
@@ -111,14 +112,14 @@ TEST_CASE ("The window lays out cleanly at every size", "[ui]")
     }
 }
 
-TEST_CASE ("The window opens as big as fits above the taskbar, up to 1824 x 1026", "[ui]")
+TEST_CASE ("The window opens at 1536 x 864, smaller only where that doesn't fit above the taskbar", "[ui]")
 {
     using Editor = ParagonX1AudioProcessorEditor;
     // 1080p with a 40-pixel taskbar: room left for the DAW's title bar and toolbar.
     const auto fullHd = Editor::openingSize ({ 1920, 1040 });
-    CHECK (fullHd == juce::Point<int> (1706, 959));
+    CHECK (fullHd == juce::Point<int> (1536, 864));   // 1.35.0: the owner's size
     CHECK (fullHd.y + 80 <= 1040);
-    CHECK (Editor::openingSize ({ 2560, 1400 }) == juce::Point<int> (1824, 1026));
+    CHECK (Editor::openingSize ({ 2560, 1400 }) == juce::Point<int> (1536, 864));
     const auto laptop = Editor::openingSize ({ 1366, 728 });
     CHECK (laptop.x <= 1366 - 40);
     CHECK (laptop.y + 80 <= 728);
@@ -147,10 +148,11 @@ TEST_CASE ("The oscillator tabs point one set of controls at the chosen oscillat
     // Every setting of the tab is re-pointed, not just some. (ON is the tab's
     // own LED; TABLE is the wavetable chooser, which follows the tab too: its
     // own test is below. The SHAPER switches are on the shapers' pages, one per oscillator.
-    // SFZ KEY (0.81.0) is set by presets and automation; it has no control on the panel yet.)
+    // SFZ KEY (0.81.0) is set by presets and automation; it has no control on the panel yet. SFZ HOLD (1.6.0)
+    // is a switch in the SFZ chooser's menu, not a knob.)
     for (const auto* what : ParamIDs::oscSettings)
         if (juce::String (what) != "On" && juce::String (what) != "Table" && ! juce::String (what).startsWith ("Shp")
-            && juce::String (what) != "SfzKey" && juce::String (what) != "SfzKeyTrack")
+            && juce::String (what) != "SfzKey" && juce::String (what) != "SfzKeyTrack" && juce::String (what) != "SfzHold")
             CHECK (controlFor (*w.view, ParamIDs::osc (2, what)) != nullptr);
 }
 
@@ -552,6 +554,84 @@ TEST_CASE ("The front panel: SHOW RACK swaps it with the OSCILLATORS and FILTER 
     CHECK (face.isVisible());
 }
 
+
+TEST_CASE ("The front panel's PRESET and RIG keys sit right of the screen and step presets and banks", "[ui]")
+{
+    // (1.35.0, the owner's choice of two mock-ups) PRESET up / down and RIG up / down in a row in the space
+    // right of the screen, above AMP's knobs.
+    Window w;
+    w.view->setRackShownForTest (false);
+    auto& face = w.view->getFace();
+    auto& p = w.processor;
+    const auto screen = face.getScreenArea();
+    juce::Rectangle<int> keys;
+    for (auto* b : { &face.getPresetButton (true), &face.getPresetButton (false), &face.getBankButton (true), &face.getBankButton (false) })
+    {
+        CHECK (b->isVisible());
+        CHECK (b->getX() > screen.getRight());
+        CHECK (b->getBottom() < screen.getBottom());
+        keys = keys.isEmpty() ? b->getBounds() : keys.getUnion (b->getBounds());
+    }
+    CHECK (face.getPresetButton (true).getX() < face.getPresetButton (false).getX());
+    CHECK (face.getPresetButton (false).getRight() < face.getBankButton (true).getX());
+    CHECK (face.getBankButton (true).getX() < face.getBankButton (false).getX());
+    CHECK (keys.getRight() < face.getRight());
+    checkLayout (*w.view, "face with RIG keys");
+
+    const auto& entries = p.getRigLibrary().getEntries();
+    p.loadRig (entries.front());
+    face.getPresetButton (false).onClick();
+    CHECK (p.getCurrentRig().name == entries[1].rig.name);
+    face.getBankButton (false).onClick();
+    CHECK (p.findCurrentRigEntry() != nullptr);
+    CHECK (p.findCurrentRigEntry()->rig.bank != entries.front().rig.bank);
+    face.getBankButton (true).onClick();
+    CHECK (p.getCurrentRig().name == entries.front().rig.name);
+    face.getPresetButton (true).onClick();
+    CHECK (p.getCurrentRig().name == entries.back().rig.name);
+}
+
+TEST_CASE ("The faceplate shows an expansion preset's bank picture in THE GRID's place; banks A-E keep THE GRID", "[ui]")
+{
+    // (1.32.0, the owner's design) Where THE GRID is drawn, a factory preset of an expansion shows its bank's wide
+    // picture (RigBrowser::wideArtworkFor); a bank A preset brings THE GRID back.
+    Window w;
+    w.view->setRackShownForTest (false);
+    auto& grid = w.view->getFace().getGrid();
+    const auto entries = w.processor.getRigLibrary().getEntries();
+    const auto firstOf = [&] (int bank) -> const RigLibrary::Entry*
+    {
+        for (const auto& entry : entries)
+            if (entry.isFactory && entry.rig.bank == bank)
+                return &entry;
+        return nullptr;
+    };
+    for (const auto bank : { Rig::numBanks + 0, Rig::numBanks + 21, Rig::numBanks + 47 })
+    {
+        INFO (Rig::bankName (bank));
+        const auto* entry = firstOf (bank);
+        REQUIRE (entry != nullptr);
+        w.processor.loadRig (*entry);
+        w.view->refreshRigForTest();
+        CHECK (grid.showsArtwork());
+        // a new picture fades in over a quarter of a second (eight ticks of 30 a second)
+        if (bank == Rig::numBanks + 0)
+            CHECK (grid.getFadeForTest() == 0.0f);
+        for (int tick = 0; tick < 8; ++tick)
+            grid.updateForTest();
+        CHECK (grid.getFadeForTest() == 1.0f);
+        // drawn: the picture fills the glass (its middle is the picture's, not THE GRID's floor)
+        const auto shot = grid.createComponentSnapshot (grid.getLocalBounds());
+        const auto wide = RigBrowser::wideArtworkFor (bank);
+        CHECK (shot.getPixelAt (shot.getWidth() / 2, shot.getHeight() / 2).getBrightness()
+               == Catch::Approx (wide.getPixelAt (wide.getWidth() / 2, wide.getHeight() / 2).getBrightness()).margin (0.12));
+    }
+    const auto* bankA = firstOf (0);
+    REQUIRE (bankA != nullptr);
+    w.processor.loadRig (*bankA);
+    w.view->refreshRigForTest();
+    CHECK_FALSE (grid.showsArtwork());
+}
 
 TEST_CASE ("THE GRID: the full faceplate hides the lower panels and the mod sources, the neon keyboard under it; the sparks follow the newest note's envelopes", "[ui]")
 {

@@ -102,6 +102,10 @@ namespace effects
             kick = hit > kick ? hit : kick + (1.0f - kick) * kickRelease;
 
             float wet[2] = { 0.0f, 0.0f };
+            // (PR7-K 1.20.0, for speed, the same sound bit for bit) The six springs' all-pass chains, each stage
+            // waiting on the one before, now run side by side, stage by stage: every spring does exactly the sums
+            // it did, but the processor can work on all six at once instead of one chain after another.
+            float x[2][springsPerSide];
             for (int side = 0; side < 2; ++side)
             {
                 // Into the tank: nothing under 100 Hz, harder on a hit, softly clipped (a kicked tank clangs).
@@ -111,27 +115,38 @@ namespace effects
                 const auto pushed = (once - lowCut2[(size_t) side]) * kick;
                 const auto drive = pushed / (1.0f + 0.5f * std::abs (pushed));
                 for (int k = 0; k < springsPerSide; ++k)
-                {
-                    auto& sp = springs[(size_t) side][(size_t) k];
-                    // The spring: the sound plus what came back round, spread by the all-passes, then travelling.
-                    auto x = drive + sp.feedback;
-                    for (int st = 0; st < stages; ++st)
+                    x[side][k] = drive + springs[(size_t) side][(size_t) k].feedback;   // the sound plus what came back round
+            }
+            for (int st = 0; st < stages; ++st)
+                for (int side = 0; side < 2; ++side)
+                    for (int k = 0; k < springsPerSide; ++k)
                     {
                         // (a + z^-M) / (1 + a z^-M): y = a x + x[n - M] - a y[n - M].
+                        auto& sp = springs[(size_t) side][(size_t) k];
                         auto& xs = sp.xHistory[(size_t) st];
                         auto& ys = sp.yHistory[(size_t) st];
-                        const auto y = a * x + xs[(size_t) spreadAt] - a * ys[(size_t) spreadAt];
-                        xs[(size_t) spreadAt] = x;
+                        const auto y = a * x[side][k] + xs[(size_t) spreadAt] - a * ys[(size_t) spreadAt];
+                        xs[(size_t) spreadAt] = x[side][k];
                         ys[(size_t) spreadAt] = y;
-                        x = y;
+                        x[side][k] = y;
                     }
+            for (int side = 0; side < 2; ++side)
+            {
+                for (int k = 0; k < springsPerSide; ++k)
+                {
+                    auto& sp = springs[(size_t) side][(size_t) k];
+                    // ...then travelling down the spring.
                     const auto size = (int) sp.line.size();
-                    sp.line[(size_t) sp.write] = x;
+                    sp.line[(size_t) sp.write] = x[side][k];
                     const auto d = delays[(size_t) side][(size_t) k];
                     const auto whole = (int) d;
                     const auto frac = d - (float) whole;
-                    const auto r0 = sp.line[(size_t) ((sp.write - whole + size) % size)];
-                    const auto r1 = sp.line[(size_t) ((sp.write - whole - 1 + size) % size)];
+                    auto at0 = sp.write - whole;           // (1.20.0) (write - whole + size) % size, without the division
+                    if (at0 < 0)
+                        at0 += size;
+                    const auto at1 = at0 == 0 ? size - 1 : at0 - 1;
+                    const auto r0 = sp.line[(size_t) at0];
+                    const auto r1 = sp.line[(size_t) at1];
                     const auto travelled = r0 + frac * (r1 - r0);
                     sp.write = sp.write + 1 == size ? 0 : sp.write + 1;
                     sp.tone += (travelled - sp.tone) * toneCut;

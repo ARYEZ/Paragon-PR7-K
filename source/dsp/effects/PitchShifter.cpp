@@ -61,17 +61,33 @@ namespace effects
         const auto ahead = juce::jmin (384, juce::jmax (0, (int) fromDelay - 2), (int) ((float) fadeSamples * ratioNow) + 1);
         constexpr int behind = 256;
         const auto from = writeIndex - (int) std::round (fromDelay);
-        const auto score = [&] (int candidateDelay)
+        // (PR7-K 1.20.0, for speed, the same choice bit for bit) Candidates are scored four at a time, side by
+        // side: each one's two sums run over exactly the same samples in exactly the same order as before (so each
+        // score is the same number), but the four don't wait on each other, where before each candidate's ~320
+        // additions waited on one another before the next could start. The best is then chosen in the old order.
+        constexpr int batch = 4;
+        const auto scoreBatch = [&] (const int* candidates, int count, float* scores)
         {
-            const auto start = writeIndex - candidateDelay;
-            float product = 0.0f, energy = 1.0e-9f;
+            float product[batch] = {}, energy[batch], h[batch];
+            int start[batch];
+            for (int j = 0; j < batch; ++j)
+            {
+                energy[j] = 1.0e-9f;
+                start[j] = writeIndex - candidates[j < count ? j : 0];
+            }
             for (int m = -behind; m < ahead; m += 2)
             {
-                const auto b = history[(size_t) ((start + m) & historyMask)];
-                product += history[(size_t) ((from + m) & historyMask)] * b;
-                energy += b * b;
+                const auto a = history[(size_t) ((from + m) & historyMask)];
+                for (int j = 0; j < batch; ++j)
+                    h[j] = history[(size_t) ((start[j] + m) & historyMask)];
+                for (int j = 0; j < batch; ++j)
+                {
+                    product[j] += a * h[j];
+                    energy[j] += h[j] * h[j];
+                }
             }
-            return product / std::sqrt (energy);
+            for (int j = 0; j < count; ++j)
+                scores[j] = product[j] / std::sqrt (energy[j]);
         };
 
         const auto centre = fromDelay + direction * (float) jumpSamples;
@@ -81,19 +97,37 @@ namespace effects
         // Coarse search in steps of 2, then refine either side of the best.
         auto best = juce::jlimit (lowest, highest, (int) centre);
         auto bestScore = -1.0e30f;
-        for (auto candidate = lowest; candidate <= highest; candidate += 2)
-            if (const auto value = score (candidate); value > bestScore)
-            {
-                bestScore = value;
-                best = candidate;
-            }
-        for (const auto candidate : { best - 1, best + 1 })
-            if (candidate >= lowest && candidate <= highest)
-                if (const auto value = score (candidate); value > bestScore)
+        for (auto first = lowest; first <= highest; first += 2 * batch)
+        {
+            int candidates[batch];
+            float scores[batch];
+            int count = 0;
+            for (auto candidate = first; candidate <= highest && count < batch; candidate += 2)
+                candidates[count++] = candidate;
+            scoreBatch (candidates, count, scores);
+            for (int j = 0; j < count; ++j)
+                if (scores[j] > bestScore)
                 {
-                    bestScore = value;
-                    best = candidate;
+                    bestScore = scores[j];
+                    best = candidates[j];
                 }
+        }
+        {
+            int candidates[2];
+            float scores[2];
+            int count = 0;
+            for (const auto candidate : { best - 1, best + 1 })
+                if (candidate >= lowest && candidate <= highest)
+                    candidates[count++] = candidate;
+            if (count > 0)
+                scoreBatch (candidates, count, scores);
+            for (int j = 0; j < count; ++j)
+                if (scores[j] > bestScore)
+                {
+                    bestScore = scores[j];
+                    best = candidates[j];
+                }
+        }
 
         // Keep the fraction, so the new head starts exactly in step.
         return (float) best + (fromDelay - std::floor (fromDelay));

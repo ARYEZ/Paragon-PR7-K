@@ -200,6 +200,7 @@ namespace effects
                 std::fill (c.boxValues.begin(), c.boxValues.end(), 1.0f);
                 c.boxSum = (double) (lookahead + 1);
                 c.holdFront = c.holdBack = 0;
+                c.holdFrontSlot = c.holdBackSlot = 0;
                 c.fast = 1.0f;
                 c.slowDb = 0.0f;
                 c.memory = 0.0f;
@@ -211,6 +212,7 @@ namespace effects
                 c.detector.reset();
             }
             written = 0;
+            writtenSlot = boxSlot = 0;
             boostFast = boostSlow = 0.0f;
         }
 
@@ -304,7 +306,9 @@ namespace effects
                 // The transient stage: the gain each sample needs, linked, then
                 // the moving minimum and the moving average over the look-ahead.
                 std::array<float, 2> needed { 1.0f, 1.0f };
-                const auto slot = (size_t) (written % capacity);
+                // (1.20.0) The ring positions are kept as counters that wrap, not worked out with a 64-bit division
+                // (eight a sample a channel, at up to 8x the rate): the same positions, so the same sound.
+                const auto slot = (size_t) writtenSlot;
                 for (int c = 0; c < numChannels; ++c)
                 {
                     auto& channel = channels[(size_t) c];
@@ -326,16 +330,25 @@ namespace effects
                     auto& channel = channels[(size_t) c];
                     const auto g = needed[(size_t) c];
                     // The moving minimum over the last `window` samples.
-                    while (channel.holdBack > channel.holdFront && channel.holdValues[(size_t) ((channel.holdBack - 1) % capacity)] >= g)
+                    const auto before = [this] (int s) { return s == 0 ? capacity - 1 : s - 1; };
+                    const auto after = [this] (int s) { return s + 1 == capacity ? 0 : s + 1; };
+                    while (channel.holdBack > channel.holdFront && channel.holdValues[(size_t) before (channel.holdBackSlot)] >= g)
+                    {
                         --channel.holdBack;
-                    channel.holdValues[(size_t) (channel.holdBack % capacity)] = g;
-                    channel.holdIndex[(size_t) (channel.holdBack % capacity)] = written;
+                        channel.holdBackSlot = before (channel.holdBackSlot);
+                    }
+                    channel.holdValues[(size_t) channel.holdBackSlot] = g;
+                    channel.holdIndex[(size_t) channel.holdBackSlot] = written;
                     ++channel.holdBack;
-                    while (written - channel.holdIndex[(size_t) (channel.holdFront % capacity)] >= window)
+                    channel.holdBackSlot = after (channel.holdBackSlot);
+                    while (written - channel.holdIndex[(size_t) channel.holdFrontSlot] >= window)
+                    {
                         ++channel.holdFront;
-                    const auto held = channel.holdValues[(size_t) (channel.holdFront % capacity)];
+                        channel.holdFrontSlot = after (channel.holdFrontSlot);
+                    }
+                    const auto held = channel.holdValues[(size_t) channel.holdFrontSlot];
                     // ...averaged over the same window: the gain glides down over the look-ahead.
-                    auto& oldest = channel.boxValues[(size_t) (written % window)];
+                    auto& oldest = channel.boxValues[(size_t) boxSlot];
                     channel.boxSum += (double) held - (double) oldest;
                     oldest = held;
                     const auto boxed = juce::jmin (1.0f, (float) (channel.boxSum / (double) window));
@@ -379,11 +392,14 @@ namespace effects
                     // there); separate hits, however hard, keep it quick (no pumping).
                     channel.memory += fastDb > 0.5f ? (1.0f - channel.memory) * memoryRise : -channel.memory * memoryFall;
 
-                    const auto out = channel.delayLine[(size_t) ((written - delay + capacity) % capacity)];
+                    const auto readSlot = writtenSlot - (int) delay;
+                    const auto out = channel.delayLine[(size_t) (readSlot < 0 ? readSlot + capacity : readSlot)];
                     data[(size_t) c][i] = out * channel.fast;
                     reduction[(size_t) c] = juce::jmax (reduction[(size_t) c], slowApplied[(size_t) c] + fastDb);
                 }
                 ++written;
+                writtenSlot = writtenSlot + 1 == capacity ? 0 : writtenSlot + 1;
+                boxSlot = boxSlot + 1 == window ? 0 : boxSlot + 1;
             }
         }
     }
@@ -666,17 +682,27 @@ namespace effects
         const auto numChannels = (int) output.getNumChannels();
         const auto numSamples = (int) output.getNumSamples();
         float in = 0.0f, out = 0.0f, truePeak = 0.0f;
+        // (1.13.1) The true-peak meter only while a screen has read it in the last second (it was over a tenth of
+        // the plugin's work on presets with the LIMITER as a ceiling, with nobody looking). Coming back, its
+        // detectors start afresh.
+        const auto wanted = truePeakWanted.load() && juce::Time::getMillisecondCounter() - truePeakWantedAt.load() < 1000u;
+        if (wanted && ! truePeakMetering)
+            for (auto& d : outputDetectors)
+                d.reset();
+        truePeakMetering = wanted;
         for (int c = 0; c < numChannels; ++c)
             for (int i = 0; i < numSamples; ++i)
             {
                 in = juce::jmax (in, std::abs (input.getSample (c, i)));
                 const auto y = output.getSample (c, i);
                 out = juce::jmax (out, std::abs (y));
-                truePeak = juce::jmax (truePeak, outputDetectors[(size_t) c].push (y, truePeak));
+                if (wanted)
+                    truePeak = juce::jmax (truePeak, outputDetectors[(size_t) c].push (y, truePeak));
             }
         inputPeakDb.store (toDb (in));
         outputPeakDb.store (toDb (out));
-        outputTruePeakDb.store (toDb (truePeak));
+        if (wanted)
+            outputTruePeakDb.store (toDb (truePeak));
         for (int c = 0; c < 2; ++c)
             reductionDb[(size_t) c].store (reduction[(size_t) c]);
         loudness.process (output.getChannelPointer (0), numChannels == 2 ? output.getChannelPointer (1) : nullptr, numSamples);

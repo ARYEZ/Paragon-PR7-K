@@ -21,7 +21,7 @@ namespace effects
             return (std::pow (base, std::clamp (knob, 0.0, 1.0)) - 1.0) / (base - 1.0);
         }
 
-        double swing (double volts) noexcept { return opAmpClip (volts, swingVolts); }
+        double swing (double volts) noexcept { return opAmpClipFast (volts, swingVolts); }   // (PR7-K 1.21.0: the table)
 
         // One of the drawing's bootstrapped emitter followers on an op-amp's
         // (-) leg: C1 into n1, n1 through rE to the emitter, n1 through C2
@@ -195,7 +195,7 @@ namespace effects
     {
         for (auto* c : { &gainHump, &dist, &diodeLoad, &afterDiodes, &highLow, &middle })
             c->reset();
-        jCoupling = diodeNode = 0.0;
+        jCoupling = diodeNode = lastDiodeNode = 0.0;
     }
 
     void Abyss::setDistortion (double knob) noexcept
@@ -250,7 +250,12 @@ namespace effects
         const auto sourceR = clipOhms + 1.0 / gCoupling;
         const auto source = b - jCoupling / gCoupling;
         const auto through = diodeLoad.feedthrough(), pending = diodeLoad.pending();
-        auto v = diodeNode;
+        // (PR7-K 1.21.0) Start from where the last two samples were heading (the move held to 50 mV, so a bad
+        // guess costs at most one more step), and stop once a step is under a microvolt: Newton's method halves
+        // the digits it's missing at every step, so what's left after a microvolt step is about 1e-11 V. The
+        // same answer to about -180 dB, in about two steps a sample instead of three or four.
+        auto v = diodeNode + std::clamp (diodeNode - lastDiodeNode, -0.05, 0.05);
+        lastDiodeNode = diodeNode;
         for (int iteration = 0; iteration < 20; ++iteration)
         {
             const auto x = std::clamp (v / diodeThermal, -40.0, 40.0);
@@ -260,7 +265,7 @@ namespace effects
             const auto d = -1.0 / sourceR - 2.0 * diodeSaturation / diodeThermal * coshX - (1.0 - through) / diodeOutOhms;
             const auto step = std::clamp (-f / d, -0.1, 0.1);
             v += step;
-            if (std::abs (step) < 1.0e-9)
+            if (std::abs (step) < 1.0e-6)
                 break;
         }
         if (! std::isfinite (v))

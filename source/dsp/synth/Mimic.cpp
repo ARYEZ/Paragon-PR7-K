@@ -157,6 +157,239 @@ namespace synth::mimic
             fft.performRealOnlyInverseTransform (scratch.data());
             return { scratch.begin(), scratch.begin() + frameSize };
         }
+
+        // The brightness (the spectrum's centre, in octaves) and level (dB) every `step` seconds between `from` and
+        // `to`; false at a gap (not one held sound).
+        constexpr double movementStep = 0.05;
+
+        bool movementSeries (const std::vector<float>& x, double sampleRate, double from, double to,
+                             std::vector<double>& bright, std::vector<double>& level)
+        {
+            constexpr double step = movementStep;
+            constexpr int order = 11, size = 1 << order;
+            juce::dsp::FFT fft (order);
+            std::vector<float> work ((size_t) size * 2), window ((size_t) size);
+            for (int i = 0; i < size; ++i)
+                window[(size_t) i] = 0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * (float) i / (float) size);
+            bright.clear();
+            level.clear();
+            for (auto t = from; (t + step) * sampleRate + size < (double) x.size() && t < to; t += step)
+            {
+                const auto at = (size_t) (t * sampleRate);
+                std::fill (work.begin(), work.end(), 0.0f);
+                for (int i = 0; i < size; ++i)
+                    work[(size_t) i] = x[at + (size_t) i] * window[(size_t) i];
+                fft.performFrequencyOnlyForwardTransform (work.data(), true);
+                double power = 0.0, weighted = 0.0;
+                for (int k = 1; k < size / 2; ++k)
+                {
+                    const auto p = (double) work[(size_t) k] * work[(size_t) k];
+                    power += p;
+                    weighted += p * k;
+                }
+                if (power < 1.0e-12)
+                    return false;   // a gap: not one held sound
+                bright.push_back (std::log2 (weighted / power * sampleRate / size));
+                level.push_back (10.0 * std::log10 (power));
+            }
+            return true;
+        }
+
+        // A SLOW MOVEMENT (1.8.0): the brightness (the spectrum's centre, in octaves) and the level every 50 ms between
+        // `from` and `to` (seconds), and whether either goes round at a steady pace between 0.6 and 15 s a round: the
+        // lag where the series best matches itself (normalised over the overlap), at least 0.3 alike, with at least
+        // 2.2 rounds heard. The shortest lag nearly as alike as the best is taken (a round, not two), then made exact
+        // from the furthest whole number of rounds that still match.
+        struct Movement { double seconds = 0.0; float strength = 0.0f, octaves = 0.0f, db = 0.0f; };
+
+        Movement findMovement (const std::vector<float>& x, double sampleRate, double from, double to)
+        {
+            Movement found;
+            constexpr double step = movementStep;
+            std::vector<double> bright, level;
+            if (! movementSeries (x, sampleRate, from, to, bright, level))
+                return found;
+            const auto n = (int) bright.size();
+            if (n * step < 0.6 * 2.2)
+                return found;
+
+            // The lag (in steps) where a series best matches itself, its likeness, and the likeness at every lag.
+            const auto likeness = [n] (std::vector<double> v)
+            {
+                const auto mean = std::accumulate (v.begin(), v.end(), 0.0) / n;
+                for (auto& e : v)
+                    e -= mean;
+                std::vector<double> r ((size_t) n, 0.0);
+                for (int lag = 1; lag < n; ++lag)
+                {
+                    double xy = 0.0, xx = 0.0, yy = 0.0;
+                    for (int i = 0; i + lag < n; ++i)
+                    {
+                        xy += v[(size_t) i] * v[(size_t) (i + lag)];
+                        xx += v[(size_t) i] * v[(size_t) i];
+                        yy += v[(size_t) (i + lag)] * v[(size_t) (i + lag)];
+                    }
+                    r[(size_t) lag] = xx > 0.0 && yy > 0.0 ? xy / std::sqrt (xx * yy) : 0.0;
+                }
+                return r;
+            };
+            const auto shortest = (int) std::ceil (0.6 / step);
+            const auto longest = juce::jmin ((int) (15.0 / step), (int) (n / 2.2));
+            if (longest <= shortest + 2)
+                return found;
+            double bestR = 0.0;
+            int bestLag = 0;
+            std::vector<double> r;
+            for (const auto* series : { &bright, &level })
+            {
+                const auto rs = likeness (*series);
+                // Its peaks (local highs) in the range.
+                double top = 0.0;
+                for (int lag = shortest; lag <= longest; ++lag)
+                    if (rs[(size_t) lag] > rs[(size_t) (lag - 1)] && rs[(size_t) lag] >= rs[(size_t) (lag + 1)])
+                        top = juce::jmax (top, rs[(size_t) lag]);
+                for (int lag = shortest; lag <= longest; ++lag)
+                    if (rs[(size_t) lag] > rs[(size_t) (lag - 1)] && rs[(size_t) lag] >= rs[(size_t) (lag + 1)]
+                        && rs[(size_t) lag] >= 0.85 * top)
+                    {
+                        if (rs[(size_t) lag] > bestR)
+                        {
+                            bestR = rs[(size_t) lag];
+                            bestLag = lag;
+                            r = rs;
+                        }
+                        break;   // the shortest of the nearly best
+                    }
+            }
+            if (bestR < 0.3 || bestLag == 0)
+                return found;
+            // A fraction of a step (the peak's parabola), then from the furthest whole number of rounds still alike.
+            const auto peakAt = [&r, n] (double near)
+            {
+                const auto reach = juce::jmax (2, (int) (near * 0.08));
+                auto best = juce::roundToInt (near);
+                for (int lag = juce::jmax (2, best - reach); lag <= juce::jmin (n - 2, best + reach); ++lag)
+                    if (r[(size_t) lag] > r[(size_t) best])
+                        best = lag;
+                best = juce::jlimit (1, n - 2, best);
+                const auto a = r[(size_t) (best - 1)], b = r[(size_t) best], c = r[(size_t) (best + 1)];
+                const auto d = a - 2.0 * b + c;
+                return std::make_pair (best + (d < -1.0e-12 ? juce::jlimit (-0.5, 0.5, 0.5 * (a - c) / d) : 0.0), b);
+            };
+            auto lag = peakAt (bestLag).first;
+            for (int k = 2; k * lag < n * 0.75; ++k)
+            {
+                const auto [at, likenessThere] = peakAt (k * lag);
+                if (likenessThere < 0.25)
+                    break;
+                lag = at / k;
+            }
+            found.seconds = lag * step;
+            found.strength = (float) bestR;
+
+            // How far it swings: the series folded onto one round (its average at each point), peak to peak.
+            const auto swing = [&] (const std::vector<double>& v)
+            {
+                constexpr int points = 24;
+                std::vector<double> sum (points, 0.0), count (points, 0.0);
+                for (int i = 0; i < n; ++i)
+                {
+                    const auto phase = std::fmod (i / lag, 1.0);
+                    const auto p = juce::jmin (points - 1, (int) (phase * points));
+                    sum[(size_t) p] += v[(size_t) i];
+                    count[(size_t) p] += 1.0;
+                }
+                double low = 1.0e9, high = -1.0e9;
+                for (int p = 0; p < points; ++p)
+                    if (count[(size_t) p] > 0.0)
+                    {
+                        low = juce::jmin (low, sum[(size_t) p] / count[(size_t) p]);
+                        high = juce::jmax (high, sum[(size_t) p] / count[(size_t) p]);
+                    }
+                return (float) juce::jmax (0.0, high - low);
+            };
+            found.octaves = swing (bright);
+            found.db = swing (level);
+            // Too small to matter (a hair of brightness, under a dB): not a movement.
+            if (found.octaves < 0.1f && found.db < 1.0f)
+                found = {};
+            return found;
+        }
+
+        // THE RECORDING'S OWN ROUNDS (1.8.1, the owner's ask: our copy repeated one averaged round exactly, where the
+        // recording's rounds each differ a little): where each round begins, from `from` on, up to `most` whole
+        // rounds before `to`. Round 0 starts at `from`; each next start is looked for 20% either side of a round on,
+        // where the series (the brightness, or the level for a sound that swings in level more than colour) best
+        // matches round 0's first half, so each round keeps its own length. Returns the starts and the last round's
+        // end (at least two rounds' worth), or nothing.
+        std::vector<double> roundStarts (const std::vector<float>& x, double sampleRate, double from, double to,
+                                         double seconds, bool byLevel, int most)
+        {
+            std::vector<double> bright, level;
+            if (most < 2 || ! movementSeries (x, sampleRate, from, to, bright, level))
+                return {};
+            const auto& v = byLevel ? level : bright;
+            const auto n = (int) v.size();
+            const auto lag = seconds / movementStep;
+            const auto length = juce::jmax (4, (int) (lag * 0.5));
+            const auto alike = [&] (int a, int b)
+            {
+                double ma = 0.0, mb = 0.0;
+                for (int i = 0; i < length; ++i)
+                {
+                    ma += v[(size_t) (a + i)];
+                    mb += v[(size_t) (b + i)];
+                }
+                ma /= length;
+                mb /= length;
+                double xy = 0.0, xx = 0.0, yy = 0.0;
+                for (int i = 0; i < length; ++i)
+                {
+                    const auto p = v[(size_t) (a + i)] - ma, q = v[(size_t) (b + i)] - mb;
+                    xy += p * q;
+                    xx += p * p;
+                    yy += q * q;
+                }
+                return xx > 0.0 && yy > 0.0 ? xy / std::sqrt (xx * yy) : 0.0;
+            };
+            std::vector<double> starts { 0.0 };
+            while ((int) starts.size() <= most)
+            {
+                const auto predicted = starts.back() + lag;
+                const auto reach = juce::jmax (1, (int) (lag * 0.2));
+                int best = -1;
+                double bestR = -2.0;
+                std::vector<double> r;
+                for (int c = (int) predicted - reach; c <= (int) predicted + reach; ++c)
+                {
+                    const auto here = c >= 1 && c + length < n ? alike (0, c) : -2.0;
+                    r.push_back (here);
+                    if (here > bestR)
+                    {
+                        bestR = here;
+                        best = c;
+                    }
+                }
+                // The round must end inside what was heard, and look like the first.
+                if (best < 0 || bestR < 0.3 || best + 2 >= n || (double) best + lag * 0.8 > n)
+                    break;
+                // A fraction of a step from the peak's parabola.
+                const auto k = (size_t) (best - ((int) predicted - reach));
+                auto at = (double) best;
+                if (k > 0 && k + 1 < r.size())
+                {
+                    const auto a = r[k - 1], b = r[k], c = r[k + 1], d = a - 2.0 * b + c;
+                    if (d < -1.0e-12)
+                        at += juce::jlimit (-0.5, 0.5, 0.5 * (a - c) / d);
+                }
+                starts.push_back (at);
+            }
+            if (starts.size() < 3)   // fewer than two whole rounds: the averaged round is the better copy
+                return {};
+            for (auto& t : starts)
+                t = from + t * movementStep;
+            return starts;
+        }
     }
 
     juce::String noteName (int note)
@@ -360,6 +593,59 @@ namespace synth::mimic
                 ++toneEndHop;
         }
 
+        // A SLOW MOVEMENT (1.8.0), in a held sound: if its tone goes round and round, its level's ups and downs are
+        // part of that (they go in the frames), not a fall to a lower sustain. So the loudness is fitted again: the
+        // attack's peak looked for in the first second only, the held level as the steady part's average power; a
+        // peak no more than 2 dB over that is no peak (SUSTAIN 1, the AMP straight to its level).
+        if (a.sustained)
+        {
+            const auto m = findMovement (x, sampleRate, a.start + 0.3, a.releaseStart);
+            if (m.seconds > 0.0)
+            {
+                a.movementSeconds = m.seconds;
+                a.movementStrength = m.strength;
+                a.movementOctaves = m.octaves;
+                a.movementDb = m.db;
+                // The level smoothed over 100 ms (power): unison's shimmer makes single 10 ms readings jump a few dB
+                // above the sound's real level.
+                const auto smoothed = [&] (int h)
+                {
+                    double sum = 0.0;
+                    int n = 0;
+                    for (int k = juce::jmax (0, h - 5); k <= juce::jmin (hops - 1, h + 5); ++k, ++n)
+                        sum += std::pow (10.0, rel[(size_t) k] / 10.0);
+                    return (float) (10.0 * std::log10 (sum / juce::jmax (1, n) + 1.0e-14));
+                };
+                const auto firstHop = juce::jmax (startHop, (int) (a.start / Analysis::hopSeconds));
+                int attackPeak = firstHop;
+                for (int h = firstHop; h <= juce::jmin (releaseHop, firstHop + 100); ++h)
+                    if (smoothed (h) > smoothed (attackPeak))
+                        attackPeak = h;
+                double power = 0.0;
+                int counted = 0;
+                for (int h = juce::jmin (releaseHop, firstHop + 50); h <= releaseHop; ++h, ++counted)
+                    power += std::pow (10.0, rel[(size_t) h] / 10.0);
+                const auto heldDb = (float) (10.0 * std::log10 (power / juce::jmax (1, counted) + 1.0e-14));
+                // The attack stands out only above the movement's own loudest: the average plus its whole swing (a
+                // round's loudest moments, smoothed, reach about that; the note can start on one).
+                const auto roundTop = heldDb + m.db;
+                int settled = attackPeak;
+                if (smoothed (attackPeak) > roundTop + 1.5f)
+                {
+                    while (settled < releaseHop && smoothed (settled) > roundTop)
+                        ++settled;
+                    a.sustain = std::pow (10.0f, (heldDb - smoothed (attackPeak)) / 20.0f);
+                    a.decayMs = juce::jlimit (10.0f, 20000.0f, (float) ((settled - attackPeak) * Analysis::hopSeconds / 0.23 * 1000.0));
+                }
+                else
+                {
+                    a.sustain = 1.0f;
+                    a.decayMs = 50.0f;
+                }
+                a.settle = juce::jmax (a.start + 0.05, (settled + 0.5) * Analysis::hopSeconds);
+            }
+        }
+
         // The steady part: where vibrato, unison and noise are measured.
         const auto steadyFrom = juce::jmax (a.settle, a.start + 0.05);
         const auto steadyTo = a.sustained ? a.releaseStart : juce::jmin (a.releaseStart, steadyFrom + 0.6);
@@ -467,50 +753,172 @@ namespace synth::mimic
         // (held sounds: to where it's let go; dying ones: to 30 dB down).
         juce::dsp::FFT fft (fftOrder);
         std::vector<float> fftScratch;
-        a.travelSeconds = juce::jmax (0.0, (toneEndHop + 0.5) * Analysis::hopSeconds - a.start);
-        const auto frames = juce::jlimit (1, maxFrames, juce::roundToInt (a.travelSeconds / frameSpacing));
-        auto samples = std::make_shared<std::vector<float>>();
-        samples->reserve ((size_t) frames * frameSize);
-        for (int f = 0; f < frames; ++f)
+        // One frame from a few cycles at each of `times` (seconds), every cycle turned so its fundamental starts at
+        // the same point; each harmonic keeps its full level (the cycles' power) at the averaged phase. `rms` is its
+        // level as heard (before it's scaled).
+        const auto frameAt = [&] (const std::vector<double>& times, double& rms)
         {
-            auto t = frames == 1 ? a.start + juce::jmin (0.1, 0.5 * (steadyFrom + steadyTo) - a.start)
-                                 : a.start + a.travelSeconds * f / (frames - 1);
-            const auto localHz = hzAt (t);
-            const auto period = sampleRate / localHz;
-            const auto cycles = juce::jlimit (2, 6, juce::roundToInt (0.03 * localHz));
-            t = juce::jmin (t, (total - 2 - cycles * period) / sampleRate);
-            const auto count = juce::jmax (1, juce::jmin (frameSize / 2 - 1, (int) (period / 2.0 * 0.95)));
-            std::vector<Complex> sum ((size_t) count + 1);
-            std::vector<float> power ((size_t) count + 1, 0.0f);
-            for (int c = 0; c < cycles; ++c)
+            const auto count = [&] (double t) { return juce::jmax (1, juce::jmin (frameSize / 2 - 1, (int) (sampleRate / hzAt (t) / 2.0 * 0.95))); };
+            const auto most = count (times.front());
+            std::vector<Complex> sum ((size_t) most + 1);
+            std::vector<float> power ((size_t) most + 1, 0.0f);
+            int used = 0;
+            for (auto t : times)
             {
-                auto h = cycleHarmonics (x, juce::jmax (0.0, t * sampleRate) + c * period, period, count, fft, fftScratch);
-                // Lined up: every cycle turned so its fundamental starts at the same point.
-                const auto phase = std::arg (h[1]);
-                for (int k = 1; k <= count; ++k)
+                const auto localHz = hzAt (t);
+                const auto period = sampleRate / localHz;
+                const auto cycles = juce::jlimit (2, 6, juce::roundToInt (0.03 * localHz));
+                t = juce::jmin (t, (total - 2 - cycles * period) / sampleRate);
+                const auto upTo = juce::jmin (most, count (t));
+                for (int c = 0; c < cycles; ++c, ++used)
                 {
-                    h[(size_t) k] *= std::polar (1.0f, -phase * (float) k);
-                    sum[(size_t) k] += h[(size_t) k];
-                    power[(size_t) k] += std::norm (h[(size_t) k]);
+                    auto h = cycleHarmonics (x, juce::jmax (0.0, t * sampleRate) + c * period, period, upTo, fft, fftScratch);
+                    const auto phase = std::arg (h[1]);
+                    for (int k = 1; k <= upTo; ++k)
+                    {
+                        h[(size_t) k] *= std::polar (1.0f, -phase * (float) k);
+                        sum[(size_t) k] += h[(size_t) k];
+                        power[(size_t) k] += std::norm (h[(size_t) k]);
+                    }
                 }
             }
-            // Each harmonic keeps its full level (the cycles' power), at the averaged phase.
-            std::vector<Complex> h ((size_t) count + 1);
-            for (int k = 1; k <= count; ++k)
+            std::vector<Complex> h ((size_t) most + 1);
+            double heard = 0.0;
+            for (int k = 1; k <= most; ++k)
             {
-                const auto level = std::sqrt (power[(size_t) k] / (float) cycles);
+                const auto level = std::sqrt (power[(size_t) k] / (float) juce::jmax (1, used));
                 const auto direction = std::abs (sum[(size_t) k]) > 1.0e-12f ? sum[(size_t) k] / std::abs (sum[(size_t) k]) : Complex (1.0f, 0.0f);
                 h[(size_t) k] = level * direction;
+                heard += (double) level * level;
             }
-            auto cycle = cycleFrom (h, fft, fftScratch);
-            double rms = 0.0;
-            for (const auto s : cycle)
-                rms += (double) s * s;
-            rms = std::sqrt (rms / frameSize);
-            for (auto& s : cycle)
-                samples->push_back (rms > 1.0e-9 ? (float) (s * 0.25 / rms) : 0.0f);
+            rms = std::sqrt (heard);   // in harmonic units: only ratios between frames are used
+            return h;
+        };
+        // The frames as harmonics first; then (1.8.0) every frame given each harmonic's common phase, the frames'
+        // sum's: INDEX blends neighbouring frames sample by sample, and where a harmonic's phase differs from one frame
+        // to the next the blend partly cancels it (up to 3 dB halfway, about 2 dB on average for a smeared, unison-
+        // like sound: what made 1.7.0's copies duller than the recording). A held tone's colour is its harmonics'
+        // levels, which are kept exactly.
+        std::vector<std::vector<Complex>> frameHarmonics;
+        std::vector<double> frameScale;
+        const auto addFrame = [&] (std::vector<Complex> h, double scale)
+        {
+            frameHarmonics.push_back (std::move (h));
+            frameScale.push_back (scale);
+        };
+        if (a.movementSeconds > 0.0)
+        {
+            // The attack's frames, then one round of the movement: each of its frames the average of every round heard
+            // at that point (what's typical of the round, not one round's chance), at its level against the round's
+            // average (the movement's ups and downs in level), and the round's first frame again at the end.
+            const auto attackSeconds = a.settle - a.start;
+            a.attackFrames = juce::jlimit (0, 16, juce::roundToInt (attackSeconds / frameSpacing));
+            const auto roundFrames = juce::jlimit (8, maxFrames - a.attackFrames - 1, juce::roundToInt (a.movementSeconds / 0.06));
+            for (int f = 0; f < a.attackFrames; ++f)
+            {
+                double rms = 0.0;
+                auto h = frameAt ({ a.start + attackSeconds * f / a.attackFrames }, rms);
+                addFrame (std::move (h), rms > 1.0e-12 ? 1.0 / rms : 0.0);
+            }
+            // The recording's own rounds where two or more whole ones were heard (1.8.1): each round's frames at
+            // its own moments, so every round keeps its own colour, depth and length. Each frame from three moments
+            // 30 ms apart, so a single moment's unison beating doesn't stand for the round.
+            const auto room = maxFrames - a.attackFrames - 1;
+            const auto mostRounds = juce::jmin (4, room / 8);
+            const auto starts = roundStarts (x, sampleRate, a.settle, a.releaseStart, a.movementSeconds,
+                                             a.movementOctaves < 0.1f, mostRounds);
+            std::vector<std::vector<Complex>> round;
+            std::vector<double> levels;
+            int perRound = roundFrames;
+            if (starts.size() >= 3)
+            {
+                const auto rounds = (int) starts.size() - 1;
+                perRound = juce::jlimit (8, room / rounds, juce::roundToInt (a.movementSeconds / 0.06));
+                for (int r = 0; r < rounds; ++r)
+                {
+                    a.movementRounds.push_back (starts[(size_t) r + 1] - starts[(size_t) r]);
+                    for (int k = 0; k < perRound; ++k)
+                    {
+                        const auto t = starts[(size_t) r] + (starts[(size_t) r + 1] - starts[(size_t) r]) * k / perRound;
+                        double rms = 0.0;
+                        round.push_back (frameAt ({ juce::jmax (a.settle, t - 0.03), t, t + 0.03 }, rms));
+                        levels.push_back (rms);
+                    }
+                }
+            }
+            else
+                for (int k = 0; k < roundFrames; ++k)
+                {
+                    std::vector<double> times;
+                    for (auto t = a.settle + a.movementSeconds * k / roundFrames; t + 0.05 < a.releaseStart; t += a.movementSeconds)
+                        times.push_back (t);
+                    if (times.empty())
+                        times.push_back (a.settle);
+                    double rms = 0.0;
+                    round.push_back (frameAt (times, rms));
+                    levels.push_back (rms);
+                }
+            a.roundFrames = perRound;
+            const auto count = (int) round.size();
+            double meanPower = 0.0;
+            for (const auto l : levels)
+                meanPower += l * l / count;
+            const auto mean = std::sqrt (meanPower);
+            for (int k = 0; k <= count; ++k)
+            {
+                const auto i = (size_t) (k % count);
+                const auto against = mean > 1.0e-9 ? juce::jlimit (0.35, 2.8, levels[i] / mean) : 1.0;
+                addFrame (round[i], levels[i] > 1.0e-12 ? 1.0 / levels[i] * against : 0.0);
+            }
+            a.travelSeconds = attackSeconds;
         }
-        a.table = { "MIMIC " + name, frameSize, samples };
+        else
+        {
+            a.travelSeconds = juce::jmax (0.0, (toneEndHop + 0.5) * Analysis::hopSeconds - a.start);
+            const auto frames = juce::jlimit (1, maxFrames, juce::roundToInt (a.travelSeconds / frameSpacing));
+            for (int f = 0; f < frames; ++f)
+            {
+                const auto t = frames == 1 ? a.start + juce::jmin (0.1, 0.5 * (steadyFrom + steadyTo) - a.start)
+                                           : a.start + a.travelSeconds * f / (frames - 1);
+                double rms = 0.0;
+                auto h = frameAt ({ t }, rms);
+                addFrame (std::move (h), rms > 1.0e-12 ? 1.0 / rms : 0.0);
+            }
+        }
+        {
+            size_t most = 0;
+            for (const auto& h : frameHarmonics)
+                most = juce::jmax (most, h.size());
+            std::vector<Complex> common (most, Complex (0.0f, 0.0f));
+            for (size_t f = 0; f < frameHarmonics.size(); ++f)
+                for (size_t k = 1; k < frameHarmonics[f].size(); ++k)
+                    common[k] += frameHarmonics[f][k] * (float) frameScale[f];
+            auto samples = std::make_shared<std::vector<float>>();
+            samples->reserve (frameHarmonics.size() * frameSize);
+            for (size_t f = 0; f < frameHarmonics.size(); ++f)
+            {
+                // Each frame's harmonics scaled to unit power times its level against the others (frameScale).
+                auto h = frameHarmonics[f];
+                double power = 0.0;
+                for (size_t k = 1; k < h.size(); ++k)
+                {
+                    const auto magnitude = std::abs (h[k]) * (float) frameScale[f];
+                    const auto direction = std::abs (common[k]) > 1.0e-20f ? common[k] / std::abs (common[k]) : Complex (1.0f, 0.0f);
+                    h[k] = magnitude * direction;
+                    power += (double) magnitude * magnitude;
+                }
+                // As a cycle, at a quarter of full scale (RMS) for unit power.
+                const auto cycle = cycleFrom (h, fft, fftScratch);
+                double rms = 0.0;
+                for (const auto v : cycle)
+                    rms += (double) v * v;
+                rms = std::sqrt (rms / frameSize);
+                const auto gain = rms > 1.0e-12 ? 0.25 * std::sqrt (power) / rms : 0.0;
+                for (const auto v : cycle)
+                    samples->push_back ((float) (v * gain));
+            }
+            a.table = { "MIMIC " + name, frameSize, samples };
+        }
 
         // UNISON: copies a little out of tune make each harmonic's level rise and fall (beat), the higher the
         // harmonic the faster. A single oscillator's harmonics hold steady.
@@ -734,6 +1142,282 @@ namespace synth::mimic
         s.toneDb = toneFrames > 0 ? tone / toneFrames : 0.0;
         s.match = 100.0 * std::exp (-0.5 * (s.loudnessDb + s.toneDb) / 10.0);
         return s;
+    }
+
+    //==================================================================================================================
+    // PICK A NOTE (1.5.0).
+    Phrase findNotes (const juce::AudioBuffer<float>& audio, double sampleRate, const juce::String& name)
+    {
+        Phrase p;
+        p.name = name;
+        p.sampleRate = sampleRate;
+        const auto total = juce::jmin (audio.getNumSamples(), (int) (maxPhraseSeconds * sampleRate));
+        const auto channels = audio.getNumChannels();
+        p.seconds = total / sampleRate;
+        {
+            auto copy = std::make_shared<juce::AudioBuffer<float>> (juce::jmax (1, channels), juce::jmax (1, total));
+            copy->clear();
+            for (int c = 0; c < channels; ++c)
+                copy->copyFrom (c, 0, audio, c, 0, total);
+            p.audio = copy;
+        }
+        if (channels == 0 || total < (int) (0.05 * sampleRate))
+        {
+            p.problem = "The recording is too short (it needs at least a twentieth of a second).";
+            return p;
+        }
+        std::vector<float> x ((size_t) total);
+        for (int i = 0; i < total; ++i)
+        {
+            float sum = 0.0f;
+            for (int c = 0; c < channels; ++c)
+                sum += audio.getSample (c, i);
+            x[(size_t) i] = sum / (float) channels;
+        }
+
+        // The level every 10 ms (20 ms windows), dB from the loudest.
+        const auto hop = juce::jmax (1, juce::roundToInt (sampleRate * Analysis::hopSeconds));
+        const auto hops = total / hop;
+        std::vector<float> db ((size_t) hops, -120.0f);
+        for (int h = 0; h < hops; ++h)
+        {
+            const auto from = juce::jmax (0, h * hop - hop / 2), to = juce::jmin (total, h * hop + hop + hop / 2);
+            double power = 0.0;
+            for (int i = from; i < to; ++i)
+                power += (double) x[(size_t) i] * x[(size_t) i];
+            power /= juce::jmax (1, to - from);
+            db[(size_t) h] = (float) juce::jmax (-120.0, 10.0 * std::log10 (power + 1.0e-14) + 3.01);
+        }
+        const auto peakDb = hops > 0 ? *std::max_element (db.begin(), db.end()) : -120.0f;
+        if (peakDb < -60.0f)
+        {
+            p.problem = "The recording is too quiet (its loudest moment is under -60 dB).";
+            return p;
+        }
+        p.levels.resize ((size_t) hops);
+        for (int h = 0; h < hops; ++h)
+            p.levels[(size_t) h] = db[(size_t) h] - peakDb;
+        const auto& rel = p.levels;
+
+        // The pitch every 10 ms (YIN at a reduced rate, 25 Hz to 2 kHz), as a fractional note; NaN where unclear.
+        const auto decimation = juce::jmax (1, (int) (sampleRate / 12000.0));
+        const auto reducedRate = sampleRate / decimation;
+        std::vector<float> reduced ((size_t) (total / decimation));
+        for (size_t i = 0; i < reduced.size(); ++i)
+        {
+            float sum = 0.0f;
+            for (int k = 0; k < decimation; ++k)
+                sum += x[i * (size_t) decimation + (size_t) k];
+            reduced[i] = sum / (float) decimation;
+        }
+        const auto minLag = juce::jmax (2, (int) (reducedRate / 2000.0));
+        const auto maxLag = (int) (reducedRate / 25.0) + 1;
+        const auto window = juce::jmax (minLag * 2, maxLag / 2);   // 20 ms: short enough to follow fast notes
+        const auto nan = std::numeric_limits<float>::quiet_NaN();
+        p.pitches.assign ((size_t) hops, nan);
+        std::vector<float> clarity ((size_t) hops, 0.0f), scratch;
+        for (int h = 0; h < hops; ++h)
+        {
+            if (rel[(size_t) h] < -45.0f)
+                continue;
+            const auto begin = juce::jmax (0, h * hop / decimation - window / 2);
+            if (begin + window + maxLag + 2 >= (int) reduced.size())
+                continue;
+            float c = 0.0f;
+            const auto lag = yinLag (reduced.data() + begin, window, minLag, maxLag, c, scratch);
+            clarity[(size_t) h] = c;
+            if (c >= 0.7f && lag > 0.0)
+                p.pitches[(size_t) h] = (float) (69.0 + 12.0 * std::log2 (reducedRate / lag / 440.0));
+        }
+        // Single readings an octave off their neighbours (YIN's usual slip) take their neighbours' pitch.
+        for (int h = 1; h + 1 < hops; ++h)
+        {
+            const auto a = p.pitches[(size_t) h - 1], b = p.pitches[(size_t) h], c = p.pitches[(size_t) h + 1];
+            if (! std::isnan (a) && ! std::isnan (b) && ! std::isnan (c) && std::abs (a - c) < 1.0f && std::abs (b - 0.5f * (a + c)) > 9.0f)
+                p.pitches[(size_t) h] = 0.5f * (a + c);
+        }
+
+        // Cutting it into notes.
+        const auto voiced = [&] (int h) { return h >= 0 && h < hops && ! std::isnan (p.pitches[(size_t) h]) && rel[(size_t) h] > -40.0f; };
+        std::vector<int> starts;   // hop where each note starts
+        {
+            int h = 0;
+            auto inNote = false;
+            float noteMiddle = 0.0f;
+            std::vector<float> notePitches;
+            int away = 0, silent = 0;
+            for (; h < hops; ++h)
+            {
+                if (! voiced (h))
+                {
+                    if (inNote && ++silent >= 3)
+                        inNote = false;
+                    continue;
+                }
+                silent = 0;
+                const auto pitch = p.pitches[(size_t) h];
+                if (! inNote)
+                {
+                    // The note starts at its attack: back up while the level is still rising out of the silence.
+                    auto s = h;
+                    while (s > 0 && rel[(size_t) s - 1] < rel[(size_t) s] && rel[(size_t) s - 1] > -60.0f && h - s < 8
+                           && (starts.empty() || s - 1 > starts.back()))
+                        --s;
+                    starts.push_back (s);
+                    inNote = true;
+                    notePitches.assign (1, pitch);
+                    noteMiddle = pitch;
+                    away = 0;
+                    continue;
+                }
+                // A fresh attack: the level jumps 6 dB over the lowest of the last 30 ms (at least 60 ms into the note).
+                const auto lowest = juce::jmin (rel[(size_t) juce::jmax (0, h - 1)], rel[(size_t) juce::jmax (0, h - 2)], rel[(size_t) juce::jmax (0, h - 3)]);
+                if (h - starts.back() >= 6 && rel[(size_t) h] - lowest > 6.0f && rel[(size_t) h] > -30.0f)
+                {
+                    starts.push_back (h - 1);
+                    notePitches.assign (1, pitch);
+                    noteMiddle = pitch;
+                    away = 0;
+                    continue;
+                }
+                // Another note: the pitch jumps (0.4 of a semitone within 30 ms) to 0.6 of a semitone or more from this
+                // note's middle and stays there for 40 ms. Moving there smoothly is a slide inside the note (its middle
+                // follows it, so a jump from where it slid to is judged from there).
+                if (std::abs (pitch - noteMiddle) > 0.6f)
+                {
+                    if (away == 0)
+                    {
+                        const auto before = p.pitches[(size_t) juce::jmax (starts.back(), h - 3)];
+                        if (before > 0.0f && std::abs (pitch - before) < 0.4f)
+                        {
+                            notePitches.push_back (pitch);
+                            noteMiddle = pitch;
+                            continue;
+                        }
+                    }
+                    if (++away >= 4)
+                    {
+                        starts.push_back (h - 3);
+                        notePitches.assign (1, pitch);
+                        noteMiddle = pitch;
+                        away = 0;
+                    }
+                    continue;
+                }
+                away = 0;
+                notePitches.push_back (pitch);
+                if (notePitches.size() <= 30)   // the middle from its first 300 ms (a slide later doesn't move it)
+                    noteMiddle = median (notePitches);
+            }
+        }
+
+        for (size_t n = 0; n < starts.size(); ++n)
+        {
+            FoundNote f;
+            const auto s = starts[n];
+            const auto next = n + 1 < starts.size() ? starts[n + 1] : hops;
+            // Its own pitches and loudest.
+            std::vector<float> pitches, clear;
+            float loudest = -120.0f;
+            int lastVoiced = s;
+            for (int h = s; h < next; ++h)
+            {
+                loudest = juce::jmax (loudest, rel[(size_t) h]);
+                if (voiced (h))
+                {
+                    pitches.push_back (p.pitches[(size_t) h]);
+                    clear.push_back (clarity[(size_t) h]);
+                    lastVoiced = h;
+                }
+            }
+            if (pitches.size() < 8)   // under 80 ms of pitch: a click, a grace note
+                continue;
+            // Where it has died away (40 dB under its loudest), or the next note.
+            int endHop = lastVoiced;
+            while (endHop + 1 < next && rel[(size_t) endHop + 1] > loudest - 40.0f)
+                ++endHop;
+            f.ringsOut = endHop + 1 < next || next == hops;
+            const auto middle = median (pitches);
+            f.note = juce::jlimit (0, 127, juce::roundToInt (middle));
+            f.cents = (middle - (float) f.note) * 100.0f;
+            f.start = s * Analysis::hopSeconds;
+            f.voicedEnd = (lastVoiced + 1) * Analysis::hopSeconds;
+            f.end = juce::jmin (p.seconds, (endHop + 1) * Analysis::hopSeconds);
+            f.levelDb = loudest;
+            f.clarity = median (clear);
+            std::vector<float> strays;
+            for (const auto pitch : pitches)
+                strays.push_back (std::abs (pitch - middle) * 100.0f);
+            f.wobbleCents = median (strays);
+            // The score: length (to 2 s), clarity, steadiness, loudness, a clean release.
+            const auto length = juce::jlimit (0.0, 1.0, (f.voicedEnd - f.start) / 2.0);
+            const auto clean = juce::jlimit (0.0f, 1.0f, (f.clarity - 0.7f) / 0.25f);
+            const auto steady = 1.0f / (1.0f + f.wobbleCents / 40.0f);
+            const auto loud = juce::jlimit (0.0f, 1.0f, (f.levelDb + 30.0f) / 24.0f);
+            f.score = (float) (0.15 + 0.85 * length) * (0.3f + 0.7f * clean) * (0.5f + 0.5f * steady) * (0.4f + 0.6f * loud)
+                    * (f.ringsOut ? 1.0f : 0.75f);
+            p.notes.push_back (f);
+        }
+        if (p.notes.empty())
+        {
+            p.problem = "No notes found: MIMIC needs pitched notes (a drum loop, a noise or a dense chord has none to follow).";
+            return p;
+        }
+        for (size_t n = 0; n < p.notes.size(); ++n)
+            if (p.best < 0 || p.notes[n].score > p.notes[(size_t) p.best].score)
+                p.best = (int) n;
+        p.valid = true;
+        return p;
+    }
+
+    Phrase findNotesInFile (const juce::File& file)
+    {
+        juce::AudioFormatManager formats;
+        formats.registerBasicFormats();
+        std::unique_ptr<juce::AudioFormatReader> reader (formats.createReaderFor (file));
+        if (reader == nullptr || reader->sampleRate <= 0.0)
+        {
+            Phrase p;
+            p.name = file.getFileNameWithoutExtension();
+            p.problem = "That file couldn't be read as audio (WAV, AIFF, FLAC, OGG or MP3).";
+            return p;
+        }
+        const auto length = (int) juce::jmin (reader->lengthInSamples, (juce::int64) (maxPhraseSeconds * reader->sampleRate));
+        juce::AudioBuffer<float> buffer ((int) juce::jlimit (1u, 2u, reader->numChannels), juce::jmax (1, length));
+        reader->read (&buffer, 0, length, 0, true, buffer.getNumChannels() > 1);
+        return findNotes (buffer, reader->sampleRate, file.getFileNameWithoutExtension());
+    }
+
+    juce::AudioBuffer<float> cutNote (const Phrase& p, const FoundNote& f)
+    {
+        if (p.audio == nullptr)
+            return {};
+        const auto& a = *p.audio;
+        const auto from = juce::jmax (0, (int) ((f.start - 0.005) * p.sampleRate));
+        const auto to = juce::jmin (a.getNumSamples(), (int) (f.end * p.sampleRate));
+        juce::AudioBuffer<float> out (a.getNumChannels(), juce::jmax (1, to - from));
+        out.clear();
+        for (int c = 0; c < a.getNumChannels(); ++c)
+            if (to > from)
+                out.copyFrom (c, 0, a, c, from, to - from);
+        // A 5 ms fade at the cut's end, so a note cut short by the next doesn't end in a click.
+        const auto fade = juce::jmin (out.getNumSamples(), (int) (0.005 * p.sampleRate));
+        if (! f.ringsOut && fade > 1)
+            out.applyGainRamp (out.getNumSamples() - fade, fade, 1.0f, 0.0f);
+        return out;
+    }
+
+    Analysis analyseNote (const Phrase& p, int index)
+    {
+        if (index < 0 || index >= (int) p.notes.size())
+            return {};
+        const auto& f = p.notes[(size_t) index];
+        int same = 0;   // which of its pitch it is, for the name
+        for (int k = 0; k <= index; ++k)
+            if (p.notes[(size_t) k].note == f.note)
+                ++same;
+        auto a = analyse (cutNote (p, f), p.sampleRate, p.name + " - " + noteName (f.note) + (same > 1 ? " (" + juce::String (same) + ")" : juce::String()));
+        return a;
     }
 
     Analysis analyseFile (const juce::File& file)

@@ -139,8 +139,8 @@ TEST_CASE ("LEGION: the SIGNATURE slot's eighteenth effect, and its page", "[leg
     auto& fx = view->getFxPage();
     fx.show (FxPage::View::modFx);
     fx.showSignature (signatureNames().indexOf ("LEGION"));
-    CHECK (signatureNames().indexOf ("LEGION") == 17);
-    auto& unit = fx.getModFxUnit (20);
+    CHECK (signatureNames().indexOf ("LEGION") == 16);
+    auto& unit = fx.getModFxUnit (19);
     CHECK (unit.getSpec().name == "LEGION");
     CHECK (unit.isVisible());
     CHECK (unit.getBounds() == fx.getModFxUnit (3).getBounds());

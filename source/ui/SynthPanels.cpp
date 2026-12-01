@@ -163,6 +163,8 @@ void SfzChooser::refresh()
     if (download.isRunning() && missing != nullptr && missing->folder == download.getLibrary().folder)
         text = (download.getState() == libraries::Download::State::downloading ? "DOWNLOADING THE " : "UNPACKING THE ") + missing->what + " "
              + juce::String (juce::roundToInt (100.0f * download.getProgress())) + "%";
+    else if (missing != nullptr && missing->personal)
+        text = "NEEDS " + missing->what;   // (1.12.0) the owner's own library: put in the Libraries folder by hand
     else if (missing != nullptr)
         text = "GET THE " + missing->what + " (" + juce::String (missing->bytes / 1000000) + " MB)...";
     else switch (processor.getSfzState (oscillator))
@@ -198,6 +200,13 @@ void SfzChooser::showMenu()
         menu.addItem (4, "Cancel the download");
         menu.addSeparator();
     }
+    else if (const auto* library = processor.missingLibrary (oscillator); library != nullptr && library->personal)
+    {
+        menu.addItem (103, "Needs " + library->name + ": its folder \"" + library->folder + "\" in PR7-K's Libraries folder", false, false);
+        menu.addItem (6, "Open the Libraries folder");
+        menu.addItem (7, "Look for it again");
+        menu.addSeparator();
+    }
     else if (const auto* library = processor.missingLibrary (oscillator))
     {
         menu.addItem (3, "Download the " + library->name + " (" + juce::String (library->bytes / 1000000) + " MB)");
@@ -226,6 +235,13 @@ void SfzChooser::showMenu()
             for (const auto& [key, label] : instrument->switchLabels)
                 menu.addItem (1000 + key, label + "   (" + juce::MidiMessage::getMidiNoteName (key, true, true, 4) + ")", true, key == current);
         }
+        // SFZ HOLD (1.6.0): unlooped recordings given a loop of their own.
+        menu.addSeparator();
+        const auto holding = processor.getParameters().getRawParameterValue (ParamIDs::osc (oscillator, "SfzHold"))->load() > 0.5f;
+        menu.addItem (5, "HOLD: notes last as long as the key (loops recordings that have none)", true, holding);
+        if (holding)
+            menu.addItem (109, juce::String (instrument->held) + " of " + juce::String ((int) instrument->samples.size())
+                                   + " samples given a loop (struck and short ones play as recorded)", false, false);
         if (instrument->wheelDynamics)
             menu.addItem (108, "Dynamics on the mod wheel" + juce::String (instrument->setCc1 >= 0 ? " (" + juce::String (juce::roundToInt (instrument->setCc1 / 1.27f)) + "% until it's moved)" : juce::String()),
                           false, false);
@@ -259,6 +275,22 @@ void SfzChooser::showMenu()
                             }
                             else if (result == 4)
                                 safe->processor.cancelLibraryDownload();
+                            else if (result == 6)
+                            {
+                                const auto folder = safe->processor.getLibrariesFolder();
+                                folder.createDirectory();
+                                folder.startAsProcess();
+                            }
+                            else if (result == 7)
+                            {
+                                safe->processor.lookForLibraries();
+                                safe->refresh();
+                            }
+                            else if (result == 5)
+                            {
+                                if (auto* p = safe->processor.getParameters().getParameter (ParamIDs::osc (safe->oscillator, "SfzHold")))
+                                    p->setValueNotifyingHost (p->getValue() > 0.5f ? 0.0f : 1.0f);   // the timer loads it again
+                            }
                             else if (result >= 1000 && result < 1128)
                             {
                                 // A playing style: its switch key pressed and let go, as from a keyboard.

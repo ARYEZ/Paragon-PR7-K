@@ -12,6 +12,8 @@ namespace
     // The face's layout, in its own units: 1476 x 372 (the space the OSCILLATORS and FILTER panels share).
     constexpr float faceWidth = 1476.0f, faceHeight = 372.0f;
     const juce::Rectangle<float> screenBox { 438.0f, 30.0f, 600.0f, 170.0f };
+    // 1.35.0: the PRESET and RIG keys, right of the screen, over the AMP's knobs.
+    constexpr float presetKeysX = 1136.0f, rigKeysX = 1282.0f, keysY = 92.0f, keyW = 44.0f, keyH = 50.0f, keyStep = 58.0f;
 }
 
 FaceWheel::FaceWheel (const juce::String& wheelName, float restValue) : name (wheelName), rest (restValue), value (restValue)
@@ -141,7 +143,7 @@ SynthFace::SynthFace (ParagonX1AudioProcessor& processorToUse)
         addAndMakeVisible (*knob);
     }
 
-    for (auto* button : { &previous, &next })
+    for (auto* button : { &previous, &next, &previousBank, &nextBank })
     {
         button->getProperties().set (ParagonLookAndFeel::pedalButtonProperty, true);
         addAndMakeVisible (*button);
@@ -149,6 +151,10 @@ SynthFace::SynthFace (ParagonX1AudioProcessor& processorToUse)
     previous.setTooltip ("The previous preset");
     next.setTooltip ("The next preset");
     previous.onClick = [this] { if (onPrevious) onPrevious(); };
+    previousBank.setTooltip ("The previous rig: the first preset of the bank before this one");
+    nextBank.setTooltip ("The next rig: the first preset of the bank after this one");
+    previousBank.onClick = [this] { if (onPreviousBank) onPreviousBank(); };
+    nextBank.onClick = [this] { if (onNextBank) onNextBank(); };
 
     // The wheels: MOD sends controller 1 (the keyboard's mod wheel), EXPR controller 11 (an expression pedal).
     modWheel.setTooltip ("The mod wheel (MIDI controller 1): each preset's notes say what it does. Your keyboard's wheel moves it too.");
@@ -233,8 +239,11 @@ void SynthFace::resized()
         return juce::Rectangle<float> (x * sx, y * sy, w * sx, h * sy).toNearestInt();
     };
     screenArea = at (screenBox.getX(), screenBox.getY(), screenBox.getWidth(), screenBox.getHeight());
-    previous.setBounds (at (1052.0f, 52.0f, 44.0f, 52.0f));
-    next.setBounds (at (1052.0f, 126.0f, 44.0f, 52.0f));
+    // 1.35.0: PRESET and RIG, two pairs of keys in a row right of the screen.
+    previous.setBounds (at (presetKeysX, keysY, keyW, keyH));
+    next.setBounds (at (presetKeysX + keyStep, keysY, keyW, keyH));
+    previousBank.setBounds (at (rigKeysX, keysY, keyW, keyH));
+    nextBank.setBounds (at (rigKeysX + keyStep, keysY, keyW, keyH));
 
     // The three macros under the screen, the hero knobs either side, lower down, all the same size.
     constexpr float knobW = 140.0f, knobH = 146.0f, macroY = 205.0f, heroY = 190.0f;   // 0.50.0: up a little, clear of the rim
@@ -290,6 +299,11 @@ void SynthFace::paint (juce::Graphics& g)
     g.fillRect (at (30.0f, 186.0f, 106.0f, 1.0f));
     g.fillRect (at (146.0f, 186.0f, 284.0f, 1.0f));
     g.fillRect (at (1106.0f, 186.0f, 310.0f, 1.0f));
+    const auto pairWidth = keyStep + keyW;
+    ParagonLookAndFeel::drawStampedText (g, "PRESET", at (presetKeysX - 10.0f, 64.0f, pairWidth + 20.0f, 14.0f), juce::Justification::centred, Finish::inkDim());
+    ParagonLookAndFeel::drawStampedText (g, "RIG", at (rigKeysX - 10.0f, 64.0f, pairWidth + 20.0f, 14.0f), juce::Justification::centred, Finish::inkDim());
+    g.fillRect (at (presetKeysX - 10.0f, 80.0f, pairWidth + 20.0f, 1.0f));
+    g.fillRect (at (rigKeysX - 10.0f, 80.0f, pairWidth + 20.0f, 1.0f));
 
     paintScreen (g);
 

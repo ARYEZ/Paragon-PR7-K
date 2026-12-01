@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.24)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 
-project(ParagonX1 VERSION 1.1.0 LANGUAGES C CXX)
+project(ParagonX1 VERSION 1.36.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -44,6 +44,13 @@ juce_add_binary_data(ParagonX1Fonts
         resources/fonts/Inter-SemiBold.ttf
         resources/fonts/InterDisplay-BlackItalic.ttf)
 
+# (1.25.0) The expansions' artwork for the preset list: pictures made by tools/expansion_art/art.py, one a bank.
+file(GLOB PARAGON_EXPANSION_ART CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/resources/expansion-art/*.jpg)
+juce_add_binary_data(ParagonX1Art
+    HEADER_NAME ParagonArt.h
+    NAMESPACE   ParagonArt
+    SOURCES     ${PARAGON_EXPANSION_ART})
+
 target_sources(ParagonX1
     PRIVATE
         source/Parameters.cpp
@@ -58,6 +65,10 @@ target_sources(ParagonX1
         source/dsp/synth/Sfz.cpp
         source/dsp/synth/SfzStreamer.cpp
         source/SampleLibraries.cpp
+        source/engine/Updates.cpp     # (1.36.0) CHECK FOR UPDATES: PR7-S 0.299.1's, copied unchanged
+        source/PluginUpdater.cpp
+        source/RarArchive.cpp
+        source/thirdparty/dmc_unrar/dmc_unrar.c   # (1.2.0) RAR archives (GPL-2.0-or-later): see its README
         # PR7-E's effects, kept for the effects rack (a later stage): built and tested, not yet in the sound.
         source/dsp/dominion/Dominion.cpp
         source/dsp/effects/Compressor.cpp
@@ -74,6 +85,10 @@ target_sources(ParagonX1
         source/dsp/effects/Echoes.cpp
         source/dsp/effects/Crackle.cpp
         source/dsp/effects/Downpour.cpp
+        source/dsp/effects/TalkBack.cpp
+        source/dsp/effects/Cartridge.cpp
+        source/dsp/effects/Scratch.cpp
+        source/dsp/effects/Flip.cpp
         source/dsp/effects/Infernal.cpp
         source/dsp/effects/Afterglow.cpp
         source/dsp/effects/LightTrail.cpp
@@ -94,7 +109,6 @@ target_sources(ParagonX1
         source/dsp/effects/Colossus.cpp
         source/dsp/effects/Canyon.cpp
         source/dsp/effects/JackIn.cpp
-        source/dsp/effects/HyperJump.cpp
         source/dsp/effects/Sweep.cpp
         source/dsp/effects/Redline.cpp
         source/dsp/effects/FreezeTag.cpp
@@ -102,6 +116,7 @@ target_sources(ParagonX1
         source/dsp/effects/Gearworks.cpp
         source/dsp/effects/Sort.cpp
         source/dsp/effects/Wobble.cpp
+        source/dsp/effects/TranceGate.cpp
         source/dsp/effects/Drive.cpp
         source/dsp/effects/Glitch.cpp
         source/dsp/effects/Abyss.cpp
@@ -117,6 +132,8 @@ target_sources(ParagonX1
         source/rigs/Rig.cpp
         source/rigs/FactoryRigs.cpp
         source/rigs/ExpansionRigs.cpp
+        source/rigs/DistinctPass.cpp
+        source/rigs/RigPatch.cpp
         source/rigs/MimicRig.cpp
         source/rigs/CompPresets.cpp
         source/rigs/DominionPresets.cpp
@@ -128,6 +145,7 @@ target_sources(ParagonX1
         source/MimicRefiner.cpp
         source/ui/Icons.cpp
         source/ui/DockPanels.cpp
+        source/ui/UpdatePanel.cpp
         source/ui/SynthControls.cpp
         source/ui/SynthDisplays.cpp
         source/ui/SynthPanels.cpp
@@ -156,8 +174,6 @@ target_sources(ParagonX1
         source/ui/ColossusPage.cpp
         source/ui/CanyonPage.cpp
         source/ui/JackInPage.cpp
-        source/ui/HyperJumpPage.cpp
-        source/ui/NaviComputerPage.cpp
         source/ui/SweepPage.cpp
         source/ui/RedlinePage.cpp
         source/ui/FreezeTagPage.cpp
@@ -166,7 +182,15 @@ target_sources(ParagonX1
         source/ui/RagtimePage.cpp
         source/ui/SortPage.cpp
         source/ui/WobblePage.cpp
+        source/ui/TranceGatePage.cpp
+        source/ui/TalkBackPage.cpp
+        source/ui/CartridgePage.cpp
+        source/ui/ScratchPage.cpp
+        source/ui/FlipPage.cpp
         source/ui/RunnerPage.cpp
+        source/ui/PressPage.cpp
+        source/ui/PolymeterPage.cpp
+        source/ui/OrnamentPage.cpp
         source/ui/SynthFace.cpp
         source/ui/EnvelopeGrid.cpp
         source/ui/FreeformEditor.cpp
@@ -205,9 +229,14 @@ target_compile_definitions(ParagonX1
         JUCE_VST3_CAN_REPLACE_VST2=0
         JUCE_USE_MP3AUDIOFORMAT=0)
 
+# dmc_unrar is someone else's C, compiled as written: its warnings aren't ours to fix.
+set_source_files_properties(source/thirdparty/dmc_unrar/dmc_unrar.c PROPERTIES
+    COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>")
+
 target_link_libraries(ParagonX1
     PRIVATE
         ParagonX1Fonts
+        ParagonX1Art
         juce::juce_audio_utils
         juce::juce_dsp
         juce::juce_recommended_warning_flags   # strict warnings for our code only

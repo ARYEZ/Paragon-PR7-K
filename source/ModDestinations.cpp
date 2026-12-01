@@ -92,7 +92,6 @@ namespace ModDestinations
                 { "FX Spectre", "Mix" }, { "FX Spectre", "Linger" }, { "FX Spectre", "Shift" },
                 { "FX Leviathan", "Mix" }, { "FX Leviathan", "Growl" }, { "FX Leviathan", "Drift" },
                 { "FX Nuclearspring", "Mix" }, { "FX Nuclearspring", "Drip" }, { "FX Nuclearspring", "Boing" },
-                { "FX Hyperjump", "Amount" }, { "FX Hyperjump", "Rise" }, { "FX Hyperjump", "Chop" },
                 { "FX Bloom", "Amount" }, { "FX Bloom", "Resonance" }, { "FX Bloom", "Size" },
                 { "FX Legion", "Size" }, { "FX Legion", "Spread" }, { "FX Legion", "Detune" },
                 { "FX Overcharge", "Charge" }, { "FX Overcharge", "Glow" }, { "FX Overcharge", "Chaos" },
@@ -102,7 +101,6 @@ namespace ModDestinations
                 { "FX Colossus", "Size" }, { "FX Colossus", "Depth" }, { "FX Colossus", "Hall" },
                 { "FX Canyon", "Amount" }, { "FX Canyon", "Size" }, { "FX Canyon", "Repeats" },
                 { "FX Jack-In", "Amount" }, { "FX Jack-In", "Chaos" }, { "FX Jack-In", "Crush" },
-                { "FX Navicomputer", "Amount" }, { "FX Navicomputer", "Chaos" }, { "FX Navicomputer", "Glide" },
                 { "FX Sweep", "Amount" }, { "FX Sweep", "Resonance" }, { "FX Sweep", "Center" },
                 { "FX Redline", "Throttle" }, { "FX Redline", "Throb" }, { "FX Redline", "Scream" },
                 { "FX Freeze Tag", "Amount" }, { "FX Freeze Tag", "Tremble" }, { "FX Freeze Tag", "Caught" },
@@ -111,7 +109,16 @@ namespace ModDestinations
                 { "FX Ragtime", "Amount" }, { "FX Ragtime", "Swing" }, { "FX Ragtime", "Accent" },
                 { "FX Sort", "Amount" }, { "FX Sort", "Edge" }, { "FX Sort", "Strike" },
                 { "FX Wobble", "Amount" }, { "FX Wobble", "Talk" }, { "FX Wobble", "Resonance" },
-                { "FX Runner", "Amount" }, { "FX Runner", "Accent" }, { "FX Runner", "Lift" } };
+                { "FX Runner", "Amount" }, { "FX Runner", "Accent" }, { "FX Runner", "Lift" },
+                { "FX Press", "Amount" }, { "FX Press", "Speed" },
+                { "FX Polymeter", "Amount" }, { "FX Polymeter", "Accent" }, { "FX Polymeter", "Lift" },
+                { "FX Ornament", "Amount" },
+                { "FX Trance Gate", "Mix" }, { "FX Trance Gate", "Gate" },
+                { "FX Talkback", "Amount" }, { "FX Talkback", "Bend" }, { "FX Talkback", "Level" },
+                { "FX Cartridge", "Amount" }, { "FX Cartridge", "Crunch" }, { "FX Cartridge", "Glitch" },
+                { "FX Scratch", "Amount" }, { "FX Scratch", "Dirt" }, { "FX Scratch", "Mix" },
+                { "FX Flip", "Amount" }, { "FX Flip", "Crunch" }, { "FX Flip", "Pump" },
+                { "FX Insert A", "Wah Mix" }, { "FX Insert B", "Wah Mix" }, { "FX Insert C", "Wah Mix" }, { "FX Insert D", "Wah Mix" } };
             static_assert (std::size (effects) == (size_t) numEffects);
             for (int k = 0; k < numEffects; ++k)
                 d.push_back ({ effectIds[k], effects[k].first, effects[k].second, {}, k });

@@ -282,6 +282,21 @@ namespace effects
         const auto modulationStep = space.modulationHz / (float) sampleRate;
         const auto numChannels = (int) wetBlock.getNumChannels();
 
+        // (PR7-K 1.20.0) What doesn't change within a block, worked out once rather than at every sample: the
+        // same expressions in the same order, so the same values (the sound is unchanged bit for bit).
+        const auto earlyLevel = space.earlyLevel, diffusion = space.diffusion;
+        const auto modulationSamples = space.modulationSamples, level = space.level;
+        float earlyDelay[maxChannels][6], diffuserDelay[maxChannels][4], phaseStep[numLines];
+        for (int ch = 0; ch < maxChannels; ++ch)
+        {
+            for (int tap = 0; tap < 6; ++tap)
+                earlyDelay[ch][tap] = earlyMs[ch][tap] * space.earlyScale * ms;
+            for (int stage = 0; stage < 4; ++stage)
+                diffuserDelay[ch][stage] = diffuserMs[stage] * (ch == 0 ? 1.0f : 1.12f) * ms;
+        }
+        for (size_t l = 0; l < (size_t) numLines; ++l)
+            phaseStep[l] = modulationStep * (1.0f + 0.13f * (float) l);
+
         for (size_t i = 0; i < wetBlock.getNumSamples(); ++i)
         {
             float input[maxChannels] {}, early[maxChannels] {};
@@ -294,10 +309,10 @@ namespace effects
             {
                 // Early reflections: the first echoes off nearby walls.
                 earlyTaps[(size_t) ch].push (input[ch]);
-                if (space.earlyLevel > 0.0f)
+                if (earlyLevel > 0.0f)
                     for (int tap = 0; tap < 6; ++tap)
-                        early[ch] += earlyGain[tap] * earlyTaps[(size_t) ch].at (earlyMs[ch][tap] * space.earlyScale * ms);
-                early[ch] *= space.earlyLevel;
+                        early[ch] += earlyGain[tap] * earlyTaps[(size_t) ch].at (earlyDelay[ch][tap]);
+                early[ch] *= earlyLevel;
 
                 // Input diffusion: four all-passes smear each sound into a
                 // dense burst before it enters the network.
@@ -305,10 +320,10 @@ namespace effects
                 for (int stage = 0; stage < 4; ++stage)
                 {
                     auto& line = diffusers[(size_t) (ch * 4 + stage)];
-                    const auto delayed = line.at (diffuserMs[stage] * (ch == 0 ? 1.0f : 1.12f) * ms);
-                    const auto v = x + space.diffusion * delayed;
+                    const auto delayed = line.at (diffuserDelay[ch][stage]);
+                    const auto v = x + diffusion * delayed;
                     line.push (v);
-                    x = delayed - space.diffusion * v;
+                    x = delayed - diffusion * v;
                 }
                 input[ch] = x;
             }
@@ -319,9 +334,9 @@ namespace effects
             auto sum = 0.0f;
             for (size_t l = 0; l < (size_t) numLines; ++l)
             {
-                linePhase[l] += modulationStep * (1.0f + 0.13f * (float) l);
+                linePhase[l] += phaseStep[l];
                 linePhase[l] -= std::floor (linePhase[l]);
-                const auto drift = space.modulationSamples * std::sin (twoPi * linePhase[l]);
+                const auto drift = modulationSamples * std::sin (twoPi * linePhase[l]);
                 auto y = lines[l].at (length[l] + drift);
                 lineDamping[l] += (y - lineDamping[l]) * damping;   // highs fade faster than lows, as in a real room
                 out[l] = lineDamping[l] * feedback[l];
@@ -341,7 +356,7 @@ namespace effects
                 left += outLeft[l] * out[l];
                 right += outRight[l] * out[l];
             }
-            float result[maxChannels] = { (left * networkGain + early[0]) * space.level, (right * networkGain + early[1]) * space.level };
+            float result[maxChannels] = { (left * networkGain + early[0]) * level, (right * networkGain + early[1]) * level };
 
             // Low cut on the way out (once, not on every pass round the
             // network, where it would shorten the tail): keeps the reverb

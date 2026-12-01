@@ -149,7 +149,7 @@ TEST_CASE ("SORT in the plugin: MACRO 3 re-files through the matrix and lets go,
 
 TEST_CASE ("SORT: the SIGNATURE slot's thirty-third effect, with its page", "[sort][ui]")
 {
-    CHECK (signatureNames()[32] == "SORT");
+    CHECK (signatureNames()[30] == "SORT");
     ParagonX1AudioProcessor processor;
     SortPage page (processor);
     page.setSize (1200, 600);

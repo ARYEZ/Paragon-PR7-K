@@ -64,7 +64,7 @@ public:
     void setScreen (const Screen&);
     void setMacroNames (const std::array<juce::String, 3>&);
 
-    std::function<void()> onPrevious, onNext, onScreenClicked;
+    std::function<void()> onPrevious, onNext, onPreviousBank, onNextBank, onScreenClicked;
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -76,6 +76,8 @@ public:
     FaceWheel& getModWheel() noexcept { return modWheel; }
     FaceWheel& getExpressionWheel() noexcept { return exprWheel; }
     EnvelopeGrid& getGrid() noexcept { return grid; }
+    juce::TextButton& getPresetButton (bool up) noexcept { return up ? previous : next; }
+    juce::TextButton& getBankButton (bool up) noexcept { return up ? previousBank : nextBank; }
 
 private:
     void timerCallback() override;   // scrolls the notes
@@ -89,6 +91,7 @@ private:
     std::array<std::unique_ptr<ParamControl>, 3> macros;
     ParamControl cutoff, resonance, attack, release;
     juce::TextButton previous { juce::CharPointer_UTF8 ("\xe2\x96\xb2") }, next { juce::CharPointer_UTF8 ("\xe2\x96\xbc") };
+    juce::TextButton previousBank { juce::CharPointer_UTF8 ("\xe2\x96\xb2") }, nextBank { juce::CharPointer_UTF8 ("\xe2\x96\xbc") };
     juce::Rectangle<int> screenArea;
     EnvelopeGrid grid;
     Screen screen;

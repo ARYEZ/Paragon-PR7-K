@@ -33,6 +33,13 @@ public:
     // The expansions' scrolling list (0.48.0), for tests: its view, and the button for expansion `index` (0 the first).
     const juce::Viewport& getExpansionView() const noexcept { return expansionView; }
     const juce::Component* getExpansionButton (int index) const { return bankButtons[Rig::numBanks + 1 + index]; }
+    // (1.25.0) The bank's artwork behind the list, for tests: whether one is shown, and where.
+    bool hasArtwork() const noexcept { return artwork.isValid(); }
+    juce::Rectangle<int> getArtworkBounds() const noexcept { return artworkBounds(); }
+    // The picture for a bank (an expansion with one made: tools/expansion_art), else an invalid image.
+    static juce::Image artworkFor (int bank);
+    // (1.32.0) The bank's wide picture for the synth's faceplate (tools/expansion_art/wide.py); none for banks A-E.
+    static juce::Image wideArtworkFor (int bank);
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -89,5 +96,9 @@ private:
     MimicPanel mimicPanel { processor };
 
     juce::Rectangle<int> sidebarArea, detailsArea;
+    juce::Image artwork;          // the shown bank's picture, painted behind the list's rows
+    int artworkBank = -2;
+    void updateArtwork();
+    juce::Rectangle<int> artworkBounds() const noexcept;
     std::unique_ptr<juce::AlertWindow> dialog;
 };

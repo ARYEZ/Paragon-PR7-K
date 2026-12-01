@@ -131,8 +131,8 @@ TEST_CASE ("BLOOM: the SIGNATURE slot's seventeenth effect, and its page", "[blo
     auto& fx = view->getFxPage();
     fx.show (FxPage::View::modFx);
     fx.showSignature (signatureNames().indexOf ("BLOOM"));
-    CHECK (signatureNames().indexOf ("BLOOM") == 16);
-    auto& unit = fx.getModFxUnit (19);
+    CHECK (signatureNames().indexOf ("BLOOM") == 15);
+    auto& unit = fx.getModFxUnit (18);
     CHECK (unit.getSpec().name == "BLOOM");
     CHECK (unit.isVisible());
     CHECK (unit.getBounds() == fx.getModFxUnit (3).getBounds());

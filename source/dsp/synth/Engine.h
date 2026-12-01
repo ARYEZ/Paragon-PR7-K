@@ -159,6 +159,8 @@ namespace synth
             bool looping = false;                  // (0.73.0) going round its region's loop (loop_sustain: until released)
             float wheel = -1.0f;                   // (0.75.0) the mod wheel's part in its level as of the last block (-1: not yet)
             float filterA[2] {}, filterB[2] {};    // (0.75.0) its FILTER's state, each side
+            float age = 0.0f;                      // (1.2.0) seconds since its sample began (negative: DELAY still to wait)
+            float releasedAt = -1.0f;              // (1.2.0) its age when the key let go (-1: held): its pitch envelopes
         };
         static constexpr int maxSfzPlayers = 2 * sfz::maxPlayers;   // a note's regions, and the last note's fading out
         struct CheckCount   // (0.82.1) markSfzInUse's count, the next check's number: an atomic the engine can be moved with
@@ -273,12 +275,26 @@ namespace synth
             float pitchEnvelopeValue = 0.0f, pitchSemitones = 0.0f;          // ...-1 to 1, and as semitones on the oscillators
             double seqPosition = 0.0, seqAge = 0.0;                          // the STEP SEQUENCER (stage 4d): steps since the note started (VOICE), and seconds
             float seqValue = 0.0f;                                           // ...as the matrix source, this interval
-            float naviSemis = 0.0f;                                          // NAVICOMPUTER (0.86.0): this note moved, semitones (glided)
-            bool naviFresh = true;                                           // ...a new note takes its move at once
             float crossSemis = 0.0f;                                         // CROSSROADS (0.90.0): this note pulled, semitones (glided)
             bool crossFresh = true;                                          // ...a new note takes its pull at once
+            float pressSemis = 0.0f;                                         // PRESS (1.3.0): this note pressed, semitones
+            float pressTarget = 0.0f;                                        // ...how far its press goes
+            double pressTime = 0.0;                                          // ...seconds since its grid line (negative: before it)
+            int pressStyle = -1;                                             // ...press::Style, -1 not pressed
+            int pressNote = -1;                                              // ...the note it was judged for (-1: not yet)
+            float ornSemis = 0.0f;                                           // ORNAMENT (1.6.0): this note's ornament now, semitones
+            double ornStart = 0.0;                                           // ...the beat its first step starts on
+            int ornStyle = -1;                                               // ...ornament::Style, -1 not ornamented
+            int ornNote = -1;                                                // ...the note it was judged for (-1: not yet)
+            float cartGain = 1.0f;                                           // CARTRIDGE (1.10.0): its turn's gain now (1 sounding)
+            float cartHeld = 1.0f;                                           // ...its loudness held for the frame
+            int cartHoldLeft = 0;                                            // ...samples left of the frame
+            int cartRank = -1;                                               // ...its place among the notes taking turns (-1 none)
+            float cartSemis = 0.0f;                                          // ...the chip's tuning for its note
             float ragVelocity = 1.0f;                                        // RAGTIME (0.92.0): the velocity it was played at
             float ragGain = 1.0f;                                            // ...the damper's lift (1: none)
+            std::uint8_t polyMask = 0;                                       // POLYMETER (1.4.0): the meters (bits) this note plays
+            double polyLastAge = -1.0;                                       // ...its seqAge when last struck by them
             float panLeft = 1.0f, panRight = 1.0f;      // the AMP's PAN, KEYTRACK and SPREAD for this note
             float notePan = 0.0f;                       // ...as a position, -1 to 1 (modulation moves it from here)
 
@@ -307,6 +323,9 @@ namespace synth
 
         void handle (const juce::MidiMessage&, const Settings&) noexcept;
         void render (float* left, float* right, int numSamples, const Settings&) noexcept;
+        void renderPress (Voice&, int n, const press::Settings&, int interval) noexcept;
+        void renderOrnament (Voice&, const ornament::Settings&, int interval) noexcept;
+        void assignCartridge (int limit) noexcept;
         void renderVoice (Voice&, float* left, float* right, int numSamples, const Settings&, int interval) noexcept;
         // This note's own copy of the settings with its modulation applied (`interval`: which of render's intervals it is).
         const Settings& modulate (Voice&, int n, const Settings&, int interval) noexcept;
@@ -499,6 +518,10 @@ namespace synth
             std::uint8_t mask = 0;
             std::array<const sfz::Instrument*, numOscillators> instruments {};
             int pedal = -1;   // 0-127: the sustain pedal moved there (its own sounds), not a key let go
+            // PRESS (1.3.0): the note's press when let go, so its tail carries on with it (pressing, holding, wobbling).
+            float pressSemis = 0.0f, pressTarget = 0.0f;
+            double pressTime = 0.0;
+            int pressStyle = -1;
             // Samples handed over from the released note: those whose AMPEG_RELEASE outlasts the AMP's (undamped strings).
             std::array<std::array<SfzPlayer, maxSfzPlayers>, numOscillators> handed {};
         };
@@ -526,19 +549,33 @@ namespace synth
             void store (int v) noexcept { value.store (v); }
         };
         std::array<SharedInt, numOscillators> switchShown {};
-        // NAVICOMPUTER (0.86.0): each interval's move (steps of a seven-note scale) in this piece, its own clock while
-        // the song is stopped (beats, started by the first key), whether it moves anything, and the step for the page.
-        std::array<int, maxIntervals> naviMoves {};
-        double naviClock = 0.0;
-        bool naviMoving = false;
-        float naviGlideCoef = 1.0f;
-        SharedInt naviStepShown {};
         std::array<std::uint8_t, maxIntervals> crossDark {};   // CROSSROADS (0.90.0): the dark side in each interval
         double crossClock = 0.0;
         bool crossPulling = false;
         int crossSteps = 0;
         float crossGlideCoef = 1.0f;
         SharedInt crossSideShown {};   // -1 off, 0 light, 1 dark
+        // PRESS (1.3.0): the song position at each interval's start (beats), its own clock while stopped, the beat's
+        // length in seconds, whether it presses, the let-go glide; and what the page shows.
+        std::array<double, maxIntervals> pressBeats {};
+        double pressClock = 0.0, pressSecondsPerBeat = 0.5;
+        bool pressPlaying = false;
+        float pressLetGo = 1.0f;
+        SharedInt pressCountShown {}, pressLastShown {}, pressNowShown {};
+        // ORNAMENT (1.6.0): the song position at each interval's start; its own count while stopped; the glide.
+        std::array<double, maxIntervals> ornBeats {};
+        double ornClock = 0.0, ornSecondsPerBeat = 0.5;
+        bool ornPlaying = false;
+        float ornGlide = 1.0f;
+        SharedInt ornCountShown {}, ornLastShown {}, ornNowShown {};
+        // CARTRIDGE (1.10.0): each interval's turn (a count: the note sounding is the turn mod the notes), its own
+        // clock while the song is stopped and the frames' clock, how many notes take turns, the turns' edge.
+        std::array<std::int64_t, maxIntervals> cartTurns {};
+        double cartClock = 0.0, cartSeconds = 0.0;
+        bool cartActive = false, cartTurning = false, cartFrames = false;
+        int cartCount = 0;
+        float cartFade = 1.0f;
+        SharedInt cartNotesShown {}, cartTurnShown {};
         // RAGTIME (0.92.0): each interval's strike (bits ragtime::Who, 4 accented) and lift (who's lifted for the
         // strike just after it), its own clock while stopped, the lowest key held (the bass), the step for the page.
         std::array<std::uint8_t, maxIntervals> ragStrikes {}, ragLifts {};
@@ -557,14 +594,35 @@ namespace synth
         std::int64_t runLastStrike = std::numeric_limits<std::int64_t>::min();
         int runLastSpeed = 0;
         SharedInt runStrikeCount {}, runBeatShown {};
+        // POLYMETER (1.4.0): each interval's strikes (bits 0-3 by meter, bits 4-7 that meter's own beat or the cycle's
+        // start) and lifts (bits by meter), its own count while stopped, the beat each meter last struck (never twice),
+        // and for the page: where in the cycle, each meter's strikes so far and its lowest note.
+        std::array<std::uint8_t, maxIntervals> polyStrikes {}, polyLifts {};
+        double polyClock = 0.0;
+        bool polyPlaying = false;
+        std::array<double, polymeter::numMeters> polyLastBeat {};
+        SharedInt polyPhaseShown {}, polyStrikeCount {};
+        std::array<SharedInt, polymeter::numMeters> polyMeterHits {}, polyMeterNote {};
+        void assignPolymeters (int active) noexcept;
         SharedInt ampSparkShown {}, filterSparkShown {};   // THE GRID's spark (0.98.0): see getAmpSpark
         int switchFor (size_t index, const sfz::Instrument* inst) noexcept;
     public:
         // The oscillator's key switch now (-1: none), for the panel.
         int getSfzSwitch (int oscillator) const noexcept { return switchShown[(size_t) juce::jlimit (0, numOscillators - 1, oscillator)].load(); }
-        // NAVICOMPUTER's step now (0-15; -1: not moving), for its page.
-        int getNaviStep() const noexcept { return naviStepShown.load(); }
         int getCrossSide() const noexcept { return crossSideShown.load(); }   // CROSSROADS: -1 off, 0 light, 1 dark
+        // PRESS: notes pressed so far (0 until the first); the last one as style x 1000 + its note (-1 none); and how
+        // far the newest pressed note is pressed now, hundredths of a semitone (-1 none sounding).
+        int getPressCount() const noexcept { return pressCountShown.load() + 1; }
+        int getPressLast() const noexcept { return pressLastShown.load(); }
+        int getPressNow() const noexcept { return pressNowShown.load(); }
+        // ORNAMENT: notes ornamented so far (0 until the first); the last as style x 1000 + its note (-1 none); and the
+        // newest ornamented note's move now, scale steps x 100 in semitones (-1000 none).
+        int getOrnamentCount() const noexcept { return ornCountShown.load() + 1; }
+        int getOrnamentLast() const noexcept { return ornLastShown.load(); }
+        int getOrnamentNow() const noexcept { return ornNowShown.load(); }
+        // CARTRIDGE: the notes taking turns now (0 none) and which is sounding (its place from the lowest, -1 none).
+        int getCartridgeNotes() const noexcept { return cartNotesShown.load(); }
+        int getCartridgeTurn() const noexcept { return cartTurnShown.load(); }
         int getRagtimeStep() const noexcept { return ragStepShown.load(); }   // RAGTIME: the roll's step (0-15; -1 not playing)
         int getRagtimeStrikes() const noexcept { return ragStrikeCount.load() + 1; }   // ...strikes so far
         // THE GRID (the front panel's lower half, 0.98.0): where the newest note sounding (a key or an arp; not
@@ -573,6 +631,12 @@ namespace synth
         // RUNNER: strikes made so far (0 until the first), and where in the beat the last one was (0 on the beat, -1 still).
         int getRunnerStrikes() const noexcept { return runStrikeCount.load() + 1; }
         int getRunnerBeatPosition() const noexcept { return runBeatShown.load(); }
+        // POLYMETER: where in the cycle (0-9999; -1 still), strikes made so far (0 until the first), each meter's
+        // strikes so far, and the lowest note on each meter (-1 none).
+        int getPolyPhase() const noexcept { return polyPhaseShown.load(); }
+        int getPolyStrikes() const noexcept { return polyStrikeCount.load() + 1; }
+        int getPolyMeterHits (int meter) const noexcept { return polyMeterHits[(size_t) juce::jlimit (0, polymeter::numMeters - 1, meter)].load(); }
+        int getPolyMeterNote (int meter) const noexcept { return polyMeterNote[(size_t) juce::jlimit (0, polymeter::numMeters - 1, meter)].load(); }
         int getAmpSpark() const noexcept { return ampSparkShown.load(); }
         int getFilterSpark() const noexcept { return filterSparkShown.load(); }
     private:

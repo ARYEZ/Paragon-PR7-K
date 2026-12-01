@@ -102,6 +102,20 @@ namespace synth::sfz
         return s.ring[(size_t) juce::jlimit (0, 1, channel) * ringFrames + index];
     }
 
+    bool Streamer::view (int stream, View& v) const noexcept
+    {
+        if (stream < 0 || stream >= maxStreams)
+            return false;
+        const auto& s = *streams[(size_t) stream];
+        if (s.source == nullptr)
+            return false;
+        v.ring[0] = s.ring.data();
+        v.ring[1] = s.ring.data() + ringFrames;
+        v.headFrames = s.source->headFrames;
+        v.ready = juce::jmin (s.written.load (std::memory_order_acquire), s.source->length);
+        return true;
+    }
+
     void Streamer::release (const std::array<bool, maxStreams>& inUse) noexcept
     {
         for (int k = 0; k < maxStreams; ++k)

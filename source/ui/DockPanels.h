@@ -5,6 +5,7 @@
 #include "PluginProcessor.h"
 #include "ui/Icons.h"
 #include "ui/SynthControls.h"
+#include "ui/UpdatePanel.h"
 
 // The panels' shared style, and the SETTINGS page.
 
@@ -60,11 +61,20 @@ private:
     juce::TextButton pearlWhite { "PEARL WHITE" }, pearlWhiteNeon { "WHITE + NEON" }, pearlBlack { "PEARL BLACK" };
     void showFinish();
     juce::Rectangle<int> tuneArea, rigsArea, aboutArea, exprArea, finishArea;
+    // CHECK FOR UPDATES (1.36.0): the key and the daily check in ABOUT's title row; the panel in ABOUT's place
+    // while it has something to say.
+    juce::TextButton checkUpdates { "CHECK FOR UPDATES" };
+    juce::ToggleButton autoUpdates { "ONCE A DAY" };
+    UpdatePanel updatePanel;
+    void showUpdates();
 
 public:
     ParamControl& getExprVolumeSwitch() noexcept { return exprVolume; }   // for tests
     juce::TextButton& getFinishButton (int type) noexcept { return type == 0 ? pearlWhite : type == 1 ? pearlBlack : pearlWhiteNeon; }   // by Finish::Type, for tests
+    juce::TextButton& getCheckUpdatesKey() noexcept { return checkUpdates; }
+    juce::ToggleButton& getAutoUpdatesToggle() noexcept { return autoUpdates; }
+    UpdatePanel& getUpdatePanel() noexcept { return updatePanel; }
 private:
 
-    void changeListenerCallback (juce::ChangeBroadcaster*) override { showFinish(); }
+    void changeListenerCallback (juce::ChangeBroadcaster*) override { showFinish(); showUpdates(); }
 };

@@ -119,6 +119,7 @@ namespace effects
                 std::vector<float> delayLine, holdValues, boxValues;
                 std::vector<std::int64_t> holdIndex;
                 std::int64_t holdFront = 0, holdBack = 0;   // a monotonic queue: the moving minimum
+                int holdFrontSlot = 0, holdBackSlot = 0;     // (1.20.0) holdFront / holdBack % capacity, kept as they move
                 double boxSum = 0.0;
                 float fast = 1.0f, slowDb = 0.0f, memory = 0.0f, meanSquare = 0.0f;
                 float sustainedDb = 0.0f, windowLeast = 1.0f;   // the usual reduction (see process)
@@ -130,6 +131,7 @@ namespace effects
             double sampleRate = 48000.0;
             int capacity = 1, lookahead = 0;
             std::int64_t written = 0;
+            int writtenSlot = 0, boxSlot = 0;   // (1.20.0) written % capacity and written % (lookahead + 1), kept as it moves
             bool truePeak = false;
             std::array<Channel, 2> channels;
             float boostFast = 0.0f, boostSlow = 0.0f;
@@ -167,7 +169,14 @@ namespace effects
         float getReductionDb (int channel) const noexcept { return reductionDb[(size_t) juce::jlimit (0, 1, channel)].load(); }
         float getInputPeakDb() const noexcept { return inputPeakDb.load(); }
         float getOutputPeakDb() const noexcept { return outputPeakDb.load(); }
-        float getOutputTruePeakDb() const noexcept { return outputTruePeakDb.load(); }
+        // (1.13.1, for speed) The true-peak meter is worked out only while a screen reads it (the LIMITER page, the
+        // MASTER unit): reading it asks for the next second. It's a meter only; the sound never depends on it.
+        float getOutputTruePeakDb() const noexcept
+        {
+            truePeakWantedAt.store (juce::Time::getMillisecondCounter());
+            truePeakWanted.store (true);
+            return outputTruePeakDb.load();
+        }
         LoudnessMeter& getLoudness() noexcept { return loudness; }
 
         // The level display's history: a frame each 10 ms, read by the UI.
@@ -210,6 +219,9 @@ namespace effects
         std::array<std::atomic<float>, 2> reductionDb {};
         std::atomic<float> inputPeakDb { -100.0f }, outputPeakDb { -100.0f }, outputTruePeakDb { -100.0f };
         std::array<limiter::TruePeakDetector, 2> outputDetectors;
+        mutable std::atomic<juce::uint32> truePeakWantedAt { 0 };
+        mutable std::atomic<bool> truePeakWanted { false };
+        bool truePeakMetering = false;   // the audio thread's: the detectors are up to date
         LoudnessMeter loudness;
         int frameLength = 480, inFrame = 0;
         float frameIn = 0.0f, frameOut = 0.0f, frameReduction = 0.0f;

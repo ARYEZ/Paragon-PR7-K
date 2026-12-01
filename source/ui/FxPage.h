@@ -27,8 +27,6 @@
 #include "ui/ColossusPage.h"
 #include "ui/CanyonPage.h"
 #include "ui/JackInPage.h"
-#include "ui/HyperJumpPage.h"
-#include "ui/NaviComputerPage.h"
 #include "ui/SweepPage.h"
 #include "ui/RedlinePage.h"
 #include "ui/FreezeTagPage.h"
@@ -38,6 +36,14 @@
 #include "ui/SortPage.h"
 #include "ui/WobblePage.h"
 #include "ui/RunnerPage.h"
+#include "ui/PressPage.h"
+#include "ui/PolymeterPage.h"
+#include "ui/OrnamentPage.h"
+#include "ui/TranceGatePage.h"
+#include "ui/TalkBackPage.h"
+#include "ui/CartridgePage.h"
+#include "ui/ScratchPage.h"
+#include "ui/FlipPage.h"
 #include "ui/EqPage.h"
 #include "ui/InsertPages.h"
 #include "ui/LimiterPage.h"
@@ -77,7 +83,7 @@ public:
                       haze,                                                 // 0.66.0 (the SIGNATURE slot)
                       spectre,                                              // 0.67.0 (the SIGNATURE slot)
                       leviathan,                                            // 0.68.0 (the SIGNATURE slot)
-                      nuclearSpring, hyperJump, bloom, legion, overcharge, aftermath, submerge, lockstep, colossus, canyon, jackIn, naviComputer, sweep, redline, freezeTag, crossroads, gearworks, ragtime, sort, wobble, runner };                                      // 0.69.0 (the SIGNATURE slot)
+                      nuclearSpring, bloom, legion, overcharge, aftermath, submerge, lockstep, colossus, canyon, jackIn, sweep, redline, freezeTag, crossroads, gearworks, ragtime, sort, wobble, runner, press, polymeter, ornament, tranceGate, talkBack, cartridge, scratch, flip };                                      // 0.69.0 (the SIGNATURE slot)
     void show (View);
     View getView() const noexcept { return view; }
 
@@ -104,8 +110,6 @@ public:
     SpectrePage& getSpectrePage() noexcept { return spectrePage; }
     LeviathanPage& getLeviathanPage() noexcept { return leviathanPage; }
     NuclearSpringPage& getNuclearSpringPage() noexcept { return nuclearSpringPage; }
-    HyperJumpPage& getHyperJumpPage() noexcept { return hyperJumpPage; }
-    NaviComputerPage& getNaviComputerPage() noexcept { return naviComputerPage; }
     SweepPage& getSweepPage() noexcept { return sweepPage; }
     RedlinePage& getRedlinePage() noexcept { return redlinePage; }
     FreezeTagPage& getFreezeTagPage() noexcept { return freezeTagPage; }
@@ -115,6 +119,14 @@ public:
     SortPage& getSortPage() noexcept { return sortPage; }
     WobblePage& getWobblePage() noexcept { return wobblePage; }
     RunnerPage& getRunnerPage() noexcept { return runnerPage; }
+    PressPage& getPressPage() noexcept { return pressPage; }
+    PolymeterPage& getPolymeterPage() noexcept { return polymeterPage; }
+    OrnamentPage& getOrnamentPage() noexcept { return ornamentPage; }
+    TranceGatePage& getTranceGatePage() noexcept { return tranceGatePage; }
+    TalkBackPage& getTalkBackPage() noexcept { return talkBackPage; }
+    CartridgePage& getCartridgePage() noexcept { return cartridgePage; }
+    ScratchPage& getScratchPage() noexcept { return scratchPage; }
+    FlipPage& getFlipPage() noexcept { return flipPage; }
     BloomPage& getBloomPage() noexcept { return bloomPage; }
     LegionPage& getLegionPage() noexcept { return legionPage; }
     OverchargePage& getOverchargePage() noexcept { return overchargePage; }
@@ -149,7 +161,7 @@ private:
     View view = View::rack;
     std::array<std::unique_ptr<RackUnit>, 4> units;
     std::array<std::unique_ptr<RackUnit>, 2> sendUnits;
-    std::array<std::unique_ptr<RackUnit>, 38> modFxUnits;   // MOD, MOD 2, LO-FI, then the SIGNATURE slot's four
+    std::array<std::unique_ptr<RackUnit>, 44> modFxUnits;   // MOD, MOD 2, LO-FI, then the SIGNATURE slot's four
     int signatureShown = 0;
     juce::String followedRig;
     void chooseSignature();
@@ -176,7 +188,6 @@ private:
     SpectrePage spectrePage;
     LeviathanPage leviathanPage;
     NuclearSpringPage nuclearSpringPage;
-    HyperJumpPage hyperJumpPage;     // 0.86.0 (LIGHTSPEED's place)
     BloomPage bloomPage;
     LegionPage legionPage;   // 0.76.0
     OverchargePage overchargePage;   // 0.77.0
@@ -186,7 +197,6 @@ private:
     ColossusPage colossusPage;       // 0.82.0
     CanyonPage canyonPage;           // 0.84.0
     JackInPage jackInPage;           // 0.85.0
-    NaviComputerPage naviComputerPage;   // 0.86.0
     SweepPage sweepPage;                 // 0.87.0
     RedlinePage redlinePage;             // 0.88.0
     FreezeTagPage freezeTagPage;         // 0.89.0
@@ -196,6 +206,14 @@ private:
     SortPage sortPage;                   // 0.93.0
     WobblePage wobblePage;               // 0.97.0
     RunnerPage runnerPage;               // 1.0.0
+    PressPage pressPage;                 // 1.3.0
+    PolymeterPage polymeterPage;         // 1.4.0
+    OrnamentPage ornamentPage;           // 1.6.0
+    TranceGatePage tranceGatePage;       // 1.7.0
+    TalkBackPage talkBackPage;           // 1.9.0
+    CartridgePage cartridgePage;         // 1.10.0
+    ScratchPage scratchPage;             // HARDWIRED
+    FlipPage flipPage;                   // HARDWIRED
     EqPage eqPage;
     DominionPage dominionPage;
     CompPage compPage;

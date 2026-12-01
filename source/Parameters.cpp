@@ -34,6 +34,7 @@ namespace
     constexpr int stageSirocco = 30;
     constexpr int stageFilter2 = 62;      // 0.96.0: FILTER 2, the filters' LOW CUT, each oscillator's FILTER 2 switch
     constexpr int stageSfzKeyTrack = 51;  // 0.83.0: SFZ KEY TRACK (50: COLOSSUS, in RackParameters.cpp)
+    constexpr int stageSfzHold = 67;     // 1.6.0: SFZ HOLD
     constexpr int stageSfzKey = 49;       // 0.81.0: SFZ KEY (48: LOCKSTEP, in RackParameters.cpp)      // 0.58.0: SIROCCO (27-29: ECHOES, CRACKLE, DOWNPOUR, in RackParameters.cpp)
 
     const ToText asDb = [] (float value, int) { return juce::String (value, 1) + " dB"; };
@@ -352,6 +353,8 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         // SFZ KEY TRACK (0.83.0): SFZ KEY's samples follow the key played (off: at their own pitch).
         addSwitch (layout, osc (i, "SfzKeyTrack"), name + "Sfz Key Track", defaults.sfzKeyTrack, stageSfzKeyTrack);
         addSwitch (layout, osc (i, "Filter2"), name + "To Filter 2", defaults.toFilter2, stageFilter2);
+        // SFZ HOLD (1.6.0): off, the recordings play as recorded (a held note ends where its recording does).
+        addSwitch (layout, osc (i, "SfzHold"), name + "Sfz Hold", false, stageSfzHold);
     }
 
     // The VOICE filter (0.39.0): off in a new sound.
@@ -544,22 +547,6 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, siroccoSpread, "Sirocco Spread", { 0.0f, 1.0f }, d.spread, asPercent, stageSirocco);
     }
 
-    // NAVICOMPUTER (0.86.0): every note moved by a pattern in key, in presets. Off and at AMOUNT 0 by default.
-    {
-        constexpr int stageNavi = 54;
-        const synth::navi::Settings d;
-        addSwitch (layout, naviOn, "Navicomputer On", d.on, stageNavi);
-        add (layout, naviAmount, "Navicomputer Amount", { 0.0f, 1.0f }, 0.0f,
-             [] (float v, int) { return juce::String (juce::jlimit (0, synth::navi::numSteps, (int) std::floor (v * synth::navi::numSteps + 1.0e-4f))) + " of 16 steps"; },
-             stageNavi);
-        addChoice (layout, naviPattern, "Navicomputer Pattern", synth::navi::patternNames, d.pattern, stageNavi);
-        addChoice (layout, naviDivision, "Navicomputer Division", synth::navi::divisionNames, d.division, stageNavi);
-        addChoice (layout, naviKey, "Navicomputer Key", synth::sirocco::keyNames, d.key, stageNavi);
-        addChoice (layout, naviScale, "Navicomputer Scale", synth::arp::scaleNames, d.scale, stageNavi);
-        add (layout, naviChaos, "Navicomputer Chaos", { 0.0f, 1.0f }, d.chaos, asPercent, stageNavi);
-        add (layout, naviGlide, "Navicomputer Glide", { 0.0f, 1.0f }, d.glide, asPercent, stageNavi);
-    }
-
     // RAGTIME (0.92.0): every held note re-struck on a player-piano roll, in presets. Off and at AMOUNT 0 by default.
     {
         constexpr int stageRagtime = 60;
@@ -582,6 +569,59 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, runnerAmount, "Runner Amount", { 0.0f, 1.0f }, 0.0f, asPercent, stageRunner);
         add (layout, runnerAccent, "Runner Accent", { 0.0f, 1.0f }, d.accent, asPercent, stageRunner);
         add (layout, runnerLift, "Runner Lift", { 0.0f, 1.0f }, d.lift, asPercent, stageRunner);
+    }
+
+    // PRESS (1.3.0): notes pressed up the scale after the strike, in time with the song; in presets. Off and at 0.
+    {
+        constexpr int stagePress = 65;
+        const synth::press::Settings d;
+        addSwitch (layout, pressOn, "Press On", d.on, stagePress);
+        add (layout, pressAmount, "Press Amount", { 0.0f, 1.0f }, 0.0f, asPercent, stagePress);
+        addChoice (layout, pressStyle, "Press Style", synth::press::styleNames, d.style, stagePress);
+        addChoice (layout, pressDivision, "Press When", synth::press::divisionNames, d.division, stagePress);
+        addChoice (layout, pressSteps, "Press Steps", synth::press::stepNames, d.steps, stagePress);
+        addChoice (layout, pressKey, "Press Key", synth::sirocco::keyNames, d.key, stagePress);
+        addChoice (layout, pressScale, "Press Scale", synth::arp::scaleNames, d.scale, stagePress);
+        add (layout, pressSpeed, "Press Speed", { 0.0f, 1.0f }, d.speed,
+             [] (float v, int) { return juce::String (juce::roundToInt (synth::press::riseSeconds (v) * 1000.0)) + " ms"; }, stagePress);
+    }
+    // POLYMETER (1.4.0): the held notes struck again in several meters at once; in presets. Off and at 0 by default.
+    {
+        constexpr int stagePoly = 66;
+        const synth::polymeter::Settings d;
+        addSwitch (layout, polyOn, "Polymeter On", d.on, stagePoly);
+        add (layout, polyAmount, "Polymeter Amount", { 0.0f, 1.0f }, 0.0f,
+             [] (float v, int) { return v < 0.001f ? juce::String ("OFF") : juce::String (juce::roundToInt (v * 100.0f)) + "%"; }, stagePoly);
+        addChoice (layout, polyCycle, "Polymeter Cycle", synth::polymeter::cycleNames, d.cycle, stagePoly);
+        addChoice (layout, polyDensity, "Polymeter Density", synth::polymeter::densityNames, d.density, stagePoly);
+        add (layout, polyAccent, "Polymeter Accent", { 0.0f, 1.0f }, d.accent, asPercent, stagePoly);
+        add (layout, polyLift, "Polymeter Lift", { 0.0f, 1.0f }, d.lift, asPercent, stagePoly);
+    }
+
+    // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.
+    {
+        constexpr int stageOrnament = 68;
+        const synth::ornament::Settings d;
+        addSwitch (layout, ornOn, "Ornament On", d.on, stageOrnament);
+        add (layout, ornAmount, "Ornament Amount", { 0.0f, 1.0f }, 0.0f, asPercent, stageOrnament);
+        addChoice (layout, ornStyle, "Ornament Style", synth::ornament::styleNames, d.style, stageOrnament);
+        addChoice (layout, ornSpeed, "Ornament Speed", synth::ornament::speedNames, d.speed, stageOrnament);
+        addChoice (layout, ornLength, "Ornament Length", synth::ornament::lengthNames, d.length, stageOrnament);
+        addChoice (layout, ornKey, "Ornament Key", synth::sirocco::keyNames, d.key, stageOrnament);
+        addChoice (layout, ornScale, "Ornament Scale", synth::arp::scaleNames, d.scale, stageOrnament);
+    }
+
+    // CARTRIDGE (1.10.0): the sound chip; in presets. Off and at 0 by default.
+    {
+        constexpr int stageCartridge = 71;
+        const synth::cartridge::Settings d;
+        addSwitch (layout, cartOn, "Cartridge On", d.on, stageCartridge);
+        add (layout, cartAmount, "Cartridge Amount", { 0.0f, 1.0f }, 0.0f, asPercent, stageCartridge);
+        addChoice (layout, cartRate, "Cartridge Rate", synth::cartridge::rateNames, d.rate, stageCartridge);
+        add (layout, cartChannels, "Cartridge Channels", { 2.0f, 8.0f, 1.0f }, (float) d.channels,
+             [] (float v, int) { return juce::String (juce::roundToInt (v)); }, stageCartridge);
+        add (layout, cartCrunch, "Cartridge Crunch", { 0.0f, 1.0f }, d.crunch, asPercent, stageCartridge);
+        add (layout, cartGlitch, "Cartridge Glitch", { 0.0f, 1.0f }, d.glitch, asPercent, stageCartridge);
     }
 
     // CONTROLLER TO MOD WHEEL (stage 4f): global, like OUTPUT.
@@ -646,7 +686,6 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addColossusParameters (layout);        // COLOSSUS (0.82.0): RackParameters.cpp
     addCanyonParameters (layout);          // CANYON (0.84.0, version hint 52): RackParameters.cpp
     addJackInParameters (layout);          // JACK-IN (0.85.0, version hint 53): RackParameters.cpp
-    addHyperJumpParameters (layout);       // HYPERJUMP (0.86.0, version hint 54): RackParameters.cpp
     addSweepParameters (layout);           // SWEEP (0.87.0, version hint 55): RackParameters.cpp
     addRedlineParameters (layout);         // REDLINE (0.88.0, version hint 56): RackParameters.cpp
     addFreezeTagParameters (layout);       // FREEZE TAG (0.89.0, version hint 57): RackParameters.cpp
@@ -654,5 +693,9 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addGearworksParameters (layout);       // GEARWORKS (0.91.0, version hint 59): RackParameters.cpp
     addSortParameters (layout);            // SORT (0.93.0, version hint 61): RackParameters.cpp
     addWobbleParameters (layout);          // WOBBLE (0.97.0, version hint 63): RackParameters.cpp
+    addTranceGateParameters (layout);      // TRANCE GATE (1.7.0, version hint 69): RackParameters.cpp
+    addTalkBackParameters (layout);        // TALKBACK (1.9.0, version hint 70): RackParameters.cpp
+    addScratchParameters (layout);         // SCRATCH (version hint 72): RackParameters.cpp
+    addFlipParameters (layout);            // FLIP (version hint 73): RackParameters.cpp
     return layout;
 }

@@ -58,6 +58,22 @@ namespace Finish
         file.saveIfNeeded();
     }
 
+    juce::String getSetting (const juce::String& key)
+    {
+        juce::PropertiesFile file (settingsOptions());
+        return file.getValue (key);
+    }
+
+    void setSetting (const juce::String& key, const juce::String& value)
+    {
+        juce::PropertiesFile file (settingsOptions());
+        if (value.isEmpty())
+            file.removeValue (key);
+        else
+            file.setValue (key, value);
+        file.saveIfNeeded();
+    }
+
     void set (Type type, bool remember)
     {
         if (remember)

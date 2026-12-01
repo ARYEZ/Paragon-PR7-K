@@ -33,7 +33,6 @@
 #include "dsp/effects/Colossus.h"
 #include "dsp/effects/Canyon.h"
 #include "dsp/effects/JackIn.h"
-#include "dsp/effects/HyperJump.h"
 #include "dsp/effects/Sweep.h"
 #include "dsp/effects/Redline.h"
 #include "dsp/effects/FreezeTag.h"
@@ -41,6 +40,10 @@
 #include "dsp/effects/Gearworks.h"
 #include "dsp/effects/Sort.h"
 #include "dsp/effects/Wobble.h"
+#include "dsp/effects/TranceGate.h"
+#include "dsp/effects/TalkBack.h"
+#include "dsp/effects/Scratch.h"
+#include "dsp/effects/Flip.h"
 #include "dsp/effects/Modulation.h"
 #include "dsp/effects/MasterLimiter.h"
 #include "dsp/effects/Reverb.h"
@@ -958,22 +961,6 @@ void addJackInParameters (juce::AudioProcessorValueTreeState::ParameterLayout& l
     layout.add (makeFloat (ParamIDs::jackinDrops, "Jack-In Drops", { 0.0f, 1.0f, 0.01f }, d.drops, v, asPercent));
 }
 
-void addHyperJumpParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
-{
-    // HYPERJUMP (0.86.0, our own design): off and at AMOUNT 0 by default, so projects and presets from before are unchanged.
-    constexpr int v = 54;
-    using H = effects::HyperJump;
-    const H::Settings d;
-    const ToText asRise = [] (float value, int) { return "+" + juce::String (juce::roundToInt (H::maxRiseSemitones * value)) + " st"; };
-    layout.add (makeSwitch (ParamIDs::hyperjumpOn, "Hyperjump On", v, false));
-    layout.add (makeFloat (ParamIDs::hyperjumpAmount, "Hyperjump Amount", { 0.0f, 1.0f, 0.01f }, 0.0f, v, asPercent));
-    layout.add (makeChoice (ParamIDs::hyperjumpLength, "Hyperjump Length", v, H::lengthNames, d.length));
-    layout.add (makeChoice (ParamIDs::hyperjumpMode, "Hyperjump Mode", v, H::modeNames, d.mode));
-    layout.add (makeFloat (ParamIDs::hyperjumpRise, "Hyperjump Rise", { 0.0f, 1.0f, 0.01f }, d.rise, v, asRise));
-    layout.add (makeFloat (ParamIDs::hyperjumpChop, "Hyperjump Chop", { 0.0f, 1.0f, 0.01f }, d.chop, v, asPercent));
-    layout.add (makeFloat (ParamIDs::hyperjumpHit, "Hyperjump Hit", { 0.0f, 1.0f, 0.01f }, d.hit, v, asPercent));
-}
-
 void addSweepParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
 {
     // SWEEP (0.87.0, our own design): off and at AMOUNT 0 by default, so projects and presets from before are unchanged.
@@ -1106,4 +1093,85 @@ void addWobbleParameters (juce::AudioProcessorValueTreeState::ParameterLayout& l
     layout.add (makeFloat (ParamIDs::wobbleResonance, "Wobble Resonance", { 0.0f, 1.0f, 0.01f }, d.resonance, v, asPercent));
     layout.add (makeFloat (ParamIDs::wobbleTalk, "Wobble Talk", { 0.0f, 1.0f, 0.01f }, d.talk, v, asPercent));
     layout.add (makeFloat (ParamIDs::wobbleDrive, "Wobble Drive", { 0.0f, 1.0f, 0.01f }, d.drive, v, asPercent));
+}
+
+void addTranceGateParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
+{
+    // TRANCE GATE (1.7.0, our own design): off by default, so projects and presets from before are unchanged.
+    constexpr int v = 69;
+    using T = effects::TranceGate;
+    const T::Settings d;
+    const ToText asSteps = [] (float value, int) { return juce::String (juce::roundToInt (value)) + " steps"; };
+    const ToText asAttack = [] (float value, int) { return juce::String (T::attackMs (value), 1) + " ms"; };
+    const ToText asRelease = [] (float value, int) { return juce::String (juce::roundToInt (T::releaseMs (value))) + " ms"; };
+    layout.add (makeSwitch (ParamIDs::tgOn, "Trance Gate On", v, false));
+    layout.add (makeFloat (ParamIDs::tgMix, "Trance Gate Mix", { 0.0f, 1.0f, 0.01f }, d.mix, v, asPercent));
+    layout.add (makeChoice (ParamIDs::tgDivision, "Trance Gate Division", v, T::divisionNames, d.division));
+    layout.add (makeFloat (ParamIDs::tgLength, "Trance Gate Length", { 1.0f, (float) T::maxSteps, 1.0f }, (float) d.length, v, asSteps));
+    layout.add (makeFloat (ParamIDs::tgGate, "Trance Gate Gate", { 0.05f, 1.0f, 0.01f }, d.gate, v, asPercent));
+    layout.add (makeFloat (ParamIDs::tgAttack, "Trance Gate Attack", { 0.0f, 1.0f, 0.01f }, d.attack, v, asAttack));
+    layout.add (makeFloat (ParamIDs::tgRelease, "Trance Gate Release", { 0.0f, 1.0f, 0.01f }, d.release, v, asRelease));
+    layout.add (makeFloat (ParamIDs::tgSwing, "Trance Gate Swing", { 0.0f, 1.0f, 0.01f }, d.swing, v, asPercent));
+    layout.add (makeChoice (ParamIDs::tgStereo, "Trance Gate Stereo", v, T::stereoNames, d.stereo));
+    for (int side = 0; side < 2; ++side)
+        for (int step = 0; step < T::maxSteps; ++step)
+            layout.add (makeFloat (ParamIDs::tgStep (side, step),
+                                   juce::String ("Trance Gate ") + (side == 0 ? "L" : "R") + " Step " + juce::String (step + 1),
+                                   { 0.0f, 1.0f, 0.01f }, T::defaultStep (side, step), v, asPercent));
+}
+
+void addTalkBackParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
+{
+    // TALKBACK (1.9.0, our own design): off by default, so projects and presets from before are unchanged.
+    constexpr int v = 70;
+    using T = effects::TalkBack;
+    const T::Settings d;
+    const ToText asHz = [] (float value, int) { return juce::String (juce::roundToInt (value)) + " Hz"; };
+    const ToText asSemis = [] (float value, int) { return juce::String (value, 1) + " st"; };
+    const ToText asLevel = [] (float value, int) { return juce::String (value, 1) + " dB"; };
+    const ToText asPan = [] (float value, int)
+    {
+        const auto p = juce::roundToInt (value * 100.0f);
+        return p == 0 ? juce::String ("C") : juce::String (std::abs (p)) + (p < 0 ? " L" : " R");
+    };
+    layout.add (makeSwitch (ParamIDs::talkOn, "Talkback On", v, false));
+    layout.add (makeFloat (ParamIDs::talkAmount, "Talkback Amount", { 0.0f, 1.0f, 0.01f }, d.amount, v, asPercent));
+    layout.add (makeFloat (ParamIDs::talkPitch, "Talkback Pitch", { 80.0f, 260.0f, 1.0f }, d.pitchHz, v, asHz));
+    layout.add (makeFloat (ParamIDs::talkRange, "Talkback Range", { 0.2f, 1.0f, 0.01f }, d.range, v, asPercent));
+    layout.add (makeFloat (ParamIDs::talkBend, "Talkback Bend", { 0.0f, 3.0f, 0.01f }, d.bend, v, asSemis));
+    layout.add (makeFloat (ParamIDs::talkTone, "Talkback Tone", { 0.0f, 1.0f, 0.01f }, d.tone, v, asPercent));
+    layout.add (makeChoice (ParamIDs::talkWait, "Talkback Wait", v, T::waitNames, d.wait));
+    layout.add (makeFloat (ParamIDs::talkSpace, "Talkback Space", { 0.0f, 1.0f, 0.01f }, d.space, v, asPercent));
+    layout.add (makeFloat (ParamIDs::talkPan, "Talkback Pan", { -1.0f, 1.0f, 0.01f }, d.pan, v, asPan));
+    layout.add (makeFloat (ParamIDs::talkLevel, "Talkback Level", { -36.0f, 6.0f, 0.1f }, d.levelDb, v, asLevel));
+}
+
+void addScratchParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
+{
+    // SCRATCH (HARDWIRED, our own design): off by default, so projects and presets from before are unchanged. DIRT 0
+    // and MIX 1 are the sound of the sketch the owner approved.
+    constexpr int v = 72;
+    using S = effects::Scratch;
+    const S::Settings d;
+    const ToText asMs = [] (float value, int) { return juce::String (juce::roundToInt (value * 1000.0f)) + " ms"; };
+    layout.add (makeSwitch (ParamIDs::scratchOn, "Scratch On", v, false));
+    layout.add (makeFloat (ParamIDs::scratchAmount, "Scratch Amount", { 0.0f, 1.0f, 0.01f }, d.amount, v, asPercent));
+    layout.add (makeFloat (ParamIDs::scratchStroke, "Scratch Stroke", { 0.06f, 0.3f, 0.001f }, d.stroke, v, asMs));
+    layout.add (makeFloat (ParamIDs::scratchDirt, "Scratch Dirt", { 0.0f, 1.0f, 0.01f }, d.dirt, v, asPercent));
+    layout.add (makeFloat (ParamIDs::scratchMix, "Scratch Mix", { 0.0f, 1.0f, 0.01f }, d.mix, v, asPercent));
+}
+
+void addFlipParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
+{
+    // FLIP (HARDWIRED, our own design): off by default. PITCH 5, CRUNCH 0.5, PUMP 0.45 and MIX 1 are the sketch's sound.
+    constexpr int v = 73;
+    using F = effects::Flip;
+    const F::Settings d;
+    const ToText asSemis = [] (float value, int) { return juce::String (juce::roundToInt (value)) + " st"; };
+    layout.add (makeSwitch (ParamIDs::flipOn, "Flip On", v, false));
+    layout.add (makeFloat (ParamIDs::flipAmount, "Flip Amount", { 0.0f, 1.0f, 0.01f }, d.amount, v, asPercent));
+    layout.add (makeFloat (ParamIDs::flipPitch, "Flip Pitch", { 1.0f, 12.0f, 1.0f }, d.pitch, v, asSemis));
+    layout.add (makeFloat (ParamIDs::flipCrunch, "Flip Crunch", { 0.0f, 1.0f, 0.01f }, d.crunch, v, asPercent));
+    layout.add (makeFloat (ParamIDs::flipPump, "Flip Pump", { 0.0f, 1.0f, 0.01f }, d.pump, v, asPercent));
+    layout.add (makeFloat (ParamIDs::flipMix, "Flip Mix", { 0.0f, 1.0f, 0.01f }, d.mix, v, asPercent));
 }

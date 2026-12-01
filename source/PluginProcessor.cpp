@@ -10,6 +10,15 @@
 
 namespace
 {
+    // TRANCE GATE's step levels' IDs (1.7.0), made once: building them on the audio thread would allocate memory.
+    const std::array<std::array<juce::String, effects::TranceGate::maxSteps>, 2> tgStepIds = []
+    {
+        std::array<std::array<juce::String, effects::TranceGate::maxSteps>, 2> ids;
+        for (int side = 0; side < 2; ++side)
+            for (int step = 0; step < effects::TranceGate::maxSteps; ++step)
+                ids[(size_t) side][(size_t) step] = ParamIDs::tgStep (side, step);
+        return ids;
+    }();
     constexpr double gainRampSeconds = 0.02;
 
     // Extra settings kept in the saved state (DAW project).
@@ -283,6 +292,7 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     if (juce::MessageManager::existsAndIsCurrentThread())
         updateWavetables();
     keyboardMidi.ensureSize (2048);
+    onScreenMidi.ensureSize (512);
     keyboardState.reset();
 
     outputGain.reset (sampleRate, gainRampSeconds);
@@ -328,7 +338,6 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->colossus.prepare (sampleRate, preparedBlockSize);
     rack->canyon.prepare (sampleRate, preparedBlockSize);
     rack->jackIn.prepare (sampleRate, preparedBlockSize);
-    rack->hyperJump.prepare (sampleRate, preparedBlockSize);
     rack->sweep.prepare (sampleRate, preparedBlockSize);
     rack->redline.prepare (sampleRate, preparedBlockSize);
     rack->freezeTag.prepare (sampleRate, preparedBlockSize);
@@ -336,6 +345,11 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->gearworks.prepare (sampleRate, preparedBlockSize);
     rack->sort.prepare (sampleRate, preparedBlockSize);
     rack->wobble.prepare (sampleRate, preparedBlockSize);
+    rack->tranceGate.prepare (sampleRate, preparedBlockSize);
+    rack->talkBack.prepare (sampleRate, preparedBlockSize);
+    rack->cartridge.prepare (sampleRate, preparedBlockSize);
+    rack->scratch.prepare (sampleRate, preparedBlockSize);
+    rack->flip.prepare (sampleRate, preparedBlockSize);
     rack->infernalBefore.setSize (2, preparedBlockSize);
     for (auto& bus : rack->buses)
     {
@@ -619,7 +633,9 @@ effects::LoFi::Settings ParagonX1AudioProcessor::loFiSettingsFor (int bus) const
     s.on = value (ParamIDs::lofiOn, 0) > 0.5f;
     s.type = (effects::LoFi::Type) juce::jlimit (0, effects::LoFi::typeNames.size() - 1, juce::roundToInt (value (ParamIDs::lofiType, 1)));
     s.amount = value (ParamIDs::lofiAmount, 2);
-    s.noise = value (ParamIDs::lofiNoise, 3);
+    // (1.24.0) Off, it adds no hiss while it fades out: a preset that leaves LO-FI off sets NOISE back to its default
+    // (3) at the same moment, and the fade-out hissed for a moment (Detuned Upright, NOISE 0, into any preset).
+    s.noise = s.on ? value (ParamIDs::lofiNoise, 3) : 0.0f;
     s.mix = value (ParamIDs::lofiMix, 4);
     s.levelDb = value (ParamIDs::lofiLevel, 5);
     return s;
@@ -680,7 +696,9 @@ effects::Wah::Settings ParagonX1AudioProcessor::getInsertWahSettings (int bus) c
     s.depth = value (7);
     s.rateHz = value (8);
     s.sync = juce::roundToInt (value (9));
-    s.mix = value (10);
+    // (1.15.0) MIX too: its range is 0 to 1, so the matrix's position is the value itself.
+    const auto mixed = effectPositions[(size_t) (ModDestinations::effect ("ins1WahMix") + bus)].load (std::memory_order_relaxed);
+    s.mix = std::isnan (mixed) ? value (10) : mixed;
     s.levelDb = value (11);
     return s;
 }
@@ -831,6 +849,22 @@ juce::AudioProcessorParameter* ParagonX1AudioProcessor::getBypassParameter() con
 }
 
 const ParagonX1AudioProcessor::ParamSlot* ParagonX1AudioProcessor::findParam (const char* id) const noexcept
+{
+    const auto address = reinterpret_cast<std::uintptr_t> (id);
+    auto& cached = paramCache[(size_t) ((address >> 3) ^ (address >> 13)) & (paramCache.size() - 1)];
+    if (cached.key.load (std::memory_order_relaxed) == id)
+        if (const auto* slot = cached.slot.load (std::memory_order_relaxed); slot != nullptr && std::strcmp (slot->id, id) == 0)
+            return slot;
+    const auto* found = findParamUncached (id);
+    if (found != nullptr)
+    {
+        cached.slot.store (found, std::memory_order_relaxed);
+        cached.key.store (id, std::memory_order_relaxed);
+    }
+    return found;
+}
+
+const ParagonX1AudioProcessor::ParamSlot* ParagonX1AudioProcessor::findParamUncached (const char* id) const noexcept
 {
     auto h = 2166136261u;
     for (const auto* c = id; *c != 0; ++c)
@@ -1079,13 +1113,15 @@ synth::Settings ParagonX1AudioProcessor::getSynthSettings() const noexcept
         h.level = effectParam (ModDestinations::effect ("siroccoLevel"), ParamIDs::siroccoLevel);
         h.detuneCents = effectParam (ModDestinations::effect ("siroccoDetune"), ParamIDs::siroccoDetune);
         h.spread = effectParam (ModDestinations::effect ("siroccoSpread"), ParamIDs::siroccoSpread);
-        // NAVICOMPUTER (0.86.0): AMOUNT, CHAOS and GLIDE as the matrix moves them.
-        s.navi = getNaviSettings();
         // CROSSROADS (0.90.0): the pull on the dark side, AMOUNT as the matrix moves it.
         s.cross = getCrossroadsPull();
         // RAGTIME (0.92.0): AMOUNT, SWING and ACCENT as the matrix moves them.
         s.ragtime = getRagtimeSettings();
         s.runner = getRunnerSettings();
+        s.press = getPressSettings();
+        s.ornament = getOrnamentSettings();
+        s.cartridge = getCartridgeSettings();
+        s.polymeter = getPolymeterSettings();
         // AFTERGLOW (0.60.0): each note's character and wander.
         s.afterglow.on = isOn (ParamIDs::afterglowOn);
         s.afterglow.age = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("afterglowAge"), ParamIDs::afterglowAge));
@@ -1219,7 +1255,15 @@ void ParagonX1AudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, ju
     // The on-screen keyboard's notes join the DAW's.
     keyboardMidi.clear();
     keyboardMidi.addEvents (midi, 0, numSamples, 0);
-    keyboardState.processNextMidiBuffer (keyboardMidi, 0, numSamples, true);
+    // (1.2.0) The DAW's notes update the keyboard's display; the on-screen keys pressed since the last block all
+    // start at its first sample. JUCE would spread them across the block by the millisecond each was pressed, so a
+    // chord pressed at once could start up to a block apart (and two identical test renders differ, under load).
+    // (The on-screen presses first: every call, JUCE drops the presses it hasn't handed on.)
+    onScreenMidi.clear();
+    keyboardState.processNextMidiBuffer (onScreenMidi, 0, numSamples, true);
+    keyboardState.processNextMidiBuffer (keyboardMidi, 0, numSamples, false);
+    for (const auto metadata : onScreenMidi)
+        keyboardMidi.addEvent (metadata.getMessage(), 0);
     if (const auto wheel = pendingModWheel.exchange (-1.0f); wheel >= 0.0f)
         keyboardMidi.addEvent (juce::MidiMessage::controllerEvent (1, 1, juce::roundToInt (wheel * 127.0f)), 0);
     if (const auto pedal = pendingExpression.exchange (-1.0f); pedal >= 0.0f)
@@ -1392,19 +1436,6 @@ effects::JackIn::Settings ParagonX1AudioProcessor::getJackInSettings() const noe
     return s;
 }
 
-effects::HyperJump::Settings ParagonX1AudioProcessor::getHyperJumpSettings() const noexcept
-{
-    effects::HyperJump::Settings s;
-    s.on = isOn (ParamIDs::hyperjumpOn);
-    s.amount = effectParam (ModDestinations::effect ("hyperjumpAmount"), ParamIDs::hyperjumpAmount);
-    s.length = juce::jlimit (0, effects::HyperJump::lengthNames.size() - 1, juce::roundToInt (param (ParamIDs::hyperjumpLength)));
-    s.mode = juce::jlimit (0, effects::HyperJump::modeNames.size() - 1, juce::roundToInt (param (ParamIDs::hyperjumpMode)));
-    s.rise = effectParam (ModDestinations::effect ("hyperjumpRise"), ParamIDs::hyperjumpRise);
-    s.chop = effectParam (ModDestinations::effect ("hyperjumpChop"), ParamIDs::hyperjumpChop);
-    s.hit = param (ParamIDs::hyperjumpHit);
-    return s;
-}
-
 effects::Sweep::Settings ParagonX1AudioProcessor::getSweepSettings() const noexcept
 {
     effects::Sweep::Settings s;
@@ -1477,6 +1508,71 @@ effects::Wobble::Settings ParagonX1AudioProcessor::getWobbleSettings() const noe
     return s;
 }
 
+effects::TalkBack::Settings ParagonX1AudioProcessor::getTalkBackSettings() const noexcept
+{
+    using T = effects::TalkBack;
+    T::Settings s;
+    s.on = isOn (ParamIDs::talkOn);
+    s.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("talkAmount"), ParamIDs::talkAmount));
+    s.pitchHz = param (ParamIDs::talkPitch);
+    s.range = param (ParamIDs::talkRange);
+    s.bend = juce::jlimit (0.0f, 3.0f, effectParam (ModDestinations::effect ("talkBend"), ParamIDs::talkBend));
+    s.tone = param (ParamIDs::talkTone);
+    s.wait = juce::jlimit (0, T::waitNames.size() - 1, juce::roundToInt (param (ParamIDs::talkWait)));
+    s.space = param (ParamIDs::talkSpace);
+    s.pan = param (ParamIDs::talkPan);
+    // LEVEL is the drum's level as it leaves the plugin, whatever the preset's own LEVEL: the drum is added before
+    // the preset's LEVEL is applied, so that is taken back off here (a quiet preset's drum isn't made quiet too).
+    s.levelDb = juce::jlimit (-36.0f, 6.0f, effectParam (ModDestinations::effect ("talkLevel"), ParamIDs::talkLevel))
+              - param (ParamIDs::patchLevel);
+    return s;
+}
+
+effects::Scratch::Settings ParagonX1AudioProcessor::getScratchSettings() const noexcept
+{
+    effects::Scratch::Settings s;
+    s.on = isOn (ParamIDs::scratchOn);
+    s.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("scratchAmount"), ParamIDs::scratchAmount));
+    s.stroke = param (ParamIDs::scratchStroke);
+    s.dirt = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("scratchDirt"), ParamIDs::scratchDirt));
+    s.mix = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("scratchMix"), ParamIDs::scratchMix));
+    return s;
+}
+
+effects::Flip::Settings ParagonX1AudioProcessor::getFlipSettings() const noexcept
+{
+    effects::Flip::Settings s;
+    s.on = isOn (ParamIDs::flipOn);
+    s.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("flipAmount"), ParamIDs::flipAmount));
+    s.pitch = param (ParamIDs::flipPitch);
+    s.crunch = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("flipCrunch"), ParamIDs::flipCrunch));
+    s.pump = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("flipPump"), ParamIDs::flipPump));
+    s.mix = param (ParamIDs::flipMix);
+    return s;
+}
+
+effects::TranceGate::Settings ParagonX1AudioProcessor::getTranceGateSettings() const noexcept
+{
+    using T = effects::TranceGate;
+    T::Settings s;
+    s.on = isOn (ParamIDs::tgOn);
+    s.mix = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("tgMix"), ParamIDs::tgMix));
+    s.division = juce::jlimit (0, T::divisionNames.size() - 1, juce::roundToInt (param (ParamIDs::tgDivision)));
+    s.length = juce::jlimit (1, T::maxSteps, juce::roundToInt (param (ParamIDs::tgLength)));
+    s.gate = juce::jlimit (0.05f, 1.0f, effectParam (ModDestinations::effect ("tgGate"), ParamIDs::tgGate));
+    s.attack = param (ParamIDs::tgAttack);
+    s.release = param (ParamIDs::tgRelease);
+    s.swing = param (ParamIDs::tgSwing);
+    s.stereo = juce::jlimit (0, T::stereoNames.size() - 1, juce::roundToInt (param (ParamIDs::tgStereo)));
+    if (s.on)   // the 64 step levels only read while it's on
+        for (int step = 0; step < T::maxSteps; ++step)
+        {
+            s.left[(size_t) step] = param (tgStepIds[0][(size_t) step].toRawUTF8());
+            s.right[(size_t) step] = param (tgStepIds[1][(size_t) step].toRawUTF8());
+        }
+    return s;
+}
+
 effects::Sort::Settings ParagonX1AudioProcessor::getSortSettings() const noexcept
 {
     using S = effects::Sort;
@@ -1520,20 +1616,6 @@ effects::FreezeTag::Settings ParagonX1AudioProcessor::getFreezeTagSettings() con
     return s;
 }
 
-synth::navi::Settings ParagonX1AudioProcessor::getNaviSettings() const noexcept
-{
-    synth::navi::Settings n;
-    n.on = isOn (ParamIDs::naviOn);
-    n.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("naviAmount"), ParamIDs::naviAmount));
-    n.pattern = juce::jlimit (0, synth::navi::patternNames.size() - 1, juce::roundToInt (param (ParamIDs::naviPattern)));
-    n.division = juce::jlimit (0, synth::navi::divisionNames.size() - 1, juce::roundToInt (param (ParamIDs::naviDivision)));
-    n.key = juce::jlimit (0, synth::sirocco::keyNames.size() - 1, juce::roundToInt (param (ParamIDs::naviKey)));
-    n.scale = juce::jlimit (0, synth::arp::scaleNames.size() - 1, juce::roundToInt (param (ParamIDs::naviScale)));
-    n.chaos = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("naviChaos"), ParamIDs::naviChaos));
-    n.glide = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("naviGlide"), ParamIDs::naviGlide));
-    return n;
-}
-
 synth::runner::Settings ParagonX1AudioProcessor::getRunnerSettings() const noexcept
 {
     synth::runner::Settings r;
@@ -1542,6 +1624,57 @@ synth::runner::Settings ParagonX1AudioProcessor::getRunnerSettings() const noexc
     r.accent = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("runnerAccent"), ParamIDs::runnerAccent));
     r.lift = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("runnerLift"), ParamIDs::runnerLift));
     return r;
+}
+
+synth::ornament::Settings ParagonX1AudioProcessor::getOrnamentSettings() const noexcept
+{
+    synth::ornament::Settings s;
+    s.on = isOn (ParamIDs::ornOn);
+    s.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("ornAmount"), ParamIDs::ornAmount));
+    s.style = juce::jlimit (0, synth::ornament::styleNames.size() - 1, juce::roundToInt (param (ParamIDs::ornStyle)));
+    s.speed = juce::jlimit (0, synth::ornament::speedNames.size() - 1, juce::roundToInt (param (ParamIDs::ornSpeed)));
+    s.length = juce::jlimit (0, synth::ornament::lengthNames.size() - 1, juce::roundToInt (param (ParamIDs::ornLength)));
+    s.key = juce::jlimit (0, synth::sirocco::keyNames.size() - 1, juce::roundToInt (param (ParamIDs::ornKey)));
+    s.scale = juce::jlimit (0, synth::arp::scaleNames.size() - 1, juce::roundToInt (param (ParamIDs::ornScale)));
+    return s;
+}
+
+synth::cartridge::Settings ParagonX1AudioProcessor::getCartridgeSettings() const noexcept
+{
+    synth::cartridge::Settings s;
+    s.on = isOn (ParamIDs::cartOn);
+    s.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("cartAmount"), ParamIDs::cartAmount));
+    s.rate = juce::jlimit (0, synth::cartridge::rateNames.size() - 1, juce::roundToInt (param (ParamIDs::cartRate)));
+    s.channels = juce::jlimit (2, 8, juce::roundToInt (param (ParamIDs::cartChannels)));
+    s.crunch = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("cartCrunch"), ParamIDs::cartCrunch));
+    s.glitch = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("cartGlitch"), ParamIDs::cartGlitch));
+    return s;
+}
+
+synth::press::Settings ParagonX1AudioProcessor::getPressSettings() const noexcept
+{
+    synth::press::Settings s;
+    s.on = isOn (ParamIDs::pressOn);
+    s.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("pressAmount"), ParamIDs::pressAmount));
+    s.style = juce::jlimit (0, synth::press::styleNames.size() - 1, juce::roundToInt (param (ParamIDs::pressStyle)));
+    s.division = juce::jlimit (0, synth::press::divisionNames.size() - 1, juce::roundToInt (param (ParamIDs::pressDivision)));
+    s.steps = juce::jlimit (0, synth::press::stepNames.size() - 1, juce::roundToInt (param (ParamIDs::pressSteps)));
+    s.key = juce::jlimit (0, synth::sirocco::keyNames.size() - 1, juce::roundToInt (param (ParamIDs::pressKey)));
+    s.scale = juce::jlimit (0, synth::arp::scaleNames.size() - 1, juce::roundToInt (param (ParamIDs::pressScale)));
+    s.speed = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("pressSpeed"), ParamIDs::pressSpeed));
+    return s;
+}
+
+synth::polymeter::Settings ParagonX1AudioProcessor::getPolymeterSettings() const noexcept
+{
+    synth::polymeter::Settings s;
+    s.on = isOn (ParamIDs::polyOn);
+    s.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("polyAmount"), ParamIDs::polyAmount));
+    s.cycle = juce::jlimit (0, synth::polymeter::cycleNames.size() - 1, juce::roundToInt (param (ParamIDs::polyCycle)));
+    s.density = juce::jlimit (0, synth::polymeter::densityNames.size() - 1, juce::roundToInt (param (ParamIDs::polyDensity)));
+    s.accent = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("polyAccent"), ParamIDs::polyAccent));
+    s.lift = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("polyLift"), ParamIDs::polyLift));
+    return s;
 }
 
 synth::ragtime::Settings ParagonX1AudioProcessor::getRagtimeSettings() const noexcept
@@ -1817,7 +1950,14 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
             const auto offset = (int) juce::jlimit<std::int64_t> (0, numSamples - 1, touches[(size_t) k].clock - chunkClock);
             rack->proximity.addTouch (offset, touches[(size_t) k].note, touches[(size_t) k].velocity, (effects::Proximity::Kind) touches[(size_t) k].kind);
             if (touches[(size_t) k].kind == synth::Engine::Touch::Kind::press)   // COLOSSUS (0.82.0): a boom under each note
+            {
                 rack->colossus.addNote (offset, touches[(size_t) k].velocity);
+                rack->scratch.addNote (offset);   // SCRATCH: where the hits are on the record
+            }
+            // TALKBACK (1.9.0): the phrases it answers, from the keys (and arps) pressed and let go.
+            if (touches[(size_t) k].kind == synth::Engine::Touch::Kind::press || touches[(size_t) k].kind == synth::Engine::Touch::Kind::release)
+                rack->talkBack.addNote (offset, touches[(size_t) k].note, touches[(size_t) k].velocity,
+                                        touches[(size_t) k].kind == synth::Engine::Touch::Kind::press);
         }
     }
     if (sendsReady)
@@ -1870,6 +2010,15 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
                 for (int c = 0; c < 2; ++c)
                     rack->sends[1].addFrom (c, 0, rack->downpour.getOutput (c), juce::jmin (numSamples, rack->downpour.getRenderedSamples()), rain.space);
         }
+        // TALKBACK (1.9.0): this piece's drum, answering the phrases heard; SPACE's share into the REVERB's send now,
+        // the drum itself added after WOBBLE.
+        {
+            const auto talk = getTalkBackSettings();
+            rack->talkBack.render (numSamples, talk, juce::jmax (20.0, hostBpm.load()), piecePpq);
+            if (! rack->talkBack.isSilent() && talk.space > 0.0f)
+                for (int c = 0; c < 2; ++c)
+                    rack->sends[1].addFrom (c, 0, rack->talkBack.getOutput (c), juce::jmin (numSamples, rack->talkBack.getRenderedSamples()), talk.space);
+        }
         processSends (block);
         processModFx (block);   // stage 7c: after the returns, so the echoes and reverb are part of what they shape
         rack->echoes.process (block, getEchoesSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 0.53.0: the past under the present
@@ -1910,7 +2059,6 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
         rack->colossus.process (block, getColossusSettings());   // 0.82.0: enormous
         rack->canyon.process (block, getCanyonSettings(), juce::jmax (20.0, hostBpm.load()));   // 0.84.0: the walls answer
         rack->jackIn.process (block, getJackInSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 0.85.0: broken into
-        rack->hyperJump.process (block, getHyperJumpSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 0.86.0: the build and the drop
         rack->sweep.process (block, getSweepSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 0.87.0: the sweep
         // 0.88.0: the engine revving (the notes only worked out while it's on or settling).
         if (const auto red = getRedlineSettings(); (red.on && red.throttle >= 0.001f) || ! rack->redline.isResting())
@@ -1942,8 +2090,14 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
                 rack->sort.process (block, sorting, juce::jmax (20.0, hostBpm.load()), piecePpq);
         }
         rack->wobble.process (block, getWobbleSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 0.97.0: the wobble
+        rack->talkBack.addTo (block);                          // 1.9.0: the drum's answers
+        rack->cartridge.process (block, getCartridgeSettings());   // 1.10.0: the chip's crunch and glitches
+        rack->scratch.process (block, getScratchSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // the DJ's cuts
+        rack->flip.process (block, getFlipSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);         // the sampler's flips
         rack->crackle.process (block, getCrackleSettings());   // 0.56.0: a counter's clicks
         rack->downpour.addTo (block);                          // 0.57.0: the rain
+        // 1.7.0: the trance gate, last, so the reverb, echoes and signature effects are chopped with the sound.
+        rack->tranceGate.process (block, getTranceGateSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);
     }
     processRack (block);
     outputGain.setTargetValue (juce::Decibels::decibelsToGain (param (ParamIDs::outputGain) + param (ParamIDs::patchLevel)));
@@ -2596,6 +2750,8 @@ void ParagonX1AudioProcessor::startSfzLoad (int osc, const juce::String& ref)
         sfzJobCancel[index]->store (true);            // (0.89.2) ...and told to stop now
     sfzJobCancel[index] = std::make_shared<std::atomic<bool>> (false);
     sfzProblems[index] = {};
+    const auto hold = sfzHoldWanted (osc);
+    sfzHoldLoaded[index] = hold;
     if (ref.isEmpty())
     {
         sfzStates[index] = SfzState::none;
@@ -2613,11 +2769,11 @@ void ParagonX1AudioProcessor::startSfzLoad (int osc, const juce::String& ref)
     sfzStates[index] = SfzState::loading;
     sfzProgress[index]->store (0.0f);
     ++sfzLoadsRunning;
-    sfzPool->addJob ([this, osc, generation, file, progress = sfzProgress[index], cancel = sfzCancel, stop = sfzJobCancel[index]]
+    sfzPool->addJob ([this, osc, generation, file, hold, progress = sfzProgress[index], cancel = sfzCancel, stop = sfzJobCancel[index]]
     {
         if (cancel->load())
             return;
-        auto instrument = stop->load() ? nullptr : synth::sfz::load (file, [progress] (float p) { progress->store (p); }, stop.get());
+        auto instrument = stop->load() ? nullptr : synth::sfz::load (file, [progress] (float p) { progress->store (p); }, stop.get(), hold);
         if (cancel->load())
             return;
         SfzLoaded loaded { osc, generation, stop->load() ? nullptr : instrument, {} };   // (a stopped one is dropped: an older generation)
@@ -2643,8 +2799,45 @@ const libraries::Library* ParagonX1AudioProcessor::missingLibrary (int osc) cons
     return libraries::libraryFor (sfzRefs[(size_t) osc]);
 }
 
+bool ParagonX1AudioProcessor::sfzHoldWanted (int osc) const noexcept
+{
+    static const auto ids = []
+    {
+        std::array<juce::String, ParamIDs::numOscillators> names;
+        for (int i = 0; i < ParamIDs::numOscillators; ++i)
+            names[(size_t) i] = ParamIDs::osc (i, "SfzHold");
+        return names;
+    }();
+    const auto* slot = findParam (ids[(size_t) juce::jlimit (0, ParamIDs::numOscillators - 1, osc)].toRawUTF8());
+    return slot != nullptr && slot->value != nullptr && slot->value->load() > 0.5f;
+}
+
+void ParagonX1AudioProcessor::lookForLibraries (bool everyLibrary)
+{
+    for (int i = 0; i < ParamIDs::numOscillators; ++i)
+        if (sfzStates[(size_t) i] == SfzState::failed && sfzRefs[(size_t) i].isNotEmpty())
+            if (const auto* library = libraries::libraryFor (sfzRefs[(size_t) i]); library != nullptr && (everyLibrary || library->personal))
+            {
+                if (everyLibrary)
+                    incompleteLibraries.erase (library->folder);   // asked by hand: try it whole again
+                if (isLibraryInstalled (*library))
+                    startSfzLoad (i, sfzRefs[(size_t) i]);
+            }
+}
+
 void ParagonX1AudioProcessor::installSfzLoads()
 {
+    // SFZ HOLD (1.6.0) switched: the oscillator's instrument read again with it (or without).
+    for (int i = 0; i < ParamIDs::numOscillators; ++i)
+        if (sfzRefs[(size_t) i].isNotEmpty() && sfzStates[(size_t) i] != SfzState::failed && sfzHoldWanted (i) != sfzHoldLoaded[(size_t) i])
+            startSfzLoad (i, sfzRefs[(size_t) i]);
+    // (1.12.0) A personal library (Starwave) put in the Libraries folder by hand: every 2 s, the oscillators waiting for
+    // one look again once its folder is there (`lookForLibraries` at once, from the menu).
+    if (const auto now = juce::Time::getMillisecondCounter(); now - personalLookedAt > 2000)
+    {
+        personalLookedAt = now;
+        lookForLibraries (false);
+    }
     // A library just downloaded: the oscillators that couldn't find it load it now.
     if (const auto state = libraryDownload.getState(); state != libraryStateSeen)
     {
@@ -2687,7 +2880,7 @@ void ParagonX1AudioProcessor::installSfzLoads()
                 sfzStates[index] = SfzState::failed;
                 sfzProblems[index] = "Its library (" + library->name + ") is incomplete: "
                                    + (loaded.instrument != nullptr ? juce::String (loaded.instrument->unreadable) + " samples" : juce::String ("its samples"))
-                                   + " couldn't be read. Download it again.";
+                                   + " couldn't be read. " + (library->personal ? "Copy its folder into the Libraries folder again." : "Download it again.");
                 loaded.instrument = nullptr;
                 fellBackForIncomplete = true;
             }
@@ -2901,6 +3094,12 @@ bool ParagonX1AudioProcessor::saveCurrentRigAs (const juce::String& name)
 void ParagonX1AudioProcessor::stepRig (int direction)
 {
     if (const auto* next = rigLibrary->step (findCurrentRigEntry(), direction))
+        loadRig (*next);
+}
+
+void ParagonX1AudioProcessor::stepRigBank (int direction)
+{
+    if (const auto* next = rigLibrary->stepBank (findCurrentRigEntry(), direction))
         loadRig (*next);
 }
 

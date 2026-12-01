@@ -172,7 +172,7 @@ namespace effects
     {
         for (auto* c : { &gainStage, &cleanFeed, &diodeFeed, &treble, &toOutput, &bleed })
             c->reset();
-        jCoupling = diodeNode = 0.0;
+        jCoupling = diodeNode = lastDiodeNode = 0.0;
     }
 
     void Chimera::setGain (double knob) noexcept
@@ -208,13 +208,18 @@ namespace effects
 
     double Chimera::clip (double volts) noexcept
     {
-        const auto stage = opAmpClip (gainStage.process (volts), gainStageSwing);
+        const auto stage = opAmpClipFast (gainStage.process (volts), gainStageSwing);
 
         // C9 and R13 into the diodes, loaded by R16 to the summing amp's
         // virtual ground; Newton finds the diode node.
         const auto sourceR = clipOhms + 1.0 / gCoupling;
         const auto source = stage - jCoupling / gCoupling;
-        auto v = diodeNode;
+        // (PR7-K 1.21.0) Start from where the last two samples were heading (the move held to 50 mV, so a bad
+        // guess costs at most one more step), and stop once a step is under a microvolt: Newton's method halves
+        // the digits it's missing at every step, so what's left after a microvolt step is about 1e-11 V. The
+        // same answer to about -180 dB, in about two steps a sample instead of three or four.
+        auto v = diodeNode + std::clamp (diodeNode - lastDiodeNode, -0.05, 0.05);
+        lastDiodeNode = diodeNode;
         for (int iteration = 0; iteration < 20; ++iteration)
         {
             const auto x = std::clamp (v / diodeThermal, -40.0, 40.0);
@@ -223,7 +228,7 @@ namespace effects
             const auto d = -1.0 / sourceR - 2.0 * diodeSaturation / diodeThermal * coshX - 1.0 / diodeLoadOhms;
             const auto step = std::clamp (-f / d, -0.1, 0.1);
             v += step;
-            if (std::abs (step) < 1.0e-9)
+            if (std::abs (step) < 1.0e-6)
                 break;
         }
         if (! std::isfinite (v))

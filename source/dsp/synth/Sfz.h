@@ -44,6 +44,7 @@
 //     the wheel at the top) and RESONANCE (dB): soft notes darker, as the library's makers set them.
 //   - KEY SWITCHES (0.75.0): SW_LOKEY..SW_HIKEY are switch keys, not notes; a region with SW_LAST plays only while
 //     its key was the last switch pressed (SW_DEFAULT before any); SW_LABEL names it.
+//   - PITCH MOVEMENT (1.2.0): flex envelopes aimed at pitch (EGn_PITCH), PITCHLFO_* and PITCHEG_*; DELAY.
 // Not read: the other envelope stages, other controllers (crossfades, gains and triggers but the wheel's and the
 // pedal's), OFF_BY / GROUP.
 //
@@ -51,6 +52,16 @@
 // (SfzStreamer.h).
 namespace synth::sfz
 {
+    // SFZ HOLD (1.6.0, our own design; for libraries recorded without loops, e.g. epic-choir's 7 s notes): a loop
+    // found in a recording's steady stretch. `start` / `end` are frames (END inclusive: a read past it goes back to
+    // START, as LOOP_END), `crossfade` frames before END blended with those before START so the wrap is seamless.
+    struct HoldLoop
+    {
+        bool found = false;
+        juce::int64 start = 0, end = 0;
+        int crossfade = 0;
+        float match = 0.0f;   // how alike the two sides of the seam were (normalised correlation, -1 to 1)
+    };
     struct Sample
     {
         juce::File file;
@@ -60,6 +71,7 @@ namespace synth::sfz
         int headFrames = 0;                     // the whole file when a region loops it
         juce::int64 fileLoopStart = -1, fileLoopEnd = -1;   // the file's own loop (a WAV's smpl chunk), -1: none
         std::unique_ptr<StreamSource> stream;   // the rest, from disk (null: the head is the whole file)
+        HoldLoop hold;                          // SFZ HOLD's loop (1.6.0; found: the head ends at its END)
     };
 
     struct Region
@@ -104,6 +116,30 @@ namespace synth::sfz
         float filterQ = 0.70710678f;            // from RESONANCE (dB)
         int switchKey = -1;                     // SW_LAST (-1: plays whatever switch is down)
         int switchKeyHi = -1;                   // (0.84.0) SW_HILAST: with SW_LOLAST a range of switches (switchKey is its bottom)
+
+        // PITCH MOVEMENT (1.2.0, for the koto's pressed-string bends): what the region's own envelopes and LFO do to
+        // its pitch, in cents, worked out by `pitchCents`.
+        //   - Flex envelopes EGn_PITCH (cents at level 1) with points EGn_TIMEk (seconds from the point before, plus
+        //     EGn_TIMEk_ONCCx seconds x the controller's starting value), EGn_LEVELk (-1 to 1: larger values are held
+        //     there, as the koto's -100 and -200 read sensibly only so) and EGn_CURVEk (the segment into point k:
+        //     4 squared, 5 square root, anything else straight), held at EGn_SUSTAIN until the key lets go.
+        //   - PITCHLFO_DEPTH (cents) at PITCHLFO_FREQ (+ PITCHLFO_FREQCCx Hz x the controller's starting value), after
+        //     PITCHLFO_DELAY, fading in over PITCHLFO_FADE.
+        //   - PITCHEG_DEPTH (cents) through PITCHEG_DELAY / START / ATTACK / HOLD / DECAY / SUSTAIN / RELEASE.
+        enum class Shape : std::uint8_t { straight, squared, root };
+        struct PitchPoint { float seconds = 0.0f, level = 0.0f; Shape shape = Shape::straight; };
+        struct PitchEnvelope { float cents = 0.0f; int sustain = -1; std::vector<PitchPoint> points; };
+        std::vector<PitchEnvelope> pitchEnvelopes;
+        float lfoCents = 0.0f, lfoHz = 0.0f, lfoDelay = 0.0f, lfoFade = 0.0f;
+        float egCents = 0.0f, egDelay = 0.0f, egStart = 0.0f, egAttack = 0.0f, egHold = 0.0f, egDecay = 0.0f,
+              egSustain = 0.0f, egRelease = 0.0f;   // egStart / egSustain 0-1
+        // DELAY (1.2.0): seconds before the sample starts (+ DELAY_CCx x the controller's starting value), and up to
+        // DELAY_RANDOM more at random.
+        float delaySeconds = 0.0f, delayRandom = 0.0f;
+
+        bool movesPitch() const noexcept { return ! pitchEnvelopes.empty() || lfoCents != 0.0f || egCents != 0.0f; }
+        // Cents `seconds` into the note; `releasedAt` when its key let go (negative: still held).
+        float pitchCents (float seconds, float releasedAt) const noexcept;
 
         bool loops() const noexcept { return loop != Loop::none && loopEnd > loopStart; }
         // A crossfade's level for a value: 1 outside both fades, 0 below the fade in or above the fade out.
@@ -198,6 +234,7 @@ namespace synth::sfz
             return {};
         }
         int loKey = 127, hiKey = 0;             // the keys it plays
+        int held = 0;                           // samples SFZ HOLD gave a loop (1.6.0)
 
         // The regions a note plays: attack regions for a note-on, release regions for its release. `seqCount` is
         // the oscillator's turn counter for this key (round-robins), `chance` 0-1 (LORAND / HIRAND), `pedal` CC 64.
@@ -209,10 +246,22 @@ namespace synth::sfz
     };
 
     // Reads an SFZ file and every sample's head (on a background thread: a big piano takes seconds). `progress`
-    // (0-1) and `cancel` are optional. Null if the file can't be read or plays nothing.
+    // (0-1) and `cancel` are optional. Null if the file can't be read or plays nothing. `hold` (1.6.0, an oscillator's
+    // SFZ HOLD): each unlooped, sustained sample gets a loop of its own (findHold, applyHold), so it lasts as long as
+    // the key is held; read into memory up to its loop's end (the rest isn't kept).
     std::shared_ptr<const Instrument> load (const juce::File& sfzFile, std::function<void (float)> progress = {},
-                                            const std::atomic<bool>* cancel = nullptr);
+                                            const std::atomic<bool>* cancel = nullptr, bool hold = false);
+
+    // Where to loop a recording (two channels, `frames` long, `from` its first frame played): after the attack, in the
+    // steady part (level within half to twice its middle), as long as that allows up to 3 s, the end moved within
+    // 50 ms to where the sound lines up best with the start. Not found: shorter than 1.2 s, no steady part of 0.8 s, or
+    // dying away (its last quarter 9 dB under its first: a plucked or struck note, which a loop would freeze).
+    HoldLoop findHold (const float* left, const float* right, juce::int64 frames, double sampleRate, juce::int64 from = 0);
+    // Blends the frames before `end` into those before `start` (straight lines, kept at constant power for how alike
+    // they are), so a read from END + 1 back to START joins up. Changes the samples in place.
+    void applyHold (float* left, float* right, const HoldLoop&);
 
     inline constexpr double headSeconds = 0.25;
-    inline constexpr int maxPlayers = 4;        // regions a note plays at once on one oscillator
+    inline constexpr int maxPlayers = 8;        // regions a note plays at once on one oscillator (1.2.0: 8, was 4; a
+                                                // koto note is up to 7: pick, pick noise, body, two microphones)
 }

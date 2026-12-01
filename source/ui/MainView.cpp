@@ -1,4 +1,5 @@
 #include "MainView.h"
+#include "ui/RigBrowser.h"
 
 #include "ui/Finish.h"
 
@@ -154,6 +155,8 @@ MainView::MainView (ParagonX1AudioProcessor& processorToShow)
     addChildComponent (face);
     face.onPrevious = [this] { audioProcessor.stepRig (-1); };
     face.onNext = [this] { audioProcessor.stepRig (1); };
+    face.onPreviousBank = [this] { audioProcessor.stepRigBank (-1); };
+    face.onNextBank = [this] { audioProcessor.stepRigBank (1); };
     face.onScreenClicked = [this] { showPage (Page::presets); };
     rackButton.setColour (juce::TextButton::buttonColourId, juce::Colour (0xff151217));
     rackButton.setColour (juce::TextButton::textColourOffId, ParagonColours::text);
@@ -178,6 +181,9 @@ MainView::MainView (ParagonX1AudioProcessor& processorToShow)
 
     showPage (page);   // the front panel or the rack, as last left
     audioProcessor.rigBroadcaster.addChangeListener (this);
+    // CHECK FOR UPDATES (1.36.0): UPDATED TO once after a newer version opens; the daily quiet check (only in a real DAW).
+    audioProcessor.getUpdater().noteThisVersion();
+    audioProcessor.getUpdater().checkIfDue();
     Finish::changes().addChangeListener (this);   // 0.74.1: SETTINGS > FINISH repaints the whole window
     refreshRig();
     startTimerHz (5);
@@ -267,12 +273,14 @@ void MainView::refreshRig()
     SynthFace::Screen screen;
     screen.name = rig.name;
     screen.modified = audioProcessor.isRigModified();
+    int faceBank = -1;   // (1.32.0) the bank whose wide picture the faceplate shows, -1 none
     for (const auto& entry : audioProcessor.getRigLibrary().getEntries())
         if ((rig.isUserRig() && entry.file == rig.file) || (! rig.isUserRig() && entry.isFactory && entry.rig.name == rig.factoryName))
         {
             screen.slot = entry.rig.getSlotName();
             screen.bank = Rig::bankName (entry.rig.bank);
             screen.notes = entry.rig.notes;
+            faceBank = entry.rig.bank;
             break;
         }
     // 0.73.1: a library downloading shows on the screen and in the header on every page (it showed only on an
@@ -301,8 +309,43 @@ void MainView::refreshRig()
         }
         else
             downloadFailureSeen = false;
+        // (1.12.0) A preset waiting for a library of the owner's own says so on the screen.
+        if (! download.isRunning())
+            for (int i = 0; i < ParamIDs::numOscillators; ++i)
+                if (const auto* missing = audioProcessor.missingLibrary (i); missing != nullptr && missing->personal)
+                {
+                    screen.status = "NEEDS " + missing->what + " (ITS FOLDER IN LIBRARIES)";
+                    break;
+                }
+    }
+    // CHECK FOR UPDATES (1.36.0): SETTINGS marked while a newer version is out, and its state on the screen
+    // (after a library's, which needs the line more).
+    {
+        auto& updater = audioProcessor.getUpdater();
+        using UP = PluginUpdater::Phase;
+        const bool mark = updater.isKeyLit() || updater.getPhase() == UP::waiting || updater.getPhase() == UP::updated;
+        settingsTab.setBadge (mark);
+        settingsButton.setBadge (mark);
+        if (screen.status.isEmpty())
+        {
+            const auto& answer = updater.getAnswer();
+            switch (updater.getPhase())
+            {
+                case UP::downloading:
+                    screen.status = "DOWNLOADING PR7-K " + updater.getVersion() + " " + juce::String (juce::roundToInt (100.0 * updater.getProgress())) + "%";
+                    screen.progress = (float) updater.getProgress();
+                    break;
+                case UP::waiting: screen.status = "PR7-K " + updater.getVersion() + " INSTALLS WHEN YOU CLOSE " + PluginUpdater::hostName(); break;
+                case UP::updated: if (updater.secondsSinceChange() < 20.0) screen.status = "UPDATED TO " + updater.getVersion(); break;
+                default:
+                    if (updater.isKeyLit() && answer.has_value() && updater.secondsSinceChange() < 20.0)
+                        screen.status = "PR7-K " + answer->newest + " IS OUT: SEE SETTINGS";
+                    break;
+            }
+        }
     }
     face.setScreen (screen);
+    face.getGrid().setArtwork (RigBrowser::wideArtworkFor (faceBank));
     fxPage.followSignature (rig.name + "|" + rig.file.getFullPathName());   // 0.58.0: the SIGNATURE slot shows the preset's own
     const auto& matrix = audioProcessor.getModMatrix();
     face.setMacroNames ({ matrix.macroName (0), matrix.macroName (1), matrix.macroName (2) });
@@ -330,6 +373,26 @@ void MainView::offerMissingLibrary()
     if (missing == nullptr)
         return;
     libraryOfferedFor = key;
+    // (1.12.0) A library of the owner's own (a Zampler bank): nothing to download. The preset is silent until its
+    // folder is in the Libraries folder; PR7-K finds it there within a couple of seconds.
+    if (missing->personal)
+    {
+        juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::InfoIcon, "NEEDS " + missing->what,
+            "\"" + rig.name + "\" plays " + missing->name + ", a sample library of your own that isn't in PR7-K's Libraries "
+            "folder yet, so it's silent for now.\n\nCopy the \"" + missing->folder + "\" folder into the Libraries folder ("
+            + audioProcessor.getLibrariesFolder().getFullPathName() + "). PR7-K finds it there on its own.",
+            "OPEN THE LIBRARIES FOLDER", "OK", this,
+            juce::ModalCallbackFunction::create ([safe = juce::Component::SafePointer<MainView> (this)] (int result)
+            {
+                if (safe != nullptr && result == 1)
+                {
+                    const auto folder = safe->audioProcessor.getLibrariesFolder();
+                    folder.createDirectory();
+                    folder.startAsProcess();
+                }
+            }));
+        return;
+    }
     const auto kind = missing->what.toLowerCase();
     juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::QuestionIcon, "GET THE " + missing->what,
         (fallback ? "\"" + rig.name + "\" can play the " + missing->name + ", a free sampled " + kind + " that isn't on this computer "

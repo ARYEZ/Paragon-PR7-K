@@ -40,7 +40,8 @@ SettingsPage::SettingsPage (ParagonX1AudioProcessor& p)
                   "On: on a preset that doesn't use EXPRESSION itself, the EXPR wheel (or your keyboard's expression pedal) "
                   "is a volume pedal, and at the bottom the synth is silent. Off: there it does nothing, so a pedal left down "
                   "never silences a preset. Presets that route EXPRESSION (the wah on SLINGBLADE's leads...) use it either way. "
-                  "Not saved with presets.")
+                  "Not saved with presets."),
+      updatePanel (p.getUpdater())
 {
     addAndMakeVisible (exprVolume);
     tune.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
@@ -95,6 +96,21 @@ SettingsPage::SettingsPage (ParagonX1AudioProcessor& p)
         chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
                               [this] (const juce::FileChooser& c) { if (c.getResult().existsAsFile()) { processor.importMidiLinks (c.getResult()); rebuildLinks(); } });
     };
+    // CHECK FOR UPDATES (1.36.0)
+    styleButton (checkUpdates, false);
+    checkUpdates.onClick = [this] { processor.getUpdater().check (false); };
+    checkUpdates.setWantsKeyboardFocus (false);
+    autoUpdates.setTooltip ("When PR7-K's window opens, at most once a day, it asks GitHub whether a newer version is out. "
+                            "Nothing is shown unless one is: then SETTINGS is marked and this key reads UPDATE READY.");
+    autoUpdates.setColour (juce::ToggleButton::textColourId, ParagonColours::textDim);
+    autoUpdates.setColour (juce::ToggleButton::tickColourId, ParagonColours::accent);
+    autoUpdates.onClick = [this] { processor.getUpdater().setAutoCheck (autoUpdates.getToggleState()); };
+    addAndMakeVisible (checkUpdates);
+    addAndMakeVisible (autoUpdates);
+    addChildComponent (updatePanel);
+    processor.getUpdater().addChangeListener (this);
+    showUpdates();
+
     linkView.setViewedComponent (&linkList, false);
     linkView.setScrollBarsShown (true, false);
     addAndMakeVisible (linkView);
@@ -157,6 +173,34 @@ SettingsPage::~SettingsPage()
     stopTimer();
     processor.rigBroadcaster.removeChangeListener (this);
     Finish::changes().removeChangeListener (this);
+    processor.getUpdater().removeChangeListener (this);
+}
+
+void SettingsPage::showUpdates()
+{
+    auto& updater = processor.getUpdater();
+    const bool lit = updater.isKeyLit();
+    const auto& answer = updater.getAnswer();
+    checkUpdates.setButtonText (lit ? "UPDATE READY" : "CHECK FOR UPDATES");
+    styleButton (checkUpdates, lit);
+    checkUpdates.setTooltip (lit && answer.has_value() ? answer->newest + " is out: click to see what's new and update"
+                                                       : "Asks GitHub whether a newer Paragon PR7-K is out, and shows what's new in it");
+    checkUpdates.onClick = [this, lit]
+    {
+        auto& u = processor.getUpdater();
+        if (lit && u.getAnswer().has_value() && u.getAnswer()->newer)
+            u.takeAnswer (*u.getAnswer(), false);   // (the answer it has: no need to ask again)
+        else
+            u.check (false);
+    };
+    checkUpdates.setEnabled (updater.getPhase() != PluginUpdater::Phase::downloading);
+    autoUpdates.setToggleState (updater.getAutoCheck(), juce::dontSendNotification);
+    const bool panel = updater.getPhase() != PluginUpdater::Phase::idle;
+    if (updatePanel.isVisible() != panel)
+    {
+        updatePanel.setVisible (panel);
+        repaint (aboutArea);
+    }
 }
 
 void SettingsPage::showFinish()
@@ -207,6 +251,7 @@ void SettingsPage::paint (juce::Graphics& g)
                                  "or drag the CC chip (right of the strip above the keyboard) onto a knob.")
                  : juce::String ("Your controller's knobs and faders, and the knobs they turn. Kept with the project; "
                                  "SAVE AS DEFAULT for every new PR7-K."));
+    if (! updatePanel.isVisible())   // (1.36.0: the updates panel in its place)
     section (aboutArea, "ABOUT",
              juce::String ("Paragon PR7-K v") + JucePlugin_VersionString
                  + ". The PR7 family's synthesizer, inspired by VPS Avenger (our own design and code). "
@@ -224,7 +269,11 @@ void SettingsPage::paint (juce::Graphics& g)
                    "Karoryfer Samples (CC0), downloaded from github.com/sfzinstruments. "
                    "The western guitars, upright bass and banjos are Black And Green Guitars, Shinyguitar and Meatbass by "
                    "Karoryfer Samples (CC0), ganjo by itsclipping (CC0) and the Kay 5-String Banjo by FlameStudios, SFZ by "
-                   "S. Christian Collins (GPL-3.0-or-later), downloaded from github.com/sfzinstruments.");
+                   "S. Christian Collins (GPL-3.0-or-later), downloaded from github.com/sfzinstruments. "
+                   "The koto is 13Strings KOTO by Unreal Instruments (free), downloaded from its maker's own link "
+                   "(unreal-instruments.wixsite.com), unpacked with dmc_unrar by Sven Hesse (GPL-2.0-or-later). "
+                   "The choir is epic-choir by thepok (CC BY 4.0), its samples derived from VocalSet (Wilkins, Seetharaman, "
+                   "Wahl, Pardo 2018, CC BY 4.0, doi.org/10.5281/zenodo.1442513), downloaded from github.com/thepok/epic-choir.");
 }
 
 void SettingsPage::resized()
@@ -237,6 +286,14 @@ void SettingsPage::resized()
     rigsArea = top.withTrimmedLeft (12).removeFromLeft (third);
     finishArea = top.withTrimmedLeft (24 + third);
     aboutArea = area.removeFromLeft (area.getWidth() / 2 - 6);
+    {
+        // ABOUT's title row: CHECK FOR UPDATES and ONCE A DAY at its right (the panel then covers ABOUT).
+        auto row = aboutArea.reduced (24, 18).removeFromTop (24);
+        checkUpdates.setBounds (row.removeFromRight (170));
+        row.removeFromRight (10);
+        autoUpdates.setBounds (row.removeFromRight (112));
+        updatePanel.setBounds (aboutArea);
+    }
     area.removeFromLeft (12);
     midiArea = area;
     auto midi = midiArea.reduced (24, 18).withTrimmedTop (84);

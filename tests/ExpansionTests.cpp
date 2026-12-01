@@ -12,6 +12,8 @@
 #include "SampleLibraries.h"
 #include "rigs/Expansions.h"
 #include "rigs/FactoryRigs.h"
+#include "rigs/RigPatch.h"
+#include "rigs/DistinctPass.h"
 #include "ui/RigBrowser.h"
 #include "dsp/synth/Arpeggiator.h"
 
@@ -61,7 +63,10 @@ namespace
             // sampled piano play it (without it they play their synthesized fallback).
             const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
             // 0.73.0: every library there (the Sonatina Symphonic Orchestra too, for HYPERDRIVE).
-            for (const auto* library : libraries::all())
+            auto known = libraries::all();
+            for (const auto* own : libraries::personal())   // 1.12.0: Starwave, for LIGHTCYCLE
+                known.push_back (own);
+            for (const auto* library : known)
                 if (libraries.getChildFile (library->folder).isDirectory())
                 {
                     processor.getLibrariesFolder().createDirectory();
@@ -85,6 +90,12 @@ namespace
             processor.seedRandomForTest (1);
             song.ppq = 0.0;
             song.playing = true;
+        }
+        // (1.12.0) A preset on a library of the owner's own (LIGHTCYCLE's Starwave) that isn't here: it can't be heard.
+        bool waitsForOwnLibrary (const Rig& rig) const
+        {
+            const auto* missing = processor.missingLibraryOf (rig);
+            return missing != nullptr && missing->personal;
         }
         // Plays `seconds` with MIDI events (seconds, message) into `out` (left, right), the song running.
         void play (double seconds, std::vector<std::pair<double, juce::MidiMessage>> events, std::vector<float>* left = nullptr,
@@ -132,7 +143,7 @@ namespace
 
     juce::String typeOf (const Rig& rig)
     {
-        for (const auto* type : { "Lead", "Pad", "Bass", "Keys", "Arp", "Pluck" })
+        for (const auto* type : { "Lead", "Pad", "Bass", "Keys", "Arp", "Pluck", "FX", "Vox", "Xtra", "Atmos" })
             if (rig.tags[0] == type)
                 return type;
         return {};
@@ -171,6 +182,303 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
     {
         const auto rigs = expansionRigs (x);
         INFO (expansions::list[(size_t) x].name);
+        if (x == 1)
+        {
+            // HELLFORGE (1.13.0): the 27 Viral Injection patches the owner chose, not the 18-preset shape.
+            REQUIRE (rigs.size() == 27);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "HF" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("HELLFORGE"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 13);
+            CHECK (perType["Pad"] == 4);
+            CHECK (perType["FX"] == 2);
+            CHECK (perType["Keys"] == 8);
+            continue;
+        }
+        if (x == 30)
+        {
+            // DROWNED DECO (1.24.0): the five kept presets, then the 21 Neurobass basses the owner chose.
+            REQUIRE (rigs.size() == 26);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "DD" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("DROWNED DECO"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Pad"] == 3);
+            CHECK (perType["Bass"] == 22);
+            CHECK (perType["Arp"] == 1);
+            continue;
+        }
+        if (x == 26)
+        {
+            // EPIC 88 (1.24.0, GRAND CINEMA's place): the thirteen kept pianos, then the 17 Patched Grand patches.
+            REQUIRE (rigs.size() == 30);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "EP" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("EPIC 88"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 3);
+            CHECK (perType["Pad"] == 3);
+            CHECK (perType["Bass"] == 1);
+            CHECK (perType["Keys"] == 20);
+            CHECK (perType["Arp"] == 2);
+            CHECK (perType["Pluck"] == 1);
+            continue;
+        }
+        if (x == 17)
+        {
+            // BLOODWAVE (1.35.0): the eleven kept presets, then the 25 Synthia patches the owner chose.
+            REQUIRE (rigs.size() == 36);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "BW" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("BLOODWAVE"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 14);
+            CHECK (perType["Pad"] == 9);
+            CHECK (perType["Bass"] == 8);
+            CHECK (perType["Keys"] == 3);
+            CHECK (perType["Arp"] == 2);
+            continue;
+        }
+        if (x == 10)
+        {
+            // UNSPOKEN (1.34.0): the twelve kept presets, then the 35 Titanium patches the owner chose.
+            REQUIRE (rigs.size() == 47);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "UN" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("UNSPOKEN"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 14);
+            CHECK (perType["Pad"] == 12);
+            CHECK (perType["Bass"] == 12);
+            CHECK (perType["Keys"] == 6);
+            CHECK (perType["Arp"] == 2);
+            CHECK (perType["Pluck"] == 1);
+            continue;
+        }
+        if (x == 15)
+        {
+            // REFRACTION (1.33.0): the eight kept presets, then the 25 Alchemist patches the owner chose.
+            REQUIRE (rigs.size() == 33);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "RF" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("REFRACTION"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 7);
+            CHECK (perType["Pad"] == 14);
+            CHECK (perType["FX"] == 1);
+            CHECK (perType["Bass"] == 3);
+            CHECK (perType["Keys"] == 6);
+            CHECK (perType["Pluck"] == 2);
+            continue;
+        }
+        if (x == 28)
+        {
+            // HEXTECH (1.23.0, TWIN SPIRES' place): the seven kept presets, then the 43 Trickster patches the owner chose.
+            REQUIRE (rigs.size() == 50);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "HX" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("HEXTECH"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 18);
+            CHECK (perType["Pad"] == 7);
+            CHECK (perType["FX"] == 1);
+            CHECK (perType["Bass"] == 12);
+            CHECK (perType["Keys"] == 11);
+            CHECK (perType["Pluck"] == 1);
+            continue;
+        }
+        if (x == 0)
+        {
+            // NEON RAIN (1.22.0): the seven kept presets, then the 38 Alpha Juno patches the owner chose.
+            REQUIRE (rigs.size() == 45);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "NR" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("NEON RAIN"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 8);
+            CHECK (perType["Pad"] == 16);
+            CHECK (perType["FX"] == 2);
+            CHECK (perType["Bass"] == 10);
+            CHECK (perType["Keys"] == 8);
+            CHECK (perType["Arp"] == 1);
+            continue;
+        }
+        if (x == 47)
+        {
+            // SANCTUM (1.18.0): the 36 Aenigma patches the owner chose, not the 18-preset shape.
+            REQUIRE (rigs.size() == 36);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SN" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("SANCTUM"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 4);
+            CHECK (perType["Pad"] == 23);
+            CHECK (perType["Atmos"] == 3);
+            CHECK (perType["Bass"] == 4);
+            CHECK (perType["Keys"] == 2);
+            continue;
+        }
+        if (x == 34)
+        {
+            // LAST DAY (1.19.0): the seven kept presets, then the 27 Castor patches the owner chose.
+            REQUIRE (rigs.size() == 34);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "LD" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("LAST DAY"));
+                ++perType[typeOf (rigs[i])];
+            }
+            const char* kept[] { "Golden Glide", "Pursuit Sync", "Overgrown Sunrise", "Pleasure Pulse", "Pedal Drone",
+                                 "Sample And Hold", "Berlin Run" };
+            for (int i = 0; i < 7; ++i)
+                CHECK (rigs[(size_t) i].name == kept[i]);
+            CHECK (perType["Lead"] == 4);
+            CHECK (perType["Pad"] == 9);
+            CHECK (perType["FX"] == 1);
+            CHECK (perType["Atmos"] == 2);
+            CHECK (perType["Bass"] == 10);
+            CHECK (perType["Keys"] == 6);
+            CHECK (perType["Arp"] == 2);
+            continue;
+        }
+        if (x == 2)
+        {
+            // STARCOURT (1.17.0): the five kept presets, then the 45 String Theory patches the owner chose.
+            REQUIRE (rigs.size() == 50);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SC" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("STARCOURT"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (rigs[0].name == "Arcade Hero");
+            CHECK (rigs[1].name == "Basement Glow");
+            CHECK (rigs[2].name == "Polysynth Dream");
+            CHECK (rigs[3].name == "Lantern Keys");
+            CHECK (rigs[4].name == "Rising Arp");
+            CHECK (perType["Lead"] == 1);
+            CHECK (perType["Pad"] == 40);
+            CHECK (perType["Keys"] == 8);
+            CHECK (perType["Arp"] == 1);
+            continue;
+        }
+        if (x == 25)
+        {
+            // HYPERDRIVE (1.16.0): the 40 Trance Future patches the owner chose, not the 18-preset shape.
+            REQUIRE (rigs.size() == 40);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "HD" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("HYPERDRIVE"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 21);
+            CHECK (perType["Pad"] == 6);
+            CHECK (perType["Bass"] == 10);
+            CHECK (perType["Keys"] == 3);
+            continue;
+        }
+        if (x == 21)
+        {
+            // SLINGBLADE (1.15.0): the 54 Death To The Kore patches the owner chose, not the 18-preset shape.
+            REQUIRE (rigs.size() == 54);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SB" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("SLINGBLADE"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 12);
+            CHECK (perType["Pad"] == 3);
+            CHECK (perType["FX"] == 9);
+            CHECK (perType["Pluck"] == 6);
+            CHECK (perType["Vox"] == 6);
+            CHECK (perType["Bass"] == 3);
+            CHECK (perType["Keys"] == 3);
+            CHECK (perType["Xtra"] == 12);
+            continue;
+        }
+        if (x == 16)
+        {
+            // PSI STORM (1.14.0): the 28 Polar Fox patches the owner chose, not the 18-preset shape.
+            REQUIRE (rigs.size() == 28);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "PS" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("PSI STORM"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 11);
+            CHECK (perType["Pad"] == 5);
+            CHECK (perType["Bass"] == 5);
+            CHECK (perType["Keys"] == 7);
+            continue;
+        }
+        if (x == 4)
+        {
+            // LIGHTCYCLE (1.12.0): the 34 Starwave patches the owner chose, not the 18-preset shape.
+            REQUIRE (rigs.size() == 34);
+            std::map<juce::String, int> perType;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "LC" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("LIGHTCYCLE"));
+                ++perType[typeOf (rigs[i])];
+            }
+            CHECK (perType["Lead"] == 16);
+            CHECK (perType["Pad"] == 8);
+            CHECK (perType["Bass"] == 7);
+            CHECK (perType["Keys"] == 3);
+            continue;
+        }
         REQUIRE (rigs.size() == 18);
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -256,34 +564,78 @@ TEST_CASE ("Every expansion preset's settings, routes and macros are real ones",
     }
 }
 
-TEST_CASE ("NEON RAIN: MACRO 3 is STORM on every preset, DOWNPOUR silent at its left", "[rigs][expansions][downpour]")
+TEST_CASE ("NEON RAIN: seven kept presets, then the owner's Alpha Juno patches as sampled, MACRO 3 GRAVITY resting at its left", "[rigs][expansions][blackhole]")
 {
-    int count = 0;
-    for (const auto& rig : makeExpansionRigs())
+    // (1.22.0) Rebuilt: STORM (DOWNPOUR) replaced by GRAVITY (BLACKHOLE at MIX 0) on every preset, the owner's word.
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerAlphaJuno().folder);
+    const auto rigs = expansionRigs (0);
+    REQUIRE (rigs.size() == 45);
+    const char* kept[] { "Brass Requiem", "Smoke And Reeds", "Ion Mist", "Memory Strings", "Distant Thunder",
+                         "Night Shift Keys", "Skyline Sequence" };
+    for (size_t i = 0; i < rigs.size(); ++i)
     {
-        if (rig.bank != Rig::numBanks + 0)   // NEON RAIN: the first expansion
-            continue;
-        ++count;
+        const auto& rig = rigs[i];
         INFO (rig.name);
-        CHECK (rig.modulation.macroNames[2] == "STORM");
-        CHECK (rig.notes.contains ("STORM ("));
-        CHECK (rig.parameters.at (ParamIDs::downpourOn) == 1.0f);
-        CHECK (rig.parameters.at (ParamIDs::downpourRain) == 0.0f);   // no rain until STORM brings it: the sound as approved
-        const auto routed = std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
-                                         { return r.source == "macro3" && r.destination == ParamIDs::downpourRain && r.amount > 0.5f; });
-        CHECK (routed);
+        if (i < 7)
+            CHECK (rig.name == kept[i]);
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (rig.modulation.macroNames[2] == "GRAVITY");
+        CHECK (rig.notes.contains ("GRAVITY ("));
+        CHECK_FALSE (rig.notes.contains ("STORM"));
+        CHECK (value (ParamIDs::downpourOn) != 1.0f);   // no rain left in the bank
+        CHECK (value (ParamIDs::blackholeOn) == 1.0f);
+        CHECK (value (ParamIDs::blackholeMix) == 0.0f);   // at the macro's left, nothing added
+        CHECK (std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
+                            { return r.source == "macro3" && r.destination == ParamIDs::blackholeMix && r.amount >= 0.3f; }));
+        CHECK (std::none_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
+                             { return r.destination.startsWith ("downpour"); }));
+        if (i < 7)
+        {
+            // A kept preset at MACRO 3's left is bit for bit itself without BLACKHOLE (each render in a fresh plugin:
+            // a synth preset's echoes and free-running LFOs carry over from one load to the next).
+            const auto render = [&rig] (bool effect)
+            {
+                Plugin fresh;
+                fresh.load (rig.name);
+                if (! effect)
+                    fresh.processor.getParameters().getParameter (ParamIDs::blackholeOn)->setValueNotifyingHost (0.0f);
+                Events e;
+                chord (e, 0.0, 2.0, { 57, 60, 64 });
+                std::vector<float> left, right;
+                fresh.play (3.0, e, &left, &right);
+                left.insert (left.end(), right.begin(), right.end());
+                return left;
+            };
+            const auto as = render (true), without = render (false);
+            REQUIRE (as.size() == without.size());
+            CHECK (std::equal (as.begin(), as.end(), without.begin()));
+            continue;
+        }
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerAlphaJuno());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")   // MACRO 3 reaches only the haze
+                CHECK ((r.destination == ParamIDs::blackholeMix || r.destination == ParamIDs::blackholeHold));
+        for (const auto* word : { "Nord", "Moog", "Vangel", "Froese", "LD ", "PD ", "BS ", "SY ", "FX " })
+            CHECK_FALSE (rig.name.contains (word));
     }
-    CHECK (count == 18);
 }
 
-TEST_CASE ("SANDSEA: MACRO 3 is COLOSSUS on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][colossus]")
+TEST_CASE ("SANDSEA: MACRO 3 is POLYMETER on every preset, resting at its left; every note can be struck; the libraries' versions are real", "[rigs][expansions][polymeter]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0, sampled = 0;
     std::set<const libraries::Library*> used;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 3)   // SANDSEA: the fourth expansion (rebuilt in 0.83.0)
+        if (rig.bank != Rig::numBanks + 3)   // SANDSEA: the fourth expansion (rebuilt in 0.83.0 and again in 1.4.0)
             continue;
         ++count;
         INFO (rig.name);
@@ -291,12 +643,37 @@ TEST_CASE ("SANDSEA: MACRO 3 is COLOSSUS on every preset, resting at its left; t
         {
             if (version == nullptr)
                 continue;
-            CHECK (version->modulation.macroNames[2] == "COLOSSUS");
-            CHECK (version->notes.contains ("COLOSSUS"));
-            CHECK (version->parameters.at (ParamIDs::colossusOn) == 1.0f);
-            CHECK (version->parameters.at (ParamIDs::colossusSize) == 0.0f);
-            CHECK (std::any_of (version->modulation.routes.begin(), version->modulation.routes.end(), [] (const auto& r)
-                                { return r.source == "macro3" && r.destination == ParamIDs::colossusSize && r.amount >= 0.7f; }));
+            CHECK (version->modulation.macroNames[2] == "POLYMETER");
+            CHECK (version->notes.contains ("POLYMETER"));
+            CHECK (version->parameters.at (ParamIDs::polyOn) == 1.0f);
+            CHECK (version->parameters.at (ParamIDs::polyAmount) == 0.0f);
+            // MACRO 3 is POLYMETER's AMOUNT, at exactly 1 (its quarters are the meters), and nothing else.
+            int macro3 = 0;
+            for (const auto& r : version->modulation.routes)
+                if (r.source == "macro3")
+                {
+                    ++macro3;
+                    CHECK (r.destination == ParamIDs::polyAmount);
+                    CHECK (r.amount == 1.0f);
+                }
+            CHECK (macro3 == 1);
+            // Some sustain, so a held note is still there to be struck (at 0 it ends once silent).
+            const auto sustain = version->parameters.find (ParamIDs::ampSustain);
+            CHECK ((sustain == version->parameters.end() || sustain->second > 0.0f));
+            // An arp preset keeps a keys layer (an oscillator on, not on the arp) for POLYMETER to strike.
+            if (rig.tags.contains ("Arp"))
+            {
+                auto keysLayer = false;
+                for (int o = 0; o < synth::numOscillators; ++o)
+                {
+                    const auto onAt = version->parameters.find (ParamIDs::osc (o, "On"));
+                    const auto isOn = o == 0 ? (onAt == version->parameters.end() || onAt->second > 0.5f) : (onAt != version->parameters.end() && onAt->second > 0.5f);
+                    const auto arpAt = version->parameters.find (ParamIDs::osc (o, "Arp"));
+                    if (isOn && (arpAt == version->parameters.end() || arpAt->second < 0.5f))
+                        keysLayer = true;
+                }
+                CHECK (keysLayer);
+            }
         }
         if (rig.sampled == nullptr)
             continue;
@@ -335,28 +712,63 @@ TEST_CASE ("SANDSEA: MACRO 3 is COLOSSUS on every preset, resting at its left; t
         }
     }
     CHECK (count == 18);
-    CHECK (sampled == 15);      // (Duduk Lament, Iron Engine and Desert Oud: synthesized only)
-    CHECK (used.size() == 5);   // VCSL, the orchestra, Big Rusty Drums, Gogodze Phu and Squidpipes
+    CHECK (sampled == 6);       // Fuzz Cello, Sisterhood, Herald Pipes, Prayer Bell, Resonator Plate, Anti-Groove
+    CHECK (used.size() == 4);   // the orchestra (its cello and choir), Squidpipes, VCSL and Big Rusty Drums
 }
 
-TEST_CASE ("SIMULACRUM: MACRO 3 is DILATE on every preset, time unslowed at its left", "[rigs][expansions][dilation]")
+TEST_CASE ("HARDWIRED: MACRO 3 is SCRATCH on the sounds that hit, FLIP on those that groove, its versions too", "[rigs][expansions][scratch][flip]")
 {
-    int count = 0;
+    // SCRATCH or FLIP on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to its AMOUNT at 1 and
+    // to nothing else; nine of each, never both.
+    const juce::StringArray scratched { "Siren Lead", "Razor Riff", "Static Choir", "Reese Snarl", "Rave Stab", "Distortion Organ",
+                                        "Hoover Pluck", "Scratch Pluck", "Crunch Pluck" };
+    int count = 0, versions = 0, scratches = 0, flips = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 6)   // SIMULACRUM: the seventh expansion
+        if (rig.bank != Rig::numBanks + 6)   // HARDWIRED: the seventh expansion (SIMULACRUM's place)
             continue;
         ++count;
         INFO (rig.name);
-        CHECK (rig.modulation.macroNames[2] == "DILATE");
-        CHECK (rig.notes.contains ("DILATE (time slowing down, plus "));
-        CHECK (rig.parameters.at (ParamIDs::dilationOn) == 1.0f);
-        CHECK (rig.parameters.at (ParamIDs::dilationSlow) == 0.0f);   // not slowed until the macro: the sound as approved
-        const auto routed = std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
-                                         { return r.source == "macro3" && r.destination == ParamIDs::dilationSlow && r.amount >= 0.25f; });
-        CHECK (routed);
+        const auto scratch = scratched.contains (rig.name);
+        (scratch ? scratches : flips) += 1;
+        for (const auto* version : { &rig, rig.sampled.get() })
+        {
+            if (version == nullptr)
+                continue;
+            versions += version != &rig ? 1 : 0;
+            const auto value = [&] (const juce::String& id, float otherwise)
+            {
+                const auto it = version->parameters.find (id);
+                return it == version->parameters.end() ? otherwise : it->second;
+            };
+            CHECK (value (ParamIDs::scratchOn, 0.0f) == (scratch ? 1.0f : 0.0f));
+            CHECK (value (ParamIDs::flipOn, 0.0f) == (scratch ? 0.0f : 1.0f));
+            CHECK (value (scratch ? ParamIDs::scratchAmount : ParamIDs::flipAmount, 1.0f) == 0.0f);
+            CHECK (version->modulation.macroNames[2] == (scratch ? "SCRATCH" : "FLIP"));
+            CHECK (version->notes.contains (scratch ? "SCRATCH" : "FLIP"));
+            CHECK (value (ParamIDs::lofiNoise, 0.0f) == 0.0f);
+            int toAmount = 0;
+            for (const auto& r : version->modulation.routes)
+                if (r.source == "macro3")
+                {
+                    CHECK (r.destination == (scratch ? ParamIDs::scratchAmount : ParamIDs::flipAmount));
+                    CHECK (r.amount == 1.0f);
+                    ++toAmount;
+                }
+            CHECK (toAmount == 1);
+            for (const auto& r : version->modulation.routes)
+            {
+                CHECK (synth::mod::sourceFromId (r.source) != synth::mod::Source::none);
+                CHECK (ModDestinations::find (r.destination) != nullptr);
+            }
+        }
     }
     CHECK (count == 18);
+    CHECK (scratches == 9);
+    CHECK (flips == 9);
+    CHECK (versions == 3);   // Razor Riff, Static Choir, Machine Gun Arp
+    CHECK (juce::String (expansions::list[6].name) == "HARDWIRED");
+    CHECK (juce::String (expansions::list[6].code) == "HW");
 }
 
 TEST_CASE ("DREAMSTATE: MACRO 3 is DREAM on every preset, no layers at its left", "[rigs][expansions][remnant]")
@@ -432,14 +844,72 @@ TEST_CASE ("UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left
         ++count;
         INFO (rig.name);
         CHECK (rig.modulation.macroNames[2] == "LEVIATHAN");
-        CHECK (rig.notes.contains ("LEVIATHAN (a vast voice singing beneath it, plus "));
+        // (1.34.0) the twelve kept presets carry their old jobs along; the Titanium patches have LEVIATHAN alone
+        if (count <= 12)
+            CHECK (rig.notes.contains ("LEVIATHAN (a vast voice singing beneath it, plus "));
+        else
+        {
+            CHECK (rig.notes.contains ("LEVIATHAN"));
+            CHECK (rig.sampled == nullptr);
+            REQUIRE (rig.sfz.size() == 1);
+            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerTitanium());
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK ((r.destination == ParamIDs::leviathanMix || r.destination == ParamIDs::leviathanGrowl));
+            for (const auto* word : { "LD ", "PD ", "BS ", "SY ", "Solina", "SH-2", "Sid " })
+                CHECK_FALSE (rig.name.contains (word));
+        }
         CHECK (rig.parameters.at (ParamIDs::leviathanOn) == 1.0f);
         CHECK (rig.parameters.at (ParamIDs::leviathanMix) == 0.0f);   // no voice until the macro: the sound as approved
         const auto routed = std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
                                          { return r.source == "macro3" && r.destination == ParamIDs::leviathanMix && r.amount >= 0.15f; });
         CHECK (routed);
+        static const char* kept[] { "Glass Voice", "Distant Call", "Signal Tone", "Breathing Choir", "Circle Drone", "Low Mist",
+                                    "Vast Hull", "Tidal Swell", "Memory Loop", "Circular Time", "Breath Pulse", "Hummed Pluck" };
+        if (count <= 12)
+            CHECK (rig.name == kept[count - 1]);
     }
-    CHECK (count == 18);
+    CHECK (count == 47);
+}
+
+TEST_CASE ("BLOODWAVE: the eleven kept presets as approved, then Synthia's patches with MACRO 3 RAGE", "[rigs][expansions]")
+{
+    // (1.35.0) The kept presets are the old bank's exactly (renumbered); the Synthia patches play as sampled, with
+    // INFERNAL resting at MIX 0 until RAGE brings it in.
+    static const char* kept[] { "Neon Blade", "Fever Lead", "Siren Scream", "Pink Haze", "Night Static", "Comedown",
+                                "Darkgrind Bass", "Woozy Keys", "VHS Bells", "Rampage Arp", "Hypno Loop" };
+    int count = 0;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 17)
+            continue;
+        ++count;
+        INFO (rig.name);
+        CHECK (rig.modulation.macroNames[2] == "RAGE");
+        if (count <= 11)
+        {
+            CHECK (rig.name == kept[count - 1]);
+            CHECK (rig.sfz.empty());
+            continue;
+        }
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerSynthia());
+        CHECK (rig.parameters.at (ParamIDs::infernalOn) == 1.0f);
+        CHECK (rig.parameters.at (ParamIDs::infernalMix) == 0.0f);
+        bool routed = false;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK ((r.destination == ParamIDs::infernalMix || r.destination == ParamIDs::infernalDrive
+                        || r.destination == ParamIDs::infernalNoise));
+                routed = routed || (r.destination == ParamIDs::infernalMix && r.amount >= 0.4f);
+            }
+        CHECK (routed);
+        for (const auto* word : { "LD ", "PD ", "BS ", "SY " })
+            CHECK_FALSE (rig.name.contains (word));
+    }
+    CHECK (count == 36);
 }
 
 TEST_CASE ("CYBERSHRINE: MACRO 3 is SPECTRE on every preset, no ghost at its left", "[rigs][expansions][spectre]")
@@ -482,86 +952,152 @@ TEST_CASE ("ATOMIC AGE: MACRO 3 is SPRING on every preset, the tank brought in b
     CHECK (count == 18);
 }
 
-TEST_CASE ("HYPERDRIVE: MACRO 3 is NAVICOMPUTER or HYPERJUMP on every preset, resting at its left; the orchestra's versions are real", "[rigs][expansions][hyperjump][navicomputer]")
+TEST_CASE ("SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO 3 SPECTRE resting at its left", "[rigs][expansions][spectre]")
 {
-    ParagonX1AudioProcessor processor;
-    int count = 0, sampled = 0, navigated = 0, jumped = 0;
-    for (const auto& rig : makeExpansionRigs())
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerAenigma().folder);
+    const auto rigs = expansionRigs (47);
+    REQUIRE (rigs.size() == 36);
+    for (const auto& rig : rigs)
     {
-        if (rig.bank != Rig::numBanks + 25)   // HYPERDRIVE: the twenty-sixth expansion
-            continue;
-        ++count;
         INFO (rig.name);
-        const auto navi = rig.parameters.count (ParamIDs::naviOn) > 0 && rig.parameters.at (ParamIDs::naviOn) == 1.0f;
-        const auto jump = rig.parameters.count (ParamIDs::hyperjumpOn) > 0 && rig.parameters.at (ParamIDs::hyperjumpOn) == 1.0f;
-        CHECK (navi != jump);   // one or the other
-        navigated += navi ? 1 : 0;
-        jumped += jump ? 1 : 0;
-        // The held sounds navigate, the rhythmic ones jump.
-        const auto held = rig.tags[0] == "Lead" || rig.tags[0] == "Pad" || rig.tags[0] == "Keys";
-        CHECK (navi == held);
-        for (const auto* version : { &rig, rig.sampled.get() })
-        {
-            if (version == nullptr)
-                continue;
-            const auto* name = navi ? "NAVICOMPUTER" : "HYPERJUMP";
-            const auto* on = navi ? ParamIDs::naviOn : ParamIDs::hyperjumpOn;
-            const auto* amount = navi ? ParamIDs::naviAmount : ParamIDs::hyperjumpAmount;
-            CHECK (version->modulation.macroNames[2] == name);
-            CHECK (version->notes.contains (name));
-            CHECK (! version->notes.contains ("LIGHTSPEED"));
-            CHECK (version->parameters.at (on) == 1.0f);
-            CHECK (version->parameters.at (amount) == 0.0f);
-            CHECK (std::any_of (version->modulation.routes.begin(), version->modulation.routes.end(), [amount] (const auto& r)
-                                { return r.source == "macro3" && r.destination == amount && r.amount >= 0.5f; }));
-            if (navi)
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerAenigma());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        CHECK (value (ParamIDs::spectreOn) == 1.0f);
+        CHECK (value (ParamIDs::spectreMix) == 0.0f);   // at the macro's left, nothing added
+        CHECK (rig.modulation.macroNames[2] == "SPECTRE");
+        int mix = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
             {
-                CHECK (version->parameters.at (ParamIDs::naviKey) == 7.0f);     // G
-                CHECK (version->parameters.at (ParamIDs::naviScale) == 2.0f);   // minor
+                CHECK ((r.destination == ParamIDs::spectreMix || r.destination == ParamIDs::spectreLinger));   // nothing else
+                mix += r.destination == ParamIDs::spectreMix ? 1 : 0;
             }
-        }
-        if (rig.sampled == nullptr)
-            continue;
-        // The version on a library: every setting and route a real one, every instrument there, nothing past it.
-        ++sampled;
-        const auto& s = *rig.sampled;
-        CHECK (s.name == rig.name);
-        CHECK (s.sampled == nullptr);
-        CHECK (s.notes.length() > 100);
-        REQUIRE_FALSE (s.sfz.empty());
-        const auto* library = ParagonX1AudioProcessor::libraryOf (s);
-        REQUIRE (library != nullptr);
-        for (const auto& [osc, ref] : s.sfz)
-        {
-            INFO (ref);
-            CHECK (libraries::libraryFor (ref) == library);
-            CHECK (s.parameters.at (ParamIDs::osc (osc, "Wave")) == (float) synth::OscWave::sfz);
-            if (osc > 0)   // (oscillator 1 is on by default)
-                CHECK (s.parameters.at (ParamIDs::osc (osc, "On")) == 1.0f);
-        }
-        for (const auto& [id, value] : s.parameters)
-        {
-            INFO (id);
-            auto* parameter = dynamic_cast<juce::RangedAudioParameter*> (processor.getParameters().getParameter (id));
-            REQUIRE (parameter != nullptr);
-            const auto range = parameter->getNormalisableRange();
-            CHECK (value >= range.start);
-            CHECK (value <= range.end);
-        }
-        for (const auto& r : s.modulation.routes)
-        {
-            INFO (r.source << " -> " << r.destination);
-            CHECK (synth::mod::sourceFromId (r.source) != synth::mod::Source::none);
-            CHECK (ModDestinations::find (r.destination) != nullptr);
-        }
-        for (int m = 0; m < 3; ++m)   // each macro still moves something (a replaced part's routes went with it)
-            CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
-                                [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
+        CHECK (mix == 1);
+        for (const auto* word : { "Matters", "Avengers" })
+            CHECK_FALSE (rig.name.contains (word));
     }
-    CHECK (count == 18);
-    CHECK (sampled == 12);
-    CHECK (navigated == 9);
-    CHECK (jumped == 9);
+}
+
+TEST_CASE ("LAST DAY: seven kept presets, then the owner's Castor patches as sampled, MACRO 3 SWEEP resting at its left", "[rigs][expansions][sweep]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerCastor().folder);
+    const auto rigs = expansionRigs (34);
+    REQUIRE (rigs.size() == 34);
+    for (size_t i = 7; i < rigs.size(); ++i)
+    {
+        const auto& rig = rigs[i];
+        INFO (rig.name);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerCastor());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        CHECK (value (ParamIDs::sweepOn) == 1.0f);
+        CHECK (value (ParamIDs::sweepAmount) == 0.0f);   // at the macro's left, nothing changed
+        int amount = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::sweepAmount);   // MACRO 3 reaches nothing else
+                ++amount;
+            }
+        CHECK (amount == 1);
+        CHECK_FALSE (rig.name.contains (" - "));
+        CHECK_FALSE (rig.name.contains ("Fallout"));
+    }
+}
+
+TEST_CASE ("STARCOURT: five kept presets, then the owner's String Theory patches as sampled, MACRO 3 GLOW resting at its left", "[rigs][expansions][afterglow]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerStringTheory().folder);
+    const auto rigs = expansionRigs (2);
+    REQUIRE (rigs.size() == 50);
+    for (size_t i = 0; i < rigs.size(); ++i)
+    {
+        const auto& rig = rigs[i];
+        INFO (rig.name);
+        CHECK (rig.modulation.macroNames[2] == "GLOW");
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::afterglowOn) == 1.0f);
+        if (i < 5)
+        {
+            CHECK (rig.sfz.empty());   // the kept presets: PR7-K's own synth, as before
+            continue;
+        }
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerStringTheory());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        for (const auto* id : { ParamIDs::afterglowAge, ParamIDs::afterglowDrift, ParamIDs::afterglowEnsemble, ParamIDs::afterglowTape })
+            CHECK (value (id) == 0.0f);   // at the macro's left, nothing added
+        int glow = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination.startsWith ("afterglow"));   // MACRO 3 reaches nothing else
+                ++glow;
+            }
+        CHECK (glow == 4);
+        for (const auto* word : { "Mellotron", "Akai", "Solina" })
+            CHECK_FALSE (rig.name.containsIgnoreCase (word));
+    }
+}
+
+TEST_CASE ("HYPERDRIVE: the owner's Trance Future patches as sampled, no stand-ins, MACRO 3 ECHOES resting at its left", "[rigs][expansions][echoes]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerTranceFuture().folder);
+    const auto rigs = expansionRigs (25);
+    REQUIRE (rigs.size() == 40);
+    for (const auto& rig : rigs)
+    {
+        INFO (rig.name);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerTranceFuture());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::echoOn) == 1.0f);
+        CHECK (value (ParamIDs::echoMix) == 0.0f);   // at the macro's left, nothing added
+        CHECK (rig.modulation.macroNames[2] == "ECHOES");
+        int mix = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::echoMix);   // MACRO 3 reaches nothing else
+                ++mix;
+            }
+        CHECK (mix == 1);
+        CHECK_FALSE (rig.name.contains ("Fury"));
+    }
 }
 
 TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; every preset has a real orchestra version", "[rigs][expansions][legion]")
@@ -634,16 +1170,92 @@ TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; eve
     CHECK (sampled == 18);
 }
 
-TEST_CASE ("TWIN SPIRES: MACRO 3 is OVERCHARGE on every preset, resting at its left; the orchestra's versions are real", "[rigs][expansions][overcharge]")
+TEST_CASE ("REFRACTION: eight kept presets, then the owner's Alchemist patches as sampled; MACRO 3 PRISM resting at its left", "[rigs][expansions]")
+{
+    // (1.33.0) The kept eight are the 0.41.0 bank's own, untouched (their own MUTATE on MACRO 3); the Alchemist patches
+    // play the owner's own copy, no stand-in, MACRO 3 PRISM (LIGHTTRAIL at MIX 0) reaching only the trail. That PRISM
+    // leaves each patch bit for bit as starred is checked in "Zampler banks: at MACRO 3's left...".
+    static const char* kept[] { "Refraction", "Mirror Voice", "Prism Veil", "Overgrowth", "Spore Drift", "Bloom Keys",
+                                "Fungal Kalimba", "Bloom Formant" };
+    int count = 0;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 15)
+            continue;
+        ++count;
+        INFO (rig.name);
+        if (count <= 8)
+        {
+            CHECK (rig.name == kept[count - 1]);
+            CHECK (rig.sfz.empty());
+            CHECK (rig.modulation.macroNames[2] != "PRISM");
+            continue;
+        }
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerAlchemist());
+        CHECK (rig.parameters.at (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (rig.modulation.macroNames[2] == "PRISM");
+        CHECK (rig.notes.contains ("PRISM"));
+        CHECK (rig.parameters.at (ParamIDs::trailOn) == 1.0f);
+        CHECK (rig.parameters.at (ParamIDs::trailMix) == 0.0f);
+        CHECK (rig.parameters.at (ParamIDs::trailRise) > 0.0f);
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+                CHECK ((r.destination == ParamIDs::trailMix || r.destination == ParamIDs::trailLength));
+        for (const auto* word : { "LD ", "PD ", "BS ", "SY ", "FX " })
+            CHECK_FALSE (rig.name.startsWith (word));
+    }
+    CHECK (count == 33);
+}
+
+TEST_CASE ("HEXTECH: seven kept presets, then the owner's Trickster patches as sampled; MACRO 3 OVERCHARGE resting at its left; the orchestra's versions are real", "[rigs][expansions][overcharge]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0, sampled = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 28)   // TWIN SPIRES: the twenty-ninth expansion
+        if (rig.bank != Rig::numBanks + 28)   // HEXTECH (TWIN SPIRES until 1.23.0): the twenty-ninth expansion
             continue;
         ++count;
         INFO (rig.name);
+        static const char* kept[] { "Spire Fanfare", "Fuse Lead", "Toxic Fog", "Blue Glow Choir", "Salon Harpsichord",
+                                    "Heartbreak Piano", "Gear Pluck" };
+        if (count <= 7)
+        {
+            CHECK (rig.name == kept[count - 1]);
+            // At MACRO 3's left a kept preset is bit for bit itself without OVERCHARGE (each render in a fresh plugin).
+            const auto render = [&rig] (bool effect)
+            {
+                Plugin fresh;
+                fresh.load (rig.name);
+                if (! effect)
+                    fresh.processor.getParameters().getParameter (ParamIDs::overchargeOn)->setValueNotifyingHost (0.0f);
+                Events e;
+                chord (e, 0.0, 2.0, { 57, 60, 64 });
+                std::vector<float> left, right;
+                fresh.play (3.0, e, &left, &right);
+                left.insert (left.end(), right.begin(), right.end());
+                return left;
+            };
+            const auto as = render (true), without = render (false);
+            REQUIRE (as.size() == without.size());
+            CHECK (std::equal (as.begin(), as.end(), without.begin()));
+        }
+        else
+        {
+            // A Trickster patch as sampled: no stand-in, MACRO 3 reaching only CHARGE, no maker's names left.
+            CHECK (rig.sampled == nullptr);
+            REQUIRE (rig.sfz.size() == 1);
+            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerTrickster());
+            CHECK (rig.parameters.at (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::overchargeCharge);
+            for (const auto* word : { "Casio", "Radias", "[", "LD ", "PD ", "BS ", "SY ", "KY ", "FX " })
+                CHECK_FALSE (rig.name.contains (word));
+            continue;
+        }
         for (const auto* version : { &rig, rig.sampled.get() })
         {
             if (version == nullptr)
@@ -693,8 +1305,8 @@ TEST_CASE ("TWIN SPIRES: MACRO 3 is OVERCHARGE on every preset, resting at its l
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
-    CHECK (sampled == 5);
+    CHECK (count == 50);
+    CHECK (sampled == 3);   // Spire Fanfare, Salon Harpsichord, Heartbreak Piano
 }
 
 TEST_CASE ("STOLEN SKY: MACRO 3 is AFTERMATH on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][aftermath]")
@@ -760,16 +1372,49 @@ TEST_CASE ("STOLEN SKY: MACRO 3 is AFTERMATH on every preset, resting at its lef
     CHECK (sampled == 9);   // five pianos on the Salamander, four on the orchestra
 }
 
-TEST_CASE ("DROWNED DECO: MACRO 3 is SUBMERGE on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][submerge]")
+TEST_CASE ("DROWNED DECO: five kept presets, then the owner's Neurobass basses as sampled; MACRO 3 SUBMERGE resting at its left; the orchestra's versions are real", "[rigs][expansions][submerge]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0, sampled = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 30)   // DROWNED DECO: the thirty-first expansion
+        if (rig.bank != Rig::numBanks + 30)   // DROWNED DECO: the thirty-first expansion (rebuilt in 1.24.0)
             continue;
         ++count;
         INFO (rig.name);
+        static const char* kept[] { "Chandelier Strings", "Flooding Halls", "Abyssal Choir", "Trench Drone", "Sonar Sweep" };
+        if (count <= 5)
+        {
+            CHECK (rig.name == kept[count - 1]);
+            // At MACRO 3's left a kept preset is bit for bit itself without SUBMERGE (each render in a fresh plugin).
+            const auto render = [&rig] (bool effect)
+            {
+                Plugin fresh;
+                fresh.load (rig.name);
+                if (! effect)
+                    fresh.processor.getParameters().getParameter (ParamIDs::submergeOn)->setValueNotifyingHost (0.0f);
+                Events e;
+                chord (e, 0.0, 2.0, { 57, 60, 64 });
+                std::vector<float> left, right;
+                fresh.play (3.0, e, &left, &right);
+                left.insert (left.end(), right.begin(), right.end());
+                return left;
+            };
+            const auto as = render (true), without = render (false);
+            REQUIRE (as.size() == without.size());
+            CHECK (std::equal (as.begin(), as.end(), without.begin()));
+        }
+        else
+        {
+            // A Neurobass patch as sampled: no stand-in, MACRO 3 only SUBMERGE.
+            CHECK (rig.sampled == nullptr);
+            REQUIRE (rig.sfz.size() == 1);
+            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerNeurobass());
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::submergeDepth);
+            CHECK_FALSE (rig.name.startsWith ("BS "));
+        }
         for (const auto* version : { &rig, rig.sampled.get() })
         {
             if (version == nullptr)
@@ -819,8 +1464,8 @@ TEST_CASE ("DROWNED DECO: MACRO 3 is SUBMERGE on every preset, resting at its le
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
-    CHECK (sampled == 9);   // two pianos on the Salamander, seven on the orchestra
+    CHECK (count == 26);
+    CHECK (sampled == 2);   // Chandelier Strings and Abyssal Choir on the orchestra
 }
 
 TEST_CASE ("NEW EDEN: MACRO 3 is LOCKSTEP on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][lockstep]")
@@ -1082,9 +1727,9 @@ TEST_CASE ("LAST DAY: MACRO 3 is SWEEP on every preset, resting at its left; the
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
-    CHECK (sampled == 3);   // the strings, the choir and the harp
-    CHECK (used.size() == 1);   // the orchestra
+    CHECK (count == 34);   // 1.19.0: seven kept, then 27 Castor patches
+    CHECK (sampled == 0);   // the strings, the choir and the harp went with the 1.19.0 rebuild
+    CHECK (used.empty());
 }
 
 TEST_CASE ("CHROMEFURY: MACRO 3 is REDLINE on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][redline]")
@@ -1351,41 +1996,41 @@ TEST_CASE ("SEVERED (rebuilt in 0.94.0): MACRO 3 is SORT on every preset, restin
     CHECK (used.size() == 4);   // the orchestra, Meatbass, the Salamander, VCSL
 }
 
-TEST_CASE ("SLINGBLADE: industrial, every preset through the WAH, MACRO 3 WAH rocking its pedal", "[rigs][expansions][wah]")
+TEST_CASE ("SLINGBLADE: the owner's Death To The Kore patches as sampled, no stand-ins, MACRO 3 WAH resting at its left", "[rigs][expansions][wah]")
 {
-    // 0.98.0 (rebuilt): bus A's WAH on in every preset and at least one oscillator through it; MACRO 3 named WAH,
-    // moving the pedal heel to toe (and only the pedal, shaper 1's drive, the filter's resonance or the crush).
-    int count = 0;
-    for (const auto& rig : makeExpansionRigs())
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerDeathToTheKore().folder);
+    const auto rigs = expansionRigs (21);
+    REQUIRE (rigs.size() == 54);
+    for (const auto& rig : rigs)
     {
-        if (rig.bank != Rig::numBanks + 21)   // SLINGBLADE: the twenty-second expansion
-            continue;
-        ++count;
         INFO (rig.name);
-        const auto value = [&] (const juce::String& id, float otherwise)
-        {
-            const auto it = rig.parameters.find (id);
-            return it == rig.parameters.end() ? otherwise : it->second;
-        };
-        CHECK (value (ParamIDs::ins (0, "WahOn"), 0.0f) == 1.0f);
-        auto throughBus = false;
-        for (int o = 0; o < ParamIDs::numOscillators; ++o)
-            throughBus = throughBus || (value (ParamIDs::osc (o, "On"), o == 0 ? 1.0f : 0.0f) > 0.5f && value (ParamIDs::osc (o, "Insert"), 0.0f) == 1.0f);
-        CHECK (throughBus);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerDeathToTheKore());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::osc (0, "Insert")) == 1.0f);   // bus A
+        CHECK (value (ParamIDs::ins (0, "WahOn")) == 1.0f);
+        CHECK (value (ParamIDs::ins (0, "WahMix")) == 0.0f);    // at the macro's left, the wah adds nothing
         CHECK (rig.modulation.macroNames[2] == "WAH");
-        CHECK (rig.notes.contains ("WAH"));
-        auto rocks = false;
+        int mix = 0, pedal = 0;
         for (const auto& r : rig.modulation.routes)
             if (r.source == "macro3")
             {
-                INFO (r.destination);
-                CHECK ((r.destination == ParamIDs::ins (0, "WahPosition") || r.destination == ParamIDs::shp (0, "Drive")
-                        || r.destination == juce::String (ParamIDs::fltRes) || r.destination == juce::String (ParamIDs::lofiMix)));
-                rocks = rocks || (r.destination == ParamIDs::ins (0, "WahPosition") && r.amount > 0.3f);
+                mix += r.destination == ParamIDs::ins (0, "WahMix") ? 1 : 0;
+                pedal += r.destination == ParamIDs::ins (0, "WahPosition") ? 1 : 0;
+                CHECK ((r.destination == ParamIDs::ins (0, "WahMix") || r.destination == ParamIDs::ins (0, "WahPosition")));   // nothing else
             }
-        CHECK (rocks);
+        CHECK (mix == 1);
+        CHECK (pedal == 1);
+        for (const auto* bad : { "S1000", "Formula" })
+            CHECK_FALSE (rig.name.contains (bad));
     }
-    CHECK (count == 18);
 }
 
 TEST_CASE ("STEEL TITANS: MACRO 3 is WOBBLE on every preset, resting at its left", "[rigs][expansions][wobble]")
@@ -1464,6 +2109,179 @@ TEST_CASE ("WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to b
         }
     }
     CHECK (count == 18);
+}
+
+TEST_CASE ("NIGHT REIGN: MACRO 3 is ORNAMENT on every preset, in D harmonic minor, its versions too", "[rigs][expansions][ornament]")
+{
+    // 1.6.0: ORNAMENT on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and
+    // to nothing else; every preset in D harmonic minor. The choir versions hold their notes (SFZ HOLD).
+    int count = 0, choir = 0, held = 0;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 44)   // NIGHT REIGN: the forty-fifth expansion
+            continue;
+        ++count;
+        INFO (rig.name);
+        for (const auto* version : { &rig, rig.sampled.get() })
+        {
+            if (version == nullptr)
+                continue;
+            const auto value = [&] (const juce::String& id, float otherwise)
+            {
+                const auto it = version->parameters.find (id);
+                return it == version->parameters.end() ? otherwise : it->second;
+            };
+            CHECK (value (ParamIDs::ornOn, 0.0f) == 1.0f);
+            CHECK (value (ParamIDs::ornAmount, 1.0f) == 0.0f);
+            CHECK (value (ParamIDs::ornKey, -1.0f) == 2.0f);
+            CHECK (juce::roundToInt (value (ParamIDs::ornScale, -1.0f)) == synth::arp::scaleNames.indexOf ("Harmonic Minor"));
+            CHECK (version->modulation.macroNames[2] == "ORNAMENT");
+            CHECK (version->notes.contains ("ORNAMENT"));
+            int toAmount = 0;
+            for (const auto& r : version->modulation.routes)
+                if (r.source == "macro3")
+                {
+                    CHECK (r.destination == ParamIDs::ornAmount);
+                    CHECK (r.amount == 1.0f);
+                    ++toAmount;
+                }
+            CHECK (toAmount == 1);
+            for (const auto& [osc, ref] : version->sfz)
+                if (ref.contains ("epic-choir"))
+                {
+                    ++choir;
+                    if (value (ParamIDs::osc (osc, "SfzHold"), 0.0f) > 0.5f)
+                        ++held;
+                }
+        }
+    }
+    CHECK (count == 18);
+    CHECK (choir == 10);   // Cathedral Choir 4, Crypt Requiem 2, Basso Profondo 1, Choir Ostinato 3
+    CHECK (held == 7);     // all but the ostinato's short notes
+}
+
+TEST_CASE ("SUNTHRONE: MACRO 3 is TALKBACK on every preset, its versions too", "[rigs][expansions][talkback]")
+{
+    // 1.9.0: TALKBACK on at AMOUNT 0 (the macro's left is the preset as built, the drum silent), MACRO 3 straight to
+    // AMOUNT at 1 and to nothing else.
+    int count = 0, versions = 0;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 45)   // SUNTHRONE: the forty-sixth expansion
+            continue;
+        ++count;
+        INFO (rig.name);
+        for (const auto* version : { &rig, rig.sampled.get() })
+        {
+            if (version == nullptr)
+                continue;
+            versions += version != &rig ? 1 : 0;
+            const auto value = [&] (const juce::String& id, float otherwise)
+            {
+                const auto it = version->parameters.find (id);
+                return it == version->parameters.end() ? otherwise : it->second;
+            };
+            CHECK (value (ParamIDs::talkOn, 0.0f) == 1.0f);
+            CHECK (value (ParamIDs::talkAmount, 1.0f) == 0.0f);
+            CHECK (version->modulation.macroNames[2] == "TALKBACK");
+            CHECK (version->notes.contains ("TALKBACK"));
+            int toAmount = 0;
+            for (const auto& r : version->modulation.routes)
+                if (r.source == "macro3")
+                {
+                    CHECK (r.destination == ParamIDs::talkAmount);
+                    CHECK (r.amount == 1.0f);
+                    ++toAmount;
+                }
+            CHECK (toAmount == 1);
+        }
+    }
+    CHECK (count == 18);
+    CHECK (versions == 3);   // Throne Room, Court Drum Bass, Kora Court
+}
+
+TEST_CASE ("GAME OVER: MACRO 3 is CARTRIDGE on every preset, its versions too", "[rigs][expansions][cartridge]")
+{
+    // 1.10.0: CARTRIDGE on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
+    // nothing else.
+    int count = 0, versions = 0;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 46)   // GAME OVER: the forty-seventh expansion
+            continue;
+        ++count;
+        INFO (rig.name);
+        for (const auto* version : { &rig, rig.sampled.get() })
+        {
+            if (version == nullptr)
+                continue;
+            versions += version != &rig ? 1 : 0;
+            const auto value = [&] (const juce::String& id, float otherwise)
+            {
+                const auto it = version->parameters.find (id);
+                return it == version->parameters.end() ? otherwise : it->second;
+            };
+            CHECK (value (ParamIDs::cartOn, 0.0f) == 1.0f);
+            CHECK (value (ParamIDs::cartAmount, 1.0f) == 0.0f);
+            CHECK (version->modulation.macroNames[2] == "CARTRIDGE");
+            CHECK (version->notes.contains ("CARTRIDGE"));
+            int toAmount = 0;
+            for (const auto& r : version->modulation.routes)
+                if (r.source == "macro3")
+                {
+                    CHECK (r.destination == ParamIDs::cartAmount);
+                    CHECK (r.amount == 1.0f);
+                    ++toAmount;
+                }
+            CHECK (toAmount == 1);
+        }
+    }
+    CHECK (count == 18);
+    CHECK (versions == 2);   // Fuzz Hook, Garage Pluck
+}
+
+TEST_CASE ("RONIN: MACRO 3 is PRESS on every preset, in D in, its versions too", "[rigs][expansions][press]")
+{
+    // 1.3.0: PRESS on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
+    // nothing else; every preset in D "in" (the koto's scale).
+    int count = 0, koto = 0;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 43)   // RONIN: the forty-fourth expansion
+            continue;
+        ++count;
+        INFO (rig.name);
+        for (const auto* version : { &rig, rig.sampled.get() })
+        {
+            if (version == nullptr)
+                continue;
+            const auto value = [&] (const juce::String& id, float otherwise)
+            {
+                const auto it = version->parameters.find (id);
+                return it == version->parameters.end() ? otherwise : it->second;
+            };
+            CHECK (value (ParamIDs::pressOn, 0.0f) == 1.0f);
+            CHECK (value (ParamIDs::pressAmount, 1.0f) == 0.0f);
+            CHECK (value (ParamIDs::pressKey, -1.0f) == 2.0f);
+            CHECK (juce::roundToInt (value (ParamIDs::pressScale, -1.0f)) == synth::arp::scaleNames.indexOf ("In"));
+            CHECK (version->modulation.macroNames[2] == "PRESS");
+            CHECK (version->notes.contains ("PRESS"));
+            int toAmount = 0;
+            for (const auto& r : version->modulation.routes)
+                if (r.source == "macro3")
+                {
+                    CHECK (r.destination == ParamIDs::pressAmount);
+                    CHECK (r.amount == 1.0f);
+                    ++toAmount;
+                }
+            CHECK (toAmount == 1);
+            for (const auto& [osc, ref] : version->sfz)
+                if (ref.contains ("Ui_KOTO"))
+                    ++koto;
+        }
+    }
+    CHECK (count == 18);
+    CHECK (koto == 4);   // the koto presets' versions: Court Koto, War Koto, Plum Blossom, Falling Petal
 }
 
 TEST_CASE ("OFFWORLD: two lines in every preset, MACRO 3 LINES moving only line II", "[rigs][expansions][filter2]")
@@ -1692,16 +2510,54 @@ TEST_CASE ("FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its 
     CHECK (used.size() == 5);   // Shinyguitar, the orchestra, Meatbass, VCSL, the Kay banjo
 }
 
-TEST_CASE ("GRAND CINEMA: MACRO 3 is BLOOM on every preset, resting at its left; every preset has a real piano version", "[rigs][expansions][bloom]")
+TEST_CASE ("EPIC 88: thirteen kept pianos with real piano versions, then the owner's Patched Grand patches as sampled; MACRO 3 BLOOM resting at its left", "[rigs][expansions][bloom]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 26)   // GRAND CINEMA: the twenty-seventh expansion
+        if (rig.bank != Rig::numBanks + 26)   // EPIC 88 (GRAND CINEMA until 1.24.0): the twenty-seventh expansion
             continue;
         ++count;
         INFO (rig.name);
+        static const char* kept[] { "Lone Melody", "Octave Theme", "Halo Lead", "Piano Over Strings", "Reverse Swell",
+                                    "Cathedral Air", "Low Drone Piano", "Intimate Felt", "Concert Hall Grand", "Epic Grand",
+                                    "Rising Ostinato", "Cascading Light", "Detuned Upright" };
+        if (count > 13)
+        {
+            // A Patched Grand patch as sampled: no stand-in, MACRO 3 only BLOOM.
+            CHECK (rig.sampled == nullptr);
+            REQUIRE (rig.sfz.size() == 1);
+            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerPatchedGrand());
+            CHECK (rig.modulation.macroNames[2] == "BLOOM");
+            CHECK (rig.parameters.at (ParamIDs::bloomOn) == 1.0f);
+            CHECK (rig.parameters.at (ParamIDs::bloomAmount) == 0.0f);
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::bloomAmount);
+            CHECK_FALSE (rig.name.startsWith ("PI "));
+            continue;
+        }
+        CHECK (rig.name == kept[count - 1]);
+        {
+            // At MACRO 3's left a kept preset is bit for bit itself without BLOOM (each render in a fresh plugin).
+            const auto render = [&rig] (bool effect)
+            {
+                Plugin fresh;
+                fresh.load (rig.name);
+                if (! effect)
+                    fresh.processor.getParameters().getParameter (ParamIDs::bloomOn)->setValueNotifyingHost (0.0f);
+                Events e;
+                chord (e, 0.0, 2.0, { 57, 60, 64 });
+                std::vector<float> left, right;
+                fresh.play (3.0, e, &left, &right);
+                left.insert (left.end(), right.begin(), right.end());
+                return left;
+            };
+            const auto as = render (true), without = render (false);
+            REQUIRE (as.size() == without.size());
+            CHECK (std::equal (as.begin(), as.end(), without.begin()));
+        }
         REQUIRE (rig.sampled != nullptr);
         for (const auto* version : { &rig, rig.sampled.get() })
         {
@@ -1739,7 +2595,196 @@ TEST_CASE ("GRAND CINEMA: MACRO 3 is BLOOM on every preset, resting at its left;
                                            + r.destination.fromFirstOccurrenceOf ("osc", false, false).substring (0, 1) + "On") > 0);
         }
     }
-    CHECK (count == 18);
+    CHECK (count == 30);
+}
+
+TEST_CASE ("HELLFORGE: the owner's Viral Injection patches as sampled, no stand-ins, MACRO 3 DESTROY resting at its left", "[rigs][expansions][infernal]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerViralInjection().folder);
+    const auto rigs = expansionRigs (1);
+    REQUIRE (rigs.size() == 27);
+    for (const auto& rig : rigs)
+    {
+        INFO (rig.name);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerViralInjection());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        CHECK (value (ParamIDs::infernalOn) == 1.0f);
+        CHECK (value (ParamIDs::infernalMix) == 0.0f);   // at the macro's left, nothing added
+        CHECK (rig.modulation.macroNames[2] == "DESTROY");
+        int mix = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination.startsWith ("infernal"));
+                mix += r.destination == ParamIDs::infernalMix ? 1 : 0;
+            }
+        CHECK (mix == 1);
+    }
+}
+
+namespace
+{
+    // A stand-in for a bought bank: a one-second sine and an SFZ for every patch its presets name (the real bank
+    // isn't in the repository). Not written when the real one is linked in from PARAGON_LIBRARIES.
+    void writeStandInBank (const juce::File& libraries, const libraries::Library& library, const std::vector<Rig>& rigs)
+    {
+        const auto folder = libraries.getChildFile (library.folder);
+        if (folder.exists())
+            return;
+        folder.createDirectory();
+        {
+            juce::WavAudioFormat wav;
+            std::unique_ptr<juce::OutputStream> out (folder.getChildFile ("sine.wav").createOutputStream().release());
+            auto writer = wav.createWriterFor (out, juce::AudioFormatWriterOptions{}.withSampleRate (48000.0).withNumChannels (1).withBitsPerSample (24));
+            juce::AudioBuffer<float> buffer (1, 48000);
+            for (int i = 0; i < 48000; ++i)
+                buffer.setSample (0, i, 0.5f * (float) std::sin (juce::MathConstants<double>::twoPi * 220.0 * i / 48000.0) * (1.0f - (float) i / 48000.0f));
+            writer->writeFromAudioSampleBuffer (buffer, 0, 48000);
+        }
+        for (const auto& rig : rigs)
+            for (const auto& [osc, ref] : rig.sfz)
+                folder.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false))
+                      .replaceWithText ("<region> sample=sine.wav lokey=0 hikey=127 pitch_keycenter=57\n");
+    }
+}
+
+TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit", "[rigs][expansions]")
+{
+    // The owner's rule ("at the macro's left each preset sounds exactly as you starred it: this is crucial"): each
+    // preset rendered as loaded, and again with its MACRO 3 effect switched off altogether; the two must be the same
+    // to the last bit, and it must sound. With PARAGON_LIBRARIES holding the real banks, on the real samples.
+    // `without`: the settings that take the MACRO 3 effect out altogether (SLINGBLADE's: the patch off bus A and the
+    // wah off, as the owner auditioned it).
+    struct Bank { int expansion; const libraries::Library* library; std::vector<juce::String> without; };
+    const Bank banks[] { { 1, &libraries::zamplerViralInjection(), { ParamIDs::infernalOn } },
+                         { 4, &libraries::zamplerStarwave(), { ParamIDs::trailOn } },
+                         { 16, &libraries::zamplerPolarFox(), { ParamIDs::overchargeOn } },
+                         { 21, &libraries::zamplerDeathToTheKore(), { ParamIDs::osc (0, "Insert"), ParamIDs::ins (0, "WahOn") } },
+                         { 25, &libraries::zamplerTranceFuture(), { ParamIDs::echoOn } },
+                         { 2, &libraries::zamplerStringTheory(), { ParamIDs::afterglowOn } },
+                         { 47, &libraries::zamplerAenigma(), { ParamIDs::spectreOn } },
+                         { 34, &libraries::zamplerCastor(), { ParamIDs::sweepOn } },
+                         { 0, &libraries::zamplerAlphaJuno(), { ParamIDs::blackholeOn } },
+                         { 28, &libraries::zamplerTrickster(), { ParamIDs::overchargeOn } },
+                         { 26, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } },
+                         { 30, &libraries::zamplerNeurobass(), { ParamIDs::submergeOn } },
+                         { 15, &libraries::zamplerAlchemist(), { ParamIDs::trailOn } },
+                         { 10, &libraries::zamplerTitanium(), { ParamIDs::leviathanOn } },
+                         { 17, &libraries::zamplerSynthia(), { ParamIDs::infernalOn } } };
+    Plugin p;
+    // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
+    // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
+    p.processor.setNonRealtime (true);
+    p.processor.getLibrariesFolder().createDirectory();
+    for (const auto& bank : banks)
+        writeStandInBank (p.processor.getLibrariesFolder(), *bank.library, expansionRigs (bank.expansion));
+    for (const auto& bank : banks)
+        for (const auto& rig : expansionRigs (bank.expansion))
+        {
+            if (rig.sfz.empty())
+                continue;   // the kept presets: PR7-K's own synth, not a Zampler patch (NEON RAIN's are checked in its own test)
+            INFO (rig.name);
+            const auto render = [&] (bool effect)
+            {
+                p.load (rig.name);
+                if (! effect)
+                    for (const auto& id : bank.without)
+                        p.processor.getParameters().getParameter (id)->setValueNotifyingHost (0.0f);
+                Events e;
+                chord (e, 0.0, 2.0, { 57, 60, 64 });
+                std::vector<float> left, right;
+                p.play (3.0, e, &left, &right);
+                left.insert (left.end(), right.begin(), right.end());
+                return left;
+            };
+            const auto as = render (true);
+            const auto without = render (false);
+            REQUIRE (as.size() == without.size());
+            CHECK (std::equal (as.begin(), as.end(), without.begin()));
+            float loudest = 0.0f;
+            for (const auto v : as)
+                loudest = juce::jmax (loudest, std::abs (v));
+            CHECK (loudest > 0.01f);
+        }
+}
+
+TEST_CASE ("PSI STORM: the owner's Polar Fox patches as sampled, no stand-ins, MACRO 3 POWER resting at its left", "[rigs][expansions][overcharge]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerPolarFox().folder);
+    const auto rigs = expansionRigs (16);
+    REQUIRE (rigs.size() == 28);
+    for (const auto& rig : rigs)
+    {
+        INFO (rig.name);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerPolarFox());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        CHECK (value (ParamIDs::overchargeOn) == 1.0f);
+        CHECK (value (ParamIDs::overchargeCharge) == 0.0f);   // at the macro's left, nothing added
+        CHECK (rig.modulation.macroNames[2] == "POWER");
+        int charge = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::overchargeCharge);   // MACRO 3 reaches nothing else
+                ++charge;
+            }
+        CHECK (charge == 1);
+        CHECK_FALSE (rig.name.containsIgnoreCase ("zelda"));
+    }
+}
+
+TEST_CASE ("LIGHTCYCLE: the owner's Starwave patches as sampled, no stand-ins, MACRO 3 DATASTREAM resting at its left", "[rigs][expansions][lighttrail]")
+{
+    const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
+    const auto bank = libraries.getChildFile (libraries::zamplerStarwave().folder);
+    const auto rigs = expansionRigs (4);
+    REQUIRE (rigs.size() == 34);
+    for (const auto& rig : rigs)
+    {
+        INFO (rig.name);
+        CHECK (rig.sampled == nullptr);
+        REQUIRE (rig.sfz.size() == 1);
+        const auto& ref = rig.sfz.at (0);
+        CHECK (libraries::libraryFor (ref) == &libraries::zamplerStarwave());
+        if (bank.isDirectory())
+            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+        const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
+        CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
+        CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
+        CHECK (value (ParamIDs::delayOn) == 1.0f);
+        CHECK (value (ParamIDs::reverbOn) == 1.0f);
+        CHECK (value (ParamIDs::trailOn) == 1.0f);
+        CHECK (value (ParamIDs::trailMix) == 0.0f);   // at the macro's left, untouched
+        CHECK (rig.modulation.macroNames[2] == "DATASTREAM");
+        int trail = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK ((r.destination == ParamIDs::trailMix || r.destination == ParamIDs::trailLength));
+                trail += r.destination == ParamIDs::trailMix ? 1 : 0;
+            }
+        CHECK (trail == 1);
+    }
 }
 
 TEST_CASE ("Expansion presets come after the user's banks and can't be filed into: a copy goes in A", "[rigs][expansions]")
@@ -1785,6 +2830,16 @@ TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays c
         p.load (rig.name);
         Events e;
         const auto bass = typeOf (rig) == "Bass", lead = typeOf (rig) == "Lead";
+        if (p.waitsForOwnLibrary (rig))
+        {
+            // 1.12.0: no stand-in: silent, and the oscillator names what it needs.
+            CHECK (p.processor.missingLibrary (0) == libraries::libraryFor (rig.sfz.at (0)));
+            chord (e, 0.0, 1.0, { 60 });
+            float loudest = 0.0f;   // (play only raises it)
+            p.play (1.5, e, nullptr, nullptr, &loudest);
+            CHECK (loudest < 1.0e-6f);
+            continue;
+        }
         if (bass || lead)
             chord (e, 0.0, 5.0, { lead ? 64 : 40 });
         else
@@ -1832,9 +2887,9 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         const auto hell = rig.bank == Rig::numBanks + 1;
         const auto star = rig.bank == Rig::numBanks + 2;   // STARCOURT: 100 BPM in C minor
         const auto sand = rig.bank == Rig::numBanks + 3;   // SANDSEA: 90 BPM in D, Phrygian dominant
-        const auto data = rig.bank == Rig::numBanks + 4;   // DATASTREAM: 120 BPM in E minor
+        const auto data = rig.bank == Rig::numBanks + 4;   // LIGHTCYCLE (DATASTREAM's place): 120 BPM in E minor
         const auto last = rig.bank == Rig::numBanks + 5;   // LAST LIGHT: 70 BPM in A minor, slow and sad
-        const auto sim = rig.bank == Rig::numBanks + 6;    // SIMULACRUM: 130 BPM in E minor (E Phrygian for the runs)
+        const auto sim = rig.bank == Rig::numBanks + 6;    // HARDWIRED (SIMULACRUM's place): 130 BPM in E minor, big-beat riffs
         const auto dream = rig.bank == Rig::numBanks + 7;  // DREAMSTATE: 80 BPM in G minor, slow and heavy
         const auto negative = rig.bank == Rig::numBanks + 8;   // NEGATIVE SPACE: 85 BPM in D minor
         const auto night = rig.bank == Rig::numBanks + 9;      // NIGHTDRIVE: 100 BPM in A minor, synthwave
@@ -1869,8 +2924,12 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         const auto noon = rig.bank == Rig::numBanks + 38;      // HIGHNOON: 96 BPM in G major, G Em C D
         const auto steel = rig.bank == Rig::numBanks + 41;     // STEEL TITANS: 140 BPM in F minor, Fm Db Ab Eb (half-time drops)
         const auto wicked = rig.bank == Rig::numBanks + 42;    // WICKED GAME: 128 BPM in D minor, Dm Bb Gm A (held, for RUNNER)
+        const auto ronin = rig.bank == Rig::numBanks + 43;     // RONIN: 84 BPM in D "in" (D Eb G A Bb), notes ringing for PRESS
+        const auto reign = rig.bank == Rig::numBanks + 44;     // NIGHT REIGN: 112 BPM in D harmonic minor, Dm Bb Gm A
+        const auto sun = rig.bank == Rig::numBanks + 45;       // SUNTHRONE: 100 BPM in E minor, Em C Am B, call and response
+        const auto game = rig.bank == Rig::numBanks + 46;      // GAME OVER: 150 BPM in A minor, Am F C G (chords held for CARTRIDGE's turns)
         p.song.bpm = hell ? 140.0 : star ? 100.0 : sand ? 90.0 : data ? 120.0 : last ? 70.0 : sim ? 130.0 : dream ? 80.0
-                   : night ? 100.0 : unspoken ? 70.0 : shrine ? 72.0 : stowaway ? 60.0 : fury ? 140.0 : ascent ? 80.0 : refract ? 75.0 : psi ? 120.0 : blood ? 120.0 : dust ? 70.0 : super ? 90.0 : sev ? 96.0 : sling ? 110.0 : para ? 80.0 : melt ? 66.0 : atomic ? 116.0 : hyper ? 104.0 : cinema ? 72.0 : maestro ? 90.0 : twin ? 95.0 : stolen ? 72.0 : drowned ? 92.0 : eden ? 108.0 : gun ? 96.0 : machine ? 128.0 : lastday ? 100.0 : play ? 108.0 : divide ? 84.0 : descent ? 96.0 : noon ? 96.0 : steel ? 140.0 : wicked ? 128.0 : 85.0;
+                   : night ? 100.0 : unspoken ? 70.0 : shrine ? 72.0 : stowaway ? 60.0 : fury ? 140.0 : ascent ? 80.0 : refract ? 75.0 : psi ? 120.0 : blood ? 120.0 : dust ? 70.0 : super ? 90.0 : sev ? 96.0 : sling ? 110.0 : para ? 80.0 : melt ? 66.0 : atomic ? 116.0 : hyper ? 104.0 : cinema ? 72.0 : maestro ? 90.0 : twin ? 95.0 : stolen ? 72.0 : drowned ? 92.0 : eden ? 108.0 : gun ? 96.0 : machine ? 128.0 : lastday ? 100.0 : play ? 108.0 : divide ? 84.0 : descent ? 96.0 : noon ? 96.0 : steel ? 140.0 : wicked ? 128.0 : ronin ? 84.0 : reign ? 112.0 : sun ? 100.0 : game ? 150.0 : 85.0;
         const auto beat = 60.0 / p.song.bpm;
         for (const auto& item : overrides)
             if (auto* parameter = p.processor.getParameters().getParameter (item.upToFirstOccurrenceOf ("=", false, false)))
@@ -1921,6 +2980,15 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
                     ++k;
                 }
             length = (k * 2.0 + 3.0) * beat;
+        }
+        else if (sand && type == "Pluck")
+        {
+            // SANDSEA's plucks (1.4.0): notes held a beat or two in D Phrygian dominant, so POLYMETER has notes to strike
+            // again, then a three-note chord held a bar.
+            line ({ { 0, 1, 62 }, { 1, 1, 63 }, { 2, 2, 66 }, { 4, 1, 67 }, { 5, 1, 69 }, { 6, 2, 70 }, { 8, 1, 69 },
+                    { 9, 1, 67 }, { 10, 2, 66 } }, 105);
+            chord (e, at (12.0), at (15.8), { 62, 66, 69 }, 105);
+            length = 19.0 * beat;
         }
         else if (type == "Pluck")
         {
@@ -2922,6 +3990,189 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
                 length = 20.0 * beat;
             }
         }
+        else if (reign)
+        {
+            // Our own phrases (none from any band or film): D harmonic minor, the chords D minor, B flat, G minor and
+            // A major at 112 BPM; held notes so ORNAMENT has notes to decorate.
+            const std::vector<std::vector<int>> chords { { 38, 50, 57, 62, 65, 69 }, { 34, 46, 53, 58, 62, 65 },
+                                                         { 31, 43, 50, 55, 58, 62 }, { 33, 45, 52, 57, 61, 64 } };
+            if (type == "Lead")
+            {
+                line ({ { 0, 1.5, 74 }, { 1.5, 0.5, 76 }, { 2, 2, 77 }, { 4, 1, 76 }, { 5, 1, 74 }, { 6, 2, 70 },
+                        { 8, 1, 69 }, { 9, 1, 70 }, { 10, 2, 67 }, { 12, 1, 69 }, { 13, 1, 73 }, { 14, 2.5, 74 } }, 105);
+                wheel (8.0, 14.0, 90);
+                length = 19.0 * beat;
+            }
+            else if (type == "Bass")
+            {
+                for (int c = 0; c < 4; ++c)
+                {
+                    if (rig.tags.contains ("Choir"))   // the choir's basses sing from A2 up
+                    {
+                        const int roots[] { 50, 46, 55, 45 };
+                        line ({ { c * 4.0, 3.9, roots[c] } }, 100);
+                    }
+                    else   // the gallops: a note held a bar
+                        line ({ { c * 4.0, 3.9, chords[(size_t) c][0] + 12 } }, 105);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 18.0 * beat;
+            }
+            else if (type == "Arp" && rig.tags.contains ("Drums"))
+            {
+                line ({ { 0, 15.9, 60 } }, 110);
+                length = 18.0 * beat;
+            }
+            else if (type == "Keys" || type == "Pluck")
+            {
+                for (int c = 0; c < 4; ++c)
+                {
+                    const auto& n = chords[(size_t) c];
+                    chord (e, at (c * 4.0), at (c * 4.0 + 1.9), std::vector<int> { n[2], n[3], n[4] }, 100);
+                    line ({ { c * 4.0 + 2.0, 1.0, n[5] + 12 }, { c * 4.0 + 3.0, 0.9, n[4] + 12 } }, 95);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 19.0 * beat;
+            }
+            else   // the pads and arps: chords held a bar each
+            {
+                for (int c = 0; c < 4; ++c)
+                    chord (e, at (c * 4.0), at (c * 4.0 + 3.9), std::vector<int> (chords[(size_t) c].begin() + 1, chords[(size_t) c].end()), 92);
+                wheel (8.0, 14.0, 90);
+                length = 20.0 * beat;
+            }
+        }
+        else if (sun)
+        {
+            // Our own phrases (none from any film): E minor at 100 BPM, Em C Am B. Call and response: a phrase in a
+            // bar, a rest in the next for TALKBACK's drum to answer in, again.
+            const std::vector<std::vector<int>> chords { { 40, 52, 55, 59, 64, 67 }, { 36, 48, 52, 55, 60, 64 },
+                                                         { 33, 45, 52, 57, 60, 64 }, { 35, 47, 51, 54, 59, 63 } };
+            if (type == "Lead")
+            {
+                line ({ { 0, 0.5, 76 }, { 0.5, 0.5, 79 }, { 1, 1, 81 }, { 2, 1.5, 83 },
+                        { 8, 0.5, 86 }, { 8.5, 0.5, 83 }, { 9, 1, 81 }, { 10, 0.5, 79 }, { 10.5, 1, 76 } }, 105);
+                wheel (8.0, 14.0, 90);
+                length = 18.0 * beat;
+            }
+            else if (type == "Bass")
+            {
+                line ({ { 0, 1, 40 }, { 1, 0.5, 40 }, { 1.5, 0.5, 43 }, { 2, 1.5, 45 },
+                        { 8, 1, 36 }, { 9, 0.5, 35 }, { 9.5, 0.5, 38 }, { 10, 1.5, 40 } }, 110);
+                wheel (8.0, 14.0, 90);
+                length = 18.0 * beat;
+            }
+            else if (type == "Keys" || type == "Pluck")
+            {
+                for (const auto c : { 0, 2 })
+                {
+                    const auto& n = chords[(size_t) c];
+                    chord (e, at (c * 4.0), at (c * 4.0 + 0.9), std::vector<int> { n[2], n[3], n[4] }, 100);
+                    line ({ { c * 4.0 + 1.0, 0.5, n[5] + 12 }, { c * 4.0 + 1.5, 0.5, n[4] + 12 }, { c * 4.0 + 2.0, 1.4, n[3] + 12 } }, 95);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 18.0 * beat;
+            }
+            else   // the pads and arps: a chord held most of a bar, a rest, the drum answering over the next
+            {
+                for (int c = 0; c < 4; ++c)
+                    chord (e, at (c * 4.0), at (c * 4.0 + 3.5), std::vector<int> (chords[(size_t) c].begin() + 1, chords[(size_t) c].end()), 92);
+                wheel (8.0, 14.0, 90);
+                length = 20.0 * beat;
+            }
+        }
+        else if (game)
+        {
+            // Our own phrases (none from any game): A minor at 150 BPM, Am F C G; chords held a bar or more so
+            // CARTRIDGE has notes to take turns between.
+            const std::vector<std::vector<int>> chords { { 33, 57, 60, 64, 69 }, { 29, 57, 60, 65, 69 },
+                                                         { 36, 55, 60, 64, 67 }, { 31, 55, 59, 62, 67 } };
+            if (type == "Lead")
+            {
+                line ({ { 0, 1, 76 }, { 1, 0.5, 79 }, { 1.5, 0.5, 81 }, { 2, 2, 84 }, { 4, 1, 83 }, { 5, 1, 81 }, { 6, 2, 77 },
+                        { 8, 0.5, 79 }, { 8.5, 0.5, 81 }, { 9, 1, 84 }, { 10, 1, 86 }, { 11, 1, 84 }, { 12, 3, 88 } }, 105);
+                wheel (8.0, 14.0, 90);
+                length = 18.0 * beat;
+            }
+            else if (type == "Bass")
+            {
+                for (int c = 0; c < 4; ++c)
+                {
+                    const auto r = chords[(size_t) c][0];
+                    line ({ { c * 4.0, 0.45, r }, { c * 4.0 + 0.5, 0.45, r }, { c * 4.0 + 1.0, 0.45, r + 12 }, { c * 4.0 + 1.5, 0.45, r },
+                            { c * 4.0 + 2.0, 0.45, r }, { c * 4.0 + 2.5, 0.45, r + 7 }, { c * 4.0 + 3.0, 0.9, r + 12 } }, 110);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 18.0 * beat;
+            }
+            else if (type == "Keys" || type == "Pluck")
+            {
+                // Each chord struck and held two beats, then three short stabs of its top notes.
+                for (int c = 0; c < 4; ++c)
+                {
+                    const auto& n = chords[(size_t) c];
+                    chord (e, at (c * 4.0), at (c * 4.0 + 1.9), std::vector<int> { n[1], n[2], n[3] }, 100);
+                    for (const auto s : { 2.0, 2.75, 3.5 })
+                        chord (e, at (c * 4.0 + s), at (c * 4.0 + s + 0.4), std::vector<int> { n[2] + 12, n[3] + 12 }, 95);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 19.0 * beat;
+            }
+            else   // the pads and arps: chords held a bar each
+            {
+                for (int c = 0; c < 4; ++c)
+                    chord (e, at (c * 4.0), at (c * 4.0 + 3.9), std::vector<int> (chords[(size_t) c].begin() + 1, chords[(size_t) c].end()), 92);
+                wheel (8.0, 14.0, 90);
+                length = 20.0 * beat;
+            }
+        }
+        else if (ronin)
+        {
+            // Our own phrases (nothing from any series): D "in", the koto's scale (D E-flat G A B-flat); the chords
+            // an open D, G minor, E flat and an A with a D and an E flat over it; every note left to ring so a press
+            // after it is heard.
+            const std::vector<std::vector<int>> chords { { 38, 50, 57, 62, 69 }, { 31, 50, 55, 58, 62 },
+                                                         { 27, 51, 55, 58, 63 }, { 33, 50, 57, 63, 69 } };
+            if (type == "Lead")
+            {
+                line ({ { 0, 1.5, 69 }, { 1.5, 0.5, 70 }, { 2, 2, 69 }, { 4, 1, 67 }, { 5, 1, 63 }, { 6, 2, 62 },
+                        { 8, 1.5, 74 }, { 9.5, 0.5, 75 }, { 10, 2, 74 }, { 12, 1, 70 }, { 13, 1, 69 }, { 14, 2.5, 67 } }, 100);
+                wheel (8.0, 14.0, 90);
+                length = 19.0 * beat;
+            }
+            else if (type == "Bass")
+            {
+                for (int c = 0; c < 4; ++c)
+                {
+                    const auto r = chords[(size_t) c][0];
+                    if (rig.tags.contains ("Drone"))
+                        line ({ { c * 4.0, 3.9, r } }, 100);
+                    else
+                        line ({ { c * 4.0, 1.9, r }, { c * 4.0 + 2.0, 1.4, r }, { c * 4.0 + 3.5, 0.45, r + 12 } }, 110);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 18.0 * beat;
+            }
+            else if (type == "Keys" || type == "Pluck")
+            {
+                // A koto-like figure: the chord's notes one by one up, then back down, each ringing.
+                for (int c = 0; c < 4; ++c)
+                {
+                    const auto& n = chords[(size_t) c];
+                    line ({ { c * 4.0, 1.0, n[1] + 12 }, { c * 4.0 + 1.0, 1.0, n[2] + 12 }, { c * 4.0 + 2.0, 1.0, n[3] + 12 },
+                            { c * 4.0 + 3.0, 0.9, n[4] + 12 } }, 100);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 19.0 * beat;
+            }
+            else   // the pads and arps: chords held a bar each
+            {
+                for (int c = 0; c < 4; ++c)
+                    chord (e, at (c * 4.0), at (c * 4.0 + 3.9), std::vector<int> (chords[(size_t) c].begin() + 1, chords[(size_t) c].end()), 92);
+                wheel (8.0, 14.0, 90);
+                length = 20.0 * beat;
+            }
+        }
         else if (wicked)
         {
             // Our own phrases (none from any film): D minor, the chords D minor, B flat, G minor and A at 128 BPM; every
@@ -3910,62 +5161,58 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
             chord (e, at (8), at (15.9), { 51, 55, 58 }, 100);
             length = 20.0 * beat;
         }
-        else if (sim && type == "Lead")
-        {
-            // E minor, the flat second (F) for menace.
-            line ({ { 0, 1.5, 64 }, { 1.5, 0.5, 65 }, { 2, 2, 64 }, { 4, 1, 67 }, { 5, 1, 71 }, { 6, 2, 72 }, { 8, 1, 71 },
-                    { 9, 1, 67 }, { 10, 1, 65 }, { 11, 1, 67 }, { 12, 4, 64 } }, 100);
-            if (rig.name != "Phantom Line")
-                wheel (8.0, 14.0, 110);
-            length = 19.0 * beat;
-        }
-        else if (sim && type == "Pad")
-        {
-            chord (e, at (0), at (7.8), { 40, 52, 55, 59 }, 95);   // E minor
-            chord (e, at (8), at (15.8), { 41, 53, 57, 60 }, 95);  // F: the flat second
-            length = 22.0 * beat;
-        }
-        else if (sim && type == "Bass")
-        {
-            if (rig.name == "Industrial Pulse")
-            {
-                chord (e, at (0), at (7.9), { 28 }, 110);
-                chord (e, at (8), at (11.9), { 29 }, 110);
-                chord (e, at (12), at (15.9), { 31 }, 110);
-            }
-            else
-            {
-                const int notes[] = { 28, 28, 31, 28, 29, 28, 35, 33 };
-                for (int bar = 0; bar < 4; ++bar)
-                    for (int k = 0; k < 8; ++k)
-                        chord (e, at (bar * 4 + k * 0.5), at (bar * 4 + k * 0.5 + 0.4), { notes[k] }, k % 2 == 0 ? 110 : 90);
-                if (rig.name == "Breakbeat Bass")
-                    wheel (8.0, 16.0, 120);
-            }
-            length = 18.0 * beat;
-        }
-        else if (sim && type == "Keys")
-        {
-            const std::initializer_list<int> chords[] = { { 64, 67, 71 }, { 65, 69, 72 }, { 64, 67, 71 }, { 62, 65, 69 } };
-            int c = 0;
-            for (const auto& notes : chords)
-            {
-                for (const auto offset : { 0.0, 1.5, 3.0 })
-                    chord (e, at (c * 4 + offset), at (c * 4 + offset + 1.0), notes, offset == 0.0 ? 105 : 85);
-                ++c;
-            }
-            if (rig.name == "Warped Keys")
-                wheel (6.0, 14.0, 127);
-            length = 19.0 * beat;
-        }
         else if (sim)
         {
-            if (rig.name == "Rain Cascade")
-                chord (e, at (0), at (15.9), { 64 }, 100);
-            else if (rig.name == "System Breach")
-                chord (e, at (0), at (15.9), { 64, 67 }, 105);
+            // HARDWIRED: 130 BPM in E minor, big-beat riffs with gaps (so SCRATCH has hits to cut up and FLIP has beats to
+            // catch), four bars and a tail.
+            // (Its plucks play every bank's pluck riff, above.)
+            if (type == "Lead")
+            {
+                for (int bar = 0; bar < 4; ++bar)
+                {
+                    const auto b = bar * 4.0;
+                    const auto top = bar == 3 ? 67 : 64;
+                    line ({ { b, 0.75, top }, { b + 0.75, 0.25, 64 }, { b + 1.5, 0.5, 67 }, { b + 2.0, 0.75, 64 },
+                            { b + 2.75, 0.25, 62 }, { b + 3.0, 1.0, bar % 2 == 0 ? 59 : 71 } }, 110);
+                }
+                wheel (8.0, 14.0, 110);
+            }
+            else if (type == "Pad")
+            {
+                chord (e, at (0), at (7.8), { 40, 52, 55, 59 }, 95);   // E minor
+                chord (e, at (8), at (11.8), { 36, 48, 52, 55 }, 95);  // C
+                chord (e, at (12), at (15.8), { 38, 50, 54, 57 }, 95); // D
+            }
+            else if (type == "Bass")
+            {
+                for (int bar = 0; bar < 4; ++bar)
+                {
+                    const auto b = bar * 4.0;
+                    line ({ { b, 0.5, 28 }, { b + 0.75, 0.25, 28 }, { b + 1.0, 0.5, 40 }, { b + 1.5, 0.5, 28 },
+                            { b + 2.0, 0.5, 31 }, { b + 2.5, 0.5, 33 }, { b + 3.0, 0.75, 28 }, { b + 3.75, 0.25, bar == 3 ? 35 : 26 } }, 110);
+                }
+            }
+            else if (rig.name == "Rave Stab")
+            {
+                const int roots[] = { 64, 64, 60, 62 };   // one key, the chorder's minor seventh on it
+                for (int bar = 0; bar < 4; ++bar)
+                    line ({ { bar * 4.0, 0.4, roots[bar] }, { bar * 4.0 + 1.5, 0.4, roots[bar] }, { bar * 4.0 + 3.0, 0.4, roots[bar] } }, 115);
+            }
+            else if (type == "Keys")
+            {
+                const std::vector<int> chords[] = { { 52, 55, 59, 64 }, { 52, 55, 59, 64 }, { 48, 52, 55, 60 }, { 50, 54, 57, 62 } };
+                for (int bar = 0; bar < 4; ++bar)
+                    for (const auto& [on, len] : { std::pair { 0.0, 0.9 }, std::pair { 1.5, 0.4 }, std::pair { 2.0, 0.9 }, std::pair { 3.5, 0.4 } })
+                        chord (e, at (bar * 4.0 + on), at (bar * 4.0 + on + len), chords[bar], 105);
+            }
+            else if (rig.name == "Acid Sequence" || rig.name == "Machine Gun Arp")
+                chord (e, at (0), at (15.9), { 40 }, 110);   // one key: the pattern plays itself
             else
-                chord (e, at (0), at (15.9), { 64, 67, 71 }, 100);
+            {
+                chord (e, at (0), at (7.9), { 52, 55, 59 }, 100);
+                chord (e, at (8), at (11.9), { 48, 52, 55 }, 100);
+                chord (e, at (12), at (15.9), { 50, 54, 57 }, 100);
+            }
             length = 19.0 * beat;
         }
         else if (last && type == "Keys" && rig.name != "Music Box Elegy")
@@ -4044,111 +5291,73 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         }
         else if (data && type == "Bass")
         {
-            if (rig.name == "Pulse Engine")
-            {
-                chord (e, at (0), at (7.9), { 28 }, 105);
-                chord (e, at (8), at (15.9), { 24 }, 105);
-            }
-            else if (rig.name == "Bitfall Bass")
-            {
-                const int notes[] = { 28, 28, 40, 28, 31, 28, 33, 31 };
-                for (int bar = 0; bar < 4; ++bar)
-                    for (int k = 0; k < 8; ++k)
-                        chord (e, at (bar * 4 + k * 0.5), at (bar * 4 + k * 0.5 + 0.4), { notes[k] }, k % 2 == 0 ? 110 : 90);
-                wheel (8.0, 15.0, 120);
-            }
-            else
-                line ({ { 0, 4, 28 }, { 4, 4, 24 }, { 8, 4, 26 }, { 12, 4, 23 } }, 105);
+            line ({ { 0, 4, 28 }, { 4, 4, 24 }, { 8, 4, 26 }, { 12, 4, 23 } }, 105);
             length = 18.0 * beat;
-        }
-        else if (data && type == "Keys")
-        {
-            if (rig.name == "Bit Chimes")
-                line ({ { 0, 0.5, 76 }, { 0.75, 0.5, 79 }, { 1.5, 0.5, 83 }, { 3, 0.5, 81 }, { 4, 0.5, 79 }, { 4.75, 0.5, 76 },
-                        { 5.5, 0.5, 74 }, { 7, 1, 76 } }, 90);
-            else
-            {
-                const std::initializer_list<int> chords[] = { { 64, 67, 71 }, { 60, 64, 67 }, { 59, 62, 67 }, { 62, 66, 69 } };
-                int c = 0;
-                for (const auto& notes : chords)
-                {
-                    if (rig.name == "Brass Protocol")
-                        for (const auto offset : { 0.0, 1.5, 2.5 })
-                            chord (e, at (c * 4 + offset), at (c * 4 + offset + 0.7), notes, offset == 0.0 ? 115 : 95);
-                    else
-                        chord (e, at (c * 4), at (c * 4 + 3.8), notes, 95);
-                    ++c;
-                }
-            }
-            length = 19.0 * beat;
         }
         else if (data)
         {
-            if (rig.name == "Circuit Run")
-                chord (e, at (0), at (15.9), { 64 }, 100);
-            else
-                chord (e, at (0), at (15.9), { 64, 67, 71 }, 100);
+            const std::initializer_list<int> chords[] = { { 64, 67, 71 }, { 60, 64, 67 }, { 59, 62, 67 }, { 62, 66, 69 } };
+            int c = 0;
+            for (const auto& notes : chords)
+            {
+                chord (e, at (c * 4), at (c * 4 + 3.8), notes, 95);
+                ++c;
+            }
             length = 19.0 * beat;
         }
         else if (sand && type == "Lead")
         {
-            // D Phrygian dominant: D Eb F# G A Bb C. The horn low and long; the voice and the reed a singing line.
-            if (rig.name == "Colossus Horn")
-                line ({ { 0, 3, 38 }, { 3, 1, 39 }, { 4, 4, 38 }, { 8, 3, 42 }, { 11, 1, 43 }, { 12, 4, 38 } }, 110);
+            // D Phrygian dominant: D Eb F# G A Bb C. Long notes (a beat or more), so POLYMETER has held notes to strike.
+            if (rig.name == "Fuzz Cello")
+                line ({ { 0, 3, 50 }, { 3, 1, 51 }, { 4, 4, 50 }, { 8, 2, 54 }, { 10, 2, 55 }, { 12, 4, 50 } }, 110);
             else
-                line ({ { 0, 1, 62 }, { 1, 0.5, 63 }, { 1.5, 0.5, 62 }, { 2, 2, 66 }, { 4, 1, 67 }, { 5, 1, 69 }, { 6, 2, 70 },
-                        { 8, 1, 69 }, { 9, 1, 67 }, { 10, 1, 66 }, { 11, 1, 63 }, { 12, 4, 62 } }, 100);
-            if (rig.name == "Keening Voice")
+                line ({ { 0, 2, 62 }, { 2, 1, 63 }, { 3, 1, 62 }, { 4, 2, 66 }, { 6, 2, 67 }, { 8, 1, 69 }, { 9, 1, 70 },
+                        { 10, 2, 69 }, { 12, 4, 62 } }, 100);
+            if (rig.name == "Desert Cry")
                 wheel (6.0, 11.0, 110);
             length = 19.0 * beat;
         }
         else if (sand && type == "Pad")
         {
-            if (rig.name == "Pipes of Arrival")
+            if (rig.name == "Herald Pipes")
             {
                 chord (e, at (0), at (7.8), { 50, 57, 62 }, 95);   // in the chanter's range (from G2)
                 chord (e, at (8), at (15.8), { 51, 58, 63 }, 95);
             }
             else
             {
-                chord (e, at (0), at (7.8), { 38, 45, 50, 54 }, 95);   // D, a low fifth and the major third
-                chord (e, at (8), at (15.8), { 39, 46, 51, 55 }, 95);  // E flat: the flat second
+                chord (e, at (0), at (7.8), { 50, 57, 62, 66 }, 95);   // D, its fifth, octave and major third
+                chord (e, at (8), at (15.8), { 51, 58, 63, 67 }, 95);  // E flat: the flat second
             }
             length = 22.0 * beat;
         }
         else if (sand && type == "Bass")
         {
-            if (rig.name == "Iron Engine")
-            {
-                const int notes[] = { 38, 38, 39, 38, 42, 38, 39, 38 };
-                for (int bar = 0; bar < 4; ++bar)
-                    for (int k = 0; k < 8; ++k)
-                        chord (e, at (bar * 4 + k * 0.5), at (bar * 4 + k * 0.5 + 0.35), { notes[k] }, k % 2 == 0 ? 110 : 90);
-            }
-            else if (rig.name == "Didgeridoo Bass")
-                line ({ { 0, 6, 38 }, { 6, 2, 39 }, { 8, 6, 38 }, { 14, 2, 42 } }, 105);
-            else
-                line ({ { 0, 6, 26 }, { 6, 2, 27 }, { 8, 6, 26 }, { 14, 2, 30 } }, 105);
+            line ({ { 0, 6, 38 }, { 6, 2, 39 }, { 8, 6, 38 }, { 14, 2, 42 } }, 105);
             length = 18.0 * beat;
         }
         else if (sand && type == "Keys")
         {
-            if (rig.name == "Sun Gong")
+            if (rig.name == "Prayer Bell")
             {
-                chord (e, at (0), at (3), { 38 }, 115);
-                chord (e, at (8), at (11), { 38, 45 }, 110);
+                chord (e, at (0), at (7.8), { 74 }, 105);
+                chord (e, at (8), at (15.8), { 74, 81 }, 100);
+            }
+            else if (rig.name == "Resonator Plate")
+            {
+                chord (e, at (0), at (7.8), { 62, 69 }, 100);   // the bowed vibraphone's range (from A3)
+                chord (e, at (8), at (15.8), { 63, 70 }, 100);
             }
             else
-                line ({ { 0, 1, 62 }, { 1, 0.5, 63 }, { 1.5, 0.5, 66 }, { 2, 1, 67 }, { 3, 1, 69 }, { 4, 0.5, 70 }, { 4.5, 0.5, 69 },
-                        { 5, 1, 67 }, { 6, 2, 66 }, { 8, 1, 63 }, { 9, 1, 62 }, { 10, 3, 62 } }, rig.name == "Spice Bells" ? 110 : 100);
+            {
+                chord (e, at (0), at (7.8), { 62 }, 100);
+                chord (e, at (8), at (15.8), { 63, 66 }, 100);
+            }
             length = 19.0 * beat;
         }
         else if (sand)
         {
-            if (rig.name == "Thumper")
-                chord (e, at (0), at (15.9), { 38 }, 110);
-            else
-                chord (e, at (0), at (15.9), { 50 }, 105);   // the drums: any key
+            chord (e, at (0), at (15.9), { 38, 45, 50 }, 105);   // D, its fifth and octave: the arp's notes, POLYMETER's keys
             length = 19.0 * beat;
         }
         else if (star && type == "Lead")
@@ -4413,6 +5622,64 @@ TEST_CASE ("The arp randomizer's added scales: Phrygian dominant, double harmoni
     CHECK (synth::arp::scaleNames.indexOf ("Whole Tone") == 13);   // the old ones keep their places
 }
 
+TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for the banks that have one", "[expansions][rigs]")
+{
+    // (1.25.0) The owner's design: each expansion a picture and its title in the list's empty middle, drawn as approved
+    // a batch at a time (tools/expansion_art). Batches 1-6 (1.25.0-1.30.0): all forty-eight expansions.
+    const char* drawn[] { "NEON RAIN", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE",
+                          "NEGATIVE SPACE", "NIGHTDRIVE", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
+                          "PSI STORM", "BLOODWAVE", "DUSTFALL", "SUPERPOSITION", "SEVERED", "SLINGBLADE", "PARADOX", "MELTDOWN",
+                          "ATOMIC AGE", "HYPERDRIVE", "EPIC 88", "MAESTRO", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
+                          "GUNSLINGER", "MACHINE SUPREMACY", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",
+                          "OFFWORLD", "STEEL TITANS", "WICKED GAME", "RONIN", "NIGHT REIGN", "SUNTHRONE", "GAME OVER", "SANCTUM" };
+    for (int k = 0; k < 48; ++k)
+    {
+        const auto bank = Rig::numBanks + k;
+        INFO (Rig::bankName (bank));
+        CHECK (Rig::bankName (bank) == drawn[k]);
+        const auto image = RigBrowser::artworkFor (bank);
+        REQUIRE (image.isValid());
+        CHECK (image.getWidth() == 1100);
+        CHECK (image.getHeight() == 1260);
+        // (1.32.0) and its wide picture for the synth's faceplate (tools/expansion_art/wide.py)
+        const auto wide = RigBrowser::wideArtworkFor (bank);
+        REQUIRE (wide.isValid());
+        CHECK (wide.getWidth() == 2130);
+        CHECK (wide.getHeight() == 428);
+    }
+    CHECK_FALSE (RigBrowser::wideArtworkFor (0).isValid());
+    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 48).isValid());
+    CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
+    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 48).isValid());   // nor a bank past the last expansion
+    CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());
+
+    ParagonX1AudioProcessor processor;
+    RigBrowser browser (processor);
+    browser.setSize (1576, 670);   // as on the PRESETS page
+    const auto shot = [&browser] (int bank)
+    {
+        browser.showFilter (0, bank);
+        return browser.createComponentSnapshot (browser.getLocalBounds(), true, 1.0f);
+    };
+    const auto brightness = [] (juce::Colour c) { return c.getRed() + c.getGreen() + c.getBlue(); };
+
+    auto withArt = shot (Rig::numBanks);   // NEON RAIN
+    REQUIRE (browser.hasArtwork());
+    const auto art = browser.getArtworkBounds();
+    CHECK (art.getHeight() > 500);
+    // The picture's middle is lit (the city and its title), well over the bare list's colour.
+    int lit = 0, samples = 0;
+    for (int y = art.getY() + art.getHeight() / 5; y < art.getBottom() - art.getHeight() / 5; y += 7)
+        for (int x = art.getCentreX() - 60; x <= art.getCentreX() + 60; x += 20, ++samples)
+            if (brightness (withArt.getPixelAt (x, y)) > brightness (juce::Colour (0xff0e0e10)) + 60) ++lit;
+    CHECK (lit > samples / 6);
+
+    shot (0);   // bank A: no picture, the bare list's colour in the middle
+    CHECK_FALSE (browser.hasArtwork());
+    shot (-1);  // every bank: none either
+    CHECK_FALSE (browser.hasArtwork());
+}
+
 TEST_CASE ("Expansions: the browser's list scrolls, so every bank can be reached however many there are", "[expansions][rigs]")
 {
     ParagonX1AudioProcessor processor;
@@ -4432,3 +5699,319 @@ TEST_CASE ("Expansions: the browser's list scrolls, so every bank can be reached
     CHECK (view.getViewArea().contains (last));
 }
 
+
+
+//======================================================================================================================
+// THE AUDIT (run by hand, 1.8.0, the owner's ask: "presets that sound basically identical between different rigs"):
+// PARAGON_AUDIT=<folder> "[.audit]". Every expansion preset plays the same probe (A3 alone, then A3 C4 E4, held, then
+// let go; the basses an octave down), at 120 BPM, its sound written as 40 log bands (50 Hz-16 kHz, dB) every 1024
+// samples to <folder>/<n>.bands (float32), with an index (number, bank, type, name, version) and every preset's
+// settings and routes (settings.txt) for comparing by hand. With PARAGON_LIBRARIES the presets that have a version on
+// a library play that version instead (written as "lib"); without, the synthesized one ("synth").
+TEST_CASE ("Audit: every expansion preset's sound, as bands over time", "[.audit]")
+{
+    const juce::File folder (juce::SystemStats::getEnvironmentVariable ("PARAGON_AUDIT", {}));
+    REQUIRE (folder.getFullPathName().isNotEmpty());
+    folder.createDirectory();
+    const auto withLibraries = juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}).isNotEmpty();
+    const auto version = juce::String (withLibraries ? "lib" : "synth");
+    Plugin p;
+    p.song.bpm = 120.0;
+    // PARAGON_AUDIT_SET: a table of changes to try (rigs/RigPatch.h's format) on top of the built presets; with
+    // PARAGON_AUDIT_ONLY set, only the presets it names are rendered.
+    const juce::File setFile (juce::SystemStats::getEnvironmentVariable ("PARAGON_AUDIT_SET", {}));
+    const auto trial = setFile.existsAsFile() ? setFile.loadFileAsString() : juce::String();
+    const auto only = juce::SystemStats::getEnvironmentVariable ("PARAGON_AUDIT_ONLY", {}).isNotEmpty();
+    juce::StringArray named;
+    for (const auto& line : juce::StringArray::fromLines (trial))
+        if (line.trim().isNotEmpty() && ! line.trim().startsWithChar ('#'))
+            named.addIfNotAlreadyThere (line.upToFirstOccurrenceOf ("|", false, false).trim());
+    juce::String index, settings;
+    constexpr int size = 2048, bands = 40;
+    juce::dsp::FFT fft (11);
+    std::vector<float> work (size * 2), window (size);
+    for (int i = 0; i < size; ++i)
+        window[(size_t) i] = 0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * (float) i / size);
+    std::array<int, bands + 1> edges {};
+    for (int b = 0; b <= bands; ++b)
+        edges[(size_t) b] = juce::jlimit (1, size / 2, (int) std::round (50.0 * std::pow (16000.0 / 50.0, (double) b / bands) * size / rate));
+    int n = 0;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        ++n;
+        if (withLibraries && rig.sampled == nullptr)
+            continue;
+        if (only && ! named.contains (rig.name))
+            continue;
+        const auto type = typeOf (rig);
+        if (trial.isNotEmpty() && named.contains (rig.name))
+        {
+            auto entry = p.entryNamed (rig.name);
+            std::vector<Rig> one { entry.rig };
+            const auto unused = rigpatch::apply (one, trial);
+            for (const auto& line : unused)
+                if (line.startsWith (rig.name + " ") || line.startsWith (rig.name + "|"))
+                    WARN ("not used: " << line);
+            entry.rig = one.front();
+            p.processor.loadRig (entry);
+            REQUIRE (p.processor.waitForSfz (180000));
+            p.processor.prepareToPlay (rate, block);
+            p.processor.finishTableBuilds();
+            p.processor.seedRandomForTest (1);
+            p.song.ppq = 0.0;
+            p.song.playing = true;
+        }
+        else
+            p.load (rig.name);
+        const auto low = type == "Bass" ? -12 : 0;
+        Events e;
+        chord (e, 0.05, 1.55, { 57 + low });
+        chord (e, 1.8, 3.8, { 57 + low, 60 + low, 64 + low });
+        std::vector<float> left, right;
+        p.play (4.8, e, &left, &right);
+        if (juce::SystemStats::getEnvironmentVariable ("PARAGON_AUDIT_WAV", {}).isNotEmpty())
+        {
+            // The probe as heard (PARAGON_AUDIT_WAV: for clips), named by the preset.
+            juce::AudioBuffer<float> heard (2, (int) left.size());
+            std::copy (left.begin(), left.end(), heard.getWritePointer (0));
+            std::copy (right.begin(), right.end(), heard.getWritePointer (1));
+            const auto file = folder.getChildFile (rig.name.replaceCharacters ("'/ ", "__-") + "-" + version + ".wav");
+            file.deleteFile();
+            juce::WavAudioFormat wav;
+            std::unique_ptr<juce::AudioFormatWriter> writer (wav.createWriterFor (new juce::FileOutputStream (file), rate, 2, 24, {}, 0));
+            REQUIRE (writer != nullptr);
+            writer->writeFromAudioSampleBuffer (heard, 0, heard.getNumSamples());
+        }
+        juce::FileOutputStream out (folder.getChildFile (juce::String (n) + "-" + version + ".bands"));
+        out.setPosition (0);
+        out.truncate();
+        for (size_t at = 0; at + size <= left.size(); at += size / 2)
+        {
+            for (int i = 0; i < size; ++i)
+                work[(size_t) i] = 0.5f * (left[at + (size_t) i] + right[at + (size_t) i]) * window[(size_t) i];
+            std::fill (work.begin() + size, work.end(), 0.0f);
+            fft.performFrequencyOnlyForwardTransform (work.data(), true);
+            for (int b = 0; b < bands; ++b)
+            {
+                double power = 0.0;
+                for (int k = edges[(size_t) b]; k < juce::jmax (edges[(size_t) b] + 1, edges[(size_t) b + 1]); ++k)
+                    power += (double) work[(size_t) k] * work[(size_t) k];
+                const auto db = (float) (10.0 * std::log10 (power + 1.0e-20));
+                out.write (&db, sizeof (float));
+            }
+        }
+        double side = 0.0, mid = 0.0;
+        for (size_t i = 0; i < left.size(); ++i)
+        {
+            mid += 0.25 * (left[i] + right[i]) * (left[i] + right[i]);
+            side += 0.25 * (left[i] - right[i]) * (left[i] - right[i]);
+        }
+        index << n << "\t" << rig.bank << "\t" << Rig::bankName (rig.bank) << "\t" << type << "\t" << rig.name << "\t" << version << "\t"
+              << juce::String (10.0 * std::log10 ((side + 1e-20) / (mid + 1e-20)), 1) << "\n";
+        {
+            const auto& shown = withLibraries ? *rig.sampled : rig;
+            settings << n << "\t" << rig.name << "\tP\t";
+            for (const auto& [id, value] : shown.parameters)
+                settings << id << "=" << juce::String (value, 4) << ";";
+            settings << "\tR\t";
+            for (const auto& r : shown.modulation.routes)
+                settings << r.source << ">" << r.destination << "@" << juce::String (r.amount, 3) << ";";
+            settings << "\tS\t";
+            for (const auto& [osc, ref] : shown.sfz)
+                settings << osc << "=" << ref << ";";
+            settings << "\n";
+        }
+    }
+    folder.getChildFile ("index-" + version + ".tsv").replaceWithText (index);
+    folder.getChildFile (withLibraries ? "settings-lib.txt" : "settings.txt").replaceWithText (settings);
+}
+
+//======================================================================================================================
+// NO TWO ALIKE (1.8.0, the owner's ask after the audit found 57 presets that sounded like another bank's): every
+// expansion preset's synthesized version plays the audit's probe (A3 alone, then A3 C4 E4; the basses an octave
+// down; 120 BPM; macros at rest), its sound as 40 log bands (50 Hz-16 kHz) every 1024 samples; every pair is compared
+// as the audit does: the mean dB apart of each moment's spectrum shape (its own loudness taken out, floored 50 dB
+// under it), where both are within 40 dB of their loudest, plus half the mean dB apart of the level (from each
+// one's loudest, floored at -60). Unrelated presets measure about 19; under 3 sounds like the same preset. A new
+// bank's presets must be their own too. (The library versions are checked by hand: [.audit] with PARAGON_LIBRARIES.)
+namespace
+{
+    struct Probe
+    {
+        std::vector<float> shape, level;   // frames x 40, frames
+        std::vector<char> active;
+        int frames = 0;
+        bool silent = true;
+    };
+
+    Probe probeOf (Plugin& p, const Rig& rig, int frames)
+    {
+        constexpr int size = 2048, bands = 40;
+        static juce::dsp::FFT fft (11);
+        std::vector<float> work (size * 2), window (size);
+        for (int i = 0; i < size; ++i)
+            window[(size_t) i] = 0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * (float) i / size);
+        std::array<int, bands + 1> edges {};
+        for (int b = 0; b <= bands; ++b)
+            edges[(size_t) b] = juce::jlimit (1, size / 2, (int) std::round (50.0 * std::pow (16000.0 / 50.0, (double) b / bands) * size / rate));
+        p.load (rig.name);
+        const auto low = typeOf (rig) == "Bass" ? -12 : 0;
+        Events e;
+        chord (e, 0.05, 1.55, { 57 + low });
+        chord (e, 1.8, 3.8, { 57 + low, 60 + low, 64 + low });
+        std::vector<float> left, right;
+        p.play (4.8, e, &left, &right);
+        Probe probe;
+        probe.frames = frames;
+        std::vector<double> db ((size_t) frames * bands), total ((size_t) frames);
+        for (int f = 0; f < frames; ++f)
+        {
+            const auto at = (size_t) f * size / 2;
+            for (int i = 0; i < size; ++i)
+                work[(size_t) i] = 0.5f * (left[at + (size_t) i] + right[at + (size_t) i]) * window[(size_t) i];
+            std::fill (work.begin() + size, work.end(), 0.0f);
+            fft.performFrequencyOnlyForwardTransform (work.data(), true);
+            double sum = 0.0;
+            for (int b = 0; b < bands; ++b)
+            {
+                double power = 0.0;
+                for (int k = edges[(size_t) b]; k < juce::jmax (edges[(size_t) b] + 1, edges[(size_t) b + 1]); ++k)
+                    power += (double) work[(size_t) k] * work[(size_t) k];
+                // As the audit: the band's dB kept as a float before anything is worked out from it.
+                const auto d = (double) (float) (10.0 * std::log10 (power + 1.0e-20));
+                db[(size_t) (f * bands + b)] = d;
+                sum += std::pow (10.0, d / 10.0);
+            }
+            total[(size_t) f] = 10.0 * std::log10 (sum + 1.0e-20);
+        }
+        const auto loudest = *std::max_element (total.begin(), total.end());
+        probe.silent = loudest < -100.0;
+        probe.shape.resize ((size_t) frames * bands);
+        probe.level.resize ((size_t) frames);
+        probe.active.resize ((size_t) frames);
+        for (int f = 0; f < frames; ++f)
+        {
+            for (int b = 0; b < bands; ++b)
+                probe.shape[(size_t) (f * bands + b)] = (float) juce::jmax (-50.0, db[(size_t) (f * bands + b)] - total[(size_t) f]);
+            probe.level[(size_t) f] = (float) juce::jmax (-60.0, total[(size_t) f] - loudest);
+            probe.active[(size_t) f] = (char) (total[(size_t) f] - loudest > -40.0);
+        }
+        return probe;
+    }
+
+    double apart (const Probe& a, const Probe& b)
+    {
+        if (a.silent || b.silent)
+            return 99.0;
+        double tone = 0.0, level = 0.0;
+        int both = 0, either = 0;
+        for (int f = 0; f < a.frames; ++f)
+        {
+            if (a.active[(size_t) f] && b.active[(size_t) f])
+            {
+                for (int k = 0; k < 40; ++k)
+                    tone += std::abs ((double) a.shape[(size_t) (f * 40 + k)] - (double) b.shape[(size_t) (f * 40 + k)]);
+                ++both;
+            }
+            if (a.active[(size_t) f] || b.active[(size_t) f])
+            {
+                level += std::abs ((double) a.level[(size_t) f] - (double) b.level[(size_t) f]);
+                ++either;
+            }
+        }
+        if (both < 10)
+            return 99.0;
+        return tone / (both * 40.0) + 0.5 * level / juce::jmax (1, either);
+    }
+}
+
+TEST_CASE ("No two expansion presets sound alike: every pair at least 3 apart on the audit's probe", "[rigs][expansions][distinct]")
+{
+    // The distinct pass's table names only presets and library versions that exist.
+    {
+        auto rigs = makeExpansionRigs();
+        const auto unused = rigpatch::apply (rigs, distinctPassTable());
+        INFO (unused.joinIntoString ("\n"));
+        CHECK (unused.isEmpty());
+    }
+    Plugin p;
+    p.song.bpm = 120.0;
+    auto rigs = makeExpansionRigs();
+    // 1.12.0: LIGHTCYCLE's presets play the owner's own Starwave, silent without it (and Zampler's patches as they
+    // are): left out unless it's here.
+    rigs.erase (std::remove_if (rigs.begin(), rigs.end(), [&p] (const Rig& r) { return p.waitsForOwnLibrary (r); }), rigs.end());
+    const int frames = (int) ((4.8 * rate / block * block - 2048) / 1024) + 1;
+    std::vector<Probe> probes;
+    probes.reserve (rigs.size());
+    for (const auto& rig : rigs)
+        probes.push_back (probeOf (p, rig, frames));
+    juce::StringArray alike;
+    double closest = 99.0;
+    for (size_t i = 0; i < probes.size(); ++i)
+        for (size_t j = i + 1; j < probes.size(); ++j)
+        {
+            const auto d = apart (probes[i], probes[j]);
+            closest = juce::jmin (closest, d);
+            if (d < 3.0)
+                alike.add (rigs[i].name + " (" + Rig::bankName (rigs[i].bank) + ") and " + rigs[j].name + " ("
+                           + Rig::bankName (rigs[j].bank) + "): " + juce::String (d, 2));
+        }
+    WARN (rigs.size() << " presets, the closest pair " << closest << " apart");
+    INFO (alike.joinIntoString ("\n"));
+    CHECK (alike.isEmpty());
+}
+
+//======================================================================================================================
+// A PHRASE (run by hand, for sketches): PARAGON_PHRASE_PRESET=<name> PARAGON_PHRASE="beat:beats:note:velocity;..."
+// PARAGON_PHRASE_BPM (default 96) PARAGON_PHRASE_SECONDS (default the phrase + 3 s) PARAGON_RENDER=<file.wav>: the
+// preset plays those notes (beats from the clip's start), the song running, written as a 24-bit stereo WAV.
+TEST_CASE ("A phrase on a preset, written as audio", "[.phrase]")
+{
+    const auto preset = juce::SystemStats::getEnvironmentVariable ("PARAGON_PHRASE_PRESET", {});
+    const juce::File out (juce::SystemStats::getEnvironmentVariable ("PARAGON_RENDER", {}));
+    REQUIRE (preset.isNotEmpty());
+    REQUIRE (out.getFullPathName().isNotEmpty());
+    Plugin p;
+    p.song.bpm = juce::SystemStats::getEnvironmentVariable ("PARAGON_PHRASE_BPM", "96").getDoubleValue();
+    p.load (preset);
+    const auto beat = 60.0 / p.song.bpm;
+    Events e;
+    double end = 0.0;
+    for (const auto& item : juce::StringArray::fromTokens (juce::SystemStats::getEnvironmentVariable ("PARAGON_PHRASE", {}), ";", ""))
+    {
+        const auto f = juce::StringArray::fromTokens (item, ":", "");
+        if (f.size() < 3)
+            continue;
+        const auto on = f[0].getDoubleValue() * beat, off = on + f[1].getDoubleValue() * beat;
+        chord (e, on, off, { f[2].getIntValue() }, f.size() > 3 ? f[3].getIntValue() : 100);
+        end = juce::jmax (end, off);
+    }
+    REQUIRE (! e.empty());
+    const auto seconds = juce::SystemStats::getEnvironmentVariable ("PARAGON_PHRASE_SECONDS", juce::String (end + 3.0)).getDoubleValue();
+    std::vector<float> left, right;
+    p.play (seconds, e, &left, &right);
+    juce::AudioBuffer<float> b (2, (int) left.size());
+    std::copy (left.begin(), left.end(), b.getWritePointer (0));
+    std::copy (right.begin(), right.end(), b.getWritePointer (1));
+    out.deleteFile();
+    juce::WavAudioFormat wav;
+    std::unique_ptr<juce::AudioFormatWriter> w (wav.createWriterFor (new juce::FileOutputStream (out), rate, 2, 24, {}, 0));
+    REQUIRE (w != nullptr);
+    w->writeFromAudioSampleBuffer (b, 0, b.getNumSamples());
+}
+
+TEST_CASE ("LO-FI switched off by the next preset fades out without its hiss", "[rigs][expansions]")
+{
+    // (1.24.0) Detuned Upright's LO-FI (NOISE 0) into a preset without LO-FI: NOISE returns to its default (3) as LO-FI
+    // fades out, and the fade hissed at about -55 dB over silence. Off, LO-FI now adds no hiss.
+    Plugin p;
+    p.load ("Detuned Upright");
+    Events e0;
+    chord (e0, 0.0, 1.0, { 60 });
+    p.play (14.0, e0, nullptr, nullptr, nullptr);
+    p.load ("Alienated");   // (waiting for its library: silent)
+    float after = 0.0f;
+    Events none;
+    p.play (1.5, none, nullptr, nullptr, &after);
+    CHECK (after < 1.0e-6f);
+}

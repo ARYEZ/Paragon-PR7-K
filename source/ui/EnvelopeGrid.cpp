@@ -168,6 +168,15 @@ void EnvelopeGrid::layoutWalls()
 
 void EnvelopeGrid::timerCallback()
 {
+    if (fadeIn < 1.0f)   // a quarter of a second at 30 ticks a second
+    {
+        fadeIn = juce::jmin (1.0f, fadeIn + 1.0f / 7.5f);
+        if (fadeIn >= 1.0f)
+            fadingOut = {};
+        repaint();
+    }
+    if (artwork.isValid())   // a picture: nothing moves on it
+        return;
     // What the still picture shows: the envelopes, the readouts, FILTER on or off.
     std::vector<float> values;
     for (int w = 0; w < 2; ++w)
@@ -239,14 +248,65 @@ void EnvelopeGrid::timerCallback()
     }
 }
 
+void EnvelopeGrid::setArtwork (const juce::Image& image)
+{
+    if (image == artwork)
+        return;
+    fadingOut = artwork;   // what was shown fades out under the new one (none: THE GRID)
+    artwork = image;
+    fadeIn = 0.0f;
+    for (auto& spark : sparks)
+        spark = Spark {};
+    backgroundScale = 0.0f;
+    repaint();
+}
+
+void EnvelopeGrid::paintPicture (juce::Graphics& g, const juce::Image& picture, float alpha) const
+{
+    // The bank's picture behind the same glass, edged in the family's neon.
+    constexpr float corner = 11.0f;
+    juce::Path glass;
+    glass.addRoundedRectangle (screen, corner);
+    {
+        juce::Graphics::ScopedSaveState clip (g);
+        g.reduceClipRegion (glass);
+        g.setColour (juce::Colour (0xff0e0e10).withAlpha (alpha));
+        g.fillRect (screen);
+        g.setOpacity (alpha);
+        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+        g.drawImage (picture, screen, juce::RectanglePlacement::centred | juce::RectanglePlacement::fillDestination);
+    }
+    g.setGradientFill (neonAcross (screen, 0.85f * alpha));
+    g.strokePath (glass, juce::PathStrokeType (1.6f));
+}
+
 void EnvelopeGrid::paint (juce::Graphics& g)
 {
+    const auto fading = fadeIn < 1.0f;
+    if (artwork.isValid() && ! fading)
+    {
+        paintPicture (g, artwork, 1.0f);
+        return;
+    }
+    if (artwork.isValid() && fadingOut.isValid())   // one picture to another: the old one under the new
+    {
+        paintPicture (g, fadingOut, 1.0f);
+        paintPicture (g, artwork, fadeIn);
+        return;
+    }
     const auto scale = juce::jmax (1.0f, g.getInternalContext().getPhysicalPixelScaleFactor());
     if (! background.isValid() || std::abs (scale - backgroundScale) > 0.01f)
         renderBackground (scale);
     g.drawImage (background, getLocalBounds().toFloat());
+    if (artwork.isValid())                           // THE GRID to a picture
+    {
+        paintPicture (g, artwork, fadeIn);
+        return;
+    }
     for (int w = 0; w < 2; ++w)
         paintSpark (g, w);
+    if (fading && fadingOut.isValid())               // a picture to THE GRID
+        paintPicture (g, fadingOut, 1.0f - fadeIn);
 }
 
 void EnvelopeGrid::renderBackground (float scale)

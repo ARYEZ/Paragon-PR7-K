@@ -226,6 +226,94 @@ TEST_CASE ("SFZ: each key plays its region at the right pitch, with TUNE, PITCH_
     }
 }
 
+TEST_CASE ("SFZ: flex pitch envelopes bend a note as the koto's presses do; their sustain point waits for the release (1.2.0)", "[sfz]")
+{
+    Folder f;
+    writeSine (f.dir.getChildFile ("tone.wav"), 480.0, 3.0);
+    // Tsuki-iro as Unreal Instruments' koto writes it: two envelopes at levels the file gives as -200 / -100 (read as
+    // -1, the end of the range), +200 cents on the first and -200 on the second, so together they rest at 0, push up a
+    // whole tone after 0.1 s and let go again after 0.3 s. Times on another controller at its starting value.
+    const auto inst = synth::sfz::load (writeSfz (f.dir,
+        "<control> set_cc26=127\n"
+        "<group> eg15_pitch=200 eg15_sustain=2 eg15_time0=0 eg15_level0=-200 eg15_curve0=4 eg15_time1=0.05 eg15_time1_oncc26=0.05\n"
+        " eg15_level1=-100 eg15_time2=0.1 eg15_level2=0 eg15_curve2=4\n"
+        " eg16_pitch=-200 eg16_sustain=2 eg16_time0=0 eg16_level0=-200 eg16_time1=0.3 eg16_level1=-100 eg16_time2=0.1 eg16_level2=0\n"
+        "<region> sample=tone.wav key=60 pitch_keycenter=60\n"
+        "<group>\n"
+        "<region> sample=tone.wav key=62 pitch_keycenter=62 eg1_pitch=1200 eg1_sustain=1 eg1_time0=0 eg1_level0=0"
+        " eg1_time1=0.05 eg1_level1=1 eg1_time2=0.1 eg1_level2=0 eg1_curve2=5\n"));
+    REQUIRE (inst != nullptr);
+    const auto at = [] (double seconds) { return (size_t) (seconds * sampleRate); };
+    {
+        SfzPlayer p (inst.get());
+        p.on (60);
+        const auto out = p.render (0.8);
+        const auto cents = [&] (double from, double to) { return 1200.0 * std::log2 (frequency (out[0], at (from), at (to)) / 480.0); };
+        CHECK_THAT (cents (0.01, 0.09), WithinAbs (0.0, 1.0));     // resting on the note
+        CHECK_THAT (cents (0.21, 0.29), WithinAbs (200.0, 1.0));   // pushed up a whole tone
+        CHECK_THAT (cents (0.45, 0.75), WithinAbs (0.0, 1.0));     // let go
+        const auto rising = cents (0.11, 0.19);                    // on the way up: between, held low first (squared)
+        CHECK (rising > 5.0);
+        CHECK (rising < 100.0);
+    }
+    {
+        // Held at the sustain point (an octave up) until the key lets go, then back down over 0.1 s.
+        SfzPlayer p (inst.get());
+        p.settings.amp.envelope.releaseMs = 2000.0f;
+        p.on (62);
+        auto held = p.render (0.6);
+        const auto hz = 480.0 * 2.0;
+        CHECK_THAT (frequency (held[0], at (0.1), at (0.6)), WithinAbs (hz, 0.5));
+        p.off (62);
+        const auto after = p.render (0.4);
+        CHECK_THAT (frequency (after[0], at (0.15), at (0.4)), WithinAbs (480.0, 0.3));
+    }
+}
+
+TEST_CASE ("SFZ: PITCHLFO and PITCHEG move a note; DELAY and DELAY_CCn hold it back (1.2.0)", "[sfz]")
+{
+    Folder f;
+    writeSine (f.dir.getChildFile ("tone.wav"), 480.0, 3.0);
+    const auto inst = synth::sfz::load (writeSfz (f.dir,
+        "<control> set_cc24=127 set_cc20=127\n"
+        "<region> sample=tone.wav key=60 pitch_keycenter=60 pitchlfo_depth=100 pitchlfo_freq=1 pitchlfo_freqcc24=3 pitchlfo_delay=0.2\n"
+        "<region> sample=tone.wav key=62 pitch_keycenter=62 pitcheg_depth=1200 pitcheg_delay=0.1 pitcheg_attack=0.1 pitcheg_sustain=100\n"
+        "<region> sample=tone.wav key=64 pitch_keycenter=64 delay=0.1 delay_cc20=0.1\n"));
+    REQUIRE (inst != nullptr);
+    const auto at = [] (double seconds) { return (size_t) (seconds * sampleRate); };
+    {
+        // 4 Hz (1 + 3 x cc24 at 127), +-100 cents, after 0.2 s.
+        SfzPlayer p (inst.get());
+        p.on (60);
+        const auto out = p.render (1.2);
+        CHECK_THAT (frequency (out[0], at (0.01), at (0.19)), WithinAbs (480.0, 0.2));
+        CHECK_THAT (frequency (out[0], at (0.2), at (1.2)), WithinAbs (480.0, 2.0));   // four whole cycles: centred
+        const auto up = 1200.0 * std::log2 (frequency (out[0], at (0.2 + 0.035), at (0.2 + 0.09)) / 480.0);
+        const auto down = 1200.0 * std::log2 (frequency (out[0], at (0.2 + 0.16), at (0.2 + 0.215)) / 480.0);
+        CHECK (up > 80.0);
+        CHECK (up < 101.0);
+        CHECK (down < -80.0);
+        CHECK (down > -101.0);
+    }
+    {
+        // An octave up by 0.2 s, held there (SUSTAIN 100%).
+        SfzPlayer p (inst.get());
+        p.on (62);
+        const auto out = p.render (0.6);
+        CHECK_THAT (frequency (out[0], at (0.01), at (0.09)), WithinAbs (480.0, 0.3));
+        CHECK_THAT (frequency (out[0], at (0.25), at (0.6)), WithinAbs (960.0, 0.5));
+    }
+    {
+        // Silent for 0.2 s (DELAY 0.1 + DELAY_CC20 0.1 at 127), then the sample from its start.
+        SfzPlayer p (inst.get());
+        p.on (64);
+        const auto out = p.render (0.5);
+        CHECK (rms (out[0], 0, at (0.195)) == 0.0);
+        CHECK (rms (out[0], at (0.21), at (0.5)) > 0.2);
+        CHECK_THAT (frequency (out[0], at (0.22), at (0.5)), WithinAbs (480.0, 0.3));
+    }
+}
+
 TEST_CASE ("SFZ: SFZ KEY plays one key's samples, at their own pitch, from every key (0.81.0)", "[sfz]")
 {
     // A drum kit maps each drum to a key; SFZ KEY lets any key play the snare (key 40 here, a C4 "drum").
@@ -523,6 +611,54 @@ TEST_CASE ("SFZ: loops hold a note for as long as it's held; LOOP_SUSTAIN lets g
         const auto off = synth::sfz::load (writeSfz (f.dir, "<region> sample=smpl.wav key=60 loop_mode=no_loop\n", "off.sfz"));
         REQUIRE (off != nullptr);
         CHECK_FALSE (off->regions[0].loops());
+    }
+    // (1.12.0) Zampler's Starwave: a 24-bit mono WAV with an odd number of frames, its smpl chunk written straight
+    // after the odd-sized data chunk with no pad byte (RIFF wants one). Its loop is found all the same; and with the
+    // pad byte, as before.
+    for (const auto pad : { false, true })
+    {
+        INFO ("pad byte " << (pad ? "written" : "missing"));
+        const int frames = 24001;
+        juce::MemoryOutputStream data;
+        for (int i = 0; i < frames; ++i)
+        {
+            const auto v = (int) std::lround (0.5 * 8388607.0 * std::sin (juce::MathConstants<double>::twoPi * 480.0 * i / sampleRate));
+            data.writeByte ((char) (v & 0xff));
+            data.writeByte ((char) ((v >> 8) & 0xff));
+            data.writeByte ((char) ((v >> 16) & 0xff));
+        }
+        juce::MemoryOutputStream smpl;
+        for (const auto word : { 0, 0, 0, 60, 0, 0, 0, 1, 0, /* the loop: */ 0, 0, (int) loopStart, (int) loopEnd, 0, 0 })
+            smpl.writeInt (word);
+        juce::MemoryOutputStream out;
+        const auto dataSize = (int) data.getDataSize();
+        out.write ("RIFF", 4);
+        out.writeInt (4 + 24 + 8 + dataSize + (pad ? 1 : 0) + 8 + (int) smpl.getDataSize());
+        out.write ("WAVEfmt ", 8);
+        out.writeInt (16);
+        out.writeShort (1);
+        out.writeShort (1);
+        out.writeInt ((int) sampleRate);
+        out.writeInt ((int) sampleRate * 3);
+        out.writeShort (3);
+        out.writeShort (24);
+        out.write ("data", 4);
+        out.writeInt (dataSize);
+        out.write (data.getData(), data.getDataSize());
+        if (pad)
+            out.writeByte (0);
+        out.write ("smpl", 4);
+        out.writeInt ((int) smpl.getDataSize());
+        out.write (smpl.getData(), smpl.getDataSize());
+        const auto file = f.dir.getChildFile (pad ? "padded.wav" : "unpadded.wav");
+        file.replaceWithData (out.getData(), out.getDataSize());
+        const auto inst = synth::sfz::load (writeSfz (f.dir, "<region> sample=" + file.getFileName() + " key=60 amp_veltrack=0\n",
+                                                     pad ? "padded.sfz" : "unpadded.sfz"));
+        REQUIRE (inst != nullptr);
+        CHECK (inst->regions[0].loops());
+        CHECK (inst->regions[0].loopStart == loopStart);
+        CHECK (inst->regions[0].loopEnd == loopEnd);
+        CHECK (rms (sustained (*inst, 2.0, 2.2, 50.0f), at (1.0), at (1.5)) > 0.3);
     }
 }
 
@@ -1626,4 +1762,732 @@ TEST_CASE ("SFZ: load times of the libraries' instruments", "[.loadtimes]")
               << (instrument != nullptr ? (int) instrument->regions.size() : -1) << " regions, "
               << (instrument != nullptr ? instrument->unreadable : -1) << " unreadable");
     }
+}
+
+TEST_CASE ("SFZ: the koto's styles load, and its bends move the pitch as the file says (report)", "[.kotocheck]")
+{
+    // PARAGON_KOTO: the unpacked koto's "#KOTO.sfz". Prints what was left out, the styles, and each bend's pitch
+    // (cents from the note, every 20 ms, by zero crossings of the low-passed sound: it shows the shape, not exact
+    // cents; the koto's D4 has its second harmonic 6.7 dB over its fundamental, so the readings sit near +1200).
+    const juce::File file (juce::SystemStats::getEnvironmentVariable ("PARAGON_KOTO", {}));
+    if (! file.existsAsFile())
+        return;
+    const auto start = juce::Time::getMillisecondCounterHiRes();
+    const auto inst = synth::sfz::load (file);
+    REQUIRE (inst != nullptr);
+    WARN ("loaded in " << (juce::Time::getMillisecondCounterHiRes() - start) / 1000.0 << " s: " << (int) inst->regions.size()
+          << " regions, " << (int) inst->samples.size() << " samples, " << inst->unreadable << " unreadable, keys "
+          << inst->loKey << "-" << inst->hiKey << "\n" << inst->problems.joinIntoString ("\n"));
+    juce::String styles;
+    for (const auto& [key, label] : inst->switchLabels)
+        styles << key << " " << label << "  ";
+    WARN ("styles: " << styles);
+    for (const auto sw : { 31, 36, 43 })
+    {
+        std::array<const synth::sfz::Region*, 8> chosen {};
+        juce::String names;
+        for (int turn = 0; turn < 2; ++turn)
+        {
+            const auto n = inst->select (62, 127, false, turn, 0.5f, 0, chosen.data(), (int) chosen.size(), sw);
+            names << "turn " << turn << ": " << n << " [";
+            for (int k = 0; k < n; ++k)
+                names << inst->samples[(size_t) chosen[(size_t) k]->sample]->file.getFileName() << " sw" << chosen[(size_t) k]->switchKey
+                      << " v" << chosen[(size_t) k]->loVel << "-" << chosen[(size_t) k]->hiVel << " pe" << (int) chosen[(size_t) k]->pitchEnvelopes.size()
+                      << " d" << chosen[(size_t) k]->delaySeconds << ", ";
+            names << "] ";
+        }
+        WARN ("switch " << sw << ": " << names);
+    }
+    for (const auto& [key, label] : inst->switchLabels)
+    {
+        SfzPlayer p (inst.get());
+        p.on (key);       // the switch
+        p.render (0.01);
+        p.off (key);
+        p.on (62);        // D4
+        auto out = p.render (0.9)[0];
+        // A one-pole low-pass at 600 Hz leaves the fundamental (D4, 294 Hz) to cross zero.
+        auto z = 0.0f;
+        const auto a = 1.0f - std::exp (-juce::MathConstants<float>::twoPi * 600.0f / (float) sampleRate);
+        for (auto& x : out)
+            x = (z += a * (x - z));
+        juce::String line;
+        for (double t = 0.02; t + 0.04 <= 0.9; t += 0.02)
+        {
+            const auto hz = frequency (out, (size_t) (t * sampleRate), (size_t) ((t + 0.04) * sampleRate));
+            line << (hz > 0.0 ? juce::String (juce::roundToInt (1200.0 * std::log2 (hz / hzOf (62)))) : juce::String ("-")) << " ";
+        }
+        WARN (label << ": " << line);
+    }
+}
+
+TEST_CASE ("SFZ + PRESS: a pressed note's recording keeps its press when it rings on after the key (its tail)", "[sfz][press]")
+{
+    // 1.3.0: a sample whose AMPEG_RELEASE outlasts the AMP is handed to a tail voice when the key goes up; the tail
+    // carries on with its note's press (it would otherwise jump back to the plain note, or never be pressed).
+    Folder f;
+    writeSine (f.dir.getChildFile ("ring.wav"), hzOf (60), 3.0);
+    const auto inst = synth::sfz::load (writeSfz (f.dir, "<region> sample=ring.wav key=60 ampeg_release=3\n"));
+    REQUIRE (inst != nullptr);
+    SfzPlayer p (inst.get());
+    p.settings.modulation.bpm = 120.0;
+    p.settings.press.on = true;
+    p.settings.press.amount = 1.0f;
+    p.settings.press.style = synth::press::hold;
+    p.settings.press.division = 1;   // 1/8: the line 0.25 s after the strike
+    p.settings.press.key = 9;        // A minor: C4 pressed one step lands on D4
+    p.settings.press.scale = 2;
+    p.settings.press.speed = 0.0f;
+    p.on (60);
+    const auto held = p.render (0.6);
+    const auto semis = [] (const std::vector<float>& x, double from, double to)
+    {
+        return 12.0 * std::log2 (frequencyOf (x, (size_t) (from * sampleRate), (size_t) (to * sampleRate)) / hzOf (60));
+    };
+    CHECK_THAT (semis (held[0], 0.35, 0.58), WithinAbs (2.0, 0.03));
+    p.off (60);
+    const auto after = p.render (0.6);
+    CHECK (rms (after[0], 9600, 24000) > 0.05);                      // it rings on
+    CHECK_THAT (semis (after[0], 0.2, 0.5), WithinAbs (2.0, 0.03));   // still pressed
+
+    // A short note let go before its press arrives: its tail carries on and is pressed on the line all the same.
+    SfzPlayer q (inst.get());
+    q.settings.modulation.bpm = 120.0;
+    q.settings.press = p.settings.press;
+    q.on (60);
+    const auto struck = q.render (0.1);
+    q.off (60);
+    const auto rung = q.render (0.8);   // from 0.1 s: the line is at 0.25 s
+    CHECK_THAT (semis (struck[0], 0.01, 0.09), WithinAbs (0.0, 0.05));
+    CHECK_THAT (semis (rung[0], 0.3, 0.7), WithinAbs (2.0, 0.03));
+}
+
+// epic-choir (PARAGON_CHOIR: the unpacked folder): the four sections on oscillators 1-4 playing a progression, and each
+// section's tuning and level by dynamic measured (a sketch for the gothic bank, before building on it).
+TEST_CASE ("Render the epic-choir sketch", "[.choirsketch]")
+{
+    const juce::File dir (juce::SystemStats::getEnvironmentVariable ("PARAGON_CHOIR", {}));
+    REQUIRE (dir.isDirectory());
+    const auto folder = juce::File (juce::SystemStats::getEnvironmentVariable ("PARAGON_RENDER", "/tmp/paragon-render"));
+    folder.createDirectory();
+    const auto vowel = juce::SystemStats::getEnvironmentVariable ("PARAGON_CHOIR_VOWEL", "ah");
+    Folder presets;
+    auto processor = makeSfzProcessor (presets.dir);
+    const auto setParam = [&] (const juce::String& id, float value)
+    {
+        auto* p = processor->getParameters().getParameter (id);
+        REQUIRE (p != nullptr);
+        p->setValueNotifyingHost (p->convertTo0to1 (value));
+    };
+    const char* parts[] { "B", "T", "A", "S" };
+    const auto hold = juce::SystemStats::getEnvironmentVariable ("PARAGON_CHOIR_HOLD", "0") == "1";
+    for (int i = 0; i < 4; ++i)
+    {
+        setParam (ParamIDs::osc (i, "SfzHold"), hold ? 1.0f : 0.0f);
+        processor->loadSfz (i, dir.getChildFile (juce::String (parts[i]) + "_" + vowel + ".sfz"));
+        REQUIRE (processor->waitForSfz (120000));
+        REQUIRE (processor->getSfzInstrument (i) != nullptr);
+        WARN (parts[i] << ": " << processor->getSfzInstrument (i)->regions.size() << " regions, " << processor->getSfzInstrument (i)->held << " held; "
+              << processor->getSfzInstrument (i)->problems.joinIntoString ("; "));
+        setParam (ParamIDs::osc (i, "On"), 1.0f);
+        setParam (ParamIDs::osc (i, "Filter"), 0.0f);
+        setParam (ParamIDs::osc (i, "Volume"), 0.7f);
+    }
+    setParam (ParamIDs::ampVel, 0.0f);
+    setParam ("amp1Attack", 0.0f);
+    setParam ("amp1Sustain", 1.0f);
+    setParam ("amp1Release", 900.0f);
+    setParam ("voices", 64.0f);
+    processor->seedRandomForTest (1);
+
+    // Each section alone: tuning (cents off at a recorded note and between) and level at p / mf / f.
+    for (int i = 0; i < 4; ++i)
+    {
+        for (int j = 0; j < 4; ++j)
+            setParam (ParamIDs::osc (j, "On"), j == i ? 1.0f : 0.0f);
+        const auto inst = processor->getSfzInstrument (i);
+        juce::String line;
+        for (const auto cc : { 20, 64, 127 })
+        {
+            const auto lo = inst->loKey, hi = inst->hiKey;
+            for (const auto key : { lo + 3, (lo + hi) / 2, hi - 2 })
+            {
+                juce::MidiBuffer midi;
+                midi.addEvent (juce::MidiMessage::controllerEvent (1, 1, cc), 0);
+                juce::AudioBuffer<float> b (2, blockSize);
+                processor->processBlock (b, midi);
+                processor->getKeyboardState().reset();
+                juce::MidiBuffer on;
+                on.addEvent (juce::MidiMessage::noteOn (1, key, 0.8f), 0);
+                std::vector<float> out;
+                for (int at = 0; at < (int) (3.0 * sampleRate); at += blockSize)
+                {
+                    b.clear();
+                    juce::MidiBuffer none;
+                    processor->processBlock (b, at == 0 ? on : none);
+                    for (int s = 0; s < blockSize; ++s)
+                        out.push_back (0.5f * (b.getSample (0, s) + b.getSample (1, s)));
+                }
+                juce::MidiBuffer off;
+                off.addEvent (juce::MidiMessage::noteOff (1, key), 0);
+                for (int at = 0; at < (int) (1.5 * sampleRate); at += blockSize)
+                {
+                    b.clear();
+                    juce::MidiBuffer none;
+                    processor->processBlock (b, at == 0 ? off : none);
+                }
+                double sum = 0.0;
+                for (size_t s = (size_t) (0.5 * sampleRate); s < (size_t) (2.5 * sampleRate); ++s)
+                    sum += out[s] * out[s];
+                const auto rmsDb = 10.0 * std::log10 (sum / (2.0 * sampleRate) + 1e-20);
+                const auto hz = frequency (out, (size_t) (0.6 * sampleRate), (size_t) (2.4 * sampleRate));
+                const auto cents = 1200.0 * std::log2 (hz / hzOf (key));
+                line << "cc" << cc << " key " << key << ": " << juce::String (rmsDb, 1) << " dB, " << juce::String (cents, 0) << " c; ";
+            }
+        }
+        WARN (parts[i] << " " << line);
+    }
+    for (int j = 0; j < 4; ++j)
+        setParam (ParamIDs::osc (j, "On"), 1.0f);
+
+    struct Event { double beat; int type; int note; float value; };   // 0 on, 1 off, 3 CC1 (0-1)
+    const auto render = [&] (const juce::String& name, std::vector<Event> events, double bpm, double tailSeconds)
+    {
+        std::stable_sort (events.begin(), events.end(), [] (const Event& a, const Event& b) { return a.beat < b.beat; });
+        const auto spb = 60.0 / bpm;
+        const auto total = (int) ((events.back().beat * spb + tailSeconds) * sampleRate);
+        juce::AudioBuffer<float> out (2, total + blockSize), block (2, blockSize);
+        size_t next = 0;
+        for (int at = 0; at < total; at += blockSize)
+        {
+            juce::MidiBuffer midi;
+            while (next < events.size() && (int) (events[next].beat * spb * sampleRate) < at + blockSize)
+            {
+                const auto& e = events[next++];
+                const auto offset = juce::jlimit (0, blockSize - 1, (int) (e.beat * spb * sampleRate) - at);
+                midi.addEvent (e.type == 0 ? juce::MidiMessage::noteOn (1, e.note, e.value)
+                             : e.type == 1 ? juce::MidiMessage::noteOff (1, e.note)
+                                           : juce::MidiMessage::controllerEvent (1, 1, juce::roundToInt (127.0f * e.value)), offset);
+            }
+            block.clear();
+            processor->processBlock (block, midi);
+            for (int c = 0; c < 2; ++c)
+                out.copyFrom (c, at, block, c, 0, blockSize);
+        }
+        out.setSize (2, total, true);
+        auto peak = 0.0f;
+        double sum = 0.0;
+        for (int c = 0; c < 2; ++c)
+        {
+            peak = juce::jmax (peak, out.getMagnitude (c, 0, total));
+            for (int s = 0; s < total; ++s)
+                sum += out.getSample (c, s) * out.getSample (c, s);
+        }
+        WARN (name << ": peak " << juce::String (juce::Decibels::gainToDecibels (peak), 1) << " dBFS, rms "
+              << juce::String (10.0 * std::log10 (sum / (2.0 * total)), 1) << " dB");
+        const auto file = folder.getChildFile (name + ".wav");
+        file.deleteFile();
+        juce::WavAudioFormat wav;
+        std::unique_ptr<juce::OutputStream> stream (file.createOutputStream().release());
+        auto writer = wav.createWriterFor (stream, juce::AudioFormatWriterOptions{}.withSampleRate (sampleRate).withNumChannels (2).withBitsPerSample (24));
+        REQUIRE (writer != nullptr);
+        writer->writeFromAudioSampleBuffer (out, 0, total);
+    };
+    // D minor, Dm Bb Gm A, voiced wide (bass D2-ish up to soprano), a bar each at 66 BPM, then Dm held 10 s; the wheel
+    // rides p to f and back.
+    const std::vector<std::vector<int>> chords { { 50, 57, 62, 65, 69, 74 }, { 46, 53, 62, 65, 70, 74 },
+                                                 { 55, 58, 62, 67, 70, 74 }, { 57, 61, 64, 69, 73, 76 } };
+    const auto progression = [&] (double wheelFrom, double wheelTo)
+    {
+        std::vector<Event> e;
+        double beat = 0.0;
+        for (int pass = 0; pass < 2; ++pass)
+            for (const auto& chord : chords)
+            {
+                for (const auto k : chord)
+                {
+                    e.push_back ({ beat, 0, k, 0.8f });
+                    e.push_back ({ beat + 3.9, 1, k, 0.0f });
+                }
+                beat += 4.0;
+            }
+        for (int s = 0; s <= 64; ++s)
+        {
+            const auto t = s / 64.0;
+            e.push_back ({ t * beat, 3, 0, (float) (wheelFrom + (wheelTo - wheelFrom) * std::sin (juce::MathConstants<double>::pi * t)) });
+        }
+        for (const auto k : chords[0])
+        {
+            e.push_back ({ beat, 0, k, 0.8f });
+            e.push_back ({ beat + (hold ? 16.0 : 11.0), 1, k, 0.0f });
+        }
+        e.push_back ({ beat, 3, 0, 0.7f });
+        return e;
+    };
+    const juce::String tag = hold ? " hold" : "";
+    render ("choir 1 dry " + vowel + tag, progression (0.25, 1.0), 66.0, 3.0);
+    setParam ("reverbOn", 1.0f);
+    setParam ("reverbType", 3.0f);   // CATHEDRAL
+    setParam ("reverbSize", 0.85f);
+    setParam ("reverbMix", 0.35f);
+    setParam ("legionOn", 1.0f);
+    setParam ("legionSize", 0.8f);
+    render ("choir 2 cathedral " + vowel + tag, progression (0.25, 1.0), 66.0, 5.0);
+}
+
+//==============================================================================
+// SFZ HOLD (1.6.0): unlooped recordings given a loop of their own.
+namespace
+{
+    // A choir-like held note: five voices a few cents apart, each with its own vibrato, 12 harmonics, a 0.15 s attack,
+    // steady, then a fade over its last 0.6 s (as epic-choir's recordings end); stereo (the right side a little
+    // different). Or `struck`: falling 20 dB a second from the start (a plucked note).
+    std::vector<float> writeVoices (const juce::File& file, double hz, double seconds, bool struck = false)
+    {
+        constexpr double rate = 48000.0;
+        const auto frames = (int) (seconds * rate);
+        juce::AudioBuffer<float> buffer (2, frames);
+        buffer.clear();
+        juce::Random random (11);
+        for (int v = 0; v < 5; ++v)
+        {
+            const auto cents = (v - 2) * 6.0, vibHz = 5.0 + 0.3 * v, vibCents = 18.0;
+            double phase = random.nextDouble(), vib = random.nextDouble();
+            for (int i = 0; i < frames; ++i)
+            {
+                const auto t = i / rate;
+                vib += vibHz / rate;
+                const auto f = hz * std::exp2 ((cents + vibCents * std::sin (juce::MathConstants<double>::twoPi * vib)) / 1200.0);
+                phase += f / rate;
+                double sum = 0.0;
+                for (int k = 1; k <= 12; ++k)
+                    sum += std::sin (juce::MathConstants<double>::twoPi * k * phase) / k;
+                const auto env = struck ? std::pow (10.0, -t) * juce::jmin (1.0, t / 0.005)
+                                        : juce::jmin (1.0, t / 0.15) * juce::jlimit (0.0, 1.0, (seconds - t) / 0.6);
+                buffer.addSample (0, i, (float) (0.06 * env * sum));
+                buffer.addSample (1, i, (float) (0.06 * env * sum * (v % 2 == 0 ? 1.1 : 0.9)));
+            }
+        }
+        file.deleteFile();
+        file.getParentDirectory().createDirectory();
+        juce::WavAudioFormat wav;
+        std::unique_ptr<juce::OutputStream> stream (file.createOutputStream().release());
+        auto options = juce::AudioFormatWriterOptions().withSampleRate (rate).withNumChannels (2).withBitsPerSample (32)
+                           .withSampleFormat (juce::AudioFormatWriterOptions::SampleFormat::floatingPoint);
+        auto writer = wav.createWriterFor (stream, options);
+        REQUIRE (writer != nullptr);
+        writer->writeFromAudioSampleBuffer (buffer, 0, frames);
+        return std::vector<float> (buffer.getReadPointer (0), buffer.getReadPointer (0) + frames);
+    }
+
+    // The pitch in [from, to) by autocorrelation between 80 and 1000 Hz (zero crossings miscount a rich, many-voiced
+    // sound): the first lag whose normalised correlation reaches 90% of the best.
+    double pitchOf (const std::vector<float>& x, size_t from, size_t to)
+    {
+        const auto minLag = (int) (sampleRate / 1000.0), maxLag = (int) (sampleRate / 80.0);
+        std::vector<double> r ((size_t) maxLag + 1, 0.0);
+        double best = 0.0;
+        for (int lag = minLag; lag <= maxLag; ++lag)
+        {
+            double xy = 0.0, xx = 0.0, yy = 0.0;
+            for (auto i = from; i + (size_t) lag < to; ++i)
+            {
+                xy += (double) x[i] * x[i + (size_t) lag];
+                xx += (double) x[i] * x[i];
+                yy += (double) x[i + (size_t) lag] * x[i + (size_t) lag];
+            }
+            r[(size_t) lag] = xx > 0.0 && yy > 0.0 ? xy / std::sqrt (xx * yy) : 0.0;
+            best = juce::jmax (best, r[(size_t) lag]);
+        }
+        for (int lag = minLag + 1; lag < maxLag; ++lag)
+            if (r[(size_t) lag] >= 0.9 * best && r[(size_t) lag] >= r[(size_t) lag - 1] && r[(size_t) lag] >= r[(size_t) lag + 1])
+                return sampleRate / lag;
+        return 0.0;
+    }
+
+    double rmsDb (const std::vector<float>& x, size_t from, size_t to)
+    {
+        double sum = 0.0;
+        for (auto i = from; i < to; ++i)
+            sum += (double) x[i] * x[i];
+        return 10.0 * std::log10 (sum / (double) juce::jmax<size_t> (1, to - from) + 1e-20);
+    }
+}
+
+TEST_CASE ("SFZ HOLD: a loop found in the steady part of a held note, none in a struck or short one", "[sfz][sfzhold]")
+{
+    Folder f;
+    const auto held = writeVoices (f.dir.getChildFile ("held.wav"), 220.0, 5.0);
+    const auto struck = writeVoices (f.dir.getChildFile ("struck.wav"), 220.0, 5.0, true);
+    std::vector<float> heldRight (held.size());
+    for (size_t i = 0; i < held.size(); ++i)
+        heldRight[i] = held[i];
+    const auto loop = synth::sfz::findHold (held.data(), heldRight.data(), (juce::int64) held.size(), 48000.0);
+    REQUIRE (loop.found);
+    // After the attack and before the fade (which starts at 4.4 s); at least 0.4 s long; the seam well matched.
+    CHECK (loop.start > (juce::int64) (0.45 * 48000));
+    CHECK (loop.end < (juce::int64) (4.4 * 48000));
+    CHECK (loop.end - loop.start > (juce::int64) (0.4 * 48000));
+    CHECK (loop.match > 0.5f);   // five voices beating and each with its own vibrato never line up exactly
+    CHECK (loop.crossfade > 1000);
+    CHECK_FALSE (synth::sfz::findHold (struck.data(), struck.data(), (juce::int64) struck.size(), 48000.0).found);
+    CHECK_FALSE (synth::sfz::findHold (held.data(), held.data(), (juce::int64) (1.0 * 48000), 48000.0).found);
+}
+
+TEST_CASE ("SFZ HOLD: across the seam the loop keeps its level and has no step", "[sfz][sfzhold]")
+{
+    Folder f;
+    auto left = writeVoices (f.dir.getChildFile ("held.wav"), 196.0, 5.0);
+    auto right = left;
+    const auto original = left;
+    const auto loop = synth::sfz::findHold (left.data(), right.data(), (juce::int64) left.size(), 48000.0);
+    REQUIRE (loop.found);
+    synth::sfz::applyHold (left.data(), right.data(), loop);
+    // Played as the engine does: to END, then from START, three times round.
+    std::vector<float> played (left.begin(), left.begin() + (std::ptrdiff_t) loop.end + 1);
+    for (int pass = 0; pass < 3; ++pass)
+        played.insert (played.end(), left.begin() + (std::ptrdiff_t) loop.start, left.begin() + (std::ptrdiff_t) loop.end + 1);
+    // The biggest step from one sample to the next at each seam, against the biggest anywhere in the steady part.
+    float steadiest = 0.0f;
+    for (auto i = (size_t) loop.start + 1; i <= (size_t) loop.end; ++i)
+        steadiest = juce::jmax (steadiest, std::abs (original[i] - original[i - 1]));
+    const auto length = (size_t) (loop.end - loop.start + 1);
+    const auto e = (size_t) loop.end + 1, s0 = (size_t) loop.start, c = (size_t) loop.crossfade;
+    // Through the crossfade the level stays between the two stretches it joins (within 1.5 dB of the nearer).
+    const auto tailDb = rmsDb (original, e - c, e), leadDb = rmsDb (original, s0 - c, s0);
+    for (int pass = 1; pass <= 3; ++pass)
+    {
+        const auto seam = e + (size_t) (pass - 1) * length;
+        float step = 0.0f;
+        for (auto i = seam - 4; i < seam + 4; ++i)
+            step = juce::jmax (step, std::abs (played[i] - played[i - 1]));
+        CHECK (step < 1.05f * steadiest);
+        const auto through = rmsDb (played, seam - c, seam);
+        CHECK (through > juce::jmin (tailDb, leadDb) - 1.5);
+        CHECK (through < juce::jmax (tailDb, leadDb) + 1.5);
+        // After the seam: the recording from START, exactly.
+        CHECK (std::equal (played.begin() + (std::ptrdiff_t) seam, played.begin() + (std::ptrdiff_t) (seam + 2400),
+                           original.begin() + (std::ptrdiff_t) s0));
+    }
+}
+
+TEST_CASE ("SFZ HOLD: in the plugin a held note lasts as long as the key, and off it ends with its recording", "[sfz][sfzhold]")
+{
+    Folder f, presets;
+    writeVoices (f.dir.getChildFile ("samples/a3.wav"), hzOf (57), 4.0);
+    writeVoices (f.dir.getChildFile ("samples/pluck.wav"), hzOf (64), 4.0, true);
+    writeSine (f.dir.getChildFile ("samples/rel.wav"), hzOf (57), 0.2);
+    const auto file = writeSfz (f.dir, "<region> sample=samples/a3.wav lokey=50 hikey=60 pitch_keycenter=57\n"
+                                       "<region> sample=samples/pluck.wav lokey=61 hikey=70 pitch_keycenter=64\n"
+                                       "<region> sample=samples/rel.wav lokey=50 hikey=60 pitch_keycenter=57 trigger=release\n");
+    auto processor = makeSfzProcessor (presets.dir);
+    const auto setParam = [&] (const juce::String& id, float value)
+    {
+        auto* p = processor->getParameters().getParameter (id);
+        REQUIRE (p != nullptr);
+        p->setValueNotifyingHost (p->convertTo0to1 (value));
+    };
+    setParam (ParamIDs::osc (0, "Filter"), 0.0f);
+    setParam (ParamIDs::ampVel, 0.0f);
+    setParam ("amp1Attack", 0.0f);
+    setParam ("amp1Sustain", 1.0f);
+    processor->loadSfz (0, file);
+    REQUIRE (processor->waitForSfz());
+    REQUIRE (processor->getSfzInstrument (0) != nullptr);
+    CHECK (processor->getSfzInstrument (0)->held == 0);
+    const auto offNote = playNote (*processor, 57, 10.0);
+    // Off: silent once the 4 s recording has ended.
+    CHECK (rmsDb (offNote, (size_t) (6.0 * sampleRate), (size_t) (9.5 * sampleRate)) < -100.0);
+
+    setParam (ParamIDs::osc (0, "SfzHold"), 1.0f);
+    processor->runTimerForTest();        // the switch loads it again (from the timer's check)
+    REQUIRE (processor->waitForSfz());
+    const auto instrument = processor->getSfzInstrument (0);
+    REQUIRE (instrument != nullptr);
+    CHECK (instrument->held == 1);   // the held note only: not the pluck, not the release sample
+    for (const auto& r : instrument->regions)
+        CHECK (r.loops() == (! r.release && r.keyCenter == 57.0f));
+    const auto onNote = playNote (*processor, 57, 10.0);
+    // On: still sounding at 9 s, within 1.5 dB of its level at 2 s, at its pitch; the first 3 s as the recording.
+    const auto early = rmsDb (onNote, (size_t) (1.5 * sampleRate), (size_t) (2.5 * sampleRate));
+    const auto late = rmsDb (onNote, (size_t) (8.5 * sampleRate), (size_t) (9.5 * sampleRate));
+    CHECK (std::abs (late - early) < 1.5);
+    CHECK_THAT (rmsDb (offNote, (size_t) (1.5 * sampleRate), (size_t) (2.5 * sampleRate)), Catch::Matchers::WithinAbs (early, 0.01));
+    CHECK_THAT (pitchOf (onNote, (size_t) (8.0 * sampleRate), (size_t) (8.3 * sampleRate)), Catch::Matchers::WithinRel (hzOf (57), 0.02));
+    // No click anywhere: the biggest step from sample to sample after 1 s no bigger than in the recording's first 3 s.
+    float before = 0.0f, after = 0.0f;
+    for (auto i = (size_t) sampleRate; i < (size_t) (3.0 * sampleRate); ++i)
+        before = juce::jmax (before, std::abs (onNote[i] - onNote[i - 1]));
+    for (auto i = (size_t) (3.0 * sampleRate); i < (size_t) (9.9 * sampleRate); ++i)
+        after = juce::jmax (after, std::abs (onNote[i] - onNote[i - 1]));
+    CHECK (after < 1.1f * before);
+    // The pluck isn't held: it dies away as recorded.
+    const auto pluck = playNote (*processor, 64, 6.0);
+    CHECK (rmsDb (pluck, (size_t) (4.5 * sampleRate), (size_t) (5.5 * sampleRate)) < -100.0);
+    // Switched off again: as recorded.
+    setParam (ParamIDs::osc (0, "SfzHold"), 0.0f);
+    processor->runTimerForTest();
+    REQUIRE (processor->waitForSfz());
+    CHECK (processor->getSfzInstrument (0)->held == 0);
+    const auto again = playNote (*processor, 57, 10.0);
+    REQUIRE (again.size() == offNote.size());
+    CHECK (std::equal (again.begin(), again.end(), offNote.begin()));
+}
+
+namespace bankcheck
+{
+    // A bought bank's patches (a Zampler bank, say), played to hear them: each a phrase by its type (the bank's
+    // two-letter prefix): BS a bass riff, LD a lead line, PD / KY / SY chords, AR held notes (their samples already
+    // move), at 100 BPM in A minor, dry, through a plain AMP.
+    struct Event { double at; int note; bool on; };
+
+    std::vector<Event> phraseFor (const juce::String& type)
+    {
+        constexpr auto beat = 0.6;
+        std::vector<Event> e;
+        const auto note = [&e] (double from, double length, int n) { e.push_back ({ from, n, true }); e.push_back ({ from + length, n, false }); };
+        if (type == "BS")
+        {
+            const int riff[] = { 33, 33, 45, 33, 36, 33, 38, 40 };
+            for (int bar = 0; bar < 2; ++bar)
+                for (int k = 0; k < 8; ++k)
+                    note ((bar * 8 + k) * beat / 2, beat * 0.42, riff[k] - (bar == 1 && k > 5 ? 2 : 0));
+            note (8 * beat, 4 * beat, 33);
+        }
+        else if (type == "LD")
+        {
+            const int line[] = { 57, 60, 64, 62, 60, 59, 57, 64 };
+            for (int k = 0; k < 8; ++k)
+                note (k * beat, beat * 0.9, line[k]);
+            note (8 * beat, 4 * beat, 69);
+        }
+        else if (type == "AR" || type == "FX" || type == "VOX" || type == "AT" || type == "Xtra" || type == "")   // held notes (effects, vocals, atmospheres, extras: their samples move)
+        {
+            note (0.0, 6 * beat, 45);
+            note (6 * beat, 6 * beat, 52);
+        }
+        else if (type == "DR")   // (Viral Injection's one drum patch: a beat on a few keys)
+        {
+            const int hits[] = { 48, 50, 52, 50, 48, 48, 52, 53 };
+            for (int bar = 0; bar < 2; ++bar)
+                for (int k = 0; k < 8; ++k)
+                    note ((bar * 8 + k) * beat / 2, beat * 0.4, hits[k]);
+        }
+        else
+        {
+            const std::vector<std::vector<int>> chords { { 57, 60, 64 }, { 53, 57, 60 }, { 55, 59, 62 }, { 57, 60, 64 } };
+            for (size_t c = 0; c < chords.size(); ++c)
+                for (const auto n : chords[c])
+                    note ((double) c * 3 * beat, (c + 1 == chords.size() ? 4.0 : 2.85) * beat, n);
+        }
+        std::stable_sort (e.begin(), e.end(), [] (const Event& a, const Event& b) { return a.at < b.at; });
+        return e;
+    }
+
+    std::array<std::vector<float>, 2> play (const synth::sfz::Instrument* inst, const juce::String& type)
+    {
+        SfzPlayer p (inst);
+        p.settings.amp.envelope.releaseMs = 250.0f;
+        const auto events = phraseFor (type);
+        std::array<std::vector<float>, 2> clip;
+        double now = 0.0;
+        for (size_t i = 0; i <= events.size(); ++i)
+        {
+            const auto until = i < events.size() ? events[i].at : now + 2.0;
+            if (until > now)
+            {
+                const auto piece = p.render (until - now);
+                for (int c = 0; c < 2; ++c)
+                    clip[(size_t) c].insert (clip[(size_t) c].end(), piece[(size_t) c].begin(), piece[(size_t) c].end());
+                now = until;
+            }
+            if (i < events.size())
+            {
+                if (events[i].on) p.on (events[i].note, 0.8f);
+                else              p.off (events[i].note);
+            }
+        }
+        return clip;
+    }
+
+    float rmsDbOf (const std::array<std::vector<float>, 2>& clip)
+    {
+        double power = 0.0;
+        for (const auto& ch : clip)
+            for (const auto v : ch)
+                power += (double) v * v;
+        return juce::Decibels::gainToDecibels ((float) std::sqrt (power / (2.0 * (double) juce::jmax<size_t> (1, clip[0].size()))));
+    }
+
+    float peakOf (const std::array<std::vector<float>, 2>& clip)
+    {
+        float peak = 0.0f;
+        for (const auto& ch : clip)
+            for (const auto v : ch)
+                peak = juce::jmax (peak, std::abs (v));
+        return peak;
+    }
+
+    juce::Array<juce::File> patchesIn (const juce::File& folder)
+    {
+        juce::Array<juce::File> files;
+        folder.findChildFiles (files, juce::File::findFiles, false, "*.sfz");
+        files.sort();
+        return files;
+    }
+}
+
+TEST_CASE ("SFZ: a bought bank's patches load, loop and play (report, and a clip of each)", "[.bankcheck]")
+{
+    // PARAGON_BANK: a folder of SFZ patches; PARAGON_RENDER: where the clips go (each at rms -18 dB, peaks under -1).
+    const juce::File folder (juce::SystemStats::getEnvironmentVariable ("PARAGON_BANK", {}));
+    const juce::File out (juce::SystemStats::getEnvironmentVariable ("PARAGON_RENDER", {}));
+    REQUIRE (folder.isDirectory());
+    const auto files = bankcheck::patchesIn (folder);
+    int loaded = 0;
+    for (const auto& file : files)
+    {
+        const auto name = file.getFileNameWithoutExtension();
+        const auto inst = synth::sfz::load (file);
+        if (inst == nullptr)
+        {
+            std::printf ("DIDN'T LOAD: %s\n", name.toRawUTF8());
+            continue;
+        }
+        ++loaded;
+        int looped = 0;
+        for (const auto& region : inst->regions)
+            looped += region.loop != synth::sfz::Region::Loop::none ? 1 : 0;
+        // The patch's type: its first word (LD, BS, VOX, Xtra...).
+        const auto word = name.upToFirstOccurrenceOf (" ", false, false);
+        const auto clip = bankcheck::play (inst.get(), word.equalsIgnoreCase ("Xtra") ? juce::String ("Xtra") : word.toUpperCase());
+        const auto peak = bankcheck::peakOf (clip);
+        const auto rmsDb = bankcheck::rmsDbOf (clip);
+        std::printf ("%-34s %3d regions, keys %3d-%3d, looped %3d, peak %6.1f dBFS, rms %6.1f dB%s%s\n", name.toRawUTF8(),
+                     (int) inst->regions.size(), inst->loKey, inst->hiKey, looped, juce::Decibels::gainToDecibels (peak), rmsDb,
+                     inst->problems.isEmpty() ? "" : "  PROBLEMS: ", inst->problems.joinIntoString ("; ").toRawUTF8());
+        if (out == juce::File())
+            continue;
+        out.createDirectory();
+        const auto gain = juce::jmin (juce::Decibels::decibelsToGain (-18.0f - rmsDb), juce::Decibels::decibelsToGain (-1.0f) / juce::jmax (1.0e-6f, peak));
+        juce::AudioBuffer<float> buffer (2, (int) clip[0].size());
+        for (int c = 0; c < 2; ++c)
+            for (int i = 0; i < buffer.getNumSamples(); ++i)
+                buffer.setSample (c, i, clip[(size_t) c][(size_t) i] * gain);
+        const auto wavFile = out.getChildFile (name + ".wav");
+        wavFile.deleteFile();
+        juce::WavAudioFormat wav;
+        std::unique_ptr<juce::AudioFormatWriter> writer (wav.createWriterFor (new juce::FileOutputStream (wavFile), sampleRate, 2, 24, {}, 0));
+        REQUIRE (writer != nullptr);
+        writer->writeFromAudioSampleBuffer (buffer, 0, buffer.getNumSamples());
+    }
+    std::printf ("%d of %d patches loaded\n", loaded, files.size());
+    CHECK (loaded == files.size());
+}
+
+#include "rigs/RigBuilder.h"
+#include "rigs/RigLibrary.h"
+
+TEST_CASE ("SFZ: a bought bank made into user presets, one a patch, each loading and sounding in the plugin", "[.bankpresets]")
+{
+    // PARAGON_BANK: the bank's folder (its name is how the presets find it: "{sfz:<folder>}/<patch>.sfz", looked for in
+    // the presets folder's Libraries); PARAGON_PRESETS: where the preset files go; PARAGON_BANK_TITLE: the bank's name
+    // for the notes. The patches as sampled: no filter, the DELAY and REVERB on, the AMP only shaping the end of a note; each at
+    // the same loudness on its phrase (rms -18 dB, by PRESET LEVEL); the LIMITER as a -1 dBFS ceiling for chords.
+    // Leads, pads and keys in bank D, basses, synths and arps in bank E.
+    const juce::File folder (juce::SystemStats::getEnvironmentVariable ("PARAGON_BANK", {}));
+    const juce::File out (juce::SystemStats::getEnvironmentVariable ("PARAGON_PRESETS", {}));
+    const auto title = juce::SystemStats::getEnvironmentVariable ("PARAGON_BANK_TITLE", folder.getFileName());
+    REQUIRE (folder.isDirectory());
+    REQUIRE (out != juce::File());
+    out.createDirectory();
+    struct Kind { const char* prefix; const char* tag; int bank; float releaseMs; };
+    const Kind kinds[] { { "LD", "Lead", 3, 300.0f }, { "PD", "Pad", 3, 1200.0f }, { "KY", "Keys", 3, 600.0f },
+                         { "BS", "Bass", 4, 200.0f }, { "SY", "Synth", 4, 600.0f }, { "AR", "Arp", 4, 600.0f },
+                         { "FX", "FX", 3, 1200.0f }, { "DR", "Drum", 4, 300.0f }, { "PL", "Pluck", 3, 600.0f },
+                         { "VOX", "Vox", 3, 1200.0f }, { "AT", "Atmos", 3, 1200.0f }, { "Xtra", "Xtra", 4, 600.0f },
+                         { "", "Other", 4, 600.0f } };   // "": anything no other prefix takes (Trickster's "1 Welcome")
+    int numbers[5] {};
+    RigLibrary library (out);
+    std::vector<std::pair<Rig, juce::File>> made;
+    for (const auto& kind : kinds)
+        for (const auto& file : bankcheck::patchesIn (folder))
+        {
+            const auto name = file.getFileNameWithoutExtension();
+            if (juce::String (kind.prefix).isEmpty())
+            {
+                // The catch-all: only files no other kind takes.
+                bool taken = false;
+                for (const auto& other : kinds)
+                    taken = taken || (juce::String (other.prefix).isNotEmpty() && name.startsWithIgnoreCase (juce::String (other.prefix) + " "));
+                if (taken)
+                    continue;
+            }
+            else if (! name.startsWithIgnoreCase (juce::String (kind.prefix) + " "))
+                continue;
+            const auto inst = synth::sfz::load (file);
+            REQUIRE (inst != nullptr);
+            const auto rmsDb = bankcheck::rmsDbOf (bankcheck::play (inst.get(), kind.prefix));
+            // PARAGON_PRESET_BANK (A-E): every preset in that one bank instead (several banks auditioned at once).
+            const auto forced = juce::SystemStats::getEnvironmentVariable ("PARAGON_PRESET_BANK", {}).trim().toUpperCase();
+            const auto bankIndex = forced.length() == 1 && forced[0] >= 'A' && forced[0] <= 'E' ? (int) (forced[0] - 'A') : kind.bank;
+            rigbuilder::Builder b (name, ++numbers[bankIndex], { kind.tag, "Sampled", title },
+                                   title + ": the patch \"" + name + "\" as it was sampled, a note every 4 semitones from C1 to C5. "
+                                   "No filter; the DELAY and REVERB on. Needs the " + folder.getFileName()
+                                   + " folder in PR7-K's Libraries folder (your presets folder's Libraries).");
+            b.rig.bank = bankIndex;
+            b.osc (0, "Wave", (float) synth::OscWave::sfz).osc (0, "Filter", 0.0f)
+             .set (ParamIDs::ampVel, 0.0f).ampEnvelope (0.0f, 300.0f, 1.0f, kind.releaseMs).set (ParamIDs::ampReleaseCurve, -1.0f)
+             .set (ParamIDs::voices, 32.0f)
+             .set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f)
+             // (the owner's ask) the DELAY and REVERB on at their own settings: 1/4 at 35% into 25%, a 50% digital room at 28%
+             .set (ParamIDs::delayOn, 1.0f).set (ParamIDs::reverbOn, 1.0f)
+             .set (ParamIDs::patchLevel, juce::jlimit (ParamRanges::gainMinDb, ParamRanges::gainMaxDb, -18.0f - rmsDb));
+            b.rig.sfz[0] = "{sfz:" + folder.getFileName() + "}/" + file.getFileName();
+            // PARAGON_FAVOURITES: the patches starred so far (a "|" list), kept starred in the new files.
+            b.rig.favourite = juce::StringArray::fromTokens (juce::SystemStats::getEnvironmentVariable ("PARAGON_FAVOURITES", {}), "|", "").contains (name);
+            const auto saved = library.saveAsNew (b.rig);
+            REQUIRE (saved.existsAsFile());
+            made.push_back ({ b.rig, saved });
+        }
+    std::printf ("%d presets written to %s\n", (int) made.size(), out.getFullPathName().toRawUTF8());
+
+    // Each one, read back from its file, in a plugin whose Libraries folder holds the bank: it loads and sounds.
+    const juce::File temp = juce::File::getSpecialLocation (juce::File::tempDirectory).getChildFile ("PR7K-bankpresets-" + juce::Uuid().toString());
+    temp.getChildFile ("Libraries").createDirectory();
+    REQUIRE (folder.createSymbolicLink (temp.getChildFile ("Libraries").getChildFile (folder.getFileName()), true));
+    int silent = 0;
+    for (const auto& [rig, file] : made)
+    {
+        INFO (rig.name);
+        const auto xml = juce::XmlDocument::parse (file);
+        REQUIRE (xml != nullptr);
+        const auto read = Rig::fromXml (*xml);
+        REQUIRE (read.has_value());
+        ParagonX1AudioProcessor p;
+        p.useRigFolder (temp);
+        p.setPlayConfigDetails (0, 2, sampleRate, 512);
+        p.prepareToPlay (sampleRate, 512);
+        p.loadRig (RigLibrary::Entry { *read, file, false });
+        REQUIRE (p.waitForSfz());
+        juce::AudioBuffer<float> buffer (2, 512);
+        double power = 0.0;
+        for (int block = 0; block < 100; ++block)
+        {
+            juce::MidiBuffer midi;
+            if (block == 0)
+                midi.addEvent (juce::MidiMessage::noteOn (1, rig.tags.contains ("Bass") ? 36 : 57, 0.8f), 0);
+            buffer.clear();
+            p.processBlock (buffer, midi);
+            power += buffer.getRMSLevel (0, 0, 512) * buffer.getRMSLevel (0, 0, 512);
+        }
+        const auto db = juce::Decibels::gainToDecibels ((float) std::sqrt (power / 100.0));
+        if (db < -60.0f)
+        {
+            ++silent;
+            std::printf ("SILENT: %s (%.1f dB)\n", rig.name.toRawUTF8(), db);
+        }
+    }
+    temp.deleteRecursively();
+    CHECK (silent == 0);
 }

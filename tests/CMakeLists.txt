@@ -16,8 +16,10 @@ add_executable(ParagonX1Tests
     ShaperTests.cpp
     VoiceFilterTests.cpp
     MimicTests.cpp
+    MimicPickTests.cpp
     SfzTests.cpp
     LibraryTests.cpp
+    UpdateTests.cpp
     MatrixTests.cpp
     EnvelopeModTests.cpp
     PitchModuleTests.cpp
@@ -91,11 +93,17 @@ add_executable(ParagonX1Tests
     CanyonPluginTests.cpp
     JackInTests.cpp
     JackInPluginTests.cpp
-    HyperJumpTests.cpp
-    NaviComputerTests.cpp
     SweepTests.cpp
     WobbleTests.cpp
+    TranceGateTests.cpp
+    TalkBackTests.cpp
+    CartridgeTests.cpp
+    ScratchTests.cpp
+    FlipTests.cpp
     RunnerTests.cpp
+    PressTests.cpp
+    PolymeterTests.cpp
+    OrnamentTests.cpp
     RedlineTests.cpp
     FreezeTagTests.cpp
     CrossroadsTests.cpp

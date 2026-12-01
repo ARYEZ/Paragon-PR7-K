@@ -57,6 +57,22 @@ namespace synth::mimic
         float noiseColour = 0.0f;        // 0 white to 1 dark (as the oscillator's NOISE COLOUR)
         float width = 0.0f;              // side against middle, 0 (mono) to about 1
 
+        // A SLOW MOVEMENT (1.8.0): the held part's tone (and level) going round and round, as an LFO on a filter does,
+        // every `movementSeconds` (0: none found). `movementStrength` how alike each round is to the last (0 to 1),
+        // `movementOctaves` how far the brightness swings across a round (peak to peak), `movementDb` the level's.
+        // With one, the table holds the attack's frames (`attackFrames` of them, from the start to `settle`) and then
+        // one round of the movement (each of its frames the average of every round at that point), or the recording's
+        // own rounds in turn (below), its last frame a copy of the first round's first so the loop is seamless.
+        double movementSeconds = 0.0;
+        float movementStrength = 0.0f, movementOctaves = 0.0f, movementDb = 0.0f;
+        int attackFrames = 0;
+        // THE RECORDING'S OWN ROUNDS (1.8.1): when two or more whole rounds are heard, the table holds up to four of
+        // them in turn (`roundFrames` frames each, from the recording at those moments) instead of one averaged
+        // round, and `movementRounds` is each one's own length in seconds, so the copy varies from round to round as
+        // the recording does and repeats only after all of them. Empty: the one averaged round.
+        std::vector<double> movementRounds;
+        int roundFrames = 0;
+
         // The tone: the sound's own cycles as a wavetable, walked from first to last frame over `travelSeconds`.
         WavetableSource table;
         double travelSeconds = 0.0;
@@ -72,7 +88,8 @@ namespace synth::mimic
 
     // Analyses a recording (any number of channels). Message thread or a worker: takes a fraction of a second for a
     // few seconds of sound. Anything past `maxSeconds` is left out.
-    static constexpr double maxSeconds = 20.0;
+    // (20 s until 1.8.0: a slow movement wants several rounds of it.)
+    static constexpr double maxSeconds = 60.0;
     Analysis analyse (const juce::AudioBuffer<float>& audio, double sampleRate, const juce::String& name);
 
     // The same for a file (false in `valid`, with a problem, if it can't be read).
@@ -80,6 +97,53 @@ namespace synth::mimic
 
     // The note name for a MIDI note ("C3": middle C is C4).
     juce::String noteName (int note);
+
+    //==================================================================================================================
+    // PICK A NOTE (1.5.0, the owner's ask: thousands of synth stems from construction kits, mostly loops and phrases):
+    // a whole stem is cut into its notes first, and MIMIC is made from the one chosen. Our own design:
+    //   - the level and the pitch (YIN, as above) every 10 ms over the whole stem;
+    //   - a note starts where the sound starts after a silence, where it attacks again (the level jumping 6 dB in 30 ms
+    //     at the same pitch) or where the pitch moves to another note (over 0.6 of a semitone from the note's middle
+    //     pitch for 40 ms: vibrato and slides inside a note don't split it); it ends where the next starts or where it
+    //     falls 40 dB under its own loudest (its release kept);
+    //   - each note scored for MIMIC: longer (up to 2 s) is better, clearly pitched (a chord or a noise is not), steady
+    //     (not sliding or bending all through), loud enough, and ringing out before the next note (so its release can be
+    //     measured). The best is chosen at first; any can be.
+    // A stem of one note is just that note. Up to `maxPhraseSeconds` of a stem is read.
+    struct FoundNote
+    {
+        double start = 0.0, end = 0.0;   // seconds into the stem (end: where the next note starts or it has died away)
+        double voicedEnd = 0.0;          // where its pitch was last heard
+        int note = 60;                   // its middle pitch, as a note...
+        float cents = 0.0f;              // ...and how far off it
+        float levelDb = -120.0f;         // its loudest, dB from the stem's loudest
+        float clarity = 0.0f;            // 0 to 1 (under about 0.8: probably a chord, or noisy)
+        float wobbleCents = 0.0f;        // how far its pitch strays from its middle (vibrato, slides), the median
+        bool ringsOut = false;           // falls away before the next note starts
+        float score = 0.0f;              // how well MIMIC should do with it, 0 to 1
+    };
+
+    struct Phrase
+    {
+        bool valid = false;
+        juce::String problem;
+        juce::String name;
+        double sampleRate = 48000.0;
+        double seconds = 0.0;
+        std::vector<float> levels;       // dB from the loudest, every 10 ms
+        std::vector<float> pitches;      // as a note number (fractional), every 10 ms; NaN where there's none
+        std::vector<FoundNote> notes;    // in time order
+        int best = -1;                   // the best for MIMIC (an index into notes)
+        std::shared_ptr<const juce::AudioBuffer<float>> audio;   // the stem as read
+    };
+
+    static constexpr double maxPhraseSeconds = 180.0;
+    Phrase findNotes (const juce::AudioBuffer<float>& audio, double sampleRate, const juce::String& name);
+    Phrase findNotesInFile (const juce::File& file);
+    // The note cut out of the stem (a few ms before its start to its end), every channel, for `analyse`.
+    juce::AudioBuffer<float> cutNote (const Phrase&, const FoundNote&);
+    // The note analysed, named "<stem> · <note> (n)".
+    Analysis analyseNote (const Phrase&, int index);
 
     //==================================================================================================================
     // THE MATCH (part 2, 0.45.0): how close a sound is to the recording, by ear's measure as far as we can make one:

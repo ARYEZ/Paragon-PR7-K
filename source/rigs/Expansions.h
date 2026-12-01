@@ -15,39 +15,43 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 43> list
+    inline constexpr std::array<Expansion, 48> list
     {{
         { "NEON RAIN", "NR",
-          "Inspired by the 1982 neo-noir sci-fi film score: CS-80-style brass, rain-soaked pads, smoky leads, glassy "
-          "keys and slow neon pulses. Built round DOWNPOUR (0.57.0), rain on the glass whose drops ring on the notes you "
-          "play, and MACRO 3, STORM: from dry to a downpour. Our own sounds." },
+          "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
+          "strings, a distant thunder bass, brassy night keys and a slow chord sequence), then 38 patches from Zampler's "
+          "Alpha Juno, the ones you chose, each exactly as it was sampled, with echoes and reverb. Needs your own copy of "
+          "Alpha Juno in PR7-K's Libraries folder for those. MACRO 3, GRAVITY: the sound frozen into a slowly sinking "
+          "haze behind you (BLACKHOLE); none at all at the left." },
         { "HELLFORGE", "HF",
-          "Inspired by modern industrial-metal game scores: synths as heavy as down-tuned guitars, leads played like a "
-          "guitar, clean subs under noise that growls in tune, a screaming choir, a cathedral organ, a chainsaw. Built "
-          "round INFERNAL (0.59.0), parallel destruction, and MACRO 3, DESTROY. Our own sounds." },
+          "Zampler's Viral Injection (1.13.0): 27 of its leads, pads, effects and synths, chosen by ear, each exactly as "
+          "it was sampled, with echoes and reverb. Needs your own copy of Viral Injection in PR7-K's Libraries folder "
+          "(silent without it). MACRO 3, DESTROY: INFERNAL's parallel distortion, none at all at its left." },
         { "STARCOURT", "SC",
-          "Inspired by the dark '80s analog-synth score of a supernatural mystery series: rising arpeggios over minor "
-          "chords, string-machine and polysynth pads, haunting leads, eighth-note basses. Built round AFTERGLOW (0.60.0), "
-          "an old polysynth's glow, and MACRO 3, GLOW. Our own sounds." },
+          "Five '80s synth presets of PR7-K's own (a pulse lead, two polysynth pads, an FM electric piano, a rising arp), "
+          "then 45 patches from Zampler's String Theory, the pads and synths you chose, each exactly as it was sampled, "
+          "with echoes and reverb. Needs your own copy of String Theory in PR7-K's Libraries folder (those 45 are silent "
+          "without it). MACRO 3, GLOW: AFTERGLOW's old-polysynth glow, none at all at its left." },
         { "SANDSEA", "SS",
-          "Inspired by the score of an epic desert science-fiction film, in three columns: the deep desert (the sand "
-          "sea, a keening voice, what moves under it), the desert people (chant, reed, didgeridoo, hand drums, zither, oud) "
-          "and the invaders (colossal horns, pipes, engines, war drums). Melodies in the Phrygian dominant scale. Built "
-          "round COLOSSUS (0.82.0) and MACRO 3, COLOSSUS: the sound made enormous. Many play free sample libraries (VCSL, "
-          "the orchestra, Big Rusty Drums, Gogodze Phu, Squidpipes) when downloaded. Our own sounds." },
-        { "DATASTREAM", "DS",
-          "Inspired by the scores of a digital-world science-fiction film and its sequel: precise glowing pulses, "
-          "throbbing analog basses, orchestral-electronic swells, robotic voices and digital bleeps. Built round "
-          "LIGHTTRAIL (0.61.0), every note's glowing trail, and MACRO 3, TRAIL. Our own sounds." },
+          "Inspired by how an epic desert science-fiction film's score was made: no strings-and-brass orchestra, the "
+          "human voice at its heart, real instruments pushed to their extremes (a guitar standing in for the strings, a fuzzed cello, "
+          "magnet-driven bass strings, bowed metal, a giant reed) and inhuman, synthesized rhythms. Three columns: the "
+          "heat, the cold, the dream. Built round POLYMETER (1.4.0) and MACRO 3, POLYMETER: the held notes struck "
+          "again in 4, 3, 5 and 7 at once. Some play free sample libraries (Squidpipes, VCSL, Big Rusty Drums, the "
+          "Sonatina orchestra's cello and choir). Our own sounds." },
+        { "LIGHTCYCLE", "LC",
+          "Zampler's Starwave (1.12.0): 34 of its '80s and synthwave synth patches, chosen by ear, each exactly as it was "
+          "sampled, with echoes and reverb. Needs your own copy of Starwave in PR7-K's Libraries folder (silent without "
+          "it). MACRO 3, DATASTREAM: every note's echo climbing in time with the song (LIGHTTRAIL)." },
         { "LAST LIGHT", "LL",
           "Inspired by the score of a film about space, time and leaving the people you love: a soft cinematic felt "
           "piano, an enormous church organ, aching strings, a ticking clock and vast cold spaces. Sad and longing. "
           "Built round BLACKHOLE (0.62.0), the last moments stretched into a haze, and MACRO 3, GRAVITY. Our own sounds." },
-        { "SIMULACRUM", "SM",
-          "Inspired by the score and soundtrack of a 1999 film about a simulated world: a dark, atonal orchestra with "
-          "brass in clashing keys, late-'90s industrial and big-beat basses and breaks, fast trance arpeggios, falling "
-          "digital rain and time slowing down. Built round DILATION (0.63.0), time itself slowing, and MACRO 3, DILATE. "
-          "Our own sounds." },
+        { "HARDWIRED", "HW",
+          "Late-'90s cyberpunk as its records sounded: rave breakbeat punk (sirens, hoovers, reese basses, chord "
+          "stabs), big beat (acid lines, fuzz-funk basses, phased loops, dusty keys) and industrial rock (crunchy "
+          "guitars, cold steel, a screaming organ, a gang of drums). Built round SCRATCH, a turntablist cutting up what "
+          "you play, and FLIP, a 90s sampler flipping a beat of it: MACRO 3. Our own sounds." },
         { "DREAMSTATE", "DR",
           "Inspired by the score of a 2010 film about dreams within dreams: a huge low brass blast, time slowed to a "
           "crawl and running at different speeds at once, relentless string ostinatos over heavy minor chords, a twangy "
@@ -92,9 +96,9 @@ namespace expansions
           "refracted and copied: a quiet fingerpicked string, light bending into colours, sounds that mutate and double "
           "as you hold them, and a vast, wailing alien swell. Otherworldly. Our own sounds." },
         { "PSI STORM", "PS",
-          "Inspired by the score of a 1988 animated cyberpunk film about a biker gang and a boy whose psychic power "
-          "breaks loose: shimmering bronze gamelan and deep bamboo, hypnotic group chant and slow monks' chant, a neon "
-          "city at night, light trails, and power swelling out of control. Our own sounds." },
+          "Your own copy of Zampler's Polar Fox: the 28 patches you starred, each exactly as it was sampled, with the "
+          "DELAY and REVERB on. MACRO 3 is POWER: OVERCHARGE's crystal tones and overload, none at all at the left. "
+          "Needs the \"Zampler Polar Fox\" folder in PR7-K's Libraries folder." },
         { "BLOODWAVE", "BW",
           "Inspired by the soundtrack of a 2012 top-down action game set in a neon-soaked 1989 city: the dark, dirty "
           "side of the '80s, with driving distorted synths at club tempos, pumping basses, hazy, "
@@ -114,11 +118,9 @@ namespace expansions
           "church (the company as a religion). Built round SORT (0.93.0) and MACRO 3 SORT: the phrase you played, "
           "re-filed in order a window later. Our own sounds." },
         { "SLINGBLADE", "SB",
-          "Inspired by a trilogy of science-fiction novels about a miner who rises against a gilded ruling class, and "
-          "its violence, in heavy 1990s industrial: machine-tight sequenced basses, distorted power-chord stabs, "
-          "screaming leads, broken pianos, dark choirs and cold machines. The mines (brutal and grinding), the war "
-          "games (violent and chaotic) and the gilded (cold and cruel). Every sound runs through the WAH into a drive; "
-          "MACRO 3, WAH, rocks the pedal from heel to toe and drives it harder. Our own sounds." },
+          "Your own copy of Zampler's Death To The Kore: the 54 patches you starred, each exactly as it was sampled, with "
+          "the DELAY and REVERB on. MACRO 3 is WAH: a wah pedal faded in and rocked from heel to toe, none at all at the "
+          "left. Needs the \"Zampler Death To The Kore\" folder in PR7-K's Libraries folder." },
         { "PARADOX", "PX",
           "Inspired by the score of a German series about four families in a small town where time runs in a loop, and "
           "past, present and future are tied together: crushing sub drones, walls of noise, bowed strings, a choir, "
@@ -136,31 +138,29 @@ namespace expansions
           "jingles and a dusty desert-western twang. Built round NUCLEARSPRING (0.69.0), a vintage spring reverb tank, "
           "and MACRO 3, SPRING. Our own sounds." },
         { "HYPERDRIVE", "HD",
-          "Inspired by the late-'70s and early-'80s space-opera film scores: heroic brass fanfares, a lonely horn over a "
-          "desert horizon, a men's choir, shimmering strings, a marching low-brass ostinato, a smoky spaceport dance band, "
-          "harps, racing strings and beeping computers. MACRO 3 (0.86.0) is NAVICOMPUTER on the held sounds (the notes "
-          "moved by a pattern in key, in time: a held chord becomes a riff) and HYPERJUMP on the rhythmic ones (a build "
-          "and a drop in time with the song). Its orchestral presets play the Sonatina Symphonic Orchestra once downloaded "
-          "(free), and PR7-K's own synthesized orchestra until then. Our own sounds." },
-        { "GRAND CINEMA", "GC",
-          "The modern film and trailer piano: intimate felt pianos heard up close, vast halls where the notes bloom into "
-          "each other, epic low octave hits and driving ostinatos, dark clusters and detuned, prepared pianos, a reversed "
-          "swell. Built round BLOOM (0.74.0), the strings ringing along and a hall opening out, and MACRO 3, BLOOM. Every "
-          "preset plays the Salamander Grand once it's downloaded (free), and PR7-K's own synthesized piano until then. "
-          "Our own sounds." },
+          "Your own copy of Zampler's Trance Future: the 40 patches you starred, each exactly as it was sampled, with the "
+          "DELAY and REVERB on. MACRO 3 is ECHOES: what you played coming back in time with the song, none at all at the "
+          "left. Needs the \"Zampler Trance Future\" folder in PR7-K's Libraries folder." },
+        { "EPIC 88", "EP",
+          "The piano bank, rebuilt in 1.24.0 from GRAND CINEMA: thirteen of its cinematic pianos (felt melodies, octave "
+          "themes, a reversed swell, vast halls, driving ostinatos, a detuned upright), each playing the Salamander Grand "
+          "once it's downloaded (free) and PR7-K's own piano until then, then 17 pianos from the owner's own copy of "
+          "Zampler's Patched Grand, as they were sampled (needs its folder in PR7-K's Libraries). MACRO 3, BLOOM: the "
+          "strings ringing along and a hall opening out (none at all at the left)." },
         { "MAESTRO", "MA",
           "The epic film-trailer orchestra: heroic horns, soaring violins, a lone trumpet, trembling strings, a vast "
           "choir, brass hits, driving cello ostinatos, timpani, celesta, harps and ticking strings. The mod wheel is the "
           "dynamics on every preset. Built round LEGION (0.76.0) and MACRO 3, LEGION: from one player to a full section. "
           "Every preset plays the Sonatina Symphonic Orchestra once it's downloaded (free), and PR7-K's own synthesized "
           "orchestra until then. Our own sounds." },
-        { "TWIN SPIRES", "TS",
-          "Inspired by an animated series about two sister cities, a gilded one of inventors above and a grimy, chemical "
-          "one below: polished brass, strings, a harpsichord and clockwork for the city above; distorted machine basses, "
-          "punk leads, toxic haze and a broken music box for the one below; crystal tones, a heartbroken piano and neon "
-          "pulses where they meet. Built round OVERCHARGE (0.77.0) and MACRO 3, OVERCHARGE: unstable magic, charging the "
-          "sound then breaking it apart. Its orchestral presets play the Sonatina Symphonic Orchestra once downloaded "
-          "(free). Our own sounds." },
+        { "HEXTECH", "HX",
+          "The city of inventors above and the chemical city below, rebuilt in 1.23.0 on the owner's own copy of "
+          "Zampler's Trickster: seven of the old bank's presets (the gilded fanfare, the punk fuse lead, the toxic fog, "
+          "the glowing choir, the salon harpsichord, the heartbroken piano, the gear pluck), then 43 Trickster patches as "
+          "they were sampled: toy pianos and pocket keyboards, music boxes, brass and strings, choirs, and a wall of "
+          "heavy basses. MACRO 3, OVERCHARGE: unstable magic, charging the sound then breaking it apart (none at all at "
+          "the left). The Trickster presets need its folder in PR7-K's Libraries; the kept orchestral ones play the "
+          "Sonatina Symphonic Orchestra once downloaded (free)." },
         { "STOLEN SKY", "SK",
           "Inspired by a series about a hidden town built inside a mountain after the world ended, a perfect suburb under "
           "a false sky: sweet whistles, warm pads, clean basses and a gentle piano for the town; concrete drones, "
@@ -170,13 +170,11 @@ namespace expansions
           "strings, solo violin, flute and low strings the Sonatina Symphonic Orchestra, once downloaded (free). Our own "
           "sounds." },
         { "DROWNED DECO", "DD",
-          "Inspired by a city built under the sea in the 1940s and its fall: its gilded jazz age, already warped (a "
-          "clarinet, chandelier strings, an upright bass, a cocktail piano, a vibraphone), its fall into madness (a "
-          "theremin, flooding clusters, groaning steel, a skipping record, frantic pizzicato) and the silence of the sea "
-          "after (a drowned trumpet, an abyssal choir, a trench drone, a sunken celesta, sonar). Built round SUBMERGE "
-          "(0.80.0) and MACRO 3, SUBMERGE: the sound sinking under water. Its pianos play the Salamander Grand, and its "
-          "clarinet, strings, choir, bass, celesta, vibraphone and pizzicato the Sonatina Symphonic Orchestra, once "
-          "downloaded (free). Our own sounds." },
+          "A city built under the sea in the 1940s, sunk: rebuilt in 1.24.0 as five of its own presets (the chandelier "
+          "strings, the flooding halls, the abyssal choir, the trench drone, the sonar sweep) and then 21 basses from the "
+          "owner's own copy of Zampler's Neurobass, as they were sampled (needs its folder in PR7-K's Libraries). MACRO "
+          "3, SUBMERGE: the sound sinking under water (none at all at the left). The strings and choir play the Sonatina "
+          "Symphonic Orchestra once downloaded (free)." },
         { "NEW EDEN", "NE",
           "Inspired by a series about a near-future theocracy that took power by force: the church (a cantor, a "
           "sanctuary organ, pedal bourdon, chapel bells, psalm chimes, handbells), the regime (command brass, a state "
@@ -204,13 +202,11 @@ namespace expansions
           "guitar plays Black And Green Guitars, its beat Big Rusty Drums and its choir the Sonatina Symphonic "
           "Orchestra, once downloaded (free). Our own sounds and phrases." },
         { "LAST DAY", "LD",
-          "Inspired by the 1970s science-fiction films of sealed, perfect cities: a golden gliding lead, a hunter's sync "
-          "scream and a theremin's wind; a string machine, a choir played back from tape and a sunrise outside; a pulsing "
-          "sequencer bass, a dark enforcer and a pedal drone; a phaser piano, ring-modulated bells and a rusted organ; "
-          "sample-and-hold bleeps, a mainframe's chatter and a Berlin-school run. Three columns: the sealed city, the "
-          "system that runs it, and outside. Built round SWEEP (0.87.0) and MACRO 3, SWEEP: a huge resonant analogue sweep "
-          "locked to the song. Its strings, choir and harp play the Sonatina Symphonic Orchestra once downloaded (free). "
-          "Our own sounds." },
+          "Seven 1970s science-fiction synth presets of PR7-K's own (a golden gliding lead, a sync scream, a sunrise pad, a "
+          "sequencer bass, a pedal drone, sample-and-hold bleeps and a Berlin-school run), then 27 patches from Zampler's "
+          "Castor, the ones you chose, each exactly as it was sampled, with echoes and reverb. Needs your own copy of "
+          "Castor in PR7-K's Libraries folder (those 27 are silent without it). MACRO 3, SWEEP: a huge resonant analogue "
+          "sweep locked to the song, none at all at its left." },
         { "PLAYGROUND", "PG",
           "Inspired by a survival drama played as children's games: a child's recorder, a cold masked trumpet and a "
           "lonely harmonica; a pastel toy organ, sterile dormitory rows and a warm night market; an oompah toy tuba, a "
@@ -286,5 +282,42 @@ namespace expansions
           "tone, a glass room, a cold pulse, glassy keys, data trickling, a needle. MACRO 3, RUNNER: every note you hold "
           "struck again in time with your song, each fifth of the knob the next speed: quarters, eighths, sixteenths, "
           "32nds, 64ths. Our own sounds; no film, book or music named." },
+        { "RONIN", "RN",
+          "Feudal Japan: the court, the battlefield, and the foreign ship wrecked on its coast. The court: a bamboo flute, "
+          "the mouth organ's breathing clusters, a temple drone over a gong, the koto plain and as a running pattern, a soft "
+          "falling touch. The battlefield: a shamisen struck hard, horns in the smoke, a great drum tuned as a bass, a koto "
+          "driven for war, the taiko ensemble, an archer's bow. The foreign ship: a viol, plainchant, the hull groaning, a "
+          "harpsichord brought ashore for mass, the rigging, the ship's bell. MACRO 3, PRESS: a koto player's left hand, "
+          "every note pressed up the old scale after it's struck, in time with your song. The koto presets play a real koto "
+          "when it's downloaded (free, from its maker's own link). Our own sounds; no series, character or music named." },
+        { "NIGHT REIGN", "NG",
+          "A vampire's castle played as symphonic metal, a huge gothic choir at its heart. The cathedral: a soprano's aria, "
+          "the great choir, the deepest basses, the organ at midnight mass, the choir's ostinato, the bell tower. The "
+          "ballroom: the count's violin, velvet strings, galloping cellos, a harpsichord duel, a masked pizzicato, a "
+          "neoclassical sweep. The crypt: a shredding lead guitar, a requiem, the guitar's gallop, a coffin organ, a blast "
+          "beat, a raven's harp. MACRO 3, ORNAMENT: a baroque player's trills, mordents and turns on what you play, in D "
+          "harmonic minor and in time with your song. The choirs play real singers when they're downloaded (free). Our own "
+          "sounds; no film, game, band or song named." },
+        { "SUNTHRONE", "SU",
+          "An Afrofuturist kingdom hidden from the world, its court, its glowing city and its night ceremonies. The "
+          "kingdom: a griot's sung story, the throne room's horns and strings, a bass like the court drum, the kora, the "
+          "balafon. The technology: a synced lead like a spear of light, a glowing wavetable haze, a trap 808, electric "
+          "keys, a maglev sequence, a thumb piano made of circuits. The ritual: a wooden flute, the savanna at night, a "
+          "heartbeat, deep bells, the fire circle's chant and hand drum, a warm thumb piano. MACRO 3, TALKBACK: a talking "
+          "drum answering each phrase you play on the next bar line, following its rise and fall. Our own sounds; no film, "
+          "character, place or music named." },
+        { "GAME OVER", "GO",
+          "A pixel world where 8-bit chiptune crashes into garage rock. The console: a thin square hero's theme, a quiet "
+          "save room, the triangle bass, a square organ, a run across the overworld, a coin. The garage: a fuzz guitar "
+          "hook, a wall of amp hum, a fuzz bass played with a pick, an electric piano through a practice amp, power-chord "
+          "chugs, a muted strum. The boss fight, both at once: a power-up lead, a hazy level map, the boss's bass, bells "
+          "over squares, a rival's race, an extra life. MACRO 3, CARTRIDGE: the synth forced through an old game "
+          "console's sound chip a limit at a time, up to chords played as buzzing 60 Hz arpeggios and a glitching "
+          "cartridge. Our own sounds; no game, film, character or music named." },
+        { "SANCTUM", "SN",
+          "36 patches from Zampler's Aenigma, the ones you chose: Gregorian chant and monks, mixed choirs, sacred pads, "
+          "dark atmospheres, basses and bells, each exactly as it was sampled, with echoes and reverb. Needs your own copy "
+          "of Aenigma in PR7-K's Libraries folder (silent without it). MACRO 3, SPECTRE: a whispered ghost following the "
+          "sound, none at all at its left." },
     }};
 }

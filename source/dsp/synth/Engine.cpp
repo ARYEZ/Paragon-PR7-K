@@ -369,12 +369,16 @@ namespace synth
         modWheelHeard = false;
         smoothedBend = 0.0f;
         seqClock = 0.0;
-        naviClock = 0.0;
         crossClock = 0.0;
+        pressClock = 0.0;
+        ornClock = 0.0;
+        cartClock = cartSeconds = 0.0;
         ragClock = 0.0;
         ragLastStep = std::numeric_limits<std::int64_t>::min();
         runClock = 0.0;
         runLastStrike = std::numeric_limits<std::int64_t>::min();
+        polyClock = 0.0;
+        polyLastBeat.fill (-1.0e30);
         travelClock.fill (0.0);
         arps = {};
         numArpEvents = 0;
@@ -621,12 +625,14 @@ namespace synth
         const auto seqTrigger = settings.stepSeq.trigger;
         if (seqTrigger == seq::Trigger::lastNote || ((seqTrigger == seq::Trigger::firstNote || seqTrigger == seq::Trigger::song) && ! anyHeld))
             seqClock = 0.0;
-        // NAVICOMPUTER's own clock (the song stopped) starts with the first key down.
+        // CROSSROADS' own clock (the song stopped) starts with the first key down (the first stretch is light).
         if (! anyHeld)
-            naviClock = 0.0;
-        // ...and CROSSROADS' (the first stretch is light).
-        if (! anyHeld)
+        {
             crossClock = 0.0;
+            pressClock = 0.0;   // ...and PRESS's
+            ornClock = 0.0;     // ...and ORNAMENT's
+            cartClock = 0.0;    // ...and CARTRIDGE's
+        }
         // ...and RAGTIME's (the roll starts with the first key).
         if (! anyHeld)
         {
@@ -634,6 +640,8 @@ namespace synth
             ragLastStep = std::numeric_limits<std::int64_t>::min();
             runClock = 0.0;   // ...and RUNNER's
             runLastStrike = std::numeric_limits<std::int64_t>::min();
+            polyClock = 0.0;   // ...and POLYMETER's
+            polyLastBeat.fill (-1.0e30);
         }
         // ...and each oscillator's TRAVEL set to FIRST NOTE or LAST NOTE.
         for (size_t i = 0; i < travelClock.size(); ++i)
@@ -922,11 +930,16 @@ namespace synth
         voice.velocity = velocity;
         voice.age = ++noteCounter;
         voice.pitch = fromPitch;
-        voice.naviSemis = 0.0f;   // NAVICOMPUTER: a new note takes its move at once
-        voice.naviFresh = true;
         voice.crossSemis = 0.0f;  // CROSSROADS: a new note takes its pull at once
         voice.crossFresh = true;
+        voice.pressSemis = voice.pressTarget = 0.0f;   // PRESS: judged afresh (in renderVoice)
+        voice.pressTime = 0.0;
+        voice.pressStyle = voice.pressNote = -1;
+        voice.ornSemis = 0.0f;                         // ORNAMENT: judged afresh (in renderVoice)
+        voice.ornStart = 0.0;
+        voice.ornStyle = voice.ornNote = -1;
         voice.ragGain = 1.0f;     // RAGTIME: no lift on a new note
+        voice.cartHoldLeft = 0;   // CARTRIDGE: its loudness taken at once
         // AFTERGLOW: this note's own character (drawn always, from its own numbers: used only while it's on).
         voice.glowTune = nextGlow();
         voice.glowCutoff = nextGlow();
@@ -941,6 +954,58 @@ namespace synth
         }
         setGlide (voice, (float) note, ! juce::approximatelyEqual (fromPitch, (float) note), settings);
         retrigger (voice, note, velocity, true, ! juce::approximatelyEqual (fromPitch, (float) note), settings);
+    }
+
+    void Engine::assignPolymeters (int active) noexcept
+    {
+        // The held keys' notes from the lowest up (the older first on a tie) take the meters in turn.
+        std::array<Voice*, maxVoices + 16> held {};
+        int count = 0;
+        for (auto& v : voices)
+        {
+            if (v.playing && ! v.killing && v.source == 0 && (v.held || v.sustained) && count < (int) held.size())
+                held[(size_t) count++] = &v;
+            else
+                v.polyMask = 0;
+        }
+        std::sort (held.begin(), held.begin() + count, [] (const Voice* a, const Voice* b)
+                   { return a->note != b->note ? a->note < b->note : a->age < b->age; });
+        std::array<int, polymeter::numMeters> lowest;
+        lowest.fill (-1);
+        for (int r = 0; r < count; ++r)
+        {
+            held[(size_t) r]->polyMask = polymeter::metersFor (r, count, active);
+            for (int j = 0; j < polymeter::numMeters; ++j)
+                if ((held[(size_t) r]->polyMask & (1 << j)) != 0 && lowest[(size_t) j] < 0)
+                    lowest[(size_t) j] = held[(size_t) r]->note;
+        }
+        for (int j = 0; j < polymeter::numMeters; ++j)
+            polyMeterNote[(size_t) j].store (lowest[(size_t) j]);
+    }
+
+    // CARTRIDGE (1.10.0): the notes held (keys' and arps', not answers or tails) take turns from the lowest up; at the
+    // top stage only the newest `limit` of them.
+    void Engine::assignCartridge (int limit) noexcept
+    {
+        std::array<Voice*, maxVoices + 16> held {};
+        int count = 0;
+        for (auto& v : voices)
+        {
+            v.cartRank = -1;
+            if (v.playing && ! v.killing && v.source != answerSource && v.source != tailSource && ! v.amp.isReleasing()
+                && count < (int) held.size())
+                held[(size_t) count++] = &v;
+        }
+        if (count > limit)
+        {
+            std::sort (held.begin(), held.begin() + count, [] (const Voice* a, const Voice* b) { return a->age > b->age; });
+            count = limit;   // the newest
+        }
+        std::sort (held.begin(), held.begin() + count, [] (const Voice* a, const Voice* b)
+                   { return a->note != b->note ? a->note < b->note : a->age < b->age; });
+        for (int r = 0; r < count; ++r)
+            held[(size_t) r]->cartRank = r;
+        cartCount = count;
     }
 
     void Engine::restrike (Voice& voice, float velocity, const Settings& settings) noexcept
@@ -1128,11 +1193,17 @@ namespace synth
     {
         if (voice.source == tailSource)
             return;
-        // LOOP_SUSTAIN (0.73.0): those samples stop going round and play on past their loop.
+        // LOOP_SUSTAIN (0.73.0): those samples stop going round and play on past their loop; (1.2.0) their pitch
+        // envelopes go on past their sustain point.
         for (auto& osc : voice.oscillators)
             for (auto& player : osc.players)
-                if (player.region != nullptr && player.region->loop == sfz::Region::Loop::sustain)
-                    player.looping = false;
+                if (player.region != nullptr)
+                {
+                    if (player.region->loop == sfz::Region::Loop::sustain)
+                        player.looping = false;
+                    if (player.releasedAt < 0.0f)
+                        player.releasedAt = juce::jmax (0.0f, player.age);
+                }
         // SFZ: the release samples of its sampled oscillators, played in a voice of their own (startTails).
         // Samples whose AMPEG_RELEASE outlasts the AMP's (a piano's undamped top strings) go with them, falling over
         // their own release (60 dB in that time) from the level the AMP had reached.
@@ -1140,6 +1211,10 @@ namespace synth
         {
             auto& tail = pendingTails[(size_t) numPendingTails];
             tail = {};
+            tail.pressSemis = voice.pressSemis;
+            tail.pressTarget = voice.pressTarget;
+            tail.pressTime = voice.pressTime;
+            tail.pressStyle = voice.pressStyle;
             for (size_t i = 0; i < voice.oscillators.size(); ++i)
             {
                 auto& osc = voice.oscillators[i];
@@ -1341,34 +1416,6 @@ namespace synth
                 if (! followSong)
                     seqClock = std::fmod (seqClock + length * seqStepsPerSample, (double) seqPrepared.getLength() * 1024.0);
             }
-            // NAVICOMPUTER (0.86.0): the move for each interval, in time with the song (or its own count).
-            naviMoving = settings.navi.moving();
-            {
-                const auto& nv = settings.navi;
-                const auto beatsPerSample = juce::jmax (1.0, modulation.bpm) / 60.0 / sampleRate;
-                const auto followSong = modulation.ppq >= 0.0;
-                if (naviMoving)
-                {
-                    const auto beatsPerStep = nv.beatsPerStep();
-                    std::int64_t songStep = 0;
-                    for (int i = 0, at = 0; at < length; ++i, at += controlInterval)
-                    {
-                        const auto beats = followSong ? modulation.ppq + (samplesIntoBlock + start + at) * beatsPerSample : naviClock + at * beatsPerSample;
-                        songStep = (std::int64_t) std::floor (beats / beatsPerStep + 1.0e-9);
-                        naviMoves[(size_t) i] = navi::moveAt (nv, songStep);
-                    }
-                    naviStepShown.store ((int) (((songStep % navi::numSteps) + navi::numSteps) % navi::numSteps));
-                    // GLIDE: a slide over up to 40% of a step (a time constant a tenth of that share).
-                    const auto tau = 0.1 * juce::jlimit (0.0f, 1.0f, nv.glide) * beatsPerStep * 60.0 / juce::jmax (1.0, modulation.bpm);
-                    naviGlideCoef = tau <= 0.0 ? 1.0f : (float) (1.0 - std::exp (-(double) controlInterval / (tau * sampleRate)));
-                }
-                else
-                {
-                    naviStepShown.store (-1);
-                    naviGlideCoef = 1.0f;
-                }
-                naviClock += length * beatsPerSample;
-            }
             // CROSSROADS (0.90.0): which side each interval is on, in time with the song (or its own count).
             {
                 const auto& cr = settings.cross;
@@ -1387,6 +1434,32 @@ namespace synth
                 const auto tau = crossroads::bendSeconds (cr.bend);
                 crossGlideCoef = (float) (1.0 - std::exp (-(double) controlInterval / (tau * sampleRate)));
                 crossClock += length * beatsPerSample;
+            }
+            // PRESS (1.3.0): the song position at each interval's start, for the notes struck in it.
+            {
+                pressPlaying = settings.press.pressing();
+                const auto bpm = juce::jmax (1.0, modulation.bpm);
+                const auto beatsPerSample = bpm / 60.0 / sampleRate;
+                const auto followSong = modulation.ppq >= 0.0;
+                pressSecondsPerBeat = 60.0 / bpm;
+                if (pressPlaying)
+                    for (int i = 0, at = 0; at < length; ++i, at += controlInterval)
+                        pressBeats[(size_t) i] = followSong ? modulation.ppq + (samplesIntoBlock + start + at) * beatsPerSample : pressClock + at * beatsPerSample;
+                pressLetGo = (float) (1.0 - std::exp (-(double) controlInterval / (press::letGoSeconds * sampleRate)));
+                pressClock += length * beatsPerSample;
+            }
+            // ORNAMENT (1.6.0): the same, for its steps.
+            {
+                ornPlaying = settings.ornament.ornamenting();
+                const auto bpm = juce::jmax (1.0, modulation.bpm);
+                const auto beatsPerSample = bpm / 60.0 / sampleRate;
+                const auto followSong = modulation.ppq >= 0.0;
+                ornSecondsPerBeat = 60.0 / bpm;
+                if (ornPlaying)
+                    for (int i = 0, at = 0; at < length; ++i, at += controlInterval)
+                        ornBeats[(size_t) i] = followSong ? modulation.ppq + (samplesIntoBlock + start + at) * beatsPerSample : ornClock + at * beatsPerSample;
+                ornGlide = (float) (1.0 - std::exp (-(double) controlInterval / (ornament::glideSeconds * sampleRate)));
+                ornClock += length * beatsPerSample;
             }
             // RAGTIME (0.92.0): which interval each strike of the roll falls in, and the ones its damper lifts in
             // (about 4 ms before it), in time with the song (or its own count); the bass is the lowest key held.
@@ -1486,6 +1559,100 @@ namespace synth
                 }
                 runClock += length * beatsPerSample;
             }
+            // POLYMETER (1.4.0): which interval each meter's strikes fall in (all meters lining up at the cycle's
+            // start), and the ones the damper lifts in, about 4 ms before; which meters each held note plays.
+            polyPlaying = settings.polymeter.playing();
+            {
+                const auto& pm = settings.polymeter;
+                const auto beatsPerSample = juce::jmax (1.0, modulation.bpm) / 60.0 / sampleRate;
+                const auto followSong = modulation.ppq >= 0.0;
+                if (polyPlaying)
+                {
+                    const auto active = pm.activeMeters();
+                    assignPolymeters (active);
+                    const auto cycle = pm.beatsPerCycle();
+                    const auto per = pm.timesPerBeat();
+                    const auto liftBeats = 0.004 * juce::jmax (1.0, modulation.bpm) / 60.0;
+                    for (int i = 0, at = 0; at < length; ++i, at += controlInterval)
+                    {
+                        const auto n = juce::jmin (controlInterval, length - at);
+                        const auto beatsAt = [&] (int offset) { return followSong ? modulation.ppq + (samplesIntoBlock + start + offset) * beatsPerSample
+                                                                                  : polyClock + offset * beatsPerSample; };
+                        const auto from = beatsAt (at), to = beatsAt (at + n);
+                        std::uint8_t strike = 0, lift = 0;
+                        for (int j = 0; j < active; ++j)
+                        {
+                            const auto count = pm.strikesPerCycle (j);
+                            const auto k = polymeter::nextStrike (from, count, cycle);
+                            const auto when = polymeter::strikeBeat (k, count, cycle);
+                            if (when < to - 1.0e-12 && when > polyLastBeat[(size_t) j] + 1.0e-9)
+                            {
+                                polyLastBeat[(size_t) j] = when;   // (a strike on a piece's edge can fall in both: strike it once)
+                                const auto main = k % per == 0;
+                                strike = (std::uint8_t) (strike | (1 << j) | (main ? (16 << j) : 0));
+                                polyMeterHits[(size_t) j].store (polyMeterHits[(size_t) j].load() + 1);
+                            }
+                            const auto ahead = polymeter::strikeBeat (polymeter::nextStrike (to, count, cycle), count, cycle);
+                            const auto gapBeats = cycle / (double) count;
+                            if (ahead - to < juce::jmin (liftBeats, gapBeats / 3.0))
+                                lift = (std::uint8_t) (lift | (1 << j));
+                        }
+                        polyStrikes[(size_t) i] = strike;
+                        polyLifts[(size_t) i] = lift;
+                        if (i == 0)
+                        {
+                            const auto phase = from / cycle - std::floor (from / cycle);
+                            polyPhaseShown.store (juce::jlimit (0, 9999, (int) (phase * 10000.0)));
+                        }
+                    }
+                }
+                else
+                {
+                    polyPhaseShown.store (-1);
+                    polyLastBeat.fill (-1.0e30);
+                    for (auto& v : voices)
+                        v.polyMask = 0;
+                    for (auto& note : polyMeterNote)
+                        note.store (-1);
+                }
+                polyClock += length * beatsPerSample;
+            }
+            // CARTRIDGE (1.10.0): which note sounds in each interval when held notes take turns: in time with the song
+            // at RATE, or at the console's 60 Hz frames at the top stage.
+            {
+                const auto& ct = settings.cartridge;
+                cartActive = ct.active();
+                cartTurning = ct.turns();
+                cartFrames = ct.frames();
+                cartFade = (float) (1.0 - std::exp (-1.0 / (cartridge::fadeSeconds * sampleRate)));
+                const auto beatsPerSample = juce::jmax (1.0, modulation.bpm) / 60.0 / sampleRate;
+                const auto followSong = modulation.ppq >= 0.0;
+                if (cartTurning)
+                {
+                    assignCartridge (ct.voiceLimit());
+                    for (int i = 0, at = 0; at < length; ++i, at += controlInterval)
+                    {
+                        if (cartFrames)
+                            cartTurns[(size_t) i] = (std::int64_t) std::floor ((cartSeconds + at / sampleRate) * cartridge::frameHz);
+                        else
+                        {
+                            const auto beat = followSong ? modulation.ppq + (samplesIntoBlock + start + at) * beatsPerSample : cartClock + at * beatsPerSample;
+                            cartTurns[(size_t) i] = (std::int64_t) std::floor (beat / ct.beatsPerTurn() + 1.0e-9);
+                        }
+                    }
+                    cartTurnShown.store (cartCount > 0 ? (int) (((cartTurns[0] % cartCount) + cartCount) % cartCount) : -1);
+                }
+                else
+                {
+                    cartCount = 0;
+                    for (auto& v : voices)
+                        v.cartRank = -1;
+                    cartTurnShown.store (-1);
+                }
+                cartNotesShown.store (cartCount);
+                cartClock += length * beatsPerSample;
+                cartSeconds += length / sampleRate;
+            }
             for (auto& voice : voices)
             {
                 if (! voice.playing)
@@ -1511,6 +1678,7 @@ namespace synth
             envelope.start();
         voice.pitchEnvelope.start();
         voice.seqPosition = voice.seqAge = 0.0;
+        voice.polyLastAge = -1.0;   // POLYMETER: not struck yet
         voice.seqValue = 0.0f;
         voice.randomValue = random.nextFloat();
         voice.pressure = 0.0f;
@@ -1633,6 +1801,100 @@ namespace synth
         return voiceSettings;
     }
 
+    // ORNAMENT (1.6.0): see Ornament.h.
+    void Engine::renderOrnament (Voice& voice, const ornament::Settings& os, int interval) noexcept
+    {
+        // SIROCCO's answers and release tails aren't ornamented.
+        if (voice.source == answerSource || voice.source == tailSource)
+            return;
+        const auto beat = ornBeats[(size_t) juce::jlimit (0, maxIntervals - 1, interval)];
+        const auto perStep = os.beatsPerStep();
+        if (ornPlaying && voice.ornNote != voice.note)
+        {
+            // Judged now: the first step line at least minimumGap after the strike.
+            const auto line = (std::int64_t) std::ceil ((beat + ornament::minimumGap / ornSecondsPerBeat) / perStep - 1.0e-9);
+            voice.ornNote = voice.note;
+            voice.ornStyle = ornament::ornamentedAt (os, line, voice.note);
+            voice.ornStart = (double) line * perStep;
+            if (voice.ornStyle >= 0)
+            {
+                ornCountShown.store (ornCountShown.load() + 1);
+                ornLastShown.store (voice.ornStyle * 1000 + voice.note);
+            }
+        }
+        auto target = 0.0f;
+        if (ornPlaying && voice.ornStyle >= 0)
+        {
+            const auto k = (std::int64_t) std::floor ((beat - voice.ornStart) / perStep + 1.0e-9);
+            const auto steps = ornament::stepAt (voice.ornStyle, k, ornament::trillSteps (os));
+            target = (float) ornament::semitonesFor (voice.note, steps, os.key, os.scale);
+            ornNowShown.store (juce::roundToInt (target * 100.0f));
+        }
+        voice.ornSemis += (target - voice.ornSemis) * ornGlide;
+        if (std::abs (target - voice.ornSemis) < 1.0e-4f)
+            voice.ornSemis = target;
+        if (! ornPlaying && voice.ornSemis == 0.0f)
+        {
+            voice.ornStyle = -1;
+            voice.ornNote = -1;
+        }
+    }
+
+    // PRESS (1.3.0): see Press.h.
+    void Engine::renderPress (Voice& voice, int n, const press::Settings& ps, int interval) noexcept
+    {
+        // SIROCCO's answers aren't pressed; a release tail isn't judged, it carries on with its note's press.
+        if (voice.source == answerSource)
+            return;
+        if (pressPlaying && voice.pressNote != voice.note && voice.source != tailSource)
+        {
+            // Judged now: the grid line its press falls on (at least minimumGap after the strike).
+            const auto beat = pressBeats[(size_t) juce::jlimit (0, maxIntervals - 1, interval)];
+            const auto perLine = press::beatsPerLine (ps.division);
+            const auto line = (std::int64_t) std::ceil ((beat + press::minimumGap / pressSecondsPerBeat) / perLine - 1.0e-9);
+            const auto fresh = voice.pressNote < 0;
+            voice.pressNote = voice.note;
+            voice.pressStyle = press::pressedAt (ps, line, voice.note);
+            voice.pressTime = -((double) line * perLine - beat) * pressSecondsPerBeat;
+            voice.pressTarget = voice.pressStyle >= 0 ? press::semitonesFor (voice.note, ps) : 0.0f;
+            if (voice.pressStyle >= 0)
+            {
+                pressCountShown.store (pressCountShown.load() + 1);
+                pressLastShown.store (voice.pressStyle * 1000 + voice.note);
+            }
+            if (fresh && voice.pressStyle == press::release)
+                voice.pressSemis = voice.pressTarget;   // struck already pressed
+        }
+        if (voice.pressStyle < 0)
+        {
+            voice.pressSemis = 0.0f;
+            return;
+        }
+        if (pressPlaying)
+        {
+            const auto shape = press::shapeAt (voice.pressStyle, voice.pressTime, press::riseSeconds (ps.speed));
+            const auto target = shape * voice.pressTarget;
+            // A legato move from a pressed note: glide there rather than jump.
+            if (voice.pressTime < 0.0 && voice.pressStyle != press::release)
+                voice.pressSemis += (target - voice.pressSemis) * pressLetGo;
+            else
+                voice.pressSemis = target;
+            pressNowShown.store (juce::roundToInt (voice.pressSemis * 100.0f));
+        }
+        else
+        {
+            // Off, or AMOUNT to 0: let it back down, then it's done.
+            voice.pressSemis -= voice.pressSemis * pressLetGo;
+            if (std::abs (voice.pressSemis) < 1.0e-4f)
+            {
+                voice.pressSemis = 0.0f;
+                voice.pressStyle = -1;
+                voice.pressNote = -1;
+            }
+        }
+        voice.pressTime += (double) n / sampleRate;
+    }
+
     void Engine::renderVoice (Voice& voice, float* left, float* right, int n, const Settings& unmodulated, int interval) noexcept
     {
         // RAGTIME (0.92.0): a key's note struck again on the roll's step (unless it has only just started: its own
@@ -1664,6 +1926,22 @@ namespace synth
             }
             else if (runLifts[slot] != 0)
                 ragTarget = juce::jmin (ragTarget, 1.0f - unmodulated.runner.liftDepth());
+        }
+        // POLYMETER (1.4.0): the same, on the strikes of the meters this note plays (two that nearly meet: one strike).
+        if (polyPlaying && voice.polyMask != 0 && voice.source == 0 && (voice.held || voice.sustained) && ! voice.killing)
+        {
+            const auto slot = (size_t) juce::jlimit (0, maxIntervals - 1, interval);
+            const auto strike = polyStrikes[slot];
+            const auto mine = (std::uint8_t) (strike & voice.polyMask);
+            if (mine != 0 && voice.seqAge > 0.01 && (voice.polyLastAge < 0.0 || voice.seqAge - voice.polyLastAge >= polymeter::minimumGap))
+            {
+                const auto main = ((strike >> 4) & voice.polyMask) != 0;
+                restrike (voice, unmodulated.polymeter.strikeVelocity (voice.ragVelocity, main), unmodulated);
+                voice.polyLastAge = voice.seqAge;
+                polyStrikeCount.store (polyStrikeCount.load() + 1);
+            }
+            else if ((polyLifts[slot] & voice.polyMask) != 0)
+                ragTarget = juce::jmin (ragTarget, 1.0f - unmodulated.polymeter.liftDepth());
         }
         // The PITCH module's envelope (also a source for the matrix).
         const auto& pitchModule = unmodulated.pitch;
@@ -1707,21 +1985,6 @@ namespace synth
         const auto& settings = modulated ? modulate (voice, n, unmodulated, interval) : unmodulated;
         // The PITCH envelope in semitones (RANGE can be moved by the matrix).
         voice.pitchSemitones = pitchModule.envelopeOn && pitchModule.shape != nullptr ? voice.pitchEnvelopeValue * settings.pitch.rangeSemitones : 0.0f;
-        // NAVICOMPUTER: this note's move now (in its own steps of the scale), glided; nothing at all while it's off.
-        if (naviMoving || voice.naviSemis != 0.0f)
-        {
-            const auto target = naviMoving ? (float) navi::semitonesFor (voice.note, naviMoves[(size_t) juce::jlimit (0, maxIntervals - 1, interval)], unmodulated.navi)
-                                           : 0.0f;
-            if (voice.naviFresh || naviGlideCoef >= 1.0f)
-                voice.naviSemis = target;
-            else
-            {
-                voice.naviSemis += (target - voice.naviSemis) * naviGlideCoef;
-                if (std::abs (target - voice.naviSemis) < 1.0e-4f)
-                    voice.naviSemis = target;
-            }
-        }
-        voice.naviFresh = false;
         // CROSSROADS: on the dark side this note pulled down the scale (in key), slid into; nothing at all while it's off.
         if (crossPulling || voice.crossSemis != 0.0f)
         {
@@ -1738,6 +2001,15 @@ namespace synth
             }
         }
         voice.crossFresh = false;
+        // PRESS: a note judged once, when struck (or when a legato move gives the voice a new note), on the next grid
+        // line; then its press shaped over time. Nothing at all while it's off and nothing is pressed.
+        if (pressPlaying || voice.pressStyle >= 0)
+            renderPress (voice, n, unmodulated.press, interval);
+        // ORNAMENT: judged the same way; nothing at all while it's off and nothing is ornamented.
+        if (ornPlaying || voice.ornStyle >= 0)
+            renderOrnament (voice, unmodulated.ornament, interval);
+        // CARTRIDGE: the chip's tuning for this note (0 while it's off).
+        voice.cartSemis = cartActive ? cartridge::tuningSemis (voice.note) : 0.0f;
         if (modulated)
             balance (voice.notePan + settings.amp.pan - unmodulated.amp.pan, voice.panLeft, voice.panRight);
 
@@ -1926,9 +2198,48 @@ namespace synth
         const auto spike = ampSettings.spike * spikeMaxGain * (1.0f - ampSettings.spikeVelocity * velocityDown);
         const auto spikeStep = 1.0f / juce::jmax (1.0f, spikeMs * 0.001f * (float) sampleRate);
         const auto tail = voice.source == tailSource;   // SFZ release samples: past the AMP's envelope, to their end
+        // CARTRIDGE: whether this note has its turn now (the only one held: always; a released note: while nothing is
+        // held); its loudness in 16 steps, held for a frame at the top stage.
+        auto cartTarget = 1.0f;
+        if (cartTurning && ! tail && voice.source != answerSource)
+        {
+            const auto turn = cartTurns[(size_t) juce::jlimit (0, maxIntervals - 1, interval)];
+            if (voice.cartRank >= 0)
+                cartTarget = cartCount <= 1 || ((turn % cartCount) + cartCount) % cartCount == voice.cartRank ? 1.0f : 0.0f;
+            else
+                cartTarget = cartCount == 0 ? 1.0f : 0.0f;
+        }
+        const auto cartStepping = cartActive && ! tail;
+        const auto frameSamples = juce::jmax (1, (int) (sampleRate / cartridge::frameHz));
         for (int i = 0; i < n; ++i)
         {
-            auto gain = tail ? volume : voice.amp.next() * volume;
+            auto gain = 0.0f;
+            if (tail)
+                gain = volume;
+            else if (! cartStepping)
+                gain = voice.amp.next() * volume;
+            else
+            {
+                const auto level = voice.amp.next();
+                if (cartFrames)
+                {
+                    if (--voice.cartHoldLeft <= 0)
+                    {
+                        voice.cartHeld = cartridge::stepped (level);
+                        voice.cartHoldLeft = frameSamples;
+                    }
+                    gain = voice.cartHeld * volume;
+                }
+                else
+                    gain = cartridge::stepped (level) * volume;
+            }
+            if (cartTarget != 1.0f || voice.cartGain != 1.0f)
+            {
+                voice.cartGain += (cartTarget - voice.cartGain) * cartFade;
+                if (cartTarget == 1.0f && voice.cartGain > 0.9999f)
+                    voice.cartGain = 1.0f;
+                gain *= voice.cartGain;
+            }
             if (ragTarget != 1.0f || voice.ragGain != 1.0f)
             {
                 // RAGTIME's damper: down for the strike, back with it.
@@ -2944,7 +3255,7 @@ namespace synth
             // KEYTRACK (from middle C; at 100% the note as played) and the PITCH envelope, if it follows it.
             const auto keyPitch = juce::exactlyEqual (settings.pitch.keytrack, 1.0f) ? voice.pitch : 60.0f + (voice.pitch - 60.0f) * settings.pitch.keytrack;
             const auto basePitch = keyPitch + (s.pitchEnvelope ? voice.pitchSemitones : 0.0f) + bendSemitones + s.transpose + s.fineCents * 0.01f + osc.randomOffset
-                                 + settings.play.tuneCents * 0.01f + voice.naviSemis + voice.crossSemis;   // 0.86.0: NAVICOMPUTER's move (0 while off)
+                                 + settings.play.tuneCents * 0.01f + voice.crossSemis + voice.pressSemis + voice.ornSemis + voice.cartSemis;   // (NAVICOMPUTER's move, 0.86.0-1.15.0, was added here: removed in 1.16.0)
             const auto independent = vibratoDepth > 0.0f && s.vibratoMode == VibratoMode::independent;
             const auto ownVibrato = independent ? vibratoValue (s.vibratoWave, osc.copies[0].vibratoPhase, osc.copies[0].vibratoHeld,
                                                                 vibratoAdvance * osc.copies[0].vibratoRate) * vibratoDepth
@@ -3288,6 +3599,9 @@ namespace synth
             player->fadeStep = 0.0f;
             player->decay = 1.0f;
             player->wheel = -1.0f;
+            // DELAY (1.2.0): the player waits this long (its age counts up to 0) before the sample starts.
+            player->age = -(region.delaySeconds + region.delayRandom * random.nextFloat());
+            player->releasedAt = -1.0f;
             std::fill (std::begin (player->filterA), std::end (player->filterA), 0.0f);
             std::fill (std::begin (player->filterB), std::end (player->filterB), 0.0f);
             auto gain = region.gain * region.velocityGain (voice.velocity) * region.crossfade (velocity127);
@@ -3357,7 +3671,30 @@ namespace synth
             // Its speed: the key played against the region's PITCH_KEYCENTER (PITCH_KEYTRACK cents a key), its TUNE,
             // and the oscillator's pitch against the key (TRANSPOSE, FINE, bend, glide, vibrato...).
             const auto offset = (semitones - (float) osc.sfzPlayed) + ((float) osc.sfzKey - region.keyCenter) * region.keytrack + region.tuneSemitones;
-            const auto step = sample.sampleRate / sampleRate * std::exp2 ((double) offset / 12.0);
+            const auto baseStep = sample.sampleRate / sampleRate * std::exp2 ((double) offset / 12.0);
+            auto step = baseStep;
+            // DELAY (1.2.0): nothing until the player's age reaches 0.
+            int first = 0;
+            if (player.age < 0.0f)
+            {
+                if (player.fadeStep < 0.0f)   // replaced before it began: gone
+                {
+                    player.region = nullptr;
+                    continue;
+                }
+                const auto wait = (int) std::ceil (-player.age * (float) sampleRate);
+                if (wait >= n)
+                {
+                    player.age += (float) n / (float) sampleRate;
+                    continue;
+                }
+                first = wait;
+                player.age = 0.0f;
+            }
+            // PITCH MOVEMENT (1.2.0): the region's envelopes and LFO, worked out every 32 samples. Regions without
+            // any keep the step above exactly.
+            const auto moves = region.movesPitch();
+            const auto secondsPerSample = 1.0f / (float) sampleRate;
             const auto length = sample.length;
             const auto readable = player.stream >= 0 ? length : (juce::int64) sample.headFrames;
             const auto* headL = sample.head[0].data();
@@ -3376,6 +3713,11 @@ namespace synth
                     return (channel == 0 ? headL : headR)[frame];
                 return streamer->sample (player.stream, channel, frame, waitForDisk);
             };
+            // (1.13.1, for speed) The streamed frames already in memory, read straight from the stream's ring (the
+            // same numbers sample() returns); anything else still goes through frameAt.
+            sfz::Streamer::View ringView;
+            const auto direct = player.stream >= 0 && ! looping && streamer->view (player.stream, ringView);
+            constexpr juce::int64 ringMask = sfz::Streamer::ringFrames - 1;
             // Heads only (no stream free): a 5 ms fade before the head runs out.
             const auto endFade = player.stream < 0 && readable < length ? 0.005 * sample.sampleRate : 0.0;
             auto pos = player.position;
@@ -3398,8 +3740,11 @@ namespace synth
                 a2 = g * a1;
                 a3 = g * a2;
             }
-            for (int i = 0; i < n; ++i)
+            for (int i = first; i < n; ++i)
             {
+                if (moves && ((i - first) & 31) == 0)
+                    step = baseStep * std::exp2 ((double) region.pitchCents (player.age + (float) (i - first) * secondsPerSample,
+                                                                             player.releasedAt) / 1200.0);
                 const auto frame = (juce::int64) pos;
                 if (frame >= readable || player.fade <= 0.0f)
                 {
@@ -3415,6 +3760,12 @@ namespace synth
                     {
                         const auto* h = (c == 0 ? headL : headR) + frame;
                         y0 = h[-1]; y1 = h[0]; y2 = h[1]; y3 = h[2];
+                    }
+                    else if (direct && frame - 1 >= ringView.headFrames && frame + 2 < ringView.ready
+                             && ((frame - 1 - ringView.headFrames) & ringMask) <= ringMask - 3)
+                    {
+                        const auto* r = ringView.ring[c] + ((frame - 1 - ringView.headFrames) & ringMask);
+                        y0 = r[0]; y1 = r[1]; y2 = r[2]; y3 = r[3];
                     }
                     else
                     {
@@ -3461,6 +3812,7 @@ namespace synth
                     pos -= (double) loopLength * std::floor ((pos - (double) loopStart) / (double) loopLength);
             }
             player.position = pos;
+            player.age += (float) (n - first) * secondsPerSample;
             player.wheel = wheelTarget;
             if (player.region != nullptr && player.stream >= 0)
                 streamer->consumed (player.stream, juce::jmax ((juce::int64) 0, (juce::int64) pos - 2));
@@ -3500,6 +3852,12 @@ namespace synth
             startingTail = &tail;
             startVoice (*voice, tail.note, tail.velocity, (float) tail.note, settings, tailSource, tail.mask);
             startingTail = nullptr;
+            // PRESS: the tail carries on with its note's press (never judged afresh: see renderPress).
+            voice->pressSemis = tail.pressSemis;
+            voice->pressTarget = tail.pressTarget;
+            voice->pressTime = tail.pressTime;
+            voice->pressStyle = tail.pressStyle;
+            voice->pressNote = tail.pressStyle >= 0 ? tail.note : -1;
             lastPitch = keysLastPitch;
             voice->held = false;               // nothing lets it go: it ends with its samples
             if (std::none_of (voice->oscillators.begin(), voice->oscillators.end(), [] (const OscState& o) { return o.active; }))

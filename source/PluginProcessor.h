@@ -5,6 +5,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_audio_utils/juce_audio_utils.h>
 
+#include <map>
 #include <optional>
 
 #include "LevelMeterSource.h"
@@ -17,6 +18,7 @@
 #include "dsp/synth/Wavetable.h"
 #include "dsp/synth/Sfz.h"
 #include "SampleLibraries.h"
+#include "PluginUpdater.h"
 #include "rigs/RigLibrary.h"
 #include "rigs/UndoHistory.h"
 #include "rigs/MidiLinks.h"
@@ -96,6 +98,7 @@ public:
 
     // Loads the next (+1) or previous (-1) preset in the library.
     void stepRig (int direction);
+    void stepRigBank (int direction);   // 1.35.0: the RIG keys: the first preset of the next / previous bank
 
     // Rename, re-file or re-tag a user preset from the browser.
     bool updateRigDetails (const RigLibrary::Entry& entry, const Rig& newDetails);
@@ -201,6 +204,25 @@ public:
         return nullptr;
     }
     void cancelLibraryDownload() { libraryDownload.cancel(); }
+    // CHECK FOR UPDATES (1.36.0): made on first use (message thread), when the host type is known. Outside a real
+    // host (the tests, pluginval) it never asks GitHub by itself and keeps its settings in memory, not the file.
+    PluginUpdater& getUpdater()
+    {
+        if (updater == nullptr)
+        {
+            const bool inHost = wrapperType != wrapperType_Undefined && ! juce::PluginHostType().isPluginval();
+            if (inHost)
+                updater = std::make_unique<PluginUpdater> (PluginUpdater::settingsFileStore(), true);
+            else
+            {
+                auto memory = std::make_shared<std::map<juce::String, juce::String>>();
+                updater = std::make_unique<PluginUpdater> (PluginUpdater::Store {
+                    [memory] (const juce::String& k) { const auto it = memory->find (k); return it != memory->end() ? it->second : juce::String(); },
+                    [memory] (const juce::String& k, const juce::String& v) { (*memory)[k] = v; } }, false);
+            }
+        }
+        return *updater;
+    }
     const libraries::Download& getLibraryDownload() const noexcept { return libraryDownload; }
     libraries::Download& getLibraryDownloadForTest() noexcept { return libraryDownload; }
     int getRetiredSfzCountForTest() const noexcept { return (int) retiredSfz.size(); }   // (0.82.1) instruments kept for notes still reading them
@@ -226,7 +248,9 @@ public:
                 return library;
         return nullptr;
     }
-    // The library an oscillator's SFZ couldn't be found for, if it's one PR7-K can download (else null).
+    // (1.12.0) Oscillators waiting for a library load it if it's there now (personal ones only, unless `everyLibrary`).
+    void lookForLibraries (bool everyLibrary = true);
+    // The library an oscillator's SFZ couldn't be found for, if it's one PR7-K knows (else null).
     const libraries::Library* missingLibrary (int osc) const;
     int getSfzUnderruns() const noexcept { return sfzStreamer != nullptr ? sfzStreamer->getUnderruns() : 0; }
     int getSfzStreams() const noexcept { return sfzStreamer != nullptr ? sfzStreamer->getActiveStreams() : 0; }
@@ -312,7 +336,9 @@ public:
         rack->haze.seedRandom ((std::uint32_t) seed);
         rack->spectre.seedRandom ((std::uint32_t) seed);
         rack->leviathan.seedRandom ((std::uint32_t) seed);
-        rack->hyperJump.seedRandom ((std::uint32_t) seed);
+        rack->talkBack.seedRandom ((std::uint32_t) seed);
+        rack->cartridge.seedRandom ((std::uint32_t) seed);
+        rack->scratch.seedRandom ((std::uint32_t) seed);
         for (auto& bus : rack->buses)
             bus.loFi.seedRandom (seed);
     }
@@ -454,8 +480,6 @@ public:
     const effects::Canyon& getCanyon() const noexcept { return rack->canyon; }
     effects::JackIn::Settings getJackInSettings() const noexcept;                // JACK-IN (0.85.0)
     const effects::JackIn& getJackIn() const noexcept { return rack->jackIn; }
-    effects::HyperJump::Settings getHyperJumpSettings() const noexcept;          // HYPERJUMP (0.86.0)
-    const effects::HyperJump& getHyperJump() const noexcept { return rack->hyperJump; }
     effects::Sweep::Settings getSweepSettings() const noexcept;                  // SWEEP (0.87.0)
     const effects::Sweep& getSweep() const noexcept { return rack->sweep; }
     effects::Redline::Settings getRedlineSettings() const noexcept;              // REDLINE (0.88.0)
@@ -472,15 +496,38 @@ public:
     const effects::Sort& getSort() const noexcept { return rack->sort; }
     effects::Wobble::Settings getWobbleSettings() const noexcept;                // WOBBLE (0.97.0)
     const effects::Wobble& getWobble() const noexcept { return rack->wobble; }
+    effects::TranceGate::Settings getTranceGateSettings() const noexcept;        // TRANCE GATE (1.7.0)
+    const effects::TranceGate& getTranceGate() const noexcept { return rack->tranceGate; }
+    effects::TalkBack::Settings getTalkBackSettings() const noexcept;            // TALKBACK (1.9.0)
+    const effects::TalkBack& getTalkBack() const noexcept { return rack->talkBack; }
+    const effects::Cartridge& getCartridge() const noexcept { return rack->cartridge; }
+    effects::Scratch::Settings getScratchSettings() const noexcept;              // SCRATCH (HARDWIRED)
+    const effects::Scratch& getScratch() const noexcept { return rack->scratch; }
+    effects::Flip::Settings getFlipSettings() const noexcept;                    // FLIP (HARDWIRED)
+    const effects::Flip& getFlip() const noexcept { return rack->flip; }
     // NAVICOMPUTER (0.86.0): its settings as the engine has them, and the step it is on (-1: not moving).
-    synth::navi::Settings getNaviSettings() const noexcept;
-    int getNaviStep() const noexcept { return engine.getNaviStep(); }
     int getAmpSpark() const noexcept { return engine.getAmpSpark(); }       // THE GRID's spark (0.98.0): Engine::getAmpSpark
     int getFilterSpark() const noexcept { return engine.getFilterSpark(); }
     synth::ragtime::Settings getRagtimeSettings() const noexcept;                // RAGTIME (0.92.0)
     int getRagtimeStep() const noexcept { return engine.getRagtimeStep(); }
     int getRagtimeStrikes() const noexcept { return engine.getRagtimeStrikes(); }
     synth::runner::Settings getRunnerSettings() const noexcept;                  // RUNNER (1.0.0)
+    synth::press::Settings getPressSettings() const noexcept;                    // PRESS (1.3.0)
+    synth::ornament::Settings getOrnamentSettings() const noexcept;              // ORNAMENT (1.6.0)
+    synth::cartridge::Settings getCartridgeSettings() const noexcept;            // CARTRIDGE (1.10.0)
+    int getOrnamentCount() const noexcept { return engine.getOrnamentCount(); }
+    int getCartridgeNotes() const noexcept { return engine.getCartridgeNotes(); }   // CARTRIDGE (1.10.0): notes in the chip
+    int getCartridgeTurn() const noexcept { return engine.getCartridgeTurn(); }     // ...and whose turn (-1 none)
+    int getOrnamentLast() const noexcept { return engine.getOrnamentLast(); }
+    int getOrnamentNow() const noexcept { return engine.getOrnamentNow(); }
+    int getPressCount() const noexcept { return engine.getPressCount(); }
+    int getPressLast() const noexcept { return engine.getPressLast(); }
+    int getPressNow() const noexcept { return engine.getPressNow(); }
+    synth::polymeter::Settings getPolymeterSettings() const noexcept;            // POLYMETER (1.4.0)
+    int getPolyPhase() const noexcept { return engine.getPolyPhase(); }
+    int getPolyStrikes() const noexcept { return engine.getPolyStrikes(); }
+    int getPolyMeterHits (int meter) const noexcept { return engine.getPolyMeterHits (meter); }
+    int getPolyMeterNote (int meter) const noexcept { return engine.getPolyMeterNote (meter); }
     int getRunnerStrikes() const noexcept { return engine.getRunnerStrikes(); }
     int getRunnerBeatPosition() const noexcept { return engine.getRunnerBeatPosition(); }
     const effects::Lockstep& getLockstep() const noexcept { return rack->lockstep; }
@@ -522,6 +569,7 @@ public:
     }
 
 private:
+    juce::uint32 personalLookedAt = 0;             // (1.12.0) when waiting oscillators last looked for a personal library
     std::set<juce::String> incompleteLibraries;   // (0.89.2) library folders found missing samples (message thread)
     bool fellBackForIncomplete = false;
     std::array<std::atomic<std::uint8_t>, 128> soundingNotes {};   // for SIROCCO's page (getSoundingNoteFlags)
@@ -542,6 +590,17 @@ private:
         juce::RangedAudioParameter* parameter = nullptr;
     };
     const ParamSlot* findParam (const char* id) const noexcept;
+    const ParamSlot* findParamUncached (const char* id) const noexcept;
+    // (1.13.1, for speed) The last slot found for each ID's address: most lookups pass the same ParamIDs constant
+    // block after block, so the hash needn't be worked out again. A hit is still checked against the slot's own
+    // ID (a temporary string can reuse an address), so it can never give the wrong parameter; any thread may
+    // write it (relaxed atomics: a half-written entry just fails the check).
+    struct ParamCacheEntry
+    {
+        std::atomic<const char*> key { nullptr };
+        std::atomic<const ParamSlot*> slot { nullptr };
+    };
+    mutable std::array<ParamCacheEntry, 1024> paramCache;
     std::vector<juce::String> paramIds;
     std::vector<ParamSlot> paramTable;
     std::uint32_t paramMask = 0;
@@ -641,6 +700,9 @@ private:
     // after a preset change, one at a time, so stepping through presets queued the big libraries and the preset chosen
     // waited silent behind them (the owner's GUNSLINGER report).
     std::array<std::shared_ptr<std::atomic<bool>>, ParamIDs::numOscillators> sfzJobCancel {};
+    // SFZ HOLD (1.6.0): what each oscillator's instrument was loaded with; the timer loads it again when the switch moves.
+    std::array<bool, ParamIDs::numOscillators> sfzHoldLoaded {};
+    bool sfzHoldWanted (int osc) const noexcept;
     void startSfzLoad (int osc, const juce::String& ref);
     libraries::Download libraryDownload;
     libraries::Download::State libraryStateSeen = libraries::Download::State::idle;
@@ -681,12 +743,14 @@ private:
     synth::Engine engine;
     juce::MidiKeyboardState keyboardState;
     juce::MidiBuffer keyboardMidi;   // the DAW's MIDI plus the on-screen keyboard's, per block
+    juce::MidiBuffer onScreenMidi;   // (1.2.0) the on-screen keyboard's, gathered to the block's start
     std::atomic<int> activeVoices { 0 };
 
     // Smoothing stops zipper noise when OUTPUT or the preset's level moves.
     juce::SmoothedValue<float, juce::ValueSmoothingTypes::Multiplicative> outputGain;
     juce::SmoothedValue<float> bypassAmount;   // 1: silent
 
+    std::unique_ptr<PluginUpdater> updater;   // (1.36.0, getUpdater)
     std::unique_ptr<Rack> rack = std::make_unique<Rack>();   // made first: the rig folder sets its folders
     std::unique_ptr<RigLibrary> rigLibrary;
     CurrentRig currentRig;

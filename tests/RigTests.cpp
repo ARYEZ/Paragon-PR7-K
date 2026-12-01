@@ -416,6 +416,47 @@ TEST_CASE ("< and > step through the presets in order", "[rigs]")
     CHECK (r.processor.getCurrentRig().name == r.processor.getRigLibrary().getEntries().back().rig.name);   // the last expansion's last
 }
 
+TEST_CASE ("RIG up and down jump to the first preset of the next or previous bank, round at the ends", "[rigs]")
+{
+    // (1.35.0, the owner's design) The face's RIG keys step through the banks in the browser's order.
+    RigRig r;
+    auto& p = r.processor;
+    const auto& entries = p.getRigLibrary().getEntries();
+    const auto firstOf = [&] (int bank) -> juce::String
+    {
+        for (const auto& e : entries)
+            if (e.rig.bank == bank)
+                return e.rig.name;
+        return {};
+    };
+    std::vector<int> banks;
+    for (const auto& e : entries)
+        if (banks.empty() || banks.back() != e.rig.bank)
+            banks.push_back (e.rig.bank);
+    REQUIRE (banks.size() > 3);
+
+    p.loadRig (r.entryNamed ("Orbit Arp"));   // the last of bank A
+    p.stepRigBank (1);
+    CHECK (p.getCurrentRig().name == firstOf (banks[1]));
+    p.loadRig (entries[3]);                    // mid bank A: down goes round to the last bank's first
+    p.stepRigBank (-1);
+    CHECK (p.getCurrentRig().name == firstOf (banks.back()));
+    p.stepRigBank (1);                         // and up from the last bank round to bank A's first
+    CHECK (p.getCurrentRig().name == entries.front().rig.name);
+
+    // Every bank in turn, then back down the same way.
+    for (size_t i = 1; i < banks.size(); ++i)
+    {
+        p.stepRigBank (1);
+        CHECK (p.getCurrentRig().name == firstOf (banks[i]));
+    }
+    for (size_t i = banks.size() - 1; i-- > 0;)
+    {
+        p.stepRigBank (-1);
+        CHECK (p.getCurrentRig().name == firstOf (banks[i]));
+    }
+}
+
 TEST_CASE ("Deleting the loaded preset keeps the sound, now unsaved", "[rigs]")
 {
     RigRig r;

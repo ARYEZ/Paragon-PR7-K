@@ -1,5 +1,8 @@
 #include "RigBrowser.h"
 
+#include "ParagonArt.h"
+#include "rigs/Expansions.h"
+
 #include "Parameters.h"
 #include "ParagonLookAndFeel.h"
 
@@ -81,7 +84,8 @@ RigBrowser::RigBrowser (ParagonX1AudioProcessor& p) : processor (p)
     addAndMakeVisible (search);
 
     list.setRowHeight (30);
-    list.setColour (juce::ListBox::backgroundColourId, juce::Colour (0xff0e0e10));
+    // (1.25.0) The list's background is painted by the browser, so a bank's artwork can sit behind the rows.
+    list.setColour (juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
     list.setColour (juce::ListBox::outlineColourId, ParagonColours::panelEdge);
     list.setOutlineThickness (1);
     addAndMakeVisible (list);
@@ -215,6 +219,7 @@ void RigBrowser::refreshList()
         visible.push_back (index);
     }
 
+    updateArtwork();
     list.updateContent();
 
     // Keep the selection on the same rig if it's still visible.
@@ -423,8 +428,68 @@ void RigBrowser::confirmDelete()
     }));
 }
 
+juce::Image RigBrowser::artworkFor (int bank)
+{
+    if (bank < Rig::numBanks || bank >= Rig::numBanksWithExpansions())
+        return {};
+    const auto name = "art_" + juce::String (expansions::list[(size_t) (bank - Rig::numBanks)].code) + "_jpg";
+    int size = 0;
+    if (const auto* data = ParagonArt::getNamedResource (name.toRawUTF8(), size))
+        return juce::ImageCache::getFromMemory (data, size);
+    return {};
+}
+
+juce::Image RigBrowser::wideArtworkFor (int bank)
+{
+    if (bank < Rig::numBanks || bank >= Rig::numBanksWithExpansions())
+        return {};
+    const auto name = "wide_" + juce::String (expansions::list[(size_t) (bank - Rig::numBanks)].code) + "_jpg";
+    int size = 0;
+    if (const auto* data = ParagonArt::getNamedResource (name.toRawUTF8(), size))
+        return juce::ImageCache::getFromMemory (data, size);
+    return {};
+}
+
+void RigBrowser::updateArtwork()
+{
+    if (bankFilter == artworkBank)
+        return;
+    artworkBank = bankFilter;
+    artwork = artworkFor (bankFilter);
+    repaint (list.getBounds());
+}
+
+juce::Rectangle<int> RigBrowser::artworkBounds() const noexcept
+{
+    // As tall as the list, its shape kept, centred a little left of the middle: in the empty space between the
+    // presets' names and their tags (the picture fades to the list's colour at its edges).
+    if (! artwork.isValid())
+        return {};
+    const auto area = list.getBounds().reduced (1);
+    const auto height = area.getHeight();
+    const auto width = juce::roundToInt (height * (float) artwork.getWidth() / (float) artwork.getHeight());
+    const auto centre = area.getX() + juce::roundToInt (area.getWidth() * 0.43f);
+    auto bounds = juce::Rectangle<int> (width, height).withCentre ({ centre, area.getCentreY() });
+    return bounds.getIntersection (area);
+}
+
 void RigBrowser::paint (juce::Graphics& g)
 {
+    g.setColour (juce::Colour (0xff0e0e10));    // the list's background, under its (transparent) rows
+    g.fillRect (list.getBounds());
+    if (artwork.isValid() && list.isVisible())
+    {
+        const auto area = list.getBounds().reduced (1);
+        const auto height = area.getHeight();
+        const auto width = juce::roundToInt (height * (float) artwork.getWidth() / (float) artwork.getHeight());
+        const auto centre = area.getX() + juce::roundToInt (area.getWidth() * 0.43f);
+        const auto dest = juce::Rectangle<int> (width, height).withCentre ({ centre, area.getCentreY() });
+        juce::Graphics::ScopedSaveState state (g);
+        g.reduceClipRegion (area);
+        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+        g.drawImage (artwork, dest.toFloat(), juce::RectanglePlacement::stretchToFit);
+    }
+
     for (auto area : { sidebarArea, detailsArea })
     {
         g.setColour (ParagonColours::panel);

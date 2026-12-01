@@ -111,6 +111,7 @@ namespace dominion
             // noise's own flicker doesn't read as resonances.
             measure[(size_t) k] = 1.0 - std::exp (-1.0 / (juce::jlimit (0.004, 0.12, 16.0 / frequencies[(size_t) k]) * sampleRate));
             cosW[(size_t) k] = std::cos (w);
+            hardTilt[(size_t) k] = 1.5 * std::log2 (frequencies[(size_t) k] / 1000.0);
         }
         dry.setSize (2, maxBlockSize);
         work.setSize (2, maxBlockSize);
@@ -252,7 +253,7 @@ namespace dominion
                     {
                         // HARD: over a fixed level, tilted up 1.5 dB an octave
                         // (music has more in the lows), at 2:1.
-                        const auto tilted = e[(size_t) k] + 1.5 * std::log2 (frequencies[(size_t) k] / 1000.0);
+                        const auto tilted = e[(size_t) k] + hardTilt[(size_t) k];   // (PR7-K 1.21.0: worked out once)
                         target = 0.5 * softKnee (tilted - hardThreshold);
                     }
                 }
@@ -267,14 +268,25 @@ namespace dominion
             // a few Gauss-Seidel passes (kept to cuts), carried on from last time.
             auto& g = gains[(size_t) c];
             const auto& wanted = reduction[(size_t) c];
+            // (PR7-K 1.21.0) Each sum over the bells in reach is added up in four running parts, put together
+            // at the end, instead of one long chain where each addition waited for the last (up to 97 of them,
+            // 360 times every 32 samples: most of DOMINION's work). The same sums but for rounding, about 1e-14
+            // of a dB in a bell's gain. The bells out of range are left out of the loop rather than tested for
+            // (they added nothing).
             for (int pass = 0; pass < 3; ++pass)
                 for (int j = 0; j < numFilters; ++j)
                 {
-                    double sum = 0.0;
-                    const auto& row = overlap[(size_t) j];
-                    for (int offset = -reach; offset <= reach; ++offset)
-                        if (const auto k = j + offset; k >= 0 && k < numFilters)
-                            sum += row[(size_t) (offset + reach)] * g[(size_t) k];
+                    const auto from = std::max (-reach, -j), to = std::min (reach, numFilters - 1 - j);
+                    const auto* row = overlap[(size_t) j].data() + reach;
+                    const auto* near = g.data() + j;
+                    double part[4] = {};
+                    auto offset = from;
+                    for (; offset + 3 <= to; offset += 4)
+                        for (int p = 0; p < 4; ++p)
+                            part[p] += (double) row[offset + p] * near[offset + p];
+                    for (; offset <= to; ++offset)
+                        part[0] += (double) row[offset] * near[offset];
+                    const auto sum = (part[0] + part[1]) + (part[2] + part[3]);
                     g[(size_t) j] = std::max (0.0, g[(size_t) j] + wanted[(size_t) j] - sum);
                 }
         }
@@ -396,11 +408,29 @@ namespace dominion
                 computeTargets (s, numChannels, count / sampleRate);
 
                 // Cut: each bell, redesigned for its gain, in series.
-                for (int c = 0; c < numChannels; ++c)
+                // (PR7-K 1.21.0, for speed.) Both channels (left and right, or mid and side) go through each bell
+                // together, a pair of numbers worked on at once, each with its own channel's bell: half the work.
+                // And the sound stays in double precision from the first bell to the last (it was rounded to
+                // single precision between bells): the same sums, less rounding, about -140 dB from before.
+                // A bell at rest on one channel only is passed straight through on that one (1 x the sound, an
+                // empty memory: exactly the sound).
+                using Pair = juce::dsp::SIMDRegister<double>;
+                static_assert (Pair::SIMDNumElements == 2, "two channels to a register");
+                alignas (16) double sound[subBlock * 2];
+                for (int i = 0; i < count; ++i)
                 {
-                    auto* x = work.getWritePointer (c);
-                    for (int k = 0; k < numFilters; ++k)
+                    sound[2 * i] = (double) work.getSample (0, i);
+                    sound[2 * i + 1] = numChannels > 1 ? (double) work.getSample (1, i) : 0.0;
+                }
+                for (int k = 0; k < numFilters; ++k)
+                {
+                    alignas (16) double b0[2], b1[2], b2[2], a1[2], a2[2], z1[2], z2[2];
+                    bool atWork[2] = { false, false };
+                    for (int c = 0; c < 2; ++c)
                     {
+                        b0[c] = 1.0; b1[c] = b2[c] = a1[c] = a2[c] = z1[c] = z2[c] = 0.0;
+                        if (c >= numChannels)
+                            continue;
                         auto& gain = gains[(size_t) c][(size_t) k];
                         auto& state = cutStates[(size_t) c][(size_t) k];
                         if (gain < 0.002)
@@ -414,13 +444,40 @@ namespace dominion
                                 continue;
                             }
                         }
-                        const auto A = std::pow (10.0, -gain / 40.0), a = alpha[(size_t) k], cw = cosW[(size_t) k];
+                        // (PR7-K 1.21.0) 10^(-gain / 40) as e^(-gain ln 10 / 40): the same to the last digit or so, quicker.
+                        const auto A = std::exp (-gain * (2.302585092994046 / 40.0)), a = alpha[(size_t) k], cw = cosW[(size_t) k];
                         const auto a0 = 1.0 + a / A;
                         auto& f = cuts[(size_t) c][(size_t) k];
                         f = { (1.0 + a * A) / a0, -2.0 * cw / a0, (1.0 - a * A) / a0, -2.0 * cw / a0, (1.0 - a / A) / a0 };
-                        for (int i = 0; i < count; ++i)
-                            x[i] = (float) tick (f, state, x[i]);
+                        b0[c] = f.b0; b1[c] = f.b1; b2[c] = f.b2; a1[c] = f.a1; a2[c] = f.a2;
+                        z1[c] = state.z1; z2[c] = state.z2;
+                        atWork[c] = true;
                     }
+                    if (! atWork[0] && ! atWork[1])
+                        continue;
+                    const auto pb0 = Pair::fromRawArray (b0), pb1 = Pair::fromRawArray (b1), pb2 = Pair::fromRawArray (b2),
+                               pa1 = Pair::fromRawArray (a1), pa2 = Pair::fromRawArray (a2);
+                    auto pz1 = Pair::fromRawArray (z1), pz2 = Pair::fromRawArray (z2);
+                    for (int i = 0; i < count; ++i)
+                    {
+                        // tick (): y = b0 x + z1; z1 = b1 x - a1 y + z2; z2 = b2 x - a2 y.
+                        const auto x = Pair::fromRawArray (sound + 2 * i);
+                        const auto y = pb0 * x + pz1;
+                        pz1 = pb1 * x - pa1 * y + pz2;
+                        pz2 = pb2 * x - pa2 * y;
+                        y.copyToRawArray (sound + 2 * i);
+                    }
+                    pz1.copyToRawArray (z1);
+                    pz2.copyToRawArray (z2);
+                    for (int c = 0; c < numChannels; ++c)
+                        if (atWork[c])
+                            cutStates[(size_t) c][(size_t) k] = { z1[c], z2[c] };
+                }
+                for (int i = 0; i < count; ++i)
+                {
+                    work.setSample (0, i, (float) sound[2 * i]);
+                    if (numChannels > 1)
+                        work.setSample (1, i, (float) sound[2 * i + 1]);
                 }
 
                 // Back to left/right.

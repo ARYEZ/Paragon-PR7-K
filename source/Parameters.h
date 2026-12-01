@@ -61,7 +61,9 @@ namespace ParamIDs
         // across the keyboard).
         "SfzKeyTrack",
         // 0.96.0: with TO FILTER, through FILTER 2 instead of FILTER 1.
-        "Filter2" };
+        "Filter2",
+        // 1.6.0: SFZ HOLD (unlooped recordings given a loop of their own, so they last as long as the key is held).
+        "SfzHold" };
 
     // Where a setting is in oscSettings, worked out by the compiler (a typo won't compile).
     consteval int oscSetting (std::string_view what)
@@ -620,14 +622,7 @@ namespace ParamIDs
     inline constexpr auto jackinChaos  = "jackinChaos";    // 0 to 1: replays and stutters to reverses and octaves
     inline constexpr auto jackinCrush  = "jackinCrush";    // 0 to 1: how often and how hard taken slices are crushed
     inline constexpr auto jackinDrops  = "jackinDrops";    // 0 to 1: how often a beat ends in a tape stop
-    // HYPERJUMP (0.86.0, version hint 54, effects::HyperJump): HYPERDRIVE's build and drop.
-    inline constexpr auto hyperjumpOn     = "hyperjumpOn";
-    inline constexpr auto hyperjumpAmount = "hyperjumpAmount";   // 0 to 1: how big (the macro's)
-    inline constexpr auto hyperjumpLength = "hyperjumpLength";   // effects::HyperJump::lengthNames
-    inline constexpr auto hyperjumpMode   = "hyperjumpMode";     // effects::HyperJump::modeNames
-    inline constexpr auto hyperjumpRise   = "hyperjumpRise";     // 0 to 1: the climb's top, 0 to +12 semitones
-    inline constexpr auto hyperjumpChop   = "hyperjumpChop";     // 0 to 1
-    inline constexpr auto hyperjumpHit    = "hyperjumpHit";      // 0 to 1: the drop's boom and space
+    // (HYPERJUMP, 0.86.0-1.15.0, version hint 54: removed in 1.16.0 at the owner's word. Never reuse its IDs.)
     // SWEEP (0.87.0, version hint 55, effects::Sweep): LAST DAY's song-locked resonant sweep.
     inline constexpr auto sweepOn        = "sweepOn";
     inline constexpr auto sweepAmount    = "sweepAmount";      // 0 to 1 (the macro's)
@@ -680,15 +675,7 @@ namespace ParamIDs
     inline constexpr auto gearGrind    = "gearGrind";      // 0 to 1
     inline constexpr auto gearSteam    = "gearSteam";      // 0 to 1
     inline constexpr auto gearClank    = "gearClank";      // 0 to 1
-    // NAVICOMPUTER (0.86.0, version hint 54, synth::navi): every note moved by a pattern in key, in time. In presets.
-    inline constexpr auto naviOn       = "naviOn";
-    inline constexpr auto naviAmount   = "naviAmount";     // 0 to 1: how many steps move (the macro's)
-    inline constexpr auto naviPattern  = "naviPattern";    // synth::navi::patternNames
-    inline constexpr auto naviDivision = "naviDivision";   // synth::navi::divisionNames
-    inline constexpr auto naviKey      = "naviKey";        // synth::sirocco::keyNames
-    inline constexpr auto naviScale    = "naviScale";      // synth::arp::scaleNames
-    inline constexpr auto naviChaos    = "naviChaos";      // 0 to 1
-    inline constexpr auto naviGlide    = "naviGlide";      // 0 to 1
+    // (NAVICOMPUTER, 0.86.0-1.15.0, version hint 54: removed in 1.16.0 at the owner's word. Never reuse its IDs.)
     // RAGTIME (0.92.0, version hint 60, synth::ragtime): every held note re-struck on a player-piano roll. In presets.
     inline constexpr auto ragtimeOn       = "ragtimeOn";
     inline constexpr auto ragtimeAmount   = "ragtimeAmount";     // 0 to 1: how much of the roll plays (the macro's)
@@ -704,6 +691,81 @@ namespace ParamIDs
     inline constexpr auto runnerAmount = "runnerAmount";   // 0 to 1: off at 0, then the speed by fifths (the macro's)
     inline constexpr auto runnerAccent = "runnerAccent";   // 0 to 1: the strikes off the beat softer
     inline constexpr auto runnerLift   = "runnerLift";     // 0 to 1: the damper's lift before each strike
+    // PRESS (1.3.0, version hint 65, synth::press): the feudal-Japan bank's signature: notes pressed up the scale after
+    // the strike, as a koto player presses the string, in time with the song. In presets.
+    inline constexpr auto pressOn       = "pressOn";
+    inline constexpr auto pressAmount   = "pressAmount";     // 0 to 1: how many notes are pressed (the macro's)
+    inline constexpr auto pressStyle    = "pressStyle";      // synth::press::styleNames
+    inline constexpr auto pressDivision = "pressDivision";   // synth::press::divisionNames: the grid the press waits for
+    inline constexpr auto pressSteps    = "pressSteps";      // synth::press::stepNames
+    inline constexpr auto pressKey      = "pressKey";        // synth::sirocco::keyNames
+    inline constexpr auto pressScale    = "pressScale";      // synth::arp::scaleNames
+    inline constexpr auto pressSpeed    = "pressSpeed";      // 0 to 1: 40 to 400 ms
+    // POLYMETER (1.4.0, version hint 66, synth::polymeter): SANDSEA's signature: the held notes struck again in several
+    // meters at once (4, 3, 5, 7 a cycle), in time with the song. In presets.
+    inline constexpr auto polyOn      = "polyOn";
+    inline constexpr auto polyAmount  = "polyAmount";    // 0 to 1: the meters come in one a quarter (the macro's)
+    inline constexpr auto polyCycle   = "polyCycle";     // synth::polymeter::cycleNames: the span they share
+    inline constexpr auto polyDensity = "polyDensity";   // synth::polymeter::densityNames
+    inline constexpr auto polyAccent  = "polyAccent";    // 0 to 1: the subdivisions softer
+    inline constexpr auto polyLift    = "polyLift";      // 0 to 1: the damper's lift before each strike
+    // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
+    // the notes played, in time with the song. In presets.
+    inline constexpr auto ornOn     = "ornOn";
+    inline constexpr auto ornAmount = "ornAmount";   // 0 to 1: how many notes are ornamented (the macro's)
+    inline constexpr auto ornStyle  = "ornStyle";    // synth::ornament::styleNames
+    inline constexpr auto ornSpeed  = "ornSpeed";    // synth::ornament::speedNames: each step's length
+    inline constexpr auto ornLength = "ornLength";   // synth::ornament::lengthNames: how long a trill goes on
+    inline constexpr auto ornKey    = "ornKey";      // synth::sirocco::keyNames
+    inline constexpr auto ornScale  = "ornScale";    // synth::arp::scaleNames
+    // CARTRIDGE (1.10.0, version hint 71, synth::cartridge + effects::Cartridge): GAME OVER's signature: the synth
+    // forced through an old console's sound chip (coarse tuning, chords as arpeggios, 60 Hz frames, crunch, glitches).
+    // In presets.
+    inline constexpr auto cartOn       = "cartOn";
+    inline constexpr auto cartAmount   = "cartAmount";     // 0 to 1 (MACRO 3): the chip's limits, a stage at a time
+    inline constexpr auto cartRate     = "cartRate";       // synth::cartridge::rateNames: the turns' speed
+    inline constexpr auto cartChannels = "cartChannels";   // 2 to 8: notes at once at the top stage
+    inline constexpr auto cartCrunch   = "cartCrunch";     // 0 to 1
+    inline constexpr auto cartGlitch   = "cartGlitch";     // 0 to 1
+    // TRANCE GATE (1.7.0, version hint 69, effects::TranceGate): a stepped volume gate in time with the song at the
+    // very end of the effects (the reverb, echoes and signature effects chopped with it). In presets.
+    // TALKBACK (1.9.0, version hint 70, effects::TalkBack): a talking drum answering your phrases a bar later. In presets.
+    inline constexpr auto talkOn     = "talkOn";
+    inline constexpr auto talkAmount = "talkAmount";   // 0 to 1 (MACRO 3): how much it answers
+    inline constexpr auto talkPitch  = "talkPitch";    // 80 to 260 Hz: the drum's centre
+    inline constexpr auto talkRange  = "talkRange";    // 0.2 to 1: the share of each interval followed
+    inline constexpr auto talkBend   = "talkBend";     // 0 to 3 semitones: a held note's bend
+    inline constexpr auto talkTone   = "talkTone";     // 0 to 1
+    inline constexpr auto talkWait   = "talkWait";     // effects::TalkBack::waitNames
+    inline constexpr auto talkSpace  = "talkSpace";    // 0 to 1: into the reverb's send
+    inline constexpr auto talkPan    = "talkPan";      // -1 to 1
+    inline constexpr auto talkLevel  = "talkLevel";    // -36 to +6 dB
+    // SCRATCH (HARDWIRED, version hint 72, effects::Scratch): a turntablist cutting up what you just played, in time
+    // with the song. In presets.
+    inline constexpr auto scratchOn     = "scratchOn";
+    inline constexpr auto scratchAmount = "scratchAmount";   // 0 to 1 (MACRO 3): how much of the song is scratched
+    inline constexpr auto scratchStroke = "scratchStroke";   // 0.06 to 0.3 s of record each stroke
+    inline constexpr auto scratchDirt   = "scratchDirt";     // 0 (the approved drive) to 1
+    inline constexpr auto scratchMix    = "scratchMix";      // 0 over the sound to 1 replacing it
+    // FLIP (HARDWIRED, version hint 73, effects::Flip): a 90s sampler flipping a beat of what you just played, in time
+    // with the song. In presets.
+    inline constexpr auto flipOn     = "flipOn";
+    inline constexpr auto flipAmount = "flipAmount";   // 0 to 1 (MACRO 3): how much of the song is flipped
+    inline constexpr auto flipPitch  = "flipPitch";    // 1 to 12 semitones: UP's and DOWN's step
+    inline constexpr auto flipCrunch = "flipCrunch";   // 0 clean, 0.5 12 bits at 26.04 kHz, 1 8 bits at 13 kHz
+    inline constexpr auto flipPump   = "flipPump";     // 0 to 1
+    inline constexpr auto flipMix    = "flipMix";      // 0 over the sound to 1 replacing it
+    inline constexpr auto tgOn       = "tgOn";
+    inline constexpr auto tgMix      = "tgMix";        // 0 to 1: how deep it cuts
+    inline constexpr auto tgDivision = "tgDivision";   // effects::TranceGate::divisionNames: each step's length
+    inline constexpr auto tgLength   = "tgLength";     // 1 to 32 steps
+    inline constexpr auto tgGate     = "tgGate";       // 0.05 to 1: the share of each step open
+    inline constexpr auto tgAttack   = "tgAttack";     // 0 to 1: 0.5 to 40 ms
+    inline constexpr auto tgRelease  = "tgRelease";    // 0 to 1: 1 to 300 ms
+    inline constexpr auto tgSwing    = "tgSwing";      // 0 to 1: every second step up to half a step late
+    inline constexpr auto tgStereo   = "tgStereo";     // effects::TranceGate::stereoNames
+    // Each step's level: "tgStepL1"... "tgStepL32" (left, or both sides when LINKED), "tgStepR1"... (right).
+    inline juce::String tgStep (int side, int step) { return juce::String (side == 0 ? "tgStepL" : "tgStepR") + juce::String (step + 1); }
     // SORT (0.93.0, version hint 61, effects::Sort): the Severance rebuild's signature: the phrase re-filed in order.
     inline constexpr auto sortOn     = "sortOn";
     inline constexpr auto sortAmount = "sortAmount";   // 0 to 1: live to re-filed (the macro's)
@@ -821,7 +883,6 @@ void addLockstepParameters (juce::AudioProcessorValueTreeState::ParameterLayout&
 void addColossusParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);     // RackParameters.cpp (0.82.0)
 void addCanyonParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);       // RackParameters.cpp (0.84.0)
 void addJackInParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);       // RackParameters.cpp (0.85.0)
-void addHyperJumpParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);    // RackParameters.cpp (0.86.0)
 void addSweepParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);        // RackParameters.cpp (0.87.0)
 void addRedlineParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);      // RackParameters.cpp (0.88.0)
 void addFreezeTagParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);    // RackParameters.cpp (0.89.0)
@@ -829,4 +890,8 @@ void addCrossroadsParameters (juce::AudioProcessorValueTreeState::ParameterLayou
 void addGearworksParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);    // RackParameters.cpp (0.91.0)
 void addSortParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);         // RackParameters.cpp (0.93.0)
 void addWobbleParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);       // RackParameters.cpp (0.97.0)
+void addTranceGateParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);   // RackParameters.cpp (1.7.0)
+void addTalkBackParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);    // RackParameters.cpp (1.9.0)
+void addScratchParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);     // RackParameters.cpp (HARDWIRED)
+void addFlipParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);        // RackParameters.cpp (HARDWIRED)
    // RackParameters.cpp (0.53.0)   // RackParameters.cpp (stage 7d)

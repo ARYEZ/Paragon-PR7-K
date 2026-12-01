@@ -33,6 +33,11 @@ namespace Finish
     bool rackShown();
     void setRackShown (bool);
 
+    // 1.36.0: any other value kept in the same settings file (CHECK FOR UPDATES' daily check and versions).
+    // An empty value removes the key.
+    juce::String getSetting (const juce::String& key);
+    void setSetting (const juce::String& key, const juce::String& value);
+
     // Colours that follow the finish.
     juce::Colour ink();          // lettering printed on the unit: near black on white, pearl white on black
     juce::Colour inkDim();

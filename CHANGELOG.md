@@ -2,6 +2,474 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.36.0
+
+**CHECK FOR UPDATES: PR7-K can now tell you when a new version is out, show what's new, and install it for you when you close your DAW.**
+
+- **CHECK FOR UPDATES** (SETTINGS, at the top right of ABOUT) asks GitHub for PR7-K's releases. It says UP TO DATE, or "x.y.z IS READY" with the notes of every version newer than yours, newest first, and three choices: UPDATE, DOWNLOAD ONLY, LATER.
+- **A quiet check once a day.** When PR7-K's window opens, at most once a day, it asks by itself. Nothing pops up: if a newer version is out, SETTINGS gets an orange dot, the key reads UPDATE READY, and the front panel's screen says so for a moment. Switch it off with ONCE A DAY beside the key.
+- **DOWNLOAD ONLY** downloads the zip into Documents/Paragon/Paragon PR7-K/Updates, with a progress bar and CANCEL, and shows it. A download that's cancelled, fails or comes up short is deleted.
+- **UPDATE** downloads and unpacks it, then gets it ready to install. A plug-in can't replace itself while your DAW has it loaded (Windows locks the file), so a small window called "update" waits for your DAW to close, then copies the new `Paragon PR7-K.vst3` over the one your DAW loaded. The screen says "THE UPDATE INSTALLS WHEN YOU CLOSE" and your DAW's name. Nothing restarts by itself: open your DAW again afterwards. Closing the small window cancels the update.
+- **Without admin rights** (PR7-K in `C:\Program Files\Common Files\VST3`) it can't copy the files in itself: it says so and opens the unpacked folder, so you can copy the new `Paragon PR7-K.vst3` over the old one with your DAW closed.
+- **After an update**, the first time the new version opens it says "UPDATED TO x.y.z", once.
+- The update code is the studio's (PR7-S), shared unchanged, so the family's plug-ins all update the same way.
+
+## 1.35.0
+
+**BLOODWAVE rebuilt with your eleven keepers plus 25 patches from Zampler's Synthia; PRESET and RIG keys on the front panel; a smaller opening size.**
+
+BLOODWAVE now has 36 presets:
+
+- **BW01-BW11, kept exactly as approved:** Neon Blade, Fever Lead, Siren Scream, Pink Haze, Night Static, Comedown, Darkgrind Bass, Woozy Keys, VHS Bells, Rampage Arp, Hypno Loop.
+- **BW12-BW36, the Synthia patches you starred, each exactly as sampled:** 11 leads (Bright Future, Grittysaw, Leading The Game, Leado, Might And Magic, Power Of Life, Retrooo, Scream And Shout, Sober, Stronghearted, Ultranator), 6 pads (Dreamers Choice, Hollower, Moody, Nelly The Bell, Supermeng, Whistling Ghosts), 7 basses (Baby Got Oomph, Mister Nice, Pumpkin, Rozzboxx, Shut It, Smorgasbord, Sub Urban) and 1 synth (Accord Neon).
+- **MACRO 3 RAGE on the Synthia patches:** INFERNAL's parallel distortion (drive, fuzz, a little crush) brought in as you turn it, none at all at the left. The kept eleven keep their own RAGE.
+- The Synthia patches need your own copy of Zampler's Synthia: put the "Zampler Synthia" folder in PR7-K's Libraries folder (your presets folder's Libraries). Without it they stay silent and say what they need.
+
+- **PRESET ▲▼ and RIG ▲▼** now sit in a row in the space right of the screen, as in the mock-up you chose. PRESET steps one preset at a time, as the old keys beside the screen did. RIG jumps to the first preset of the next or previous bank (A to E, then the expansions as the browser lists them), going round at the ends.
+- **The window opens at 1536 x 864** (it was up to 1824 x 1026), smaller only on a screen too small for that. You can still drag it to any size from 960 x 540 to 1920 x 1080. Where the window appears on screen is chosen by the host app, not the plugin.
+
+## 1.34.0
+
+**UNSPOKEN rebuilt: your twelve keepers plus 35 patches from Zampler's Titanium.**
+
+The bank now has 47 presets:
+
+- **UN01-UN12, kept exactly as approved:** Glass Voice, Distant Call, Signal Tone, Breathing Choir, Circle Drone, Low Mist, Vast Hull, Tidal Swell, Memory Loop (with its version on the piano), Circular Time, Breath Pulse, Hummed Pluck.
+- **UN13-UN47, the Titanium patches you starred, each exactly as sampled:** 11 leads (Captain, Classic Ensemble, In Sync With Life, Metallic, Richy Rich, Swarm, Synthetique, Ultraclean, Vintage Mono Lead, Wave On Me, Width Of Pulse), 9 pads (Power Pad, Remember The Time, Soft Glasses, Stalker, Stringer, Synthvoice, Tapemaker, Titan Warmpad, Washed Out), 10 basses (Bazz Stringz, Horrorist, Justice, Metalwerx, Pure Saw Bass, Rawness, Reso Traktor, Short Bursts, Vanilla Sky, Virtual Analog) and 5 synths (Destruction, Moodmaker, SQ-True, Scary Chord, Chip Pal).
+
+**MACRO 3 stays LEVIATHAN** on all of them: a vast wordless voice singing beneath your notes. At the macro's left each Titanium patch sounds exactly as you starred it, which a test checks bit for bit.
+
+Five names changed on the plugin. Classic Solina, Vintage SH-2 and Sid Pal carried makers' names, so they are now Classic Ensemble, Vintage Mono Lead and Chip Pal. Warmpad and Pure Saw were already taken in other banks, so they are now Titan Warmpad and Pure Saw Bass.
+
+The Titanium presets need your own copy of the bank: put the **Zampler Titanium** folder in PR7-K's Libraries folder. Without it they're silent and say NEEDS TITANIUM.
+
+The other six presets of the old bank are gone.
+
+## 1.33.0
+
+**REFRACTION rebuilt: your eight keepers plus 25 patches from Zampler's Alchemist.**
+
+The bank now has 33 presets:
+
+- **RF01-RF08, kept exactly as approved:** Refraction, Mirror Voice, Prism Veil, Overgrowth, Spore Drift, Bloom Keys, Fungal Kalimba, Bloom Formant, each with its own MUTATE on MACRO 3 as before.
+- **RF09-RF33, the Alchemist patches you starred, each exactly as sampled:** 5 leads (Double Oh Fun, Heavy Synth, Midnight Feeling, Sly Is Watching, Vanilla), 11 pads (Cloudy Pad, Drifffffter, Falling Stars, Hollow Glass, Noise Gof, Pulse Pulse Pulse, Pure Eighties, Starlight, Strange Phases, These Damn Flies, Zyclops Cycle), 1 FX (Mothermodder), 3 basses (Bowed Future, Raspy Unit, Rusty) and 5 synths (Bed Time Tones, Dream Of Being Awake, During The Rain, Matrix Blopper, Sprinkles).
+
+On the Alchemist presets **MACRO 3 is PRISM**, your choice: echoes that climb in pitch as they repeat, like light splitting through a prism. At the macro's left each patch sounds exactly as you starred it, which a test checks bit for bit. MACRO 1 ECHO and MACRO 2 SPACE are as on the other Zampler banks.
+
+The Alchemist presets need your own copy of the bank: put the **Zampler Alchemist** folder in PR7-K's Libraries folder (inside your presets folder). Without it they're silent and say NEEDS ALCHEMIST.
+
+The other ten presets of the old bank are gone.
+
+## 1.32.0
+
+**The faceplate shows each expansion's own picture.**
+
+With the rack hidden, the lower half of the SYNTH page (where THE GRID draws the envelopes) now shows the bank's picture whenever an expansion's preset is loaded, laid out wide for that panel:
+
+- **On the left:** the bank's title, in its own font and style, as large as the panel allows.
+- **On the right:** the heart of the bank's approved picture.
+- **Across the panel:** the scene's own sky, stars and grid floor.
+
+SLINGBLADE has its own layout, the one you approved: a big, crisp Mars in the middle of the sky, the pyramid, blade and wolves on the right. All 48 expansions have one. PLAYGROUND's red glare is kept to its scene, MACHINE SUPREMACY's title stands on two lines, and FINAL DIVIDE shows both sides of its crossroads.
+
+When you move to a preset of another bank, its picture fades in over a quarter of a second (and THE GRID fades back the same way).
+
+Your own banks A to E, and unsaved sounds, keep THE GRID with its envelopes and sparks. Showing the rack is unchanged.
+
+## 1.31.0
+
+**SLINGBLADE's artwork, redrawn.**
+
+The mock-up you approved, exactly: the great curved blade as before, the headframe's wheel and the pistons gone. Behind the blade, a pyramid of rank in line work only, its tiers stepping up from a broad base, the upper ones cut into triangles, its apex glowing. Behind that, Mars rising in a starry sky beside the title. At the pyramid's foot, wolves silhouetted in reddish pink, the nearest one howling.
+
+The other 47 pictures are unchanged.
+
+## 1.30.0
+
+**Artwork for batch 6: every expansion now has its own picture.**
+
+The mock-ups you approved, exactly:
+
+- **OFFWORLD**: an alien plain on the grid under a ringed planet rising, two small moons, a colony of domes and spires, a shuttle climbing away on a trail of light; a wide 1970s title.
+- **STEEL TITANS**: two giant machines of our own squaring off in a city at night, one lit pink, one orange: a lunging punch met by a raised forearm, sparks and lightning where they meet, towers and smoke behind, low buildings round their feet; a heavy condensed title.
+- **WICKED GAME**: a vast walled maze seen from above at dusk (our own layout), towering ivy-hung walls round a grassy clearing with a fire and a lookout, one great door open with light spilling out and a runner heading in; the title in a maze typeface.
+- **RONIN**: a castle keep against a red sun with cranes flying across it, a mountain behind, a village of tiled roofs and lanterns, a torii gate in the bay among woodblock-print waves, a foreign ship with its lanterns lit, a cherry branch, and on the hill a swordsman by a stone lantern, a windswept pine and plain war banners; a brush-cut title.
+- **NIGHT REIGN**: a vampire's castle on a cliff, its windows and rose window burning blood red, bats swarming across the moon, red mist, empty battlements in front and a graveyard below with a coffin standing open and glowing; a gothic title.
+- **SUNTHRONE**: a throne on a stepped dais under a great sun disc patterned like woven cloth, flared towers either side, a maglev arc, acacia trees on the savanna; a geometric title.
+- **GAME OVER**: a pixel world: stepped hills and clouds, a life bar of hearts, coins, a treasure chest, an amp stack and an electric guitar standing on brick ground, a castle far off; a pixel title.
+- **SANCTUM**: a candlelit stone nave of pointed arches going back to a tall stained-glass window, shafts of its light through the incense, rows of hooded figures, candles on their stands; an uncial title.
+
+Batches 1 to 5 are unchanged.
+
+## 1.29.0
+
+**Artwork for batch 5: forty expansions now have their own picture.**
+
+The mock-ups you approved, exactly:
+
+- **GUNSLINGER**: high noon on the plain: the sun high over the mesas, a frontier town on the horizon (false fronts, a water tower, a church steeple), heat haze and cacti; a wanted-poster title.
+- **MACHINE SUPREMACY**: a rain-soaked neon street at night, towers covered in signs and windows, cables overhead, and at its end a colossal sentinel machine rising behind the buildings, its eye slit burning red; the wet street reflecting it all; a heavy block title.
+- **LAST DAY**: a sealed 1970s city of the future: domes joined by tubes and a monorail, a glowing sun-disc over a pyramid, ruins overgrown outside; a squared retro-future title.
+- **PLAYGROUND**: a children's playground made evil: a blood-red sky, a barbed-wire fence with crows, a watchtower's searchlight, a swing hanging from a broken chain and another moving on its own, a cracked slide into a black pit, a tilted merry-go-round, the red light glaring, and far out of reach a clear piggy bank full of money hanging on a chain; a rounded title dripping red.
+- **FINAL DIVIDE**: heaven against hell at a crossroads: dawn farmland on one side, on the other a hellish casino city under a red sky with smoke, flames, a blood moon and a welcome sign reading SIN CITY; an old engraved title.
+- **DARK DESCENT**: a buried silo cut away, floor after floor going down into the dark, a spiral stair through them and a lone figure with a lamp; a terminal title.
+- **HIGHNOON**: the old West from the operators' side: a control room at night, the moonlit mesas under the lattice of a dome through its window, and on the table the frontier town as a glowing hologram model (contour-line land, mesas, the street, a railroad and train, a rider still being made), two operators silhouetted against it; a clean technical title breaking into scan lines.
+- **ORIGIN**: back to where it began: the grid, a horizon and one perfect saw wave of light running across it, its echoes stacked behind it like unison voices; a clean, simple title.
+
+Batches 1 to 4 are unchanged. The rest of the expansions follow once you approve their mock-ups.
+
+## 1.28.0
+
+**Artwork for batches 3 and 4: thirty-two expansions now have their own picture.**
+
+1.27.0 (batch 3) was never published on its own; it's in this release. Batch 3: PSI STORM, BLOODWAVE, DUSTFALL (its giant hologram traced from a free Pexels photo), SUPERPOSITION, SEVERED, SLINGBLADE, PARADOX and MELTDOWN, as described under 1.27.0 below.
+
+Batch 4, the mock-ups you approved, exactly:
+
+- **ATOMIC AGE**: the bright 1950s future: a space-age diner with a boomerang roof and a starburst sign, a needle tower crowned by an atom, a flying saucer, a rocket on the horizon; a rounded retro title in chrome stripes.
+- **HYPERDRIVE**: the jump to light speed as a trance drop: stars streaking from a blazing point, rings of a tunnel rushing past, a deck's grid below; a bold neon title.
+- **EPIC 88**: a concert grand side-on, alone on a dark stage under one spotlight, its lid raised, light rising off the strings; a heavy serif title.
+- **MAESTRO**: the conductor from behind, baton raised, the orchestra fanned out before him in arcs of stands and bows; a decorative Roman title.
+- **HEXTECH**: a glowing hexagonal crystal in a brass ring between turning gears, gilded spires above, chimneys below; an engineered neon title.
+- **STOLEN SKY**: a perfect suburb under a false sky of painted panels inside the mountain, one panel fallen out to show the dark rock, a lone figure by the picket fence; a light, friendly title.
+- **DROWNED DECO**: art deco towers under the sea, a great deco arch with a sunburst, light falling through the water, bubbles, a diver's lamp; a thin deco title.
+- **NEW EDEN**: the church and the regime: a cathedral with its rose window, banners with a winged emblem, watchtowers' searchlights crossing above, ranks of soldiers with rifles, guards at the doors, barbed wire in front; a heavy stencil title.
+
+Batches 1 and 2 are unchanged. The rest of the expansions follow once you approve their mock-ups.
+
+## 1.27.0
+
+**Artwork for the next eight expansions: batch 3.**
+
+These are the mock-ups you approved, exactly:
+
+- **PSI STORM**: a city at the end of a night highway under a psychic storm: a blazing orb in rings of light, lightning forking down to the towers, a lone figure raising a hand to it; a squared neon title.
+- **BLOODWAVE**: Florida, 1989, after midnight: a two-storey motel under its MOTEL / VACANCY sign, palms, a low moon, a long car out front, VHS tracking lines slipping through it; a hot-pink brush script with a red ghost beside it.
+- **DUSTFALL**: a giant hologram of a woman leaning over the hazy city, her hand reaching down to a lone figure on a walkway, scan lines, colour-split edges, an echo, light streaking through her and glitches as she flickers. She is traced from a free photo (Pexels, whose licence allows changing a photo and using it in a product), not drawn from the film; a thin, widely spaced title.
+- **SUPERPOSITION**: a corridor of frames running to a point of light, one door ajar, the same figure standing there three times; the title doubled.
+- **SEVERED**: a vast empty office floor, fluorescent panels overhead, one island of four desks with glowing terminals; a typewriter terminal title.
+- **SLINGBLADE**: a great curved blade standing point-down in a mine's forge light, its edge white-hot, sparks where it meets the ground, a headframe wheel and pistons behind; heavy industrial letters in hot metal.
+- **PARADOX**: a dark pine forest, a cave in the rock with a glowing door of rings at its heart, a cooling tower rising behind the rock with its top behind the title, all of it (the title too) mirrored in a still lake.
+- **MELTDOWN**: a power station broken open at night, a column of light rising from it, a tall banded stack, a fence and a radiation sign in front, the air full of specks; a bold stencil title.
+
+Batches 1 and 2 are unchanged. This batch adds about 1.1 MB to the plugin. The rest follow once you approve their mock-ups.
+
+## 1.26.0
+
+**Artwork for the next eight expansions: batch 2.**
+
+These are the mock-ups you approved, exactly:
+
+- **NEGATIVE SPACE**: a piano's keys running away into the dark, one key lit, dust in a single beam of light; a thin, airy title.
+- **NIGHTDRIVE**: a highway at night, the road's dashes racing to the skyline, streetlights passing, tail lights ahead under a low moon; a hot-pink neon script.
+- **UNSPOKEN**: from inside a dark chamber, a vast glass wall of tall panes, a huge shape half seen in the glowing mist beyond it, a lone figure with a hand raised to the glass. This one is painted, with soft mist, as you chose; the others are line art.
+- **CYBERSHRINE**: a great machine ring over a city of glyph-signed towers, cables hanging from it, a calm android face of light inside with its eyes glowing, and a lone figure on a rooftop looking up. Inspired by the layout of the poster you sent; nothing taken from its character.
+- **STOWAWAY**: a ship's dark corridor of ribs, steam, a motion scanner's sweep with something on it, getting closer.
+- **CHROMEFURY**: a war rig charging across the desert under a lightning storm: long-nosed cab, spiked ram, twin stacks throwing fire, a spiked tanker; a rough, rusted title.
+- **ASCENSION**: ancient spires under a vast ring arching across the sky, a beam of light rising from the tallest; carved letters.
+- **REFRACTION**: a shimmering dome over a forest of crystal trees, light split into bands, the title split into three colours as light through a prism.
+
+Batch 1's eight pictures are unchanged. This batch adds about 1.1 MB to the plugin. The next eight follow once you approve their mock-ups.
+
+## 1.25.0
+
+**The expansions get their own artwork in the preset list: batch 1, the first eight banks.**
+
+The empty space between the presets' names and their tags now shows a picture for the expansion you're browsing, in the Tron look, with the bank's name as its title in a font that suits it. These are the mock-ups you approved, exactly:
+
+- **NEON RAIN**: a rain-soaked neon city, the title a neon sign with one letter half lit.
+- **HELLFORGE**: a horned stone gate over a burning ring of runes, lava pouring out across the grid, spiked towers; the title in heavy forged metal.
+- **STARCOURT**: a striped 80s sun on the grid, neon star signs and palms; a chrome-striped title.
+- **SANDSEA**: glowing dunes and a colossal statue against a red sun; carved letters.
+- **LIGHTCYCLE**: two light trails racing across the grid; squared digital neon.
+- **LAST LIGHT**: a black hole's glowing ring over a lone figure on a planet's edge; a thin elegant serif.
+- **HARDWIRED**: falling code parting into a corridor that leads to a door of light; a terminal title with a cursor.
+- **DREAMSTATE**: a city on the floor and another hanging from the ceiling, an endless staircase between them; a thin dream font.
+
+The picture stays put while the list scrolls, and fades out before the names and tags so they read as before. Banks A-E and All Banks show the plain list. The pictures are made by a script in the repository (with free, open-licence fonts) and added as images, about 140 KB a bank: this batch adds about 1.1 MB to the plugin. The other expansions follow, a batch at a time, as you approve them.
+
+## 1.24.0
+
+**GRAND CINEMA becomes EPIC 88: one piano bank, thirteen of its cinematic pianos kept, then 17 pianos from your Zampler Patched Grand. MACRO 3 is still BLOOM.**
+
+- **EP01-EP13, the thirteen you kept**, exactly as you approved them: Lone Melody, Octave Theme, Halo Lead, Piano Over Strings, Reverse Swell, Cathedral Air, Low Drone Piano, Intimate Felt, Concert Hall Grand, Epic Grand, Rising Ostinato, Cascading Light and Detuned Upright. Each still plays the Salamander Grand once it's downloaded, and PR7-K's own piano until then. Trailer Boom, Muted Ostinato Bass, Tension Pulse, Prepared Grand and Muted Grand are gone.
+- **EP14-EP30, the 17 Patched Grand pianos you starred**, each exactly as it was sampled, with the echoes and reverb on (MACRO 1 ECHO, MACRO 2 SPACE), as in every Zampler bank. They need your own copy: put the folder "Zampler Patched Grand" in PR7-K's Libraries folder. Without it they're silent and say NEEDS PATCHED GRAND.
+- **MACRO 3 BLOOM on all 30**: the piano's strings ringing along and a hall opening out. At the macro's left it adds nothing at all, so every preset is exactly as you starred or approved it, checked bit for bit.
+- **Names on the plugin**: the "PI" prefix is left off. Four names were already taken in other banks and gain "Piano": Plucky Piano, Prepared Piano, Synthesized Piano, Vintage Piano. The files keep their names.
+
+- **DROWNED DECO rebuilt: five of its own presets kept, then 21 basses from your Zampler Neurobass. MACRO 3 is still SUBMERGE.**
+  - **DD01-DD05, the five you kept**, as you approved them: Chandelier Strings, Flooding Halls, Abyssal Choir, Trench Drone and Sonar Sweep. Chandelier Strings and Abyssal Choir still play the Sonatina orchestra once it's downloaded. The other thirteen are gone.
+  - **DD06-DD26, the 21 Neurobass basses you starred**, each exactly as it was sampled, with the echoes and reverb on. They need your own copy: the folder "Zampler Neurobass" in PR7-K's Libraries folder. Without it they're silent and say NEEDS NEUROBASS.
+  - **MACRO 3 SUBMERGE on all 26**: the sound sinking under water. On the basses the water is darker and narrower. At the macro's left it adds nothing at all, checked bit for bit.
+  - **Names**: the "BS" prefix is left off. Alpha Animal was already PSI STORM's name (a different patch), so here it's Alpha Animal Bass.
+- **Fixed: a moment of hiss when leaving a preset that uses LO-FI.** A preset with LO-FI on and its NOISE at 0 (GRAND CINEMA's Detuned Upright was one), followed by a preset that doesn't use LO-FI, gave a split second of quiet hiss (about -55 dB): NOISE went back to its default as LO-FI faded out. LO-FI now adds no hiss once it's switched off.
+
+## 1.23.0
+
+**TWIN SPIRES becomes HEXTECH: seven of its own presets kept, then 43 patches from your Zampler Trickster, with MACRO 3 still OVERCHARGE.**
+
+- **HX01-HX07, the seven you kept**, exactly as you approved them: Spire Fanfare, Fuse Lead, Toxic Fog, Blue Glow Choir, Salon Harpsichord, Heartbreak Piano and Gear Pluck. Spire Fanfare, Salon Harpsichord and Heartbreak Piano still play the Sonatina orchestra's trumpets, harpsichord and grand once it's downloaded. The other eleven of the old bank are gone.
+- **HX08-HX50, the 43 Trickster patches you starred**: 16 leads (toy pianos, pocket keyboards, brass, bells), 5 pads, 1 effect, 12 basses and 9 synths. Each is exactly as it was sampled, with the echoes and reverb on (MACRO 1 ECHO, MACRO 2 SPACE), as in every Zampler bank. Like the others they need your own copy: put the folder "Zampler Trickster" in PR7-K's Libraries folder. Without it those presets are silent and say NEEDS TRICKSTER.
+- **MACRO 3 OVERCHARGE on all 50**, as before: crystal tones over your notes, then, past halfway, the overload's burn and bursts. Pads get more glow, basses less; the settings are the same as PSI STORM's. At the macro's left it adds nothing at all: every preset is exactly as you starred or approved it, checked bit for bit.
+- **Names on the plugin**: the type prefixes (LD, PD, KY, BS, SY, FX) are left off. The keyboard model codes and two makers' names are taken out:
+  - Casiopaya 3-8 [MA120] are Pocket Lead 3-8.
+  - Celesta, Piano, Honky Piano, E-Piano and Electric Piano lose [SHS10] / [SA10], becoming Keytar Celesta, Mini Piano, Mini Honky Piano, Mini E-Piano and Keytar Electric Piano.
+  - Radias Ring Bass is Ring Bass.
+  - Brass is Brass Lead.
+  - "1 Welcome" and "2 BS Your Last Wish" are Welcome and Your Last Wish.
+- **Three of your picks are the very same recordings as LAST DAY's**: Drone, Raw Skin and Gravitas - Prism. Zampler put them in both Castor and Trickster, and their files match byte for byte. They're in both banks, named Drone Bass II, Raw Skin II and Gravitas Prism here. Say if you'd rather drop the copies.
+
+## 1.22.0
+
+**NEON RAIN rebuilt: seven of its own presets kept, then 38 patches from your Zampler Alpha Juno, and MACRO 3 is now GRAVITY.**
+
+- **NR01-NR07, the seven you kept**, as you approved them: Brass Requiem, Smoke And Reeds, Ion Mist, Memory Strings, Distant Thunder, Night Shift Keys, Skyline Sequence. The other eleven of the old bank are gone.
+- **NR08-NR45, the 38 Alpha Juno patches you starred**: 6 leads, 14 pads, 2 effects, 9 basses and 7 synths, each exactly as it was sampled, with the echoes and reverb on (MACRO 1 ECHO, MACRO 2 SPACE), as every Zampler bank. Like the others they need your own copy: put the folder "Zampler Alpha Juno" in PR7-K's Libraries folder; without it those presets are silent and say NEEDS ALPHA JUNO.
+- **MACRO 3 GRAVITY on all 45, in place of STORM** (your word). It's BLACKHOLE, LAST LIGHT's effect: turned up, the sound freezes into a haze behind you that slowly sinks and fades (pads and effects a longer, bigger haze; basses a short, dark one). At the macro's left it adds nothing at all: every preset is exactly as you starred or approved it, checked bit for bit (the seven kept ones included: their old MACRO 3 jobs, GROWL, BRASS and so on, still ride along with GRAVITY as they did with STORM). DOWNPOUR itself stays in the SIGNATURE slot.
+- **Names on the plugin**: the files' type prefixes (LD, PD, BS, SY, FX) left off; a trademark and two people's names taken out: Nord Chorus is Chorus Lead, Moogy I-III are Ladder Bass I-III, Vangelic is Angelic Pad, Froese is Berlin Keys. Floating and Silk Strings were already taken (Floating Pad, Silk String Pad); Sweep Pad 1 is Sweep Pad. The files keep their names.
+- **SFZ files that name their samples in different letter case** now load on Linux too (Alpha Juno's programs ask for ".WAV" where the files are ".wav"; Windows never minded).
+
+## 1.21.0
+
+**The insert drives and DOMINION made lighter, at your word: their maths changed very slightly, far below hearing.**
+
+1.20.0 sped up everything that could go faster with the sound bit for bit the same. What was left heavy, the five circuit drives on the insert buses and DOMINION, could only go faster by changing how exactly they work their sums out. You said yes, so this does, each change measured against the old sound on held chords in the plugin and on chords from quiet to loud with every knob range in a test bench.
+
+- **ABYSS about half the work, COSMONAUT and RABID about 45% less, CHIMERA about a quarter less.** Each solves its diodes (and COSMONAUT its transistors) every sample at 8x (4x) the rate by Newton's method: guess, measure how wrong the guess is, correct, repeat. Two changes. The first guess is now where the last two samples were heading, not where the last one ended, held to a small move so a bad guess costs at most one more step. And the solving stops once a correction is under a microvolt (it went on to a thousandth of that): each step doubles the digits that are right, so what's left after a microvolt step is about a hundred-thousandth of a microvolt. About two steps a sample instead of three or four. And the op-amps' swing curve (ABYSS, CHIMERA, COSMONAUT), which called the maths library's slowest function up to three times a sample, is read from a table with a smooth curve between its points, within a billionth of the formula. The sound: the difference from 1.20.0 measures 158 to 180 dB under the sound (16-bit audio's own noise is 96 dB under), the same level and spectrum to four decimal places.
+- **DOMINION 17% lighter (L/R), 30% (M/S).** Its bells overlap, so each one's cut is worked out from all its neighbours', about 35,000 multiply-adds every 32 samples, each waiting on the one before: that's now added up in four running parts at once. And both channels now go through each of its up to 120 bells together, two numbers worked on at once; the sound also stays in double precision from the first bell to the last instead of being rounded to single precision between bells. The difference from 1.20.0: 117 to 136 dB under the sound (it's the rounding taken out).
+- **HALO about 10% lighter**, the solving stopping at a tenth of a millivolt. HALO is a special case, and here's the honest picture: on loud or bright notes its solver doesn't always settle (the junk noted before, offered as a fix and not done), and that makes its output unrepeatable to the sample: changing its input by a millionth of a millionth already moves its output by 20 to 80 dB under the sound. The change measures the same as that nudge: the same level within 0.01 dB and the same spectrum within 0.1 dB. On quiet notes it settles on, the difference is over 150 dB down. Making HALO really fast means fixing that settling, which changes its sound (the junk would go): yours to decide.
+- Nothing else changed: the other 33 sounds in the speed tests render bit for bit as in 1.20.0. AEON, which shares the swing curve, keeps the formula.
+- What I can't do here is listen. The measurements say these are far below anything audible, but it's worth a play of a driven preset or two.
+
+## 1.20.0
+
+**An optimization pass: lighter on CPU, and every sound exactly as it was.**
+
+The same rule as the earlier speed passes: nothing may change what you hear, not by a single bit. Each change does exactly the same sums in exactly the same order; only work that was repeated or made to wait is gone. To prove it, 40 renders of heavy sounds (every heavy effect on its own, the insert drives, the Zampler-style sampled set-up and three factory presets) came out byte-for-byte identical before and after.
+
+- **NUCLEARSPRING about 40% lighter.** Its six springs each pass through 40 all-pass stages, and each stage waits for the one before. They used to run one spring after another; now all six step through the stages together, so the processor works on them at the same time.
+- **The pitch shifter 8-15% lighter** in everything that uses it: LIGHTTRAIL, REDLINE, CROSSROADS, OVERCHARGE, COLOSSUS and the DELAY's pitch modes. When it looks for where to splice, it compares about 320 samples for each possible jump; it now scores four jumps at once instead of one after another.
+- **HALO about 10% lighter.** Its circuit solver rebuilt the resistors' and capacitors' part of its equations on every step, up to 12 times a sample at 8x oversampling. It's now built once a sample, from the same numbers.
+- **The REVERB about 5% lighter.** Delay lengths and rates that only change once a block are no longer worked out again at every sample.
+- **The LIMITER a little lighter.** It found its place in its look-ahead buffers with eight 64-bit divisions a sample, per side, at up to 8x the rate; those are now counters that wrap. AEON's buffer lost its division too.
+- **What's still heavy, and why:** the insert drives (HALO about 33% of a core with a chord held, COSMONAUT and ABYSS about 15%, CHIMERA 11%, RABID 9%) and DOMINION (6-9%). They solve their circuits' transistors and diodes with exponentials every oversampled sample, and making them much faster means changing that maths, which changes the sound, however slightly. I haven't done that without asking you. I also tried reordering DOMINION's filters: the sound came out the same, but it was slower, so it was put back.
+- The timings on this machine vary by about 5% from run to run, so the percentages are the best of several runs each.
+
+## 1.19.0
+
+**LAST DAY rebuilt: the seven presets you kept, then your Castor patches.**
+
+- **LAST DAY** (LD01-LD34) starts with the seven old presets you kept, exactly as they were: Golden Glide, Pursuit Sync, Overgrown Sunrise, Pleasure Pulse, Pedal Drone, Sample And Hold and Berlin Run (LD01-LD07). After them come the 27 patches you starred from Zampler's Castor (LD08-LD34), each exactly as it was sampled, with the DELAY and REVERB on: 2 leads, 8 pads, 1 effect, 2 atmospheres, 8 basses and 6 synths. The other 11 old presets are gone, with the orchestra versions of String Machine, Tape Choir and Ruin Harp.
+- **MACRO 3 is still SWEEP**, the bank's resonant analogue sweep locked to the song (slower on the pads and atmospheres, lower and quicker on the basses). On the Castor presets it sits at 0 and changes nothing at the macro's left, so each preset is the patch exactly as you starred it; the test that requires that sample for sample now covers LAST DAY too (checked on your real samples). MACRO 1 is ECHO, MACRO 2 SPACE.
+- **Names:** Castor's file names end in a second word after a dash (" - Photone", " - The Beast", " - Carbon" and so on). I've left those off the plugin, because I can't tell whether they're other products' names. Where the name alone was too plain I added a word: Fire Lead, Deep House Pad, Dream Drone, Road Drone, Drone Bass, Jazzy Bass, Saw Bass. "Fallout" is the title of a game series, so that pad is Ash Fall. The files keep their names.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler Castor" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there those 27 presets are silent and PR7-K says NEEDS CASTOR; the seven kept presets play as always.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
+## 1.18.0
+
+**SANCTUM, a new expansion: your Aenigma patches.**
+
+- **SANCTUM** (SN01-SN36) is the 36 patches you starred from Zampler's Aenigma, each exactly as it was sampled, with the DELAY and REVERB on: 4 leads, 23 pads, 3 atmospheres, 4 basses and 2 instruments (Bells Of Perception and Harmony, filed as keys). It's a bank of its own, after GAME OVER; no other bank changed.
+- **MACRO 3 is SPECTRE**, as you chose: a breathy ghost of the sound following it, keeping its vowel and brightness but not its pitch. At the macro's left SPECTRE sits at MIX 0 and adds nothing at all, so each preset is the patch exactly as you starred it; the test that requires that sample for sample covers SANCTUM too (checked on your real samples). Turned up it's a whisper on the leads, pads and bells, a little larger on the pads, and louder and higher on the basses (most of a bass sits below the ghost). MACRO 1 is ECHO, MACRO 2 SPACE.
+- **Names:** "Nothing Else Matters" (a famous song's title) is Nothing Else, "Avengers Revenge" (a film trademark) is Revenge Bass, and two spellings are put right: Ancient Nightlife, Connoisseur. The files keep their names. "Aenigma" isn't the bank's name on the plugin because it echoes a band's: SANCTUM is your choice.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "AENIGMA" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there the presets are silent and PR7-K says NEEDS AENIGMA.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
+## 1.17.0
+
+**STARCOURT rebuilt: the five presets you kept, then your String Theory patches.**
+
+- **STARCOURT** (SC01-SC50) starts with the five old presets you kept, exactly as they were: Arcade Hero, Basement Glow, Polysynth Dream, Lantern Keys and Rising Arp (SC01-SC05). After them come the 45 patches you starred from Zampler's String Theory (SC06-SC50), each exactly as it was sampled, with the DELAY and REVERB on: 38 pads and 7 synths. None of the Nord keys. The other 13 old presets are gone.
+- **MACRO 3 is still GLOW**, the bank's AFTERGLOW: the glow of an old polysynth (each note a little its own, drifting, through an ensemble and onto tape). On the String Theory presets it sits at 0 and adds nothing at all at the macro's left, so each preset is the patch exactly as you starred it; the test that requires that sample for sample now covers STARCOURT too (checked on your real samples). MACRO 1 is ECHO, MACRO 2 SPACE.
+- **Names:** three String Theory patches are the very same recordings as HYPERDRIVE's (Zampler put them in both packs), so they're called Air Stringz Pad, Combined Choir Pad and Atoms of Atoms Synth here. Its Warmpad is a different recording from LIGHTCYCLE's Warmpad: String Warmpad. "Brass" is String Theory Brass, and "String Machine" (LAST DAY has one) String Machine Pad. Trademarks are taken off the plugin: Akai 05 is Sampler 05, Boards Of Solina is Ensemble Boards, and the three Mellotrons are Tape Strings 300B, Tape Flute and Tape Violins. The files keep their names.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler String Theory" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there those 45 presets are silent and PR7-K says NEEDS STRING THEORY; the five kept presets play as always.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
+## 1.16.0
+
+**HYPERDRIVE rebuilt on your own copy of Zampler's Trance Future; HYPERJUMP and NAVICOMPUTER removed.**
+
+- **HYPERDRIVE** (HD01-HD40) is now the 40 Trance Future patches you starred after playing all 101, each exactly as it was sampled, with the DELAY and REVERB on: 21 leads, 6 pads, 10 basses and 3 synths. None of the arps. The old space-opera presets, and their orchestra and piano versions, are gone.
+- **MACRO 3 is ECHOES**, as you chose from the SIGNATURE list: what you played comes back in time with the song (a beat later on the leads and synths, two beats on the pads and basses, with a few quieter echoes of echoes). At the macro's left ECHOES sits at MIX 0 and adds nothing at all, so each preset is the patch exactly as you starred it. The test that renders every Zampler preset with and without its MACRO 3 effect, and requires the two to match sample for sample, now covers HYPERDRIVE too (checked on your real samples). MACRO 1 is ECHO, MACRO 2 SPACE.
+- **HYPERJUMP and NAVICOMPUTER are removed**, at your word: no preset used them once the old HYPERDRIVE went. They're gone from the SIGNATURE slot and the plugin, as LIGHTSPEED was. A project that had one switched on opens without it. Every other sound in PR7-K is unchanged (14 test renders came out byte-identical to before).
+- **Names:** "Kung Fury" (a film's title) is called Kung Fu Bass. "Monster Pulse" is called Monster Pulse Lead, because LIGHTCYCLE already has a Monster Pulse. In fact it's the very same patch: Zampler put it in both Starwave and Trance Future, so the two presets sound the same. The files are unchanged.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler Trance Future" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there the presets are silent and PR7-K says NEEDS TRANCE FUTURE.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
+## 1.15.0
+
+**SLINGBLADE rebuilt on your own copy of Zampler's Death To The Kore.**
+
+- **SLINGBLADE** (SB01-SB54) is now the 54 Death To The Kore patches you starred after playing all 128, each exactly as it was sampled, with the DELAY and REVERB on: 12 leads, 3 pads, 9 effects, 6 plucks, 6 vocals, 3 basses, 3 synths and 12 extras. None of the kicks. The old SLINGBLADE presets are gone.
+- **MACRO 3 is still WAH**, as you asked, with one change so your "exactly as starred" rule holds: before, every SLINGBLADE preset ran through the wah all the time. Now the wah rests at MIX 0, so at the macro's left you hear only the patch. Turning MACRO 3 up fades the wah in (to 75%, keeping some of the dry sound, which the old bank needed too) and rocks the pedal from heel to toe. Basses use the wah's LOW range; pads, effects and vocals WIDE; the rest CLASSIC. A test renders every preset as loaded and again with no wah or bus at all, and requires the two to match sample for sample (checked on your real samples too). The old bank's MACRO 3 also pushed a shaper's drive and the filter's resonance; these patches play with neither, so only the wah is kept. MACRO 1 is ECHO, MACRO 2 SPACE.
+- **The wah's MIX can now be moved by the macros and the mod matrix** (on all four insert buses), which is what lets MACRO 3 fade it in.
+- **Names:** "S1000" (a sampler's model name) is dropped from the extras ("Bad One", "Brazzl"...), "Formula1" is called Grand Prix, and "Bells" is Pluck Bells (another bank has a Bells). The files are unchanged.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler Death To The Kore" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there the presets are silent and PR7-K says NEEDS DEATH TO THE KORE.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
+## 1.14.0
+
+**PSI STORM rebuilt on your own copy of Zampler's Polar Fox.**
+
+- **PSI STORM** (PS01-PS28) is now the 28 Polar Fox patches you starred after playing all 74, each exactly as it was sampled, with the DELAY and REVERB on: 11 leads (Alpha Animal, Andy Calling, Direct Out, Dreaming Of Ambience, Facepalm, Fire Guitar, Instant Hardtrance, Nervesaw, Quirky, Stampede, Wave Of Clouds), 5 pads (Humanasia, Middlewarm Pad, Ninth Jungle, Pads Piazza, Taped Strings), 5 basses (Boosta, Fatneck, On Point, Pure Taurin, Zipfel) and 7 synths (Console Music, Lotos Flower, Plain Flute, Sunshiner, Ultra Drama, Z-Magic, Legend Flute). The old Akira-themed presets are gone.
+- **"Zeldas Flute" is called Legend Flute** on the plugin: the original name is a video-game series, and PR7-K keeps trademarked names off the plugin. The file is unchanged.
+- **MACRO 3 keeps the bank's old name, POWER**, now driven by OVERCHARGE: crystal tones over your notes and climbing repeats, then past halfway an overload's burn and bursts. At the macro's left OVERCHARGE rests and adds nothing at all, so each preset is the patch exactly as you starred it. The test that renders every Zampler preset with and without its MACRO 3 effect, and requires the two to match sample for sample, now covers PSI STORM too. MACRO 1 is ECHO, MACRO 2 SPACE.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler Polar Fox" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there the presets are silent and PR7-K says NEEDS POLAR FOX.
+- I can't listen here: the levels are the ones measured for the audition presets you starred.
+
+## 1.13.1
+
+A speed pass: PR7-K does the same work with less of your computer, and **the sound is unchanged, bit for bit** (14 test renders, from the plain synth to the heavy effects, a sampled bank and three factory presets, came out byte-identical to 1.13.0's).
+
+- **Sampled presets (the Zampler banks, the libraries) are about 20% lighter.** A long sample streamed from disk was read through a careful function that checked, for every sample of every note, where the next piece of the file had landed. Now each note looks once a block and then reads the samples straight from where they wait. The same samples, the same order of sums.
+- **The LIMITER's true-peak meter is worked out only while you can see it** (the LIMITER page or the MASTER unit). It's a meter only: the limiting itself, true peak included, works exactly as before. Mastered Supersaw (with the LIMITER on) went from about 5.7% of a core to 3.5%.
+- **Settings are found faster.** Each block PR7-K looks up a few hundred of its settings; each lookup now remembers where it found its answer, so the next one is a single step. The plain synth is about 12% lighter.
+
+Measured here (a held four-note chord, % of one core): Mastered Supersaw 5.7 to 3.5, a sampled bank 3.9 to 3.1, plain synth 1.4 to 1.25, INFERNAL 4.3 to 4.0, SPECTRE 4.2 to 3.7, Unison Strings 1.7 to 1.5.
+
+## 1.13.0
+
+**HELLFORGE rebuilt on your own copy of Zampler's Viral Injection.**
+
+- **HELLFORGE** (HF01-HF27) is now the 27 Viral Injection patches you starred after playing all 77, each exactly as it was sampled, with the DELAY and REVERB on: 13 leads (Afterburner, Biting, Delirius, Filterizer, Hyper, Kraftprotz, Meet Her, No Glitter Needed, Oxygenic, Passive Aggressive, Pullover, Ultra, What You Want), 4 pads (Drivers Pad, Lonelyness, Simple Sweeper, That String), 2 effects (From None To Nothing, Metallator) and 8 synths (Arpish I, Bright Bells, Emblem Ensemble, Glass Piano, Glassy Classic, Snowflakes I, Tree Oh Tree, White Line). The old HELLFORGE presets are gone; INFERNAL stays in the SIGNATURE slot.
+- **MACRO 3 is still DESTROY**: INFERNAL's parallel distortion. At the macro's left INFERNAL sits at MIX 0 and adds nothing at all, so each preset is the sample exactly as you starred it. A new test renders every preset of HELLFORGE and LIGHTCYCLE with and without its MACRO 3 effect and requires the two to match sample for sample. MACRO 1 is ECHO, MACRO 2 SPACE.
+- **Your Zampler rules apply:** no synthesized stand-ins. Put the "Zampler Viral Injection" folder (the one holding the .sfz files) in PR7-K's Libraries folder. Until it's there the presets are silent and PR7-K says NEEDS VIRAL INJECTION.
+- I can't listen here: the levels are the ones measured for the presets you approved.
+
+## 1.12.0
+
+**LIGHTCYCLE: a new expansion in DATASTREAM's place, playing your own copy of Zampler's Starwave.**
+
+- **LIGHTCYCLE** (LC01-LC34) replaces DATASTREAM: the 34 Starwave patches you picked after playing all 97, each exactly as it was sampled, with the DELAY and REVERB on. 16 leads (2 Much Saw, Uplift Lead, Bassbath, Briar Patch, Bright Lead, Bright Side, Hard For The Core, Inside Job, Jump Higher, Monster Pulse, Piccardy, Chip Guitar, Sharp Lead, Squarestack, Sync Pulse, Waveshaper), 8 pads (80ies Pad, Bright Pad, Intro Maker, Luxor Pad, Moving Elements, Old Strings, Rich Strings, Warmpad), 7 basses (Atlantis, Brightfull, Casablanca, Delta Bass, Heavy Bass, Prodigious, Synthwave Classic) and 3 synths (Crystalline, Digital Koto, Niceguy). Four names lose a trademark or a person's name (Starwave's "DX7 Hard For The Core", "SID Guitar", "DX7 Koto IV" and "Armins Lead"). DATASTREAM's presets are gone; LIGHTTRAIL stays in the SIGNATURE slot.
+- **MACRO 3 is DATASTREAM** on every preset: LIGHTTRAIL's tempo-synced echo, each repeat climbing in pitch (leads a fifth every eighth, pads an octave every quarter, basses an octave every sixteenth, synths a fourth every eighth-note triplet). At the macro's left the preset sounds exactly as you approved it. MACRO 1 is ECHO (more and longer echoes), MACRO 2 SPACE (more and bigger reverb).
+- **The rule for Zampler banks: no synthesized stand-ins.** Starwave isn't shipped or downloaded: it's yours. Put the "Zampler Starwave" folder in PR7-K's Libraries folder (your presets folder's Libraries). Until it's there the presets are silent, the oscillator and the front panel's screen say NEEDS STARWAVE, and loading one tells you where the folder goes (with a button that opens the Libraries folder). Once it's there, PR7-K finds it within two seconds, no restart.
+- **SFZ fix:** 25 of Starwave's patches store their loop right after an odd-sized audio chunk without the pad byte the WAV format asks for, so their loops were missed and those notes ended when the recording did. PR7-K now finds such a loop.
+- I can't listen here: the levels are the ones measured for the presets you approved.
+
+## 1.11.0
+
+**HARDWIRED: a new expansion in SIMULACRUM's place, and two new signature effects, SCRATCH and FLIP.**
+
+- **HARDWIRED** (HW01-HW18) replaces SIMULACRUM: late-'90s cyberpunk as its records sounded. Three columns in every category: the rave (Siren Lead, Warehouse Haze, Reese Snarl, Rave Stab, Hardcore Arp, Hoover Pluck), the block party (Acid Line, Phase Trip, Block Rocker Bass, Crate Keys, Acid Sequence, Scratch Pluck) and the machine (Razor Riff, Static Choir, Cold Steel Bass, Distortion Organ, Machine Gun Arp, Crunch Pluck). Razor Riff, Static Choir and Machine Gun Arp also have versions on real recordings (Black And Green Guitars, the orchestra's choir, Big Rusty Drums) when those libraries are installed. SIMULACRUM's presets are gone; DILATION stays in the SIGNATURE slot.
+- **SCRATCH** (MACRO 3 on the nine that hit): a turntablist cutting up what you just played, in time with the song. Baby scratches, chirps, flares, crabs, tears, transformers, scribbles, juggles and rewinds into the bar line, through a mixer pushed into the red. AMOUNT takes a fill every other bar, then the end of every bar, then whole bars. **DIRT** pushes the mixer harder; **MIX** lets the scratches sit over your playing instead of replacing it. Its page: a deck from above, the record turning with the hand, the crossfader and the bar's routine.
+- **FLIP** (MACRO 3 on the nine that groove): a 90s sampler catching a beat of the bar you just played and flipping it on the pads: looped, pitched up, pitched down, reversed, re-chopped and stuttered, with 12-bit crunch and a pumping compressor. CRUNCH, PUMP, PITCH and MIX to taste. Its page: a grey sampler with an LCD and sixteen pads.
+- Both are our own designs, built from sketches you approved; the same place in the song always gets the same routine. Nothing is touched outside the bars they take.
+
+## 1.10.0
+
+GAME OVER, a new expansion built round CARTRIDGE, which forces the synth through an old game console's sound chip. Also: a fix for FREEZE TAG.
+
+- **CARTRIDGE**, in the SIGNATURE slot: one knob, AMOUNT (MACRO 3 on GAME OVER), takes your sound into the chip a limit at a time. Just above 0, the notes snap to the chip's coarse tuning (low notes barely move, high ones come out audibly off) and their loudness moves in 16 small steps. From a quarter, a held chord plays one note at a time, lowest first, in time with your song (RATE: 1/16, 1/32 or 1/64), the way old consoles faked chords. From half, the output gets the chip's crunch. From three quarters, the notes take turns 60 times a second, the buzzing "chip chord"; only the newest few notes sound (CHANNELS, 2 to 8), and now and then the sound skips like a wiggled cartridge (GLITCH). The chords and arps are moved inside the synth, so it works on held chords and on the arpeggiator alike. At 0 your sound is untouched. Its page shows a pixel screen, with the four stages lit as AMOUNT passes them and the notes in the chip, the one sounding now lit.
+- **GAME OVER**, a pixel world where 8-bit chiptune crashes into garage rock (GO01-GO18), in three columns: the console (Pulse Hero, Save Room, Triangle Bass, Pixel Organ, Overworld Run, Coin Pickup), the garage (Fuzz Hook, Amp Hum Wall, Garage Fuzz Bass, Practice Amp Keys, Power Chord Chug, Garage Pluck) and the boss fight, both at once (Combo Breaker, Level Map, Boss Bass, Coin Keys, Rival Battle, Extra Life). MACRO 3 is CARTRIDGE on every preset. Fuzz Hook and Garage Pluck play a real Gretsch guitar (Black And Green Guitars) once it's downloaded. Our own sounds; no film, game, character or music named.
+- **FREEZE TAG fix:** turning FREEZE TAG up during the frozen beats of a cycle (MACRO 3 on a PLAYGROUND preset, at the wrong moment) switched to the frozen sound with nothing caught: the first time the sound could cut out, after that it replayed an old moment. It now waits for the next freeze.
+- I can't listen here: the levels are measured, not heard (the presets about the same loudness as the other banks; full CARTRIDGE takes held chords 4 to 6 dB down, since one note of the chord sounds at a time).
+
+## 1.9.0
+
+SUNTHRONE, a new expansion built round TALKBACK, a talking drum that answers what you play. Also: MIMIC copies each round of a slowly moving sound as it was recorded.
+
+- **TALKBACK**, in the SIGNATURE slot: play a phrase and rest, and on the next bar line (or the next beat, with WAIT) a synthesized talking drum plays it back in the same rhythm. Each stroke rises and falls with your melody, gliding between notes as a player squeezes the drum's cords, and long notes bend up as they're held. AMOUNT answers some of your phrases up to halfway (the same phrase in the same place always gets the same decision, so a song plays back the same every time), every phrase from halfway, and at the top the drummer adds his own grace notes and a falling tag. Its page shows your phrase (CALL) over the drum's reply (ANSWER). It listens to the notes you play, not the sound, so chords and bright patches can't confuse it. While the drum is silent your sound passes through untouched.
+- **SUNTHRONE**, an Afrofuturist kingdom (SU01-SU18), in three columns: the kingdom (Griot Voice, Throne Room, Court Drum Bass, Kora Court, Balafon Run, Kora Pluck), the technology (Sonic Spear, Glowstone Haze, Throne 808, Kinetic Keys, Maglev Arp, Circuit Mbira) and the ritual (Spirit Flute, Night Savanna, Heartbeat Bass, Elder Bells, Fire Circle, Thumb Piano). MACRO 3 is TALKBACK on every preset. Throne Room, Court Drum Bass and Kora Court play the orchestra (horns and strings, timpani, the concert harp) once it's downloaded. Our own sounds; no film, character, place or music named.
+- **MIMIC and slow movement:** when a recording sweeps or pulses in rounds that differ from each other, MIMIC now copies up to four of its rounds in turn, as recorded, instead of one averaged round repeated exactly.
+- I can't listen here: the levels are measured, not heard (the presets about the same loudness as the other banks, the drum about 3 dB under the music).
+
+## 1.8.0
+
+Every expansion preset its own sound (your ask: "presets that sound basically identical between some different rigs"), and MIMIC learns sounds that move.
+
+- **The audit:** every one of the 810 expansion presets (synthesized and library versions) played the same test: a note, then a chord. Each was measured as its tone and loudness moment by moment. Two unrelated presets typically measure about 19 apart. 57 measured under 3, which means near-copies by ear, and some under 1. Most were built from one shared recipe (the felt and soft pianos, the sine leads) or used the same library recording with almost the same settings.
+- **The rebuild:** each of those 57 was changed to sound like itself, in the direction its name and bank already pointed. For example, Saloon Piano is now honky-tonk with a second string 22 cents sharp, Unwound Piano drifts out of tune, Rationed Piano rings like worn metal, Elevator Muzak became an electric piano's bell, Host Signal is machine-made with no vibrato, and Mad Theremin warbles wide and unstable. Library versions moved to other recordings where the library has one (Sanctuary Organ now plays VCSL's little Renaissance organ, Founder's Organ the pipe organ's quiet stops, Gospel Choir and Choir of Thousands real singers from epic-choir). Each rebuilt preset was set back to the same loudness as before, within 1 dB. Every pair now measures at least 3 apart (the closest is 3.04).
+- **A test keeps it that way:** the automatic tests now play every expansion preset and fail if any two measure under 3 apart, so a new bank can't bring back a copy of an old sound.
+- **MIMIC and slow movement:** a recording that sweeps or pulses slowly (a filter opening and closing over a few seconds, like your low lead) is now heard as a moving sound, not a decay. MIMIC finds how long one round of the movement is, builds a wavetable of one round, and loops through it in time. A MOVEMENT switch on the panel turns this off. Its tables keep their top end, because the frames line up before they are blended. A wide recording is rebuilt with each side on its own oscillator, so the two sides move independently as in the original.
+- I can't listen here: these are measured, not heard. The clips compare the rebuilt presets with the ones they were near.
+
+## 1.7.0
+
+The TRANCE GATE (your ask: a proper trance gate, as its own effect).
+
+- **TRANCE GATE**, in the SIGNATURE slot: the whole sound chopped in time with your song by a pattern of steps. It sits at the very end of the effects, so the reverb, the echoes and every signature effect are chopped with the sound (the STEP SEQUENCER works inside the synth, before the effects, so its gaps fill up with the reverb; this one cuts them).
+- **The pattern:** up to 32 steps on its page. Click a step to open or close it, drag across steps to paint them, hold SHIFT (or drag with the right mouse button) to set a step's level by height: a soft step lets some sound through for accents. START FROM loads a pattern: CLASSIC, SIXTEENTHS, EIGHTHS, OFFBEAT, STUTTER, ACCENTS, BROKEN, PING-PONG.
+- **STEREO:** a second row for the right side, so the gate can bounce between the speakers (PING-PONG sets it up).
+- **The controls:** STEP (1/8, 1/16, 1/32 and triplets), LENGTH (1 to 32 steps), GATE (how much of each step is open), ATTACK and RELEASE (from a hard chop to a soft pump), SWING, and MIX (how deep it cuts). MIX and GATE can be moved by the mod matrix (a macro, an LFO, the mod wheel).
+- Off by default: every preset and project sounds exactly as before. Our own design.
+
+## 1.6.0
+
+NIGHT REIGN, the gothic symphonic-metal bank, with its choir and its signature effect.
+
+- **NIGHT REIGN** (your theme and name): a vampire's castle played as symphonic metal, a huge gothic choir at its heart. 18 presets in three columns. The cathedral: Soprano Aria, Cathedral Choir (the centrepiece), Basso Profondo, Pipe Organ Mass, Choir Ostinato, Bell Tower. The ballroom: Vampire Violin, Velvet Strings, Gallop Cellos, Harpsichord Duel, Neoclassical Run, Pizzicato Masque. The crypt: Night Shred, Crypt Requiem, Iron Gallop, Coffin Organ, Blast Beat, Raven Pluck. MACROS: 1 is each preset's own (BRIGHT, VOWEL, HALL), 2 SPACE, 3 ORNAMENT.
+- 15 of the 18 have a version on real recordings, played once the libraries are downloaded: the choirs on epic-choir (Cathedral Choir's basses, tenors, altos and sopranos each sing the notes in their own range, held with SFZ HOLD, the mod wheel their dynamics), the orchestra's violin, strings, cellos, harpsichord, pizzicato and harp, VCSL's pipe organ and tubular bells, a real Gretsch for the guitars, and Big Rusty Drums for the blast beat. Without them, each plays PR7-K's own synthesized version.
+- **ORNAMENT** (MACRO 3 on every NIGHT REIGN preset, in the SIGNATURE slot): a baroque player's ornaments on what you play. Held notes get trills, mordents (a quick flick up and back) and turns, always in key (D harmonic minor in NIGHT REIGN) and in time with your song. AMOUNT is how many notes get one: the same passage in the same place always gets the same ornaments. STYLE, SPEED (1/16 to 1/64), LENGTH (how long a trill goes on), KEY and SCALE. At 0 nothing changes at all. Our own design.
+- Levels set by measurement against RONIN's approved clips; every preset stays under -1 dBFS with ORNAMENT at full. I can't listen here, so judge the sounds by ear.
+
+- **GET THE CHOIR:** PR7-K can now download epic-choir (free, CC BY 4.0, about 700 MB), a wordless choir of real singers: sopranos, altos, tenors and basses, each a section of 3 to 10 voices, singing AH, OH, OO, EE and EH, soft to loud on the mod wheel. It comes from GitHub as four zip files (one per section); the plugin fetches and unpacks all four into one folder, and counts it installed only when all four are there. Credited in ABOUT.
+- **SFZ HOLD:** a new switch for each sampled oscillator (in its SFZ menu): notes last as long as you hold the key, even when the recordings are short. Free libraries are often recorded without loops (epic-choir's notes fade after about 6 seconds); with HOLD on, PR7-K finds a steady stretch in each recording, loops it, and blends the seam so it doesn't click or dip. Plucked and struck sounds (pianos, bells, plucks) are left alone, since a loop would freeze their decay. Off by default, so every existing preset sounds exactly as before. Our own design; I can't hear the loops, so tell me if any seam is audible.
+
+## 1.5.0
+
+MIMIC's PICK A NOTE (your ask, for building sounds from your synth stems).
+
+- MIMIC now takes a whole stem (a loop, a riff, a phrase, up to 3 minutes), not just one note. It cuts the stem into its notes and shows them in a strip along the top of the panel, each named.
+- It picks the best note for MIMIC on its own (marked with a gold dot) and makes the sound from it: a long, clean, steady note that rings out on its own scores highest; short notes, notes cut off by the next one and unclear pitches score lower.
+- Click any other note in the strip to make the sound from that one instead. PLAY ORIGINAL plays just the chosen note.
+- How notes are told apart: a silence, a fresh attack (even on the same pitch), or a jump to a new pitch. Vibrato and slow slides stay inside one note.
+- Limits: it follows one line at a time. A chord, a dense pad or a noisy loop has no single pitch to follow, so it will say there is nothing to follow, or find poor notes. A one-note file works exactly as before.
+
+## 1.4.0
+
+**SANDSEA rebuilt from how the desert film's score was really made, round a new signature: POLYMETER.**
+
+- **POLYMETER** (MACRO 3 on every SANDSEA preset, and in the SIGNATURE slot for any sound). The notes you hold are struck again in several meters at once, in time with your song: 4, 3, 5 and 7 strikes a cycle, all lining up at its start.
+  - **AMOUNT** brings the meters in one at a time: 4 alone (the pulse), then 4 against 3, then 5, then 7. At 0 the sound is exactly as it was.
+  - **Which note plays which meter:** the lowest note you hold takes 4, the next 3, then 5 and 7. A single note plays every meter at once, so even a lead turns into a rhythm no foot can follow.
+  - **CYCLE** (1 beat to 2 bars) is the span the meters share; **DENSITY** strikes every meter 1, 2 or 4 times as often; **ACCENT** softens the in-between strikes; **LIFT** dips the sound just before each strike so held sounds are struck too.
+  - Its page shows the meters as rings on a wheel and as lanes across the cycle, each named with the note playing it.
+- **SANDSEA** (18 presets, all new). Built after researching how the score was made: no strings-and-brass orchestra, the human voice at its heart, real instruments pushed to their extremes, and inhuman, synthesized rhythms. Three columns:
+  - *The heat:* Desert Cry, Sisterhood, Magnet Drone, Prayer Bell, Breath Grooves, Breath Hit.
+  - *The cold:* Fuzz Cello, E-Bow Strings, Black Bow, Resonator Plate, Anti-Groove, Struck Sculpture.
+  - *The dream:* Chromatic Reed, Herald Pipes, Monk Drone, Quarter Clusters, Ostinato Engine, Fretless Slide.
+  - Six have versions on the free libraries PR7-K downloads: Fuzz Cello (a real cello into fuzz), Sisterhood (a choir far under the voices), Herald Pipes (real bagpipes), Prayer Bell (hand chimes), Resonator Plate (a bowed vibraphone), Anti-Groove (Big Rusty Drums).
+  - The previous SANDSEA presets (MACRO 3 COLOSSUS) are gone; COLOSSUS itself stays in the SIGNATURE slot.
+
+## 1.3.0
+
+**RONIN, a feudal Japan bank, and PRESS, its signature: a koto player's left hand on every note.**
+
+- **PRESS** (MACRO 3 on every RONIN preset, and in the SIGNATURE slot for any sound). After a note is struck, it's pressed up to the next note of the scale, the way a koto player presses the string behind its bridge:
+  - **AMOUNT** is how many notes are pressed: none at 0 (the sound exactly as it was), every one at the top. The same passage at the same place in the song presses the same notes every time.
+  - **WHEN:** the press waits for the next 1/16, 1/8, 1/4 or 1/2 of your song, so it lands in time.
+  - **It always lands in key** (KEY and SCALE), one or two notes up, and never goes flat: a koto string is only ever pressed sharp.
+  - **STYLE:** PUSH (up and back), PRESS (up and held), RELEASE (struck already pressed, let down onto the note), WOBBLE (a slow swing above the note), MIXED (each note one of those). **SPEED:** how long a press takes, 40 to 400 ms.
+  - Its page shows a koto from above, the last string pressed bending under the hand.
+  - A note that rings on after you let go (a bell, a koto) keeps its press as it rings.
+- **Three Japanese scales** in every scale menu (PRESS, the arp's randomizer, SIROCCO, NAVICOMPUTER, CROSSROADS): hirajoshi, in and yo.
+- **RONIN** (18 presets): the court, the battlefield, and the foreign ship wrecked on its coast.
+  - *The court:* Bamboo Flute, Mouth Organ, Temple Drone, Court Koto, Plum Blossom, Falling Petal.
+  - *The battlefield:* Shamisen Fury, Battle Smoke, Taiko Bass, War Koto, Taiko Ensemble, Bowstring.
+  - *The foreign ship:* Foreign Viol, Chant at Sea, Ship's Hull, Harpsichord Mass, Rigging, Ship's Bell.
+  - The four koto presets play the real koto once it's downloaded (GET THE KOTO), PR7-K's own koto until then. Fourteen presets have a version on a downloadable library (the koto, the orchestra, VCSL, Big Rusty Drums); without it each plays its synthesized version, levelled to match.
+  - Every preset is in D "in", the koto's own scale; MACRO 1 BRIGHT, MACRO 2 SPACE, MACRO 3 PRESS.
+- Already-released sounds are unchanged.
+
+## 1.2.0
+
+**Groundwork for the koto bank: a free sampled koto the plugin can download, with its pressed-string bends.**
+
+- **A koto.** The free 13-string koto by Unreal Instruments, a Japanese developer: about 650 recordings, C3 to C6, with its playing styles on key switches (G1 to B2). It's free to use, needs no credit, and music made with it can be sold. Its maker doesn't allow its files to be passed on, so PR7-K fetches it from the maker's own download link (282 MB on disk). The presets that use it come with the koto bank, next.
+- **The koto's bends play.** Its best styles are a koto player's left-hand presses, made in the file by bending the plain notes with pitch envelopes, which the SFZ reader didn't play until now:
+  - *tsuki-iro*: a quick push up and back;
+  - *ato-oshi*: plucked, then pressed up;
+  - *oshi-hanashi*: plucked pressed, then released down;
+  - *yuri-iro*: a slow wobble;
+  - *hiki-iro*: pulled down;
+  - two depths of vibrato.
+- **More SFZ.** Besides those pitch envelopes, the reader now plays an instrument's own vibrato (PITCHLFO) and pitch envelope (PITCHEG), and notes that start a moment late (DELAY: the koto starts its string a few milliseconds after the pick's click).
+- **Up to 8 recordings per note** (was 4): a koto note layers up to 7 (pick, pick noise, the string, two microphones). With 4, the string itself was dropped.
+- **RAR archives.** The koto is published as a RAR file, so the plugin can now unpack those too, with dmc_unrar, a free RAR reader by Sven Hesse (GPL). Every file is checked as it comes out.
+- **If Google Drive is busy.** The koto lives on Google Drive, which sometimes holds a file back for up to a day when many people have fetched it. The plugin now says so plainly; try again later.
+- Already-released sounds are unchanged: the new SFZ features only act on instruments that use them.
+- **On-screen keys start on time.** Notes played on the plugin's own keyboard now all start at the beginning of the audio block they arrive in. Before, JUCE spread them across the block by the millisecond each was pressed, so notes pressed together could start a few milliseconds apart. MIDI from your DAW is unchanged.
+
 ## 1.1.0
 
 **The neon keyboard: the on-screen keys in THE GRID's colours, and back under the full faceplate.**

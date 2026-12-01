@@ -481,3 +481,196 @@ TEST_CASE ("MIMIC's panel, part 2: MAKE shows a match; REFINE puts the refined s
     CHECK (p.processor.getCurrentRig().name == "Mimic Panel");
     CHECK (p.processor.canUndo());
 }
+
+//======================================================================================================================
+// A SLOW MOVEMENT (1.8.0): a held note whose brightness goes round every 4 s, as a slow LFO on a filter does (the
+// harmonics' fall-off swinging two octaves' worth of brightness), with a little level swing as a filter gives.
+namespace
+{
+    constexpr double roundSeconds = 4.0;
+    double brightnessAt (double t) { return 6.0 * std::exp2 (1.2 * std::sin (juce::MathConstants<double>::twoPi * t / roundSeconds)); }
+    const auto moving = [] (int k, double t) { return std::exp (-(k - 1) / brightnessAt (t)) / k; };
+
+    // The spectrum's centre (Hz) every 100 ms of a mono signal, from `from` for `seconds`.
+    std::vector<double> centres (const float* x, int length, double sampleRate, double from, double seconds)
+    {
+        constexpr int size = 4096;
+        juce::dsp::FFT fft (12);
+        std::vector<float> work (size * 2);
+        std::vector<double> out;
+        for (auto t = from; t < from + seconds && (int) ((t + 0.1) * sampleRate) + size < length; t += 0.1)
+        {
+            std::fill (work.begin(), work.end(), 0.0f);
+            const auto at = (int) (t * sampleRate);
+            for (int i = 0; i < size; ++i)
+                work[(size_t) i] = x[at + i] * (0.5f - 0.5f * std::cos (juce::MathConstants<float>::twoPi * (float) i / size));
+            fft.performFrequencyOnlyForwardTransform (work.data(), true);
+            double p = 0.0, w = 0.0;
+            for (int k = 1; k < size / 2; ++k)
+            {
+                p += (double) work[(size_t) k] * work[(size_t) k];
+                w += (double) work[(size_t) k] * work[(size_t) k] * k;
+            }
+            out.push_back (w / juce::jmax (1.0e-20, p) * sampleRate / size);
+        }
+        return out;
+    }
+    double correlation (const std::vector<double>& a, const std::vector<double>& b)
+    {
+        const auto n = juce::jmin (a.size(), b.size());
+        double ma = 0, mb = 0;
+        for (size_t i = 0; i < n; ++i) { ma += a[i] / n; mb += b[i] / n; }
+        double xy = 0, xx = 0, yy = 0;
+        for (size_t i = 0; i < n; ++i) { xy += (a[i] - ma) * (b[i] - mb); xx += (a[i] - ma) * (a[i] - ma); yy += (b[i] - mb) * (b[i] - mb); }
+        return xy / std::sqrt (xx * yy + 1.0e-30);
+    }
+}
+
+TEST_CASE ("MIMIC: a slow movement in a held note is found (its round, how far it swings), and isn't taken for a decay", "[mimic]")
+{
+    const auto sound = note (14.0, steady (110.0), adsr (0.01, 0.05, 1.0, 13.0, 60.0), moving);
+    const auto a = synth::mimic::analyse (sound, rate, "Moving");
+    REQUIRE (a.valid);
+    REQUIRE (a.sustained);
+    INFO ("round " << a.movementSeconds << " s, alike " << a.movementStrength << ", " << a.movementOctaves << " oct, " << a.movementDb << " dB");
+    CHECK_THAT (a.movementSeconds, Catch::Matchers::WithinRel (roundSeconds, 0.03));
+    // The spectrum's centre swings about half an octave for this sound (0.49 measured); the frames' own swing is checked below.
+    CHECK (a.movementOctaves > 0.3f);
+    // Held at a level: not a 9 s decay to a lower sustain (what 1.7.0 made of a sound like this).
+    CHECK (a.sustain > 0.85f);
+    CHECK (a.decayMs <= 1000.0f);
+    // The table: the attack's frames, then a round, its last frame its first.
+    const auto frames = a.table.numFrames();
+    REQUIRE (frames >= a.attackFrames + 9);
+    const auto frameSize = (size_t) a.table.frameSize;
+    const auto* data = a.table.samples->data();
+    const auto roundStart = (size_t) a.attackFrames;
+    CHECK (std::equal (data + roundStart * frameSize, data + (roundStart + 1) * frameSize, data + (size_t) (frames - 1) * frameSize));
+    // Across the round its frames go bright and dark as the sound did: the 8th harmonic against the fundamental
+    // swings by many dB (at the brightest about -10 dB, at the darkest about -35 dB).
+    float brightest = -200.0f, darkest = 0.0f;
+    for (auto f = a.attackFrames; f < frames - 1; ++f)
+    {
+        const auto h = frameHarmonics (a, f, 8);
+        brightest = juce::jmax (brightest, h[8]);
+        darkest = juce::jmin (darkest, h[8]);
+    }
+    INFO ("8th harmonic " << darkest << " to " << brightest << " dB");
+    CHECK (brightest - darkest > 15.0f);
+}
+
+TEST_CASE ("MIMIC: a steady held note has no movement", "[mimic]")
+{
+    const auto a = synth::mimic::analyse (note (8.0, steady (110.0), adsr (0.01, 0.05, 1.0, 7.0, 60.0), saw), rate, "Steady");
+    REQUIRE (a.valid);
+    CHECK (juce::exactlyEqual (a.movementSeconds, 0.0));
+    CHECK (a.attackFrames == 0);
+}
+
+TEST_CASE ("MIMIC's sound for a slow movement: MOD ENVELOPE 1 loops INDEX round it, and the made sound moves as the recording did", "[mimic][match]")
+{
+    const auto sound = note (14.0, steady (110.0), adsr (0.01, 0.05, 1.0, 13.0, 60.0), moving);
+    const auto a = synth::mimic::analyse (sound, rate, "Moving");
+    REQUIRE (a.movementSeconds > 0.0);
+    const auto rig = mimic::makeRig (a, {});
+    CHECK (juce::roundToInt (rig.parameters.at (ParamIDs::env (0, "Mode"))) == (int) synth::mod::EnvelopeMode::loop);
+    const auto& shape = rig.modulation.envelopes[0];
+    REQUIRE (shape.loopEnd > shape.loopStart);
+    // The loop is the recording's own rounds in turn (1.8.1): each as long as its own round (here all alike, 4 s).
+    REQUIRE (a.movementRounds.size() >= 2);
+    double rounds = 0.0;
+    for (const auto r : a.movementRounds)
+    {
+        CHECK_THAT (r, Catch::Matchers::WithinRel (roundSeconds, 0.03));
+        rounds += r;
+    }
+    CHECK_THAT (shape.points[(size_t) shape.loopEnd].x - shape.points[(size_t) shape.loopStart].x, Catch::Matchers::WithinRel ((float) rounds, 0.001f));
+    CHECK (shape.loopEnd - shape.loopStart == (int) a.movementRounds.size());
+    bool routed = false;
+    for (const auto& r : rig.modulation.routes)
+        routed = routed || (r.source == "env1" && r.destination == ParamIDs::osc (0, "WtIndex") && juce::exactlyEqual (r.amount, 1.0f));
+    CHECK (routed);
+
+    // Played: its brightness follows the recording's over two rounds (one heard, one looped).
+    MimicRefiner refiner;
+    CHECK (MimicRefiner::playSeconds (a) >= 2.0 * roundSeconds);
+    const auto made = refiner.play (rig, a);
+    const auto heard = centres (a.audio->data(), (int) a.audio->size(), a.sampleRate, a.start + 0.3, 2.0 * roundSeconds);
+    const auto ours = centres (made.data(), (int) made.size(), MimicRefiner::renderRate, 0.3, 2.0 * roundSeconds);
+    const auto r = correlation (heard, ours);
+    INFO ("brightness followed: r = " << r);
+    CHECK (r > 0.9);
+
+    // Without MOVEMENT it stays where the attack leaves it: no loop, so no going round.
+    mimic::Choices still;
+    still.movement = false;
+    const auto stillRig = mimic::makeRig (a, still);
+    CHECK (stillRig.modulation.envelopes[0].loopStart < 0);
+    const auto plain = refiner.play (stillRig, a);
+    const auto flat = centres (plain.data(), (int) plain.size(), MimicRefiner::renderRate, 0.3, 2.0 * roundSeconds);
+    CHECK (*std::max_element (flat.begin(), flat.end()) / *std::min_element (flat.begin(), flat.end()) < 1.15);
+}
+
+namespace
+{
+    // Rounds that differ, as a played or recorded sound's do: 3.6, 4.4, 3.8 and 4.2 s long, swinging 1.3, 0.6, 1.1 and
+    // 0.7 octaves either way.
+    constexpr double unevenLengths[] { 3.6, 4.4, 3.8, 4.2 };
+    constexpr double unevenDepths[] { 1.3, 0.6, 1.1, 0.7 };
+    double unevenBrightness (double t)
+    {
+        int r = 0;
+        while (r < 3 && t >= unevenLengths[r])
+            t -= unevenLengths[r++];
+        const auto phase = juce::jmin (1.0, t / unevenLengths[r]);
+        return 6.0 * std::exp2 (unevenDepths[r] * std::sin (juce::MathConstants<double>::twoPi * phase));
+    }
+}
+
+TEST_CASE ("MIMIC (1.8.1): rounds that differ are each kept, at their own length and depth, not one averaged round repeated", "[mimic][match]")
+{
+    const auto sound = note (16.5, steady (110.0), adsr (0.01, 0.05, 1.0, 15.5, 60.0),
+                             [] (int k, double t) { return std::exp (-(k - 1) / unevenBrightness (t)) / k; });
+    const auto a = synth::mimic::analyse (sound, rate, "Uneven");
+    REQUIRE (a.valid);
+    REQUIRE (a.movementSeconds > 0.0);
+    INFO ("round " << a.movementSeconds << " s, " << a.movementRounds.size() << " of its own");
+    REQUIRE (a.movementRounds.size() >= 2);
+    REQUIRE (a.roundFrames >= 8);
+
+    // Each round kept its own depth: the 8th harmonic's swing (brightest less darkest) across each round's frames
+    // differs from round to round by several dB (the rounds swing 0.6 to 1.3 octaves; one averaged round has one depth).
+    std::vector<float> swings;
+    for (size_t r = 0; r < a.movementRounds.size(); ++r)
+    {
+        float brightest = -200.0f, darkest = 0.0f;
+        for (int k = 0; k < a.roundFrames; ++k)
+        {
+            const auto h = frameHarmonics (a, a.attackFrames + (int) r * a.roundFrames + k, 8);
+            brightest = juce::jmax (brightest, h[8]);
+            darkest = juce::jmin (darkest, h[8]);
+        }
+        swings.push_back (brightest - darkest);
+    }
+    const auto [least, most] = std::minmax_element (swings.begin(), swings.end());
+    INFO ("swings " << *least << " to " << *most << " dB");
+    CHECK (*most - *least > 6.0f);
+    // Each round's length is measured from where the first one starts (the note's settle) to the same place a round
+    // on, so here each spans two true rounds and comes out near their mean (4.04-4.08 s measured, the true rounds 3.6
+    // to 4.4 s): within that span. The owner's lead's rounds measured 8.66 to 9.38 s.
+    const auto [shortest, longest] = std::minmax_element (a.movementRounds.begin(), a.movementRounds.end());
+    INFO ("rounds " << *shortest << " to " << *longest << " s");
+    CHECK (*shortest > 3.3);
+    CHECK (*longest < 4.7);
+
+    // Played, the made sound's brightness follows the recording's through those rounds.
+    const auto rig = mimic::makeRig (a, {});
+    MimicRefiner refiner;
+    const auto made = refiner.play (rig, a);
+    const auto span = juce::jmin (MimicRefiner::playSeconds (a) - 0.6, a.releaseStart - a.start - 0.6);
+    const auto heard = centres (a.audio->data(), (int) a.audio->size(), a.sampleRate, a.start + 0.3, span);
+    const auto ours = centres (made.data(), (int) made.size(), MimicRefiner::renderRate, 0.3, span);
+    const auto r = correlation (heard, ours);
+    INFO ("brightness followed over " << span << " s: r = " << r);
+    CHECK (r > 0.85);
+}

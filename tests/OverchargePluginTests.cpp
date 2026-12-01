@@ -134,8 +134,8 @@ TEST_CASE ("OVERCHARGE: the SIGNATURE slot's nineteenth effect, and its page", "
     auto& fx = view->getFxPage();
     fx.show (FxPage::View::modFx);
     fx.showSignature (signatureNames().indexOf ("OVERCHARGE"));
-    CHECK (signatureNames().indexOf ("OVERCHARGE") == 18);
-    auto& unit = fx.getModFxUnit (21);
+    CHECK (signatureNames().indexOf ("OVERCHARGE") == 17);
+    auto& unit = fx.getModFxUnit (20);
     CHECK (unit.getSpec().name == "OVERCHARGE");
     CHECK (unit.isVisible());
     CHECK (unit.getBounds() == fx.getModFxUnit (3).getBounds());

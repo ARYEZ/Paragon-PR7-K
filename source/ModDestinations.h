@@ -66,8 +66,6 @@ namespace ModDestinations
                                                  "leviathanMix", "leviathanGrowl", "leviathanDrift",
                                                  // 0.69.0: NUCLEARSPRING: how much tank, how drippy, how hard a hit kicks it
                                                  "springMix", "springDrip", "springBoing",
-                                                 // 0.86.0: HYPERJUMP (LIGHTSPEED's place): how big, how high the climb, how deep the chop
-                                                 "hyperjumpAmount", "hyperjumpRise", "hyperjumpChop",
                                                  // 0.74.0: BLOOM: how much, the strings' share, the hall's size
                                                  "bloomAmount", "bloomResonance", "bloomSize",
                                                  // 0.76.0: LEGION: how many players, how wide, how far out of tune
@@ -86,8 +84,6 @@ namespace ModDestinations
                                                  "canyonAmount", "canyonSize", "canyonRepeats",
                                                  // 0.85.0: JACK-IN: how much is taken, how wild, how crushed
                                                  "jackinAmount", "jackinChaos", "jackinCrush",
-                                                 // 0.86.0: NAVICOMPUTER: how many steps move, how wild, how smooth
-                                                 "naviAmount", "naviChaos", "naviGlide",
                                                  // 0.87.0: SWEEP: how much, how resonant, where it sweeps round
                                                  "sweepAmount", "sweepResonance", "sweepCenter",
                                                  // 0.88.0: REDLINE: how far the throttle opens, the throb, the scream
@@ -105,7 +101,25 @@ namespace ModDestinations
                                                  // 0.97.0: WOBBLE: how much, its vowel, its resonance
                                                  "wobbleAmount", "wobbleTalk", "wobbleResonance",
                                                  // 1.0.0: RUNNER: how fast, its accents, its lift
-                                                 "runnerAmount", "runnerAccent", "runnerLift" };
+                                                 "runnerAmount", "runnerAccent", "runnerLift",
+                                                 // 1.3.0: PRESS: how many notes, how fast
+                                                 "pressAmount", "pressSpeed",
+                                                 // 1.4.0: POLYMETER: how many meters, the accents, the lift
+                                                 "polyAmount", "polyAccent", "polyLift",
+                                                 // 1.6.0: ORNAMENT: how many notes
+                                                 "ornAmount",
+                                                 // 1.7.0: TRANCE GATE: how deep it cuts, how much of each step is open
+                                                 "tgMix", "tgGate",
+                                                 // 1.9.0: TALKBACK: how much it answers, the bends, how loud
+                                                 "talkAmount", "talkBend", "talkLevel",
+                                                 // 1.10.0: CARTRIDGE: how far into the chip, the crunch, the glitches
+                                                 "cartAmount", "cartCrunch", "cartGlitch",
+                                                 // SCRATCH (HARDWIRED): how much is scratched, the dirt, the mix
+                                                 "scratchAmount", "scratchDirt", "scratchMix",
+                                                 // FLIP (HARDWIRED): how much is flipped, the crunch, the pump
+                                                 "flipAmount", "flipCrunch", "flipPump",
+                                                 // 1.15.0: each insert bus's WAH MIX (SLINGBLADE's MACRO 3 fades the wah in)
+                                                 "ins1WahMix", "ins2WahMix", "ins3WahMix", "ins4WahMix" };
     inline constexpr int numEffects = (int) std::size (effectIds);
     // A source only a note has (it can't move an effect). LFOs and envelopes set to VOICE are a note's too, but that's
     // a setting, checked as they play.

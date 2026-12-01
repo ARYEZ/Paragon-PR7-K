@@ -42,6 +42,20 @@ namespace libraries
         // repository's line-ending rules, and Black And Green Guitars' (`* text eol=crlf`) mark every file as text, so
         // a CR goes in before every lone LF byte of its WAVs. Empty: the archive is as stored.
         juce::String rawBase;
+        // (1.2.0) What the download is: a .tar.gz (the rest), or a RAR archive (Unreal Instruments' koto), unpacked by
+        // dmc_unrar (source/thirdparty).
+        enum class Archive { tarGz, rar, zip };
+        Archive archive = Archive::tarGz;
+        // (1.6.0) More archives after `url`, unpacked into the same folder (epic-choir: a zip per section).
+        juce::StringArray moreUrls;
+        // (1.6.0) The archives hold the library's files at their top (no folder of their own): unpacked into `folder`.
+        bool flat = false;
+        // (1.6.0) Files besides `sfz` it isn't complete without (one from each of `moreUrls`' archives).
+        juce::StringArray alsoNeeds;
+        // (1.12.0, the owner's rule for Zampler banks) A library the owner buys and puts in the Libraries folder
+        // themselves: no `url`, never downloaded or offered for download. A preset on it plays nothing until its
+        // folder is there, and PR7-K says what it needs (NEEDS STARWAVE). Its files never go in this repository.
+        bool personal = false;
     };
 
     // (0.89.1) Written into a library's folder once its audio has been put back as stored (`rawBase`): without it the
@@ -83,14 +97,43 @@ namespace libraries
     const Library& ganjo();
     const Library& kayBanjo();
 
+    // (1.2.0, for the koto bank) Unreal Instruments' 13Strings KOTO: a 13-string koto, 48 kHz FLAC, C3-C6, key-switched
+    // styles (its bends modelled from the sustains with pitch envelopes). Free, no credit needed; its maker forbids
+    // altering or passing on its files, so PR7-K fetches it from the maker's own link (a Google Drive file, a RAR).
+    const Library& unrealKoto();
+
     // Every library PR7-K can download.
     std::vector<const Library*> all();
+
+    // (1.12.0) Zampler's Starwave (bought by the owner from Zampler; SampleRobot SFZ, 97 synth patches): LIGHTCYCLE
+    // plays it. Personal: it's never downloaded, the folder "Zampler Starwave" goes in the Libraries folder by hand.
+    const Library& zamplerStarwave();
+    // (1.13.0) Zampler's Viral Injection (bought by the owner; SampleRobot SFZ, 77 patches): HELLFORGE plays it.
+    const Library& zamplerViralInjection();
+    // (1.14.0) Zampler's Polar Fox, the owner's own copy: PSI STORM's presets play it.
+    const Library& zamplerPolarFox();
+    // (1.15.0) Zampler's Death To The Kore, the owner's own copy: SLINGBLADE's presets play it.
+    const Library& zamplerDeathToTheKore();
+    // (1.16.0) Zampler's Trance Future, the owner's own copy: HYPERDRIVE's presets play it.
+    const Library& zamplerTranceFuture();
+    const Library& zamplerStringTheory();
+    const Library& zamplerAenigma();
+    const Library& zamplerCastor();
+    const Library& zamplerAlphaJuno();   // (1.22.0) NEON RAIN's
+    const Library& zamplerTrickster();   // (1.23.0) HEXTECH's
+    const Library& zamplerPatchedGrand();   // (1.24.0) EPIC 88's
+    const Library& zamplerNeurobass();   // (1.24.0) DROWNED DECO's
+    const Library& zamplerAlchemist();   // (1.33.0) REFRACTION's
+    const Library& zamplerTitanium();   // (1.34.0) UNSPOKEN's
+    const Library& zamplerSynthia();    // (1.35.0) BLOODWAVE's
+    // Every library a preset can need that PR7-K doesn't download (personal ones).
+    std::vector<const Library*> personal();
 
     // "{sfz:<folder>}/<sfz>": how presets name the library's instrument; with `sfzPath`, another instrument in it.
     juce::String refFor (const Library&);
     juce::String refFor (const Library&, const juce::String& sfzPath);
 
-    // The library a preset's SFZ reference is in (null: none PR7-K downloads).
+    // The library a preset's SFZ reference is in (null: none PR7-K knows; personal ones included, 1.12.0).
     const Library* libraryFor (const juce::String& ref);
 
     // Unpacks a .tar.gz into `destination` (regular files and folders; links and anything naming a place outside it
@@ -103,6 +146,25 @@ namespace libraries
                        std::function<bool (const juce::String&)> keep = {},
                        std::function<juce::String (const juce::String&)> place = {});
 
+    // (1.2.0) Unpacks a RAR archive (dmc_unrar: RAR 1.5 to 5) as extractTarGz does a .tar.gz: the same `keep` and
+    // `place`, paths outside `destination` refused, each file's CRC checked. `progress` 0-1 by the bytes unpacked.
+    bool extractRar (const juce::File& archive, const juce::File& destination, std::function<void (float)> progress,
+                     const std::atomic<bool>* cancel, juce::String& error,
+                     std::function<bool (const juce::String&)> keep = {},
+                     std::function<juce::String (const juce::String&)> place = {});
+
+    // (1.6.0) Unpacks a zip archive as extractTarGz does a .tar.gz: the same `keep` and `place`, paths outside
+    // `destination` refused, each file's size checked against the archive's. `progress` 0-1 by the bytes unpacked.
+    bool extractZip (const juce::File& archive, const juce::File& destination, std::function<void (float)> progress,
+                     const std::atomic<bool>* cancel, juce::String& error,
+                     std::function<bool (const juce::String&)> keep = {},
+                     std::function<juce::String (const juce::String&)> place = {});
+
+    // epic-choir (1.6.0; thepok, CC BY 4.0, from the VocalSet singing dataset): a wordless SATB vowel choir, each part
+    // a section of 3-10 real singers, AH OH OO EE EH at p / mf / f on the mod wheel. Its v1.0 release: one zip per
+    // section (about 700 MB in all), its files at the zips' top.
+    const Library& epicChoir();
+
     // Fetches and unpacks a library on a thread of its own: `destination` / library.folder once it's done.
     class Download final : private juce::Thread
     {
@@ -114,7 +176,8 @@ namespace libraries
 
         // Starts (if not already running). `url` overrides the library's (tests: a file:// URL).
         // `rawUrl` overrides the library's `rawBase` (tests).
-        void start (const Library&, const juce::File& destination, const juce::String& url = {}, const juce::String& rawUrl = {});
+        void start (const Library&, const juce::File& destination, const juce::String& url = {}, const juce::String& rawUrl = {},
+                    const juce::StringArray& moreUrls = {});
         void cancel();
 
         State getState() const noexcept { return state.load(); }
@@ -132,6 +195,7 @@ namespace libraries
         Library library;
         juce::File destination;
         juce::String sourceUrl, rawUrl;
+        juce::StringArray moreSources;   // (1.6.0) the archives after the first
         bool fetchExact();   // (0.89.1) the `rawBase` step: false (after `fail`) if it couldn't
         std::atomic<State> state { State::idle };
         std::atomic<float> progress { 0.0f };

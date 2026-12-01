@@ -8,6 +8,42 @@
 
 namespace synth::sfz
 {
+    // (1.22.0) A sample as the program names it, or, when no file is there, one whose name differs only in letter
+    // case (Zampler's Alpha Juno programs ask for "...C1.WAV" where the files are "...C1.wav": the same file on
+    // Windows and macOS, a missing one on Linux). Only looked for when the exact name isn't found.
+    static juce::File findFile (const juce::File& folder, const juce::String& relative)
+    {
+        const auto exact = folder.getChildFile (relative);
+        if (exact.existsAsFile())
+            return exact;
+        auto at = folder;
+        const auto parts = juce::StringArray::fromTokens (relative, "/", "");
+        for (int i = 0; i < parts.size(); ++i)
+        {
+            if (parts[i].isEmpty() || parts[i] == ".")
+                continue;
+            if (parts[i] == "..")
+            {
+                at = at.getParentDirectory();
+                continue;
+            }
+            auto next = at.getChildFile (parts[i]);
+            if (! next.exists())
+            {
+                for (const auto& entry : juce::RangedDirectoryIterator (at, false, "*", juce::File::findFilesAndDirectories))
+                    if (entry.getFile().getFileName().equalsIgnoreCase (parts[i]))
+                    {
+                        next = entry.getFile();
+                        break;
+                    }
+            }
+            if (! next.exists())
+                return exact;
+            at = next;
+        }
+        return at.existsAsFile() ? at : exact;
+    }
+
     namespace
     {
         using Opcodes = std::map<juce::String, juce::String>;
@@ -216,13 +252,13 @@ namespace synth::sfz
             return regions;
         }
 
-        juce::String get (const Opcodes& op, const char* key, const juce::String& otherwise = {})
+        juce::String get (const Opcodes& op, const juce::String& key, const juce::String& otherwise = {})
         {
             const auto it = op.find (key);
             return it != op.end() ? it->second : otherwise;
         }
-        bool has (const Opcodes& op, const char* key) { return op.find (key) != op.end(); }
-        float number (const Opcodes& op, const char* key, float otherwise)
+        bool has (const Opcodes& op, const juce::String& key) { return op.find (key) != op.end(); }
+        float number (const Opcodes& op, const juce::String& key, float otherwise)
         {
             const auto it = op.find (key);
             return it != op.end() ? it->second.getFloatValue() : otherwise;
@@ -274,6 +310,81 @@ namespace synth::sfz
         return n;
     }
 
+    float Region::pitchCents (float seconds, float releasedAt) const noexcept
+    {
+        auto cents = 0.0f;
+        const auto released = releasedAt >= 0.0f;
+        for (const auto& env : pitchEnvelopes)
+        {
+            const auto& points = env.points;
+            if (points.empty())
+                continue;
+            // Where the envelope is: held at its sustain point until the key lets go, then on from there.
+            auto t = seconds;
+            if (env.sustain >= 0 && env.sustain < (int) points.size())
+            {
+                auto sustainAt = 0.0f;
+                for (int k = 0; k <= env.sustain; ++k)
+                    sustainAt += points[(size_t) k].seconds;
+                if (! released)
+                    t = juce::jmin (t, sustainAt);
+                else if (releasedAt >= sustainAt)
+                    t = sustainAt + (seconds - releasedAt);
+            }
+            auto level = points.back().level;
+            auto start = 0.0f;
+            for (size_t k = 0; k < points.size(); ++k)
+            {
+                const auto& p = points[k];
+                const auto end = start + p.seconds;
+                if (t < end)
+                {
+                    if (k == 0)
+                        level = p.level;
+                    else
+                    {
+                        auto x = (t - start) / p.seconds;   // p.seconds > 0 here (t lies inside the segment)
+                        x = p.shape == Shape::squared ? x * x : p.shape == Shape::root ? std::sqrt (x) : x;
+                        level = points[k - 1].level + (p.level - points[k - 1].level) * x;
+                    }
+                    break;
+                }
+                start = end;
+            }
+            cents += level * env.cents;
+        }
+        if (lfoCents != 0.0f && seconds > lfoDelay)
+        {
+            const auto t = seconds - lfoDelay;
+            const auto fade = lfoFade > 0.0f ? juce::jmin (1.0f, t / lfoFade) : 1.0f;
+            cents += lfoCents * fade * std::sin (juce::MathConstants<float>::twoPi * lfoHz * t);
+        }
+        if (egCents != 0.0f)
+        {
+            // DELAY, ATTACK from START to the top, HOLD, DECAY to SUSTAIN; after release, to nothing over RELEASE.
+            const auto levelAt = [this] (float t)
+            {
+                if (t < egDelay)
+                    return egStart;
+                t -= egDelay;
+                if (t < egAttack)
+                    return egStart + (1.0f - egStart) * t / egAttack;
+                t -= egAttack;
+                if (t < egHold)
+                    return 1.0f;
+                t -= egHold;
+                if (t < egDecay)
+                    return 1.0f + (egSustain - 1.0f) * t / egDecay;
+                return egSustain;
+            };
+            auto level = levelAt (released ? releasedAt : seconds);
+            if (released)
+                level *= egRelease > 0.0f ? juce::jmax (0.0f, 1.0f - (seconds - releasedAt) / egRelease) : 0.0f;
+            cents += egCents * level;
+        }
+        return cents;
+    }
+
     int Instrument::selectPedal (int pedal, float chance, const Region** out, int capacity) const noexcept
     {
         int n = 0;
@@ -283,8 +394,211 @@ namespace synth::sfz
         return n;
     }
 
+    HoldLoop findHold (const float* left, const float* right, juce::int64 frames, double sampleRate, juce::int64 from)
+    {
+        HoldLoop loop;
+        from = juce::jlimit<juce::int64> (0, juce::jmax<juce::int64> (0, frames - 1), from);
+        if (frames - from < (juce::int64) (1.2 * sampleRate) || frames > (juce::int64) std::numeric_limits<int>::max())
+            return loop;
+        const auto at = [&] (juce::int64 i) { return 0.5f * (left[i] + right[i]); };
+        // The level every 10 ms.
+        const auto hop = juce::jmax<juce::int64> (1, (juce::int64) (0.01 * sampleRate));
+        std::vector<float> level;
+        for (auto i = from; i + hop <= frames; i += hop)
+        {
+            double sum = 0.0;
+            for (auto j = i; j < i + hop; ++j)
+                sum += (double) at (j) * at (j);
+            level.push_back ((float) std::sqrt (sum / (double) hop));
+        }
+        const auto hops = (int) level.size();
+        if (hops < 20)
+            return loop;
+        // Smoothed over 150 ms: a section of singers a few cents apart beats, its level dipping for a moment.
+        std::vector<float> smooth ((size_t) hops, 0.0f);
+        {
+            double sum = 0.0;
+            for (int k = 0; k < hops; ++k)
+            {
+                sum += level[(size_t) k];
+                if (k >= 15)
+                    sum -= level[(size_t) (k - 15)];
+                smooth[(size_t) juce::jmax (0, k - 7)] = (float) (sum / juce::jmin (k + 1, 15));
+            }
+            for (int k = juce::jmax (0, hops - 7); k < hops; ++k)
+                smooth[(size_t) k] = level[(size_t) k];
+        }
+        const auto peak = *std::max_element (smooth.begin(), smooth.end());
+        if (peak < 1.0e-5f)
+            return loop;
+        // After the attack: where it first reaches half its loudest, and 0.3 s more.
+        int first = 0;
+        while (first < hops && smooth[(size_t) first] < 0.5f * peak)
+            ++first;
+        first += 30;
+        if (first >= hops - 10)
+            return loop;
+        std::vector<float> rest (smooth.begin() + first, smooth.end());
+        std::nth_element (rest.begin(), rest.begin() + (std::ptrdiff_t) (rest.size() / 2), rest.end());
+        const auto middle = rest[rest.size() / 2];
+        // The steady part: from there to the last moment at half the middle or more (where the recording fades),
+        // nearly all of it (90%) within 0.4 to 2.5 times the middle.
+        int last = hops - 1;
+        while (last > first && smooth[(size_t) last] < 0.5f * middle)
+            --last;
+        if (last - first < 80)
+            return loop;
+        int inside = 0;
+        for (int k = first; k <= last; ++k)
+            inside += smooth[(size_t) k] >= 0.4f * middle && smooth[(size_t) k] <= 2.5f * middle ? 1 : 0;
+        if (inside < (int) (0.9 * (last - first + 1)))
+            return loop;
+        // Dying away (a struck note): its last quarter 9 dB under its first.
+        const auto quarter = (last - first) / 4;
+        double early = 0.0, late = 0.0;
+        for (int k = 0; k < quarter; ++k)
+        {
+            early += smooth[(size_t) (first + k)];
+            late += smooth[(size_t) (last - k)];
+        }
+        if (late < 0.355 * early)
+            return loop;
+        // The loop: from a fifth of the way in to near the end, 0.4 s to 3 s long.
+        const auto toFrame = [&] (double h) { return from + (juce::int64) (h * (double) hop); };
+        auto start = toFrame (first + 0.2 * (last - first));
+        auto target = toFrame (last - 0.1 * (last - first));
+        target = juce::jlimit (start + (juce::int64) (0.4 * sampleRate), start + (juce::int64) (3.0 * sampleRate), target);
+        const auto window = (juce::int64) juce::jmax (256.0, 0.012 * sampleRate);
+        const auto reach = juce::jmin ((juce::int64) (0.05 * sampleRate), (target - start) / 4);
+        if (target + reach + window >= frames || start < window)
+            return loop;
+        // The end moved to where the frames after it line up best with those after the start (normalised
+        // correlation of `window` frames either side, every 2 frames, then each frame near the best).
+        const auto alike = [&] (juce::int64 next) -> float
+        {
+            double xy = 0.0, xx = 0.0, yy = 0.0;
+            for (juce::int64 j = -window; j < window; j += 2)
+            {
+                const auto x = at (start + j), y = at (next + j);
+                xy += x * y;
+                xx += x * x;
+                yy += y * y;
+            }
+            return xx > 0.0 && yy > 0.0 ? (float) (xy / std::sqrt (xx * yy)) : 0.0f;
+        };
+        auto best = target;
+        auto bestMatch = -2.0f;
+        for (auto next = target - reach; next <= target + reach; next += 2)
+            if (const auto m = alike (next); m > bestMatch)
+            {
+                bestMatch = m;
+                best = next;
+            }
+        for (auto next = best - 2; next <= best + 2; ++next)
+            if (next != best)
+                if (const auto m = alike (next); m > bestMatch)
+                {
+                    bestMatch = m;
+                    best = next;
+                }
+        loop.start = start;
+        loop.end = best - 1;   // the frame after END is START's place
+        loop.crossfade = (int) juce::jmin ((juce::int64) (0.3 * sampleRate), (loop.end - loop.start) / 3, loop.start - from);
+        loop.match = bestMatch;
+        loop.found = loop.crossfade > 16;
+        return loop;
+    }
+
+    // (1.12.0) A WAV's loop (its smpl chunk's first) where JUCE finds none: 25 of Zampler's Starwave patches write the
+    // smpl chunk straight after an odd-sized data chunk without the pad byte RIFF asks for, so a reader stepping over
+    // the pad lands a byte late and never sees it. Here each step tries the padded place, then the unpadded one.
+    void wavLoopUnpadded (const juce::File& file, juce::int64& loopStart, juce::int64& loopEnd)
+    {
+        juce::FileInputStream in (file);
+        if (! in.openedOk() || in.getTotalLength() < 12)
+            return;
+        char riff[12];
+        if (in.read (riff, 12) != 12 || std::memcmp (riff, "RIFF", 4) != 0 || std::memcmp (riff + 8, "WAVE", 4) != 0)
+            return;
+        const auto total = in.getTotalLength();
+        const auto idAt = [&in, total] (juce::int64 at, char* id) -> bool
+        {
+            if (at + 8 > total || ! in.setPosition (at) || in.read (id, 4) != 4)
+                return false;
+            for (int k = 0; k < 4; ++k)
+                if (id[k] < 32 || id[k] > 126)
+                    return false;
+            return true;
+        };
+        juce::int64 at = 12;
+        for (int chunks = 0; chunks < 64; ++chunks)
+        {
+            char id[4];
+            if (! idAt (at, id))
+                return;
+            const auto size = (juce::int64) (juce::uint32) in.readInt();
+            if (std::memcmp (id, "smpl", 4) == 0)
+            {
+                if (size < 36 + 24 || ! in.setPosition (at + 8 + 28) || in.readInt() <= 0 || ! in.setPosition (at + 8 + 36 + 8))
+                    return;
+                const auto start = (juce::int64) (juce::uint32) in.readInt();
+                const auto end = (juce::int64) (juce::uint32) in.readInt();
+                if (end > start)
+                {
+                    loopStart = start;
+                    loopEnd = end;
+                }
+                return;
+            }
+            const auto unpadded = at + 8 + size;
+            const auto padded = unpadded + (size & 1);
+            // Which is the next chunk: a known name first (a byte off can still read as printable letters).
+            const auto known = [&idAt] (juce::int64 where)
+            {
+                char next[4];
+                if (! idAt (where, next))
+                    return false;
+                for (const auto* name : { "smpl", "LIST", "cue ", "fact", "data", "fmt ", "bext", "inst", "acid", "id3 ", "ID3 ", "JUNK", "PAD ", "junk" })
+                    if (std::memcmp (next, name, 4) == 0)
+                        return true;
+                return false;
+            };
+            char next[4];
+            at = known (padded) ? padded : known (unpadded) ? unpadded : idAt (padded, next) ? padded : unpadded;
+        }
+    }
+
+    void applyHold (float* left, float* right, const HoldLoop& loop)
+    {
+        if (! loop.found)
+            return;
+        const auto c = loop.crossfade;
+        const auto tail = loop.end + 1 - c, lead = loop.start - c;
+        // How alike the two stretches are: straight-line fades keep the power of identical sound, and lose 3 dB in
+        // the middle of unrelated sound; the gains are scaled for the measured likeness so the level stays.
+        double xy = 0.0, xx = 0.0, yy = 0.0;
+        for (int i = 0; i < c; ++i)
+            for (auto* ch : { left, right })
+            {
+                const auto x = ch[tail + i], y = ch[lead + i];
+                xy += x * y;
+                xx += x * x;
+                yy += y * y;
+            }
+        const auto r = xx > 0.0 && yy > 0.0 ? juce::jlimit (-1.0, 1.0, xy / std::sqrt (xx * yy)) : 0.0;
+        for (int i = 0; i < c; ++i)
+        {
+            const auto w = ((double) i + 0.5) / (double) c;
+            const auto a = 1.0 - w, b = w;
+            const auto norm = std::sqrt (juce::jmax (0.25, a * a + b * b + 2.0 * r * a * b));
+            for (auto* ch : { left, right })
+                if (ch != nullptr)
+                    ch[tail + i] = (float) ((a * ch[tail + i] + b * ch[lead + i]) / norm);
+        }
+    }
+
     std::shared_ptr<const Instrument> load (const juce::File& sfzFile, std::function<void (float)> progress,
-                                            const std::atomic<bool>* cancel)
+                                            const std::atomic<bool>* cancel, bool hold)
     {
         auto inst = std::make_shared<Instrument>();
         inst->file = sfzFile;
@@ -402,7 +716,7 @@ namespace synth::sfz
             // LOOP_MODE (0.73.0): what the region asks for; without it, the file's own loop if it has one.
             const auto loopMode = get (op, "loop_mode", get (op, "loopmode")).trim().toLowerCase();
             const auto relative = (defaultPath + samplePath).replaceCharacter ('\\', '/');
-            const auto file = folder.getChildFile (relative);
+            const auto file = findFile (folder, relative);
             const auto path = file.getFullPathName();
             int index = -1;
             if (const auto it = sampleIndex.find (path); it != sampleIndex.end())
@@ -422,6 +736,8 @@ namespace synth::sfz
                         s->fileLoopStart = reader->metadataValues.getValue ("Loop0Start", "-1").getLargeIntValue();
                         s->fileLoopEnd = reader->metadataValues.getValue ("Loop0End", "-1").getLargeIntValue();
                     }
+                    else if (file.hasFileExtension ("wav"))
+                        wavLoopUnpadded (file, s->fileLoopStart, s->fileLoopEnd);   // (1.12.0) Starwave's
                     const auto channels = juce::jlimit (1, 2, (int) reader->numChannels);
                     juce::AudioBuffer<float> buffer (channels, s->headFrames);
                     reader->read (&buffer, 0, s->headFrames, 0, true, channels > 1);
@@ -599,6 +915,80 @@ namespace synth::sfz
                     panPercent += amount * placeOf ("pan_curvecc", cc);
             }
             r.pan = juce::jlimit (-1.0f, 1.0f, panPercent / 100.0f);
+
+            // PITCH MOVEMENT and DELAY (1.2.0). An opcode plus what its _CCx / _ONCCx forms add at the controllers'
+            // starting values (amount x value / 127; the wheel and the pedal at 0, as they rest).
+            // The region's opcodes ending in "cc" and a number, found once (a koto has 19,000 regions).
+            std::vector<std::pair<juce::String, float>> ccOpcodes;   // the name less its number, the amount x the value / 127
+            for (const auto& [name, amount] : op)
+            {
+                auto digitsAt = name.length();
+                while (digitsAt > 0 && juce::CharacterFunctions::isDigit (name[digitsAt - 1]))
+                    --digitsAt;
+                if (digitsAt == name.length() || digitsAt < 3 || ! name.substring (digitsAt - 2, digitsAt).equalsIgnoreCase ("cc"))
+                    continue;
+                if (const auto cc = name.substring (digitsAt).getIntValue(); cc >= 0 && cc < 128 && cc != 1 && cc != 64)
+                    ccOpcodes.emplace_back (name.substring (0, digitsAt), amount.getFloatValue() * (float) ccStart[(size_t) cc] / 127.0f);
+            }
+            const auto withControllers = [&ccOpcodes] (const juce::String& base, float value)
+            {
+                for (const auto& [stem, add] : ccOpcodes)   // BASE_ONCCn, BASE_CCn, and SFZ 1's BASECCn
+                    if (stem.startsWith (base) && (stem.length() == base.length() + 2
+                                                   || stem.substring (base.length()) == "_cc" || stem.substring (base.length()) == "_oncc"))
+                        value += add;
+                return value;
+            };
+            const auto numberWith = [&] (const char* key, float otherwise) { return withControllers (key, number (op, key, otherwise)); };
+            for (int n = 1; n <= 64; ++n)
+            {
+                const auto eg = "eg" + juce::String (n) + "_";
+                if (! has (op, eg + "pitch") && ! has (op, eg + "pitch_oncc1"))
+                    continue;
+                Region::PitchEnvelope env;
+                env.cents = withControllers (eg + "pitch", number (op, eg + "pitch", 0.0f));
+                env.sustain = has (op, eg + "sustain") ? get (op, eg + "sustain").getIntValue() : -1;
+                for (int k = 0; k < 32; ++k)
+                {
+                    const auto time = eg + "time" + juce::String (k), level = eg + "level" + juce::String (k);
+                    if (! has (op, time) && ! has (op, level))
+                        break;
+                    Region::PitchPoint p;
+                    p.seconds = juce::jmax (0.0f, withControllers (time, number (op, time, 0.0f)));
+                    p.level = juce::jlimit (-1.0f, 1.0f, withControllers (level, number (op, level, 0.0f)));
+                    const auto curve = get (op, eg + "curve" + juce::String (k), "0").getIntValue();
+                    p.shape = curve == 4 ? Region::Shape::squared : curve == 5 ? Region::Shape::root : Region::Shape::straight;
+                    env.points.push_back (p);
+                }
+                if (env.cents != 0.0f && ! env.points.empty())
+                    r.pitchEnvelopes.push_back (std::move (env));
+            }
+            r.lfoCents = numberWith ("pitchlfo_depth", 0.0f);
+            r.lfoHz = juce::jmax (0.0f, numberWith ("pitchlfo_freq", 0.0f));
+            r.lfoDelay = juce::jmax (0.0f, numberWith ("pitchlfo_delay", 0.0f));
+            r.lfoFade = juce::jmax (0.0f, numberWith ("pitchlfo_fade", 0.0f));
+            if (r.lfoHz <= 0.0f)
+                r.lfoCents = 0.0f;
+            r.egCents = numberWith ("pitcheg_depth", 0.0f);
+            r.egDelay = juce::jmax (0.0f, numberWith ("pitcheg_delay", 0.0f));
+            r.egStart = juce::jlimit (0.0f, 1.0f, numberWith ("pitcheg_start", 0.0f) / 100.0f);
+            r.egAttack = juce::jmax (0.0f, numberWith ("pitcheg_attack", 0.0f));
+            r.egHold = juce::jmax (0.0f, numberWith ("pitcheg_hold", 0.0f));
+            r.egDecay = juce::jmax (0.0f, numberWith ("pitcheg_decay", 0.0f));
+            r.egSustain = juce::jlimit (0.0f, 1.0f, numberWith ("pitcheg_sustain", 0.0f) / 100.0f);
+            r.egRelease = juce::jmax (0.0f, numberWith ("pitcheg_release", 0.0f));
+            r.delaySeconds = juce::jmax (0.0f, numberWith ("delay", 0.0f));
+            r.delayRandom = juce::jmax (0.0f, number (op, "delay_random", 0.0f));
+            // A layer silent from the start at its controllers' starting values (1.2.0: the koto's "degree" scrapes,
+            // which a controller left at 0 holds at 0.001% after 1 ms): left out, as the envelopes that silence it
+            // aren't played here. Only one that falls that far within 5 ms (no library before the koto has any).
+            if (has (op, "ampeg_sustain") && numberWith ("ampeg_sustain", 100.0f) <= 0.01f
+                && numberWith ("ampeg_decay", 0.0f) <= 0.005f && numberWith ("ampeg_attack", 0.0f) <= 0.005f
+                && numberWith ("ampeg_hold", 0.0f) <= 0.005f)
+            {
+                if (leftOutSeen.insert ("silent").second)
+                    inst->problems.add ("left out: layers silent at their controllers' starting values");
+                continue;
+            }
             const auto& sample = *inst->samples[(size_t) index];
             r.offset = (int) juce::jlimit<juce::int64> (0, juce::jmax<juce::int64> (0, sample.length - 1),
                                                          get (op, "offset", "0").getLargeIntValue());
@@ -662,6 +1052,52 @@ namespace synth::sfz
                 if ((name.startsWith ("xfin_locc") || name.startsWith ("xfout_locc"))
                     && ! name.endsWith ("cc1") && leftOutSeen.insert ("othercc").second)
                     inst->problems.add ("held at their starting values: controllers other than the mod wheel and the pedal");
+        // SFZ HOLD (1.6.0): every sample only unlooped attack regions play (not a release or the pedal's) gets a loop
+        // of its own, if it has a steady part; read whole, crossfaded, and kept only up to the loop's end.
+        if (hold)
+        {
+            std::vector<juce::int64> earliest (inst->samples.size(), std::numeric_limits<juce::int64>::max());
+            std::vector<bool> excluded (inst->samples.size(), false);
+            for (const auto& r : inst->regions)
+            {
+                if (r.release || r.pedalTrigger || r.loops())
+                    excluded[(size_t) r.sample] = true;
+                else
+                    earliest[(size_t) r.sample] = juce::jmin (earliest[(size_t) r.sample], (juce::int64) r.offset);
+            }
+            for (size_t i = 0; i < inst->samples.size(); ++i)
+            {
+                if (cancel != nullptr && cancel->load())
+                    return nullptr;
+                auto& sample = *inst->samples[i];
+                if (excluded[i] || earliest[i] == std::numeric_limits<juce::int64>::max())
+                    continue;
+                if (sample.headFrames < sample.length)
+                    readWhole (sample, formats);
+                if (sample.headFrames < sample.length)
+                    continue;   // too long to read
+                auto loop = findHold (sample.head[0].data(), sample.head[1].data(), sample.length, sample.sampleRate, earliest[i]);
+                if (! loop.found)
+                    continue;
+                applyHold (sample.head[0].data(), sample.head[1].data(), loop);
+                for (auto& h : sample.head)
+                {
+                    h.resize ((size_t) loop.end + 1);
+                    h.shrink_to_fit();
+                }
+                sample.headFrames = (int) loop.end + 1;
+                sample.length = loop.end + 1;
+                sample.hold = loop;
+                ++inst->held;
+            }
+            for (auto& r : inst->regions)
+                if (const auto& loop = inst->samples[(size_t) r.sample]->hold; loop.found && ! r.release && ! r.pedalTrigger && r.offset < loop.end)
+                {
+                    r.loop = Region::Loop::continuous;
+                    r.loopStart = loop.start;
+                    r.loopEnd = loop.end;
+                }
+        }
         if (progress)
             progress (1.0f);
         // (a sample first read as a head and then kept whole for a loop no longer streams)

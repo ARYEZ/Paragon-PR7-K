@@ -45,6 +45,15 @@ namespace synth::sfz
         int claim (const StreamSource&) noexcept;
         void consumed (int stream, juce::int64 frame) noexcept;
         float sample (int stream, int channel, juce::int64 frame, bool waitForDisk) noexcept;
+        // (1.13.1, for speed) What a stream holds now, for reading the frames already there straight from its ring:
+        // frames from `headFrames` to `ready` - 1 are there (until the stream is told they're consumed), at
+        // ring[channel][(frame - headFrames) & (ringFrames - 1)]. False (and nothing set) for no stream.
+        struct View
+        {
+            const float* ring[2] {};
+            juce::int64 headFrames = 0, ready = 0;
+        };
+        bool view (int stream, View&) const noexcept;
         // Audio thread, once a block: the streams no note plays any more are freed.
         void release (const std::array<bool, maxStreams>& inUse) noexcept;
 

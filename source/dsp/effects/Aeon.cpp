@@ -342,7 +342,7 @@ namespace effects
 
             // Into the BBD through the anti-alias filter.
             bbd[(size_t) bbdWrite] = (float) antiAlias.process (opAmpClip (limited, opAmpRail));
-            bbdWrite = (bbdWrite + 1) % (int) bbd.size();
+            bbdWrite = bbdWrite + 1 == (int) bbd.size() ? 0 : bbdWrite + 1;   // (PR7-K 1.20.0: no division a sample)
 
             // IC1b: dry and wet, de-emphasised.
             const auto out = opAmpClip (outputDry.process (dry) + outputWet.process (wet), opAmpRail);

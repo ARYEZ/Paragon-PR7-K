@@ -36,8 +36,13 @@ public:
 
     // The candidate played (left and right mixed), for tests.
     std::vector<float> play (const Rig&, const synth::mimic::Analysis&);
+    // The same, with each side kept too (for checking width by ear or measurement).
+    std::vector<float> play (const Rig&, const synth::mimic::Analysis&, std::vector<float>& left, std::vector<float>& right);
     static constexpr double renderRate = 48000.0;
     static constexpr double maxSeconds = 6.0;
+    // How long a candidate plays: 6 s, or (1.8.0) with a slow movement its attack and two rounds (up to 30 s), so the
+    // match hears the movement go round.
+    static double playSeconds (const synth::mimic::Analysis&);
 
 private:
     struct Knob
@@ -46,6 +51,7 @@ private:
         bool multiply;        // nudged by a factor (times), or by an amount (plus: `scale` x the pass's amount)
         float low, high;
         float scale = 1.0f;
+        juce::String twin {};   // moved with it (the right side's copy of a wide sound)
     };
     double evaluate (Rig&);
 
