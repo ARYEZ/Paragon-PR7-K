@@ -1016,15 +1016,20 @@ def dustfall():
     her = Image.new('L', (W, H)); her.paste(al, (hx0, hy0))          # where she is
     L_ = np.asarray(lines, np.float32); A_ = np.asarray(her, np.float32)[..., None] / 255
     rows = np.arange(H)[:, None, None]
-    scan = np.where(rows % 5 < 2, 1.45, 0.5)                         # interlaced scan lines through her
+    # (1.36.0, the owner's ask: a much stronger hologram) harder, wider scan lines, a wider colour split on her lines
+    # themselves, two echoes, a see-through wash filling her, more glitches and sparkles, a projection beam below
+    scan = np.where(rows % 6 < 2, 1.75, 0.32)                        # interlaced scan lines through her
     L_ = L_ * scan
     def shifted(arr, dx, dy): return np.roll(np.roll(arr, dx, axis=1), dy, axis=0)
-    split = shifted(L_, -7, 0) * np.array([1.0, 0.25, 0.55]) + shifted(L_, 7, 0) * np.array([1.0, 0.55, 0.2])  # colour-split edges
-    echo = shifted(L_, 0, -16) * 0.28                                 # a faint echo, a frame behind
-    holoArt = np.clip(L_ * 0.55 + echo, 0, 255)
-    holoGlow = np.clip(L_ * 0.9 + split * 0.45 + echo * 0.5, 0, 255)
+    split = shifted(L_, -14, 0) * np.array([1.0, 0.2, 0.55]) + shifted(L_, 14, 0) * np.array([1.0, 0.6, 0.15])  # colour-split edges
+    echo = shifted(L_, 0, -18) * 0.34 + shifted(L_, 6, -40) * 0.16    # two faint echoes, frames behind
+    wash = (np.array([150, 40, 70], np.float32) * A_ * 0.28 * scan)  # the projection's light filling her, see-through
+    holoArt = np.clip(L_ * 0.6 + echo + split * 0.35 + wash, 0, 255)
+    holoGlow = np.clip(L_ * 1.0 + split * 0.6 + echo * 0.6 + wash * 0.8, 0, 255)
     sc.h.ellipse([hx0 + tw * 0.05, hy0 - 60, hx0 + tw * 0.95, hy0 + th * 0.85], fill=(80, 20, 40))
-    for k in range(26):                                # light streaking up through her
+    beamX = hx0 + tw * 0.5                             # the projection beam: a cone of light rising from below into her
+    sc.h.polygon([(beamX - 40, H), (beamX + 40, H), (hx0 + tw * 0.9, hy0 + th * 0.35), (hx0 + tw * 0.1, hy0 + th * 0.35)], fill=(70, 18, 34))
+    for k in range(42):                                # light streaking up through her
         x = hx0 + r.randint(int(tw * 0.1), int(tw * 0.9)); y0 = hy0 + r.randint(100, th - 100); L = r.randint(80, 320)
         sc.h.line([(x, y0), (x, y0 - L)], fill=dim(hue(r.random()), 0.5), width=r.randint(2, 6))
         sc.t.line([(x, y0), (x, y0 - L * 0.6)], fill=dim(mix(PINK, WHITE, 0.5), 0.35), width=1)
@@ -1032,16 +1037,19 @@ def dustfall():
     sc.glow.paste(Image.fromarray(np.clip(np.asarray(sc.glow, np.float32) + holoGlow, 0, 255).astype(np.uint8)), (0, 0))
     edge = np.asarray(her.filter(ImageFilter.FIND_EDGES), np.float32)
     ys, xs = np.nonzero(edge > 60)
-    for _ in range(260):                               # sparkles shed from her edges
+    for _ in range(620):                               # sparkles shed from her edges
         i = r.randrange(len(ys)); x, y = xs[i] + r.randint(-30, 30), ys[i] + r.randint(-30, 10); b = r.random()
         sc.t.point((x, y), fill=dim(mix(PINK, WHITE, 0.6), 0.4 + 0.6 * b))
         if b > 0.9: sc.g.ellipse([x - 3, y - 3, x + 3, y + 3], fill=dim(PINK, 0.9))
     cx, cy = hx0 + tw // 2, hy0 + 330
-    for _ in range(9):                                 # glitch bands where the projection slips, some flaring
-        y = r.randint(hy0 + 40, hy0 + th - 160); h = r.randint(5, 22); dx = r.choice((-1, 1)) * r.randint(18, 60)
+    for gi in range(15):                               # glitch bands where the projection slips, some flaring; her face
+        if gi < 2:                                     # kept readable: only two thin, small slips across it
+            y = r.randint(hy0 + 80, hy0 + 360); h = r.randint(3, 6); dx = r.choice((-1, 1)) * r.randint(10, 22)
+        else:
+            y = r.randint(hy0 + 400, hy0 + th - 160); h = r.randint(5, 26); dx = r.choice((-1, 1)) * r.randint(24, 90)
         for layer in (sc.art, sc.glow):
             band = layer.crop((hx0 - 80, y, hx0 + tw + 80, y + h)); layer.paste(band, (hx0 - 80 + dx, y))
-        if r.random() < 0.5: sc.g.rectangle([hx0 + dx, y, hx0 + tw + dx, y + 2], fill=dim(hue(r.random()), 0.7))
+        if r.random() < 0.7: sc.g.rectangle([hx0 + dx, y, hx0 + tw + dx, y + 2], fill=dim(hue(r.random()), 0.7))
         sc.t.line([(hx0, y), (hx0 + tw, y)], fill=(110, 40, 60), width=1)
     # the walkway: a railing in perspective, the lone figure on it looking up at her
     wy = 1110
