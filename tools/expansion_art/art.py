@@ -1156,7 +1156,15 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False):
     m = Image.new('L', (W, H)); md = ImageDraw.Draw(m); md.polygon(B, fill=255); md.polygon(Hd, fill=255)
     m = m.filter(ImageFilter.MaxFilter(3))
     for layer in (sc.glow, sc.halo, sc.top): layer.paste((0, 0, 0), (0, 0), m)   # nothing glows over the silhouette
-    sc.art.paste((14, 4, 3), (0, 0), m)
+    sc.art.paste((8, 3, 2), (0, 0), m)                 # the handle black, as the reference's
+    bmask = Image.new('L', (W, H)); ImageDraw.Draw(bmask).polygon(B, fill=255)
+    bx = [p[0] for p in B]; x0_, x1_ = min(bx), max(bx)  # the blade a dark gold, lit towards its hook
+    grad = Image.linear_gradient('L').rotate(90).resize((max(2, int(x1_ - x0_)), H))
+    if not mirror: grad = grad.transpose(Image.FLIP_LEFT_RIGHT)
+    gold = Image.new('RGB', (W, H)); goldMask = Image.new('L', (W, H))
+    goldMask.paste(grad, (int(x0_), 0))
+    gold.paste((150, 74, 20), (0, 0), goldMask); gold.paste((56, 22, 8), (0, 0), ImageChops.invert(goldMask))
+    sc.art.paste(gold, (0, 0), bmask)
     sc.tube(B, edge, 2, 9, closed=True)                # the blade's edge lit
     sc.tube(B[22:35], (255, 214, 150), 2, 5)           # its cutting edge (the outer curve) white-hot
     rib = [((760, 592), (760, 455)), ((662, 595), (690, 494)), ((562, 580), (600, 510)), ((462, 546), (500, 496)),
