@@ -180,39 +180,38 @@ def slingblade():
     mix, dim, ORANGE = g['mix'], g['dim'], g['ORANGE']
     sc = g['Scene'](); r = random.Random(5)
     sc.sky(hz, low=(30, 7, 8), high=(3, 1, 4), power=2.2)
-    mcx, mcy, mr = 1830, 250, 300
+    mcx, mcy, mr = 1830, 262, 236   # (1.36.0, the owner's ask) small enough to show the whole planet
     stars(sc, r, 2600, hz - 10, avoid=lambda x, y: (x - mcx) ** 2 + (y - mcy) ** 2 < (mr + 12) ** 2, bright=0.45)
-    yy, xx = np.mgrid[0:HH, 0:WW].astype(np.float32)
-    u, v = (xx - mcx) / mr, (yy - mcy) / mr; rr = u * u + v * v; inside = rr < 1
-    nz = np.sqrt(np.clip(1 - rr, 0, 1)); lit = np.clip(-0.45 * u - 0.25 * v + 0.86 * nz, 0, 1) ** 0.7
-    mk = np.zeros_like(u); rm = random.Random(76)
-    for _ in range(9):
-        cu, cv, sz = rm.uniform(-0.8, 0.8), rm.uniform(-0.6, 0.7), rm.uniform(0.12, 0.35)
-        mk += np.exp(-(((u - cu) ** 2) / (sz * sz * 1.8) + ((v - cv) ** 2) / (sz * sz * 0.5))) * rm.uniform(0.45, 0.8)
-    mk += 0.12 * np.sin(u * 13 + 2.1) * np.sin(v * 9 + 0.7); mk = np.clip(mk, 0, 1.2)
-    mk = np.clip((mk - 0.15) * 1.6, 0, 1.2)   # crisper edges on the markings
-    cap = np.exp(-((u + 0.12) ** 2 / 0.08 + (v + 0.93) ** 2 / 0.005))
-    base = np.stack([245 - 140 * mk, 95 - 62 * mk, 52 - 36 * mk], -1)   # the markings a little stronger
-    base = base * (1 - cap[..., None]) + np.array([235, 200, 190], np.float32) * cap[..., None]
-    # fine detail so it reads crisp: a few small craters (a dark floor, a rim lit on the sun's side), the markings sharper
-    rc = random.Random(31)
-    for _ in range(10):
-        a_, d_ = rc.uniform(0, 2 * math.pi), math.sqrt(rc.random()) * 0.8
-        cu, cv, cr = d_ * math.cos(a_), d_ * math.sin(a_), rc.uniform(0.015, 0.035)
-        dist = np.sqrt((u - cu) ** 2 + (v - cv) ** 2) / cr
-        floor = np.clip(1 - dist, 0, 1) ** 0.5
-        rim = np.exp(-((dist - 1) / 0.18) ** 2) * np.clip(-(u - cu) * 0.7 - (v - cv) * 0.7, 0, None) / cr
-        base = base * (1 - 0.18 * floor[..., None]) + np.array([255, 170, 120], np.float32) * np.clip(rim * 0.15, 0, 0.3)[..., None]
-    col = base * (0.06 + 1.04 * lit[..., None])
-    art = np.asarray(sc.art, np.float32).copy(); art[inside] = np.clip(col[inside], 0, 255); sc.art.paste(Image.fromarray(art.astype(np.uint8)))
-    sc.tube([(mcx + (mr - 1) * math.cos(t), mcy + (mr - 1) * math.sin(t)) for t in np.linspace(2.6, 4.7, 50)], (255, 190, 150), 1, 3)   # the lit edge, sharp
-    sc.h.ellipse([mcx - mr - 40, mcy - mr - 40, mcx + mr + 40, mcy + mr + 40], fill=(110, 30, 14))
-    # (the owner's ask) a crisp planet: its glow kept to the rim, off its face, which isn't blurred over
-    from PIL import ImageDraw as _D
-    face = Image.new('L', (WW, HH)); _D.Draw(face).ellipse([mcx - mr + 30, mcy - mr + 30, mcx + mr - 30, mcy + mr - 30], fill=255)
-    face = face.filter(ImageFilter.GaussianBlur(14))
-    sc.halo.paste((0, 0, 0), (0, 0), face)
-    sc.tube([(mcx + mr * math.cos(t), mcy + mr * math.sin(t)) for t in np.linspace(2.3, 5.0, 60)], dim(ORANGE, 0.45), 1, 8)
+    # (1.36.0, the owner's ask) Mars as neon line art: a dark face, a faint grid of latitude and longitude and the
+    # polar cap (no markings: the owner's word), the rim lit in the family's colours.
+    RED, PINK, hueF = g['RED'], g['PINK'], g['hue']
+    tilt, spin = math.radians(-24), math.radians(-20)
+    def P(lat, lon):                                   # a point on the sphere, or None round the back
+        la, lo = math.radians(lat), math.radians(lon) + spin
+        x, y, z = math.cos(la) * math.sin(lo), -math.sin(la), math.cos(la) * math.cos(lo)
+        y, z = y * math.cos(tilt) - z * math.sin(tilt), y * math.sin(tilt) + z * math.cos(tilt)
+        return (mcx + mr * x, mcy + mr * y) if z > 0.02 else None
+    def path(pts, col, w, gw):                         # draw the visible runs of a path on the sphere
+        run = []
+        for p in pts + [None]:
+            if p is None:
+                if len(run) > 1: sc.tube(run, col, w, gw)
+                run = []
+            else: run.append(p)
+    sc.d.ellipse([mcx - mr, mcy - mr, mcx + mr, mcy + mr], fill=(22, 5, 4))
+    sc.h.ellipse([mcx - mr - 40, mcy - mr - 40, mcx + mr + 40, mcy + mr + 40], fill=(90, 22, 10))
+    for lat in (-60, -30, 0, 30, 60):
+        path([P(lat, lo) for lo in range(-180, 181, 4)], dim(RED, 0.22), 1, 3)
+    for lon in range(-180, 180, 30):
+        path([P(la, lon) for la in range(-88, 89, 4)], dim(RED, 0.22), 1, 3)
+    path([P(76, lo) for lo in range(-180, 181, 4)], (255, 205, 200), 2, 8)        # the polar cap
+    path([P(70 + 3 * math.sin(lo * 0.07), lo) for lo in range(-180, 181, 4)], dim(PINK, 0.6), 1, 4)
+    n = 120                                            # the rim, lit pink to red to orange round the planet
+    for i in range(n):
+        t0, t1 = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        sc.tube([(mcx + mr * math.cos(t0), mcy + mr * math.sin(t0)), (mcx + mr * math.cos(t1), mcy + mr * math.sin(t1))],
+                hueF(0.5 + 0.5 * math.sin(t0 - 0.8)), 3, 12)
+    g['khopesh'](sc, mcx + 30, mcy + 10, 2.05 * mr)   # (1.36.0, the owner's ask) the sickle sword across the face of Mars
     for y in range(hz, HH): sc.d.line([(0, y), (WW, y)], fill=mix((50, 10, 4), (6, 1, 1), (y - hz) / (HH - hz)))
     for gl in (sc.glow, sc.halo): gl.paste((0, 0, 0), (0, hz, WW, HH))
     sc.tube([(0, hz), (WW, hz)], dim(ORANGE, 0.6), 2, 8)

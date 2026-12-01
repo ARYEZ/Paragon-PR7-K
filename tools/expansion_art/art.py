@@ -1130,6 +1130,46 @@ def severed():
     s, a, sh = title('SEVERED', 'IBMPlexMono-Regular.ttf', 140, 130, 'terminal', spacing=16)
     compose(25, sc.render(), s, a, sh, 'severed', 'SV')
 
+def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None):
+    # (1.36.0, the owner's reference) A sickle sword in silhouette: a long dark handle with gold inlay, a spike at the
+    # neck, the blade sweeping out in a deep hooked curve to a point. Traced by hand from the shape (not the picture):
+    # points in the reference's own pixels, the butt at (1880, 900) and the point at (20, 92), turned so the handle-to-
+    # point line rises at angleDeg up to the left, scaled to `length` and centred on (cx, cy).
+    blade = [(1096, 574), (1000, 528), (900, 478), (832, 430), (800, 395),              # neck top to the spike
+             (788, 418), (760, 455), (690, 494), (600, 510), (500, 496), (420, 462), (350, 412), (292, 352),
+             (256, 290), (240, 232), (246, 206), (292, 188),                              # the inner curve to the hook's point
+             (276, 166), (240, 124), (190, 94), (130, 80), (60, 84), (20, 92),            # the hook's back to the tip
+             (80, 110), (130, 136), (162, 186), (186, 252), (212, 322), (252, 392), (312, 452), (382, 502),
+             (462, 546), (562, 580), (662, 595), (760, 592), (850, 578), (950, 596), (1050, 640)]   # the outer curve
+    edge = edge or dim(ORANGE, 0.95)
+    a0 = math.atan2(92 - 900, 20 - 1880); a1 = math.radians(180 + angleDeg)
+    ca, sa = math.cos(a1 - a0), math.sin(a1 - a0)
+    k = length / math.hypot(1860, 808); mx, my = (1880 + 20) / 2, (900 + 92) / 2
+    def T(p):
+        x, y = p[0] - mx, p[1] - my
+        return (cx + k * (x * ca - y * sa), cy + k * (x * sa + y * ca))
+    hw = 36                                            # the handle: neck to butt, rounded off
+    ax_, ay_ = 1880 - 1084, 900 - 610; al = math.hypot(ax_, ay_); nx, ny = -ay_ / al * hw, ax_ / al * hw
+    handle = [(1084 + nx, 610 + ny), (1880 + nx, 900 + ny), (1890, 900), (1880 - nx, 900 - ny), (1084 - nx, 610 - ny)]
+    B, Hd = [T(p) for p in blade], [T(p) for p in handle]
+    m = Image.new('L', (W, H)); md = ImageDraw.Draw(m); md.polygon(B, fill=255); md.polygon(Hd, fill=255)
+    m = m.filter(ImageFilter.MaxFilter(3))
+    for layer in (sc.glow, sc.halo, sc.top): layer.paste((0, 0, 0), (0, 0), m)   # nothing glows over the silhouette
+    sc.art.paste((14, 4, 3), (0, 0), m)
+    sc.tube(B, edge, 2, 9, closed=True)                # the blade's edge lit
+    sc.tube(B[22:35], (255, 214, 150), 2, 5)           # its cutting edge (the outer curve) white-hot
+    rib = [((760, 592), (760, 455)), ((662, 595), (690, 494)), ((562, 580), (600, 510)), ((462, 546), (500, 496)),
+           ((382, 502), (420, 462)), ((312, 452), (350, 412)), ((252, 392), (292, 352)), ((212, 322), (256, 290)),
+           ((186, 252), (240, 232))]
+    for p, q in rib: sc.tube([T(p), T(q)], dim(edge, 0.45), 1, 3)
+    sc.tube(Hd, dim(edge, 0.8), 2, 7, closed=True)     # the handle's outline and its inlay
+    for t0, t1, s in ((0.06, 0.5, 0.45), (0.56, 0.9, -0.45)):
+        pa = (1084 + ax_ * t0 + nx * s, 610 + ay_ * t0 + ny * s); pb = (1084 + ax_ * t1 + nx * s, 610 + ay_ * t1 + ny * s)
+        sc.tube([T(pa), T(pb)], dim(edge, 0.7), 1, 4)
+    ring = [(1084 + nx * 1.25, 610 + ny * 1.25), (1084 - nx * 1.25, 610 - ny * 1.25)]
+    sc.tube([T(p) for p in ring], edge, 3, 8)          # the collar at the neck
+    return m
+
 def slingblade():
     # Deep in a mine: a great curved blade standing in the forge's light, hammered steel glowing at its edge;
     # behind it a pyramid of rank (tiers, triangular cells, plain marks, a radiant capstone; the owner's ask, in place
@@ -1212,22 +1252,8 @@ def slingblade():
     for x, kk, d, howl in ((205, 2.3, 1, True), (330, 1.3, 1, False), (790, 1.4, -1, False), (895, 1.8, -1, True)):
         sc.d.polygon([(x - 60 * kk, hz), (x - 30 * kk, hz - 16 * kk), (x + 40 * kk, hz - 18 * kk), (x + 70 * kk, hz)], fill=(6, 1, 1))   # a rock under each
         wolf(x, hz - 14 * kk, kk, d, howl)
-    # the blade: a long curved sword point-down in the ground, its edge white-hot, the spine dark
-    spine = [(wx - 120 + 150 * math.sin(t * 1.25), 300 + 690 * t) for t in [i / 30 for i in range(31)]]
-    edge = [(x + 105 * (1 - (i / 30) ** 2.4) + 6, y - 20 * (i / 30)) for i, (x, y) in enumerate(spine)]
-    blade = spine + list(reversed(edge))
-    bm = Image.new('L', (W, H)); ImageDraw.Draw(bm).polygon(blade, fill=255)   # the pyramid's light kept off the blade, the forge's put back
-    sc.glow.paste((0, 0, 0), (0, 0), bm); sc.halo.paste((0, 0, 0), (0, 0), bm); sc.h.ellipse([wx - 260, hz - 120, wx + 260, hz + 120], fill=(170, 60, 20))
-    sc.d.polygon(blade, fill=(34, 8, 5)); sc.tube(spine, dim(RED, 0.85), 2, 8)
-    sc.tube(edge, (255, 210, 160), 3, 16)
-    sc.tube([((sx + ex) / 2 - 18, (sy + ey) / 2) for (sx, sy), (ex, ey) in zip(spine[2:26], edge[2:26])], dim(ORANGE, 0.5), 1, 4)   # the fuller
-    hx, hy = spine[0]                                  # the hilt and guard
-    sc.tube([(hx - 60, hy), (hx + 120, hy)], ORANGE, 4, 10); sc.d.rectangle([hx + 12, hy - 140, hx + 40, hy], fill=(10, 2, 2))
-    sc.tube([(hx + 12, hy), (hx + 12, hy - 140), (hx + 40, hy - 140), (hx + 40, hy)], dim(ORANGE, 0.8), 2, 6)
-    for k in range(5): sc.tube([(hx + 12, hy - 20 - k * 24), (hx + 40, hy - 34 - k * 24)], dim(RED, 0.6), 1, 4)
-    for _ in range(160):                               # sparks off the edge
-        x0, y0 = edge[-1]; a = r.uniform(-0.1, math.pi + 0.1); L = r.uniform(20, 160)
-        sc.g.line([(x0, y0), (x0 + L * math.cos(a), y0 - abs(L * math.sin(a)))], fill=mix(ORANGE, (255, 230, 160), r.random()), width=2)
+    # (1.36.0, the owner's ask) the sickle sword in silhouette across the face of Mars, rising at 45 degrees
+    khopesh(sc, mcx + 40, mcy + 20, 1.95 * mr)
     s, a, sh = title('SLINGBLADE', 'Anton-Regular.ttf', 150, 90, 'metal', spacing=8)
     compose(26, sc.render(), s, a, sh, 'slingblade', 'SB')
 
