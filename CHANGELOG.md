@@ -2,6 +2,15 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.37.0
+
+**New artwork for SLINGBLADE and NEON RAIN, and a stronger hologram for DUSTFALL.**
+
+- **SLINGBLADE** (the preset browser's picture and the faceplate's): the sickle sword, drawn from your reference, now lies on a diagonal behind the title in the title's own colours, its hook breaking out at the top with a glint, the letters cut over it. Mars sits low on the left, partly behind the pyramid; a rain of iron (drop capsules trailing fire) falls across it; the wolves stay at the pyramid's foot. The old blade through the pyramid is gone.
+- **DUSTFALL**: the hologram is much stronger: harder scan lines, a wider pink-and-orange colour split, two echoes, a see-through wash of light filling her, a beam rising into her from below, more sparkles and glitches (kept off her face so it stays readable).
+- **NEON RAIN**: a new picture, more cyberpunk: the megacity from above at night, towers rising out of a sea of lit windows, flare stacks bursting fire into the smoke, searchlights, hovercars streaking past, all under sheets of rain. On the faceplate the rain falls behind the title. The title is unchanged.
+- HARDWIRED was looked at and kept as it was.
+
 ## 1.36.0
 
 **CHECK FOR UPDATES: PR7-K can now tell you when a new version is out, show what's new, and install it for you when you close your DAW.**
