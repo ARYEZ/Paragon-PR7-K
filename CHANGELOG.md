@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.38.0
+
+**No more duplicate presets across the expansions.**
+
+- Some Zampler banks hold the very same recordings under the same names, so eight presets were really one sound in two expansions. Each now lives in one bank only:
+  - **LAST DAY** keeps Drone Bass, Raw Skin and Gravitas; HEXTECH's copies (Drone Bass II, Raw Skin II, Gravitas Prism) are gone.
+  - **LIGHTCYCLE** keeps Monster Pulse and Warmpad; HYPERDRIVE's Monster Pulse Lead and UNSPOKEN's Titan Warmpad are gone.
+  - **STARCOURT** keeps Air Stringz Pad, Combined Choir Pad and Atoms of Atoms Synth; HYPERDRIVE's copies are gone.
+- HEXTECH now has 47 presets, HYPERDRIVE 36 and UNSPOKEN 46; the rest move up a slot.
+
 ## 1.37.0
 
 **New artwork for SLINGBLADE and NEON RAIN, and a stronger hologram for DUSTFALL.**

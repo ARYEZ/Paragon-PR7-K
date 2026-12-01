@@ -252,14 +252,15 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Lead"] == 14);
             CHECK (perType["Pad"] == 9);
             CHECK (perType["Bass"] == 8);
-            CHECK (perType["Keys"] == 3);
+            CHECK (perType["Keys"] == 2);
             CHECK (perType["Arp"] == 2);
             continue;
         }
         if (x == 10)
         {
-            // UNSPOKEN (1.34.0): the twelve kept presets, then the 35 Titanium patches the owner chose.
-            REQUIRE (rigs.size() == 47);
+            // UNSPOKEN (1.34.0): the twelve kept presets, then the 34 Titanium patches the owner chose
+            // (Warmpad left in 1.38.0: LIGHTCYCLE has the same recording).
+            REQUIRE (rigs.size() == 46);
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -269,7 +270,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 ++perType[typeOf (rigs[i])];
             }
             CHECK (perType["Lead"] == 14);
-            CHECK (perType["Pad"] == 12);
+            CHECK (perType["Pad"] == 11);
             CHECK (perType["Bass"] == 12);
             CHECK (perType["Keys"] == 6);
             CHECK (perType["Arp"] == 2);
@@ -298,8 +299,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 28)
         {
-            // HEXTECH (1.23.0, TWIN SPIRES' place): the seven kept presets, then the 43 Trickster patches the owner chose.
-            REQUIRE (rigs.size() == 50);
+            // HEXTECH (1.23.0, TWIN SPIRES' place): the seven kept presets, then the 40 Trickster patches the owner chose
+            // (three left in 1.38.0: LAST DAY has the same recordings).
+            REQUIRE (rigs.size() == 47);
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -311,8 +313,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Lead"] == 18);
             CHECK (perType["Pad"] == 7);
             CHECK (perType["FX"] == 1);
-            CHECK (perType["Bass"] == 12);
-            CHECK (perType["Keys"] == 11);
+            CHECK (perType["Bass"] == 10);
+            CHECK (perType["Keys"] == 10);
             CHECK (perType["Pluck"] == 1);
             continue;
         }
@@ -405,8 +407,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 25)
         {
-            // HYPERDRIVE (1.16.0): the 40 Trance Future patches the owner chose, not the 18-preset shape.
-            REQUIRE (rigs.size() == 40);
+            // HYPERDRIVE (1.16.0): the 36 Trance Future patches the owner chose, not the 18-preset shape
+            // (four left in 1.38.0: LIGHTCYCLE and STARCOURT have the same recordings).
+            REQUIRE (rigs.size() == 36);
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -415,8 +418,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("HYPERDRIVE"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 21);
-            CHECK (perType["Pad"] == 6);
+            CHECK (perType["Lead"] == 20);
+            CHECK (perType["Pad"] == 4);
             CHECK (perType["Bass"] == 10);
             CHECK (perType["Keys"] == 3);
             continue;
@@ -869,7 +872,7 @@ TEST_CASE ("UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left
         if (count <= 12)
             CHECK (rig.name == kept[count - 1]);
     }
-    CHECK (count == 47);
+    CHECK (count == 46);
 }
 
 TEST_CASE ("BLOODWAVE: the eleven kept presets as approved, then Synthia's patches with MACRO 3 RAGE", "[rigs][expansions]")
@@ -1072,7 +1075,7 @@ TEST_CASE ("HYPERDRIVE: the owner's Trance Future patches as sampled, no stand-i
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto bank = libraries.getChildFile (libraries::zamplerTranceFuture().folder);
     const auto rigs = expansionRigs (25);
-    REQUIRE (rigs.size() == 40);
+    REQUIRE (rigs.size() == 36);
     for (const auto& rig : rigs)
     {
         INFO (rig.name);
@@ -1305,7 +1308,7 @@ TEST_CASE ("HEXTECH: seven kept presets, then the owner's Trickster patches as s
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 50);
+    CHECK (count == 47);
     CHECK (sampled == 3);   // Spire Fanfare, Salon Harpsichord, Heartbreak Piano
 }
 

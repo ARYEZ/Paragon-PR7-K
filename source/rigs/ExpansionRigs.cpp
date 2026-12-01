@@ -3039,7 +3039,7 @@ namespace
     // The owner's Zampler rules (no stand-ins, NEEDS TITANIUM without it). MACRO 3 stays LEVIATHAN: on the Titanium
     // presets on at MIX 0 (untouched bit for bit), the macro bringing up a vast voice singing beneath. Names lose the
     // file's type prefix; trademarks are taken out (Solina: Classic Ensemble; SH-2: Vintage Mono Lead; SID: Chip Pal),
-    // and two names already in other banks get a word (Titan Warmpad: LIGHTCYCLE has a Warmpad; Pure Saw Bass:
+    // and a name already in another bank gets a word (Warmpad, the same recording as LIGHTCYCLE's, left in 1.38.0; Pure Saw Bass:
     // HYPERDRIVE has a Pure Saw). The files keep their names.
     void unspoken (Expansion x)
     {
@@ -3081,7 +3081,6 @@ namespace
             { "Pad", "Stringer", "PD Stringer", -4.18f },
             { "Pad", "Synthvoice", "PD Synthvoice", -3.26f },
             { "Pad", "Tapemaker", "PD Tapemaker", -3.68f },
-            { "Pad", "Titan Warmpad", "PD Warmpad", -4.78f },
             { "Pad", "Washed Out", "PD Washed Out", -5.05f },
             { "Bass", "Bazz Stringz", "BS Bazz Stringz", -2.81f },
             { "Bass", "Horrorist", "BS Horrorist", 0.21f },
@@ -8194,7 +8193,9 @@ namespace
     // slot): on in ECHO mode at MIX 0, which adds exactly nothing (`input + 0 x aged`: at the macro's left each preset
     // is the patch exactly as starred, tested bit for bit), the macro bringing the past back in time with the song.
     // The old bank's NAVICOMPUTER and HYPERJUMP went with it, removed from PR7-K at the owner's word. "Kung Fury" (a
-    // film's title) is Kung Fu Bass, and "Monster Pulse" (LIGHTCYCLE's) Monster Pulse Lead; the files keep their names.
+    // film's title) is Kung Fu Bass; the files keep their names. (1.38.0) Four patches the owner starred are the very same
+    // recordings as other banks' (Monster Pulse: LIGHTCYCLE's; Air Stringz, Combined Choir, Atoms of Atoms: STARCOURT's):
+    // at the owner's word they stay there and left this bank.
     void hyperdrive (Expansion x)
     {
         static const Patch patches[] {
@@ -8209,7 +8210,6 @@ namespace
             { "Lead", "Galaxies", "LD Galaxies", -0.74f },
             { "Lead", "Gotcha", "LD Gotcha", -4.38f },
             { "Lead", "In Da Hut", "LD In Da Hut", -3.80f },
-            { "Lead", "Monster Pulse Lead", "LD Monster Pulse", -3.42f },
             { "Lead", "Noise Bell", "LD Noise Bell", -5.00f },
             { "Lead", "Phasing The Truth", "LD Phasing The Truth", -7.89f },
             { "Lead", "Power Station", "LD Power Station", -2.56f },
@@ -8219,8 +8219,6 @@ namespace
             { "Lead", "Trance Pluck", "LD Trance Pluck", -0.72f },
             { "Lead", "Tuuriicaan", "LD Tuuriicaan", -6.57f },
             { "Lead", "You Cannot Bandpass", "LD You Cannot Bandpass", -1.07f },
-            { "Pad", "Air Stringz", "PD Air Stringz", -4.36f },
-            { "Pad", "Combined Choir", "PD Combined Choir", 0.33f },
             { "Pad", "Nature", "PD Nature", -4.44f },
             { "Pad", "New Universe", "PD New Universe", -1.30f },
             { "Pad", "There Is Hope", "PD There Is Hope", -4.35f },
@@ -8235,7 +8233,6 @@ namespace
             { "Bass", "Pure Saw", "BS Pure Saw", 2.65f },
             { "Bass", "Redfields", "BS Redfields", 1.75f },
             { "Bass", "Squirrel", "BS Squirrel", -3.07f },
-            { "Keys", "Atoms of Atoms", "SY Atoms of Atoms", -5.52f },
             { "Keys", "Pluck Empire", "SY Pluck Empire", 1.99f },
             { "Keys", "Vibrafoam", "SY Vibrafoam", -8.09f },
         };
@@ -9730,8 +9727,8 @@ namespace
     // sampled. The owner's Zampler rules (no stand-ins, NEEDS TRICKSTER without it). MACRO 3 stays OVERCHARGE: on the
     // Trickster presets on at CHARGE 0, which rests and adds exactly nothing (at the macro's left each preset is the patch
     // exactly as starred, tested bit for bit). Names lose the file's type prefix; model codes ([MA120], [SHS10], [SA10])
-    // and two makers' names (Casiopaya: Pocket Lead; Radias: Ring Bass) are taken out; Drone Bass II, Raw Skin II and
-    // Gravitas Prism are the very same recordings as LAST DAY's Drone Bass, Raw Skin and Gravitas (Zampler put them in
+    // and two makers' names (Casiopaya: Pocket Lead; Radias: Ring Bass) are taken out; (1.38.0) Drone, Raw Skin and
+    // Gravitas - Prism, the very same recordings as LAST DAY's, left this bank at the owner's word (Zampler put them in
     // both packs; the names were taken). The files keep their names.
     void hextech (Expansion x)
     {
@@ -9760,7 +9757,6 @@ namespace
             { "Pad", "Strings Chamber", "PD Strings Chamber", -9.90f },
             { "FX", "Loominescence XL", "FX Loominescence XL", 2.75f },
             { "Bass", "Boss Level", "BS Boss Level", -3.62f },
-            { "Bass", "Drone Bass II", "BS Drone", -4.96f },
             { "Bass", "Heartbreaker", "BS Heartbreaker", -3.66f },
             { "Bass", "House Buster", "BS House Buster", -8.66f },
             { "Bass", "Knarzcore", "BS Knarzcore", -5.64f },
@@ -9768,7 +9764,6 @@ namespace
             { "Bass", "Pulsebass", "BS Pulsebass", -2.19f },
             { "Bass", "Purgatory", "BS Purgatory", -8.73f },
             { "Bass", "Ring Bass", "BS Radias Ring Bass", -1.98f },
-            { "Bass", "Raw Skin II", "BS Raw Skin", -2.64f },
             { "Bass", "Wobwob", "BS Wobwob", -7.77f },
             { "Bass", "Your Last Wish", "2 BS Your Last Wish", -5.23f },
             { "Keys", "Mini E-Piano", "KY E-Piano [SA10]", -4.47f },
@@ -9777,7 +9772,6 @@ namespace
             { "Keys", "Toy Piano Beta", "KY Toy Piano Beta", -3.02f },
             { "Keys", "Toy Piano Organ", "KY ToyPiano Organ", -12.61f },
             { "Keys", "Caught In A Loop", "SY Caught In A Loop", -4.96f },
-            { "Keys", "Gravitas Prism", "SY Gravitas - Prism", -11.17f },
             { "Keys", "Release Me", "SY Release Me", -1.56f },
             { "Keys", "Welcome", "1 Welcome", -0.43f },
         };
