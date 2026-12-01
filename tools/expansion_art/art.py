@@ -1130,7 +1130,7 @@ def severed():
     s, a, sh = title('SEVERED', 'IBMPlexMono-Regular.ttf', 140, 130, 'terminal', spacing=16)
     compose(25, sc.render(), s, a, sh, 'severed', 'SV')
 
-def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None):
+def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None, mirror=False):
     # (1.36.0, the owner's reference) A sickle sword in silhouette: a long dark handle with gold inlay, a spike at the
     # neck, the blade sweeping out in a deep hooked curve to a point. Traced by hand from the shape (not the picture):
     # points in the reference's own pixels, the butt at (1880, 900) and the point at (20, 92), turned so the handle-to-
@@ -1143,11 +1143,12 @@ def khopesh(sc, cx, cy, length, angleDeg=45.0, edge=None):
              (462, 546), (562, 580), (662, 595), (760, 592), (850, 578), (950, 596), (1050, 640)]   # the outer curve
     edge = edge or dim(ORANGE, 0.95)
     a0 = math.atan2(92 - 900, 20 - 1880); a1 = math.radians(180 + angleDeg)
+    fx = -1 if mirror else 1                           # mirror: the handle on the left, the point rising to the right
     ca, sa = math.cos(a1 - a0), math.sin(a1 - a0)
     k = length / math.hypot(1860, 808); mx, my = (1880 + 20) / 2, (900 + 92) / 2
     def T(p):
         x, y = p[0] - mx, p[1] - my
-        return (cx + k * (x * ca - y * sa), cy + k * (x * sa + y * ca))
+        return (cx + fx * k * (x * ca - y * sa), cy + k * (x * sa + y * ca))
     hw = 36                                            # the handle: neck to butt, rounded off
     ax_, ay_ = 1880 - 1084, 900 - 610; al = math.hypot(ax_, ay_); nx, ny = -ay_ / al * hw, ax_ / al * hw
     handle = [(1084 + nx, 610 + ny), (1880 + nx, 900 + ny), (1890, 900), (1880 - nx, 900 - ny), (1084 - nx, 610 - ny)]
