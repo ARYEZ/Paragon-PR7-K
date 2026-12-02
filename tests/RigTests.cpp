@@ -354,7 +354,7 @@ TEST_CASE ("Rigs are sorted by bank and number, and < > wrap round", "[rigs]")
 
     const auto& entries = library.getEntries();
     for (size_t i = 1; i < entries.size(); ++i)
-        CHECK (entries[i - 1].rig.bank * 100 + entries[i - 1].rig.number <= entries[i].rig.bank * 100 + entries[i].rig.number);
+        CHECK (std::make_pair (entries[i - 1].rig.bank, entries[i - 1].rig.number) <= std::make_pair (entries[i].rig.bank, entries[i].rig.number));   // (1.40.0: an expansion may pass 99)
 
     // Late is the last of the user's banks; only the expansions' banks come after it.
     const auto lateEntry = std::find_if (entries.begin(), entries.end(), [] (const RigLibrary::Entry& e) { return e.rig.name == "Late"; });

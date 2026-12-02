@@ -1138,6 +1138,12 @@ namespace
                 if (rig.name == name)
                 {
                     rig.number = ++number;
+                    if (rig.sampled != nullptr)   // (its library version moves to the same slot)
+                    {
+                        auto version = *rig.sampled;
+                        version.number = rig.number;
+                        rig.sampled = std::make_shared<const Rig> (std::move (version));
+                    }
                     x.rigs.push_back (rig);
                 }
         jassert (number == 11);
@@ -11897,6 +11903,12 @@ namespace
                 if (rig.name == name)
                 {
                     rig.number = ++number;
+                    if (rig.sampled != nullptr)   // (its library version moves to the same slot)
+                    {
+                        auto version = *rig.sampled;
+                        version.number = rig.number;
+                        rig.sampled = std::make_shared<const Rig> (std::move (version));
+                    }
                     x.rigs.push_back (rig);
                 }
         jassert (number == 8);
