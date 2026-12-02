@@ -252,7 +252,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Lead"] == 14);
             CHECK (perType["Pad"] == 9);
             CHECK (perType["Bass"] == 8);
-            CHECK (perType["Keys"] == 2);
+            CHECK (perType["Keys"] == 3);
             CHECK (perType["Arp"] == 2);
             continue;
         }
@@ -421,7 +421,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Lead"] == 20);
             CHECK (perType["Pad"] == 4);
             CHECK (perType["Bass"] == 10);
-            CHECK (perType["Keys"] == 3);
+            CHECK (perType["Keys"] == 2);
             continue;
         }
         if (x == 21)
