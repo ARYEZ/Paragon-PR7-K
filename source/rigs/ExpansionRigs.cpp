@@ -1805,7 +1805,7 @@ namespace
     // NEGATIVE SPACE (the owner's name): inspired by the modern dark-ambient film and TV scores of the 2010s: a
     // fragile, lonely piano close-up over cold, rumbling electronics, hypnotic sequenced analog pulses, glitchy,
     // broken textures and buzzing grit. Cold, tense, quietly melancholy. No titles, composers or music: our own sounds.
-    void negativeSpace (Expansion x)
+    void negativeSpaceOriginal (Expansion x)
     {
         using SP8 = synth::mod::ShapePoint;
         using DM = effects::Drive::Model;
@@ -2214,6 +2214,106 @@ namespace
         space (prepared);
         closer (prepared, "BOLT (more of the metal)", { 0.5f, 0.4f, 0.35f, 0.45f, 0, 0.6f });
         pkAdd (x, prepared);
+    }
+
+    // NEGATIVE SPACE (1.43.0, the owner's new way: "build it with model 78 now"): the bank's 18 presets as approved
+    // (the owner hasn't starred keepers yet: all kept, untouched, their piano versions with them), then all of
+    // Zampler's Model 1978 as sampled, less its SY Niceguy (the very same recordings as LIGHTCYCLE's Niceguy, kept
+    // there). MACRO 3 CLOSER as the kept ones: PROXIMITY on at NOISE, ROOM and CLOSE 0 at the macro's left (untouched
+    // bit for bit), the macro bringing the sound of playing up close. Renamed on the plugin (a brand, a game, characters
+    // and a model number): Battery Bass, Axe Hero, Brute Lead, Chomper On Acid, Fairy Bell, Droid Chatter, Acid Aunt;
+    // a word added where another bank has the name (Bouncer Lead, Direct Out Lead, Sober Lead, Pianesque Keys).
+    void negativeSpace (Expansion x)
+    {
+        negativeSpaceOriginal (x);
+        const auto finish = [] (Builder& b, const juce::String& type)
+        {
+            Near n;
+            if (type == "Pad")
+                n = { 0.3f, 0.5f, 0.2f, 0.45f, 1, 0.6f };
+            else if (type == "Bass")
+                n = { 0.35f, 0.3f, 0.12f, 0.5f, 1, 0.5f };
+            else if (type == "Keys")
+                n = { 0.5f, 0.45f, 0.3f, 0.5f, 1, 0.6f };
+            else
+                n = { 0.4f, 0.4f, 0.25f, 0.55f, 1, 0.6f };
+            b.set (ParamIDs::proximityOn, 1.0f).set (ParamIDs::proximityNoise, 0.0f).set (ParamIDs::proximityRoom, 0.0f)
+             .set (ParamIDs::proximityClose, 0.0f).set (ParamIDs::proximityTone, n.tone).set (ParamIDs::proximityHum, (float) n.hum)
+             .set (ParamIDs::proximityWidth, n.width);
+            route (b, "macro3", ParamIDs::proximityNoise, n.noiseTop);
+            route (b, "macro3", ParamIDs::proximityRoom, n.roomTop);
+            route (b, "macro3", ParamIDs::proximityClose, n.closeTop);
+            macros (b, "ECHO", "SPACE", "CLOSER");
+        };
+
+        static const Patch model1978[] {
+            { "Lead", "Bad Badass", "LD Bad Badass", -3.03f },
+            { "Lead", "Big Fly In Small Bottle", "LD Big Fly In Small Bottle", -3.35f },
+            { "Lead", "Big Mama", "LD Big Mama", -0.81f },
+            { "Lead", "Bouncer Lead", "LD Bouncer", -2.23f },
+            { "Lead", "Direct Out Lead", "LD Direct Out", -4.20f },
+            { "Lead", "Funk Fun", "LD Funk Fun", -2.93f },
+            { "Lead", "Axe Hero", "LD Guitar Hero", -1.21f },
+            { "Lead", "Ha Ha Ha", "LD Ha HA HA", -3.43f },
+            { "Lead", "Harmonics", "LD Harmonics", -1.86f },
+            { "Lead", "Heart Flutter", "LD Heart Flutter", 2.22f },
+            { "Lead", "Brute Lead", "LD Hulks Lead", -2.02f },
+            { "Lead", "Let Loose", "LD Let Loose", -3.04f },
+            { "Lead", "Like A Rockstar", "LD Like A Rockstar", -4.16f },
+            { "Lead", "Octavia", "LD Octavia", 1.71f },
+            { "Lead", "Pitchfunk", "LD Pitchfunk", -4.28f },
+            { "Lead", "Pulse Of Time", "LD Pulse Of Time", 0.11f },
+            { "Lead", "Rave Sirena", "LD Rave Sirena", -1.33f },
+            { "Lead", "Retrologic", "LD Retrologic", -0.17f },
+            { "Lead", "Roaring Tiger", "LD Roaring Tiger", -5.15f },
+            { "Lead", "Rocker20", "LD Rocker20", -3.46f },
+            { "Lead", "Rubberlike", "LD Rubberlike", 2.19f },
+            { "Lead", "So What", "LD So What", -1.90f },
+            { "Lead", "Sober Lead", "LD Sober", -2.82f },
+            { "Lead", "Supakleen", "LD Supakleen", 2.08f },
+            { "Lead", "Fairy Bell", "LD Tinkerbell", 0.42f },
+            { "Pad", "Flashing", "PD Flashing", 1.61f },
+            { "Pad", "Like Silk", "PD Like Silk", -4.62f },
+            { "Pad", "Lushy", "PD Lushy", -3.84f },
+            { "Pad", "Movement", "PD Movement", -4.97f },
+            { "Pad", "Pulsating Pad", "PD Pulsating Pad", -5.47f },
+            { "Pad", "Rich Pad", "PD Rich Pad", -3.18f },
+            { "Pad", "Ultimate Nicepad", "PD Ultimate Nicepad", 0.36f },
+            { "Pad", "Ultra Resonant", "PD Ultra Resonant", -7.83f },
+            { "FX", "Bad Habit", "FX Bad Habit", -3.01f },
+            { "FX", "Droid Chatter", "FX R3D3", -4.56f },
+            { "Bass", "Absence", "BS Absence", -4.56f },
+            { "Bass", "Acid Aunt", "BS Aunt 303", -5.82f },
+            { "Bass", "Bruzzler", "BS Bruzzler", -4.84f },
+            { "Bass", "Controlled Bursts", "BS Controlled Bursts", -3.57f },
+            { "Bass", "Degraded", "BS Degraded", -5.33f },
+            { "Bass", "Battery Bass", "BS Duracell", -5.18f },
+            { "Bass", "Eric Is Upset", "BS Eric Is Upset", -4.79f },
+            { "Bass", "Filteria", "BS Filteria", -1.29f },
+            { "Bass", "Flat Man", "BS Flat Man", -7.48f },
+            { "Bass", "Full On Energy", "BS Full On Energy", -3.58f },
+            { "Bass", "Gritty", "BS Gritty", -7.28f },
+            { "Bass", "Hangin There", "BS Hangin There", -7.19f },
+            { "Bass", "Huge Basement", "BS Huge Basement", -7.51f },
+            { "Bass", "Jimminy", "BS Jimminy", -6.51f },
+            { "Bass", "Long Gone", "BS Long Gone", -7.13f },
+            { "Bass", "Metropolis", "BS Metropolis", -4.17f },
+            { "Bass", "Monster", "BS Monster", -4.71f },
+            { "Bass", "Powermonger", "BS Powermonger", -6.20f },
+            { "Bass", "Resonator", "BS Resonator", -3.16f },
+            { "Bass", "Swuper Bwad Bwoy", "BS Swuper Bwad Bwoy", -6.54f },
+            { "Bass", "Waiting Line", "BS Waiting Line", -5.70f },
+            { "Keys", "Analogica", "SY Analogica", -1.00f },
+            { "Keys", "Chomper On Acid", "SY Pacman On Acid", -2.09f },
+            { "Keys", "Pearls", "SY Pearls", 9.71f },
+            { "Keys", "Pianesque Keys", "SY Pianesque", -5.32f },
+            { "Keys", "Pure Techno", "SY Pure Techno", -7.77f },
+            { "Keys", "Thynthethither", "SY Thynthethither", -7.07f },
+            { "Drums", "Synth Perc", "DR Synth Perc", -0.69f },
+        };
+        zamplerBank (x, libraries::zamplerModel1978(), model1978, "Model 1978",
+                     "CLOSER (the sound of playing, up close: the keys, the room's hum, the close-up low end; none at all at the left).",
+                     finish, 18);
     }
 
     // NIGHTDRIVE's centrepiece (0.66.0, the owner's ask): HAZE on every preset, MACRO 3 HAZE. Each preset gets its own

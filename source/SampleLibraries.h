@@ -133,6 +133,7 @@ namespace libraries
     const Library& zamplerAnalogWarrior();       // (1.41.0) HARDWIRED's
     const Library& zamplerCorrosive();           // (1.41.0) HARDWIRED's
     const Library& zamplerTrnstr();              // (1.41.0) HARDWIRED's
+    const Library& zamplerModel1978();           // (1.43.0) NEGATIVE SPACE's
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 

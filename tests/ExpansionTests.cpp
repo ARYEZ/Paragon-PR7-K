@@ -240,6 +240,25 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Pluck"] == 1);
             continue;
         }
+        if (x == 8)
+        {
+            // NEGATIVE SPACE (1.43.0): its 18 presets as approved, then all of Model 1978 (less its copy of LIGHTCYCLE's Niceguy).
+            REQUIRE (rigs.size() == 18 + 63);
+            int model = 0;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "NS" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("NEGATIVE SPACE"));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                if (rigs[i].sampled != nullptr)
+                    CHECK (rigs[i].sampled->number == rigs[i].number);
+                model += rigs[i].tags.contains ("Model 1978") ? 1 : 0;
+                CHECK ((i < 18) == ! rigs[i].tags.contains ("Model 1978"));
+            }
+            CHECK (model == 63);
+            continue;
+        }
         if (x == 6)
         {
             // HARDWIRED (1.41.0): the kept presets, then all of Analog Warrior (less its 20 copies), Corrosive and TRNSTR.
@@ -893,7 +912,11 @@ TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at 
         ++count;
         INFO (rig.name);
         CHECK (rig.modulation.macroNames[2] == "CLOSER");
-        CHECK (rig.notes.contains ("CLOSER (the sound of playing, up close, plus "));
+        // (1.43.0) the 18 kept presets keep their old MACRO 3 job alongside; Model 1978's patches have CLOSER alone
+        if (rig.number <= 18)
+            CHECK (rig.notes.contains ("CLOSER (the sound of playing, up close, plus "));
+        else
+            CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Model 1978}/"));
         CHECK (rig.parameters.at (ParamIDs::proximityOn) == 1.0f);
         for (const auto* id : { ParamIDs::proximityNoise, ParamIDs::proximityRoom, ParamIDs::proximityClose })
         {
@@ -903,7 +926,7 @@ TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at 
             CHECK (routed);
         }
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 63);   // (1.43.0) the 18 as approved, then Model 1978 less its copy of LIGHTCYCLE's Niceguy
 }
 
 TEST_CASE ("NIGHTDRIVE: MACRO 3 is HAZE on every preset, no movement at its left", "[rigs][expansions][haze]")
@@ -2828,7 +2851,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          // HARDWIRED (1.41.0): three packs, SCRATCH or FLIP (switching off the one that isn't on changes nothing)
                          { 6, &libraries::zamplerAnalogWarrior(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
                          { 6, &libraries::zamplerCorrosive(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
-                         { 6, &libraries::zamplerTrnstr(), { ParamIDs::scratchOn, ParamIDs::flipOn } } };
+                         { 6, &libraries::zamplerTrnstr(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
+                         { 8, &libraries::zamplerModel1978(), { ParamIDs::proximityOn } } };   // NEGATIVE SPACE (1.43.0)
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
