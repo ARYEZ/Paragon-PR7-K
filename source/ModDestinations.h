@@ -119,7 +119,9 @@ namespace ModDestinations
                                                  // FLIP (HARDWIRED): how much is flipped, the crunch, the pump
                                                  "flipAmount", "flipCrunch", "flipPump",
                                                  // 1.15.0: each insert bus's WAH MIX (SLINGBLADE's MACRO 3 fades the wah in)
-                                                 "ins1WahMix", "ins2WahMix", "ins3WahMix", "ins4WahMix" };
+                                                 "ins1WahMix", "ins2WahMix", "ins3WahMix", "ins4WahMix",
+                                                 // 1.42.0: RELENTLESS: how many strikes, the accents, the lift
+                                                 "relentlessAmount", "relentlessAccent", "relentlessLift" };
     inline constexpr int numEffects = (int) std::size (effectIds);
     // A source only a note has (it can't move an effect). LFOs and envelopes set to VOICE are a note's too, but that's
     // a setting, checked as they play.

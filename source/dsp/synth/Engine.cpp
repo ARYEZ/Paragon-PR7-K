@@ -377,6 +377,8 @@ namespace synth
         ragLastStep = std::numeric_limits<std::int64_t>::min();
         runClock = 0.0;
         runLastStrike = std::numeric_limits<std::int64_t>::min();
+        relClock = 0.0;
+        relLastStep = std::numeric_limits<std::int64_t>::min();
         polyClock = 0.0;
         polyLastBeat.fill (-1.0e30);
         travelClock.fill (0.0);
@@ -640,6 +642,8 @@ namespace synth
             ragLastStep = std::numeric_limits<std::int64_t>::min();
             runClock = 0.0;   // ...and RUNNER's
             runLastStrike = std::numeric_limits<std::int64_t>::min();
+            relClock = 0.0;   // ...and RELENTLESS's
+            relLastStep = std::numeric_limits<std::int64_t>::min();
             polyClock = 0.0;   // ...and POLYMETER's
             polyLastBeat.fill (-1.0e30);
         }
@@ -1559,6 +1563,49 @@ namespace synth
                 }
                 runClock += length * beatsPerSample;
             }
+            // RELENTLESS (1.42.0): which interval each of the pattern's strikes falls in (16 steps a cycle from beat 0, so
+            // locked to the bar), and the ones its damper lifts in, about 4 ms before (never more than a third of a step).
+            relPlaying = settings.relentless.playing();
+            {
+                const auto& rl = settings.relentless;
+                const auto beatsPerSample = juce::jmax (1.0, modulation.bpm) / 60.0 / sampleRate;
+                const auto followSong = modulation.ppq >= 0.0;
+                if (relPlaying)
+                {
+                    const auto perStep = relentless::beatsPerStep (rl.division);
+                    const auto liftBeats = juce::jmin (perStep / 3.0, 0.004 * juce::jmax (1.0, modulation.bpm) / 60.0);
+                    for (int i = 0, at = 0; at < length; ++i, at += controlInterval)
+                    {
+                        const auto n = juce::jmin (controlInterval, length - at);
+                        const auto beatsAt = [&] (int offset) { return followSong ? modulation.ppq + (samplesIntoBlock + start + offset) * beatsPerSample
+                                                                                  : relClock + offset * beatsPerSample; };
+                        const auto from = beatsAt (at), to = beatsAt (at + n);
+                        std::uint8_t strike = 0, lift = 0;
+                        const auto k = relentless::nextStep (from, perStep);
+                        if ((double) k * perStep < to - 1.0e-12 && (relLastStep == std::numeric_limits<std::int64_t>::min() || k > relLastStep))
+                        {
+                            relLastStep = k;   // (a step on a piece's edge can fall in both: strike it once)
+                            const auto tier = rl.strikeAt (k);
+                            if (tier > 0)
+                            {
+                                strike = (std::uint8_t) (1 | (tier == 1 ? 2 : 0));
+                                relStepShown.store ((int) (((k % relentless::stepsPerCycle) + relentless::stepsPerCycle) % relentless::stepsPerCycle));
+                            }
+                        }
+                        const auto ahead = relentless::nextStep (to, perStep);
+                        if ((double) ahead * perStep - to < liftBeats && rl.strikeAt (ahead) > 0)
+                            lift = 1;
+                        relStrikes[(size_t) i] = strike;
+                        relLifts[(size_t) i] = lift;
+                    }
+                }
+                else
+                {
+                    relStepShown.store (-1);
+                    relLastStep = std::numeric_limits<std::int64_t>::min();
+                }
+                relClock += length * beatsPerSample;
+            }
             // POLYMETER (1.4.0): which interval each meter's strikes fall in (all meters lining up at the cycle's
             // start), and the ones the damper lifts in, about 4 ms before; which meters each held note plays.
             polyPlaying = settings.polymeter.playing();
@@ -1926,6 +1973,19 @@ namespace synth
             }
             else if (runLifts[slot] != 0)
                 ragTarget = juce::jmin (ragTarget, 1.0f - unmodulated.runner.liftDepth());
+        }
+        // RELENTLESS (1.42.0): the same, on the pattern's strikes, every held key's note.
+        if (relPlaying && voice.source == 0 && (voice.held || voice.sustained) && ! voice.killing)
+        {
+            const auto slot = (size_t) juce::jlimit (0, maxIntervals - 1, interval);
+            const auto strike = relStrikes[slot];
+            if (strike != 0 && voice.seqAge > 0.01)
+            {
+                restrike (voice, unmodulated.relentless.strikeVelocity (voice.ragVelocity, (strike & 2) != 0), unmodulated);
+                relStrikeCount.store (relStrikeCount.load() + 1);
+            }
+            else if (relLifts[slot] != 0)
+                ragTarget = juce::jmin (ragTarget, 1.0f - unmodulated.relentless.liftDepth());
         }
         // POLYMETER (1.4.0): the same, on the strikes of the meters this note plays (two that nearly meet: one strike).
         if (polyPlaying && voice.polyMask != 0 && voice.source == 0 && (voice.held || voice.sustained) && ! voice.killing)

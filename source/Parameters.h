@@ -709,6 +709,14 @@ namespace ParamIDs
     inline constexpr auto polyDensity = "polyDensity";   // synth::polymeter::densityNames
     inline constexpr auto polyAccent  = "polyAccent";    // 0 to 1: the subdivisions softer
     inline constexpr auto polyLift    = "polyLift";      // 0 to 1: the damper's lift before each strike
+    // RELENTLESS (1.42.0, version hint 74, synth::relentless): CYBERDYNE's signature: the held notes struck again in a
+    // limping march locked to the bar. In presets.
+    inline constexpr auto relentlessOn       = "relentlessOn";
+    inline constexpr auto relentlessAmount   = "relentlessAmount";     // 0 to 1: the strikes in by tier (the macro's)
+    inline constexpr auto relentlessPattern  = "relentlessPattern";    // synth::relentless::patternNames
+    inline constexpr auto relentlessDivision = "relentlessDivision";   // synth::relentless::divisionNames
+    inline constexpr auto relentlessAccent   = "relentlessAccent";     // 0 to 1: strikes off the landings softer
+    inline constexpr auto relentlessLift     = "relentlessLift";       // 0 to 1: the damper's lift before each strike
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";

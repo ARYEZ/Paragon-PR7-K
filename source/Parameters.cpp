@@ -597,6 +597,18 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, polyAccent, "Polymeter Accent", { 0.0f, 1.0f }, d.accent, asPercent, stagePoly);
         add (layout, polyLift, "Polymeter Lift", { 0.0f, 1.0f }, d.lift, asPercent, stagePoly);
     }
+    // RELENTLESS (1.42.0): the held notes struck in a limping march, locked to the bar; in presets. Off and at 0.
+    {
+        constexpr int stageRelentless = 74;
+        const synth::relentless::Settings d;
+        addSwitch (layout, relentlessOn, "Relentless On", d.on, stageRelentless);
+        add (layout, relentlessAmount, "Relentless Amount", { 0.0f, 1.0f }, 0.0f,
+             [] (float v, int) { return v < 0.001f ? juce::String ("OFF") : juce::String (juce::roundToInt (v * 100.0f)) + "%"; }, stageRelentless);
+        addChoice (layout, relentlessPattern, "Relentless Pattern", synth::relentless::patternNames, d.pattern, stageRelentless);
+        addChoice (layout, relentlessDivision, "Relentless Step", synth::relentless::divisionNames, d.division, stageRelentless);
+        add (layout, relentlessAccent, "Relentless Accent", { 0.0f, 1.0f }, d.accent, asPercent, stageRelentless);
+        add (layout, relentlessLift, "Relentless Lift", { 0.0f, 1.0f }, d.lift, asPercent, stageRelentless);
+    }
 
     // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.
     {

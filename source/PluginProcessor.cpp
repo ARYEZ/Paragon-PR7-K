@@ -1118,6 +1118,7 @@ synth::Settings ParagonX1AudioProcessor::getSynthSettings() const noexcept
         // RAGTIME (0.92.0): AMOUNT, SWING and ACCENT as the matrix moves them.
         s.ragtime = getRagtimeSettings();
         s.runner = getRunnerSettings();
+        s.relentless = getRelentlessSettings();
         s.press = getPressSettings();
         s.ornament = getOrnamentSettings();
         s.cartridge = getCartridgeSettings();
@@ -1623,6 +1624,18 @@ synth::runner::Settings ParagonX1AudioProcessor::getRunnerSettings() const noexc
     r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("runnerAmount"), ParamIDs::runnerAmount));
     r.accent = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("runnerAccent"), ParamIDs::runnerAccent));
     r.lift = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("runnerLift"), ParamIDs::runnerLift));
+    return r;
+}
+
+synth::relentless::Settings ParagonX1AudioProcessor::getRelentlessSettings() const noexcept
+{
+    synth::relentless::Settings r;
+    r.on = isOn (ParamIDs::relentlessOn);
+    r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("relentlessAmount"), ParamIDs::relentlessAmount));
+    r.pattern = juce::jlimit (0, synth::relentless::patternNames.size() - 1, juce::roundToInt (param (ParamIDs::relentlessPattern)));
+    r.division = juce::jlimit (0, synth::relentless::divisionNames.size() - 1, juce::roundToInt (param (ParamIDs::relentlessDivision)));
+    r.accent = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("relentlessAccent"), ParamIDs::relentlessAccent));
+    r.lift = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("relentlessLift"), ParamIDs::relentlessLift));
     return r;
 }
 

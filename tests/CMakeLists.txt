@@ -101,6 +101,7 @@ add_executable(ParagonX1Tests
     ScratchTests.cpp
     FlipTests.cpp
     RunnerTests.cpp
+    RelentlessTests.cpp
     PressTests.cpp
     PolymeterTests.cpp
     OrnamentTests.cpp

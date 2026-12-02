@@ -189,6 +189,7 @@ target_sources(ParagonX1
         source/ui/ScratchPage.cpp
         source/ui/FlipPage.cpp
         source/ui/RunnerPage.cpp
+        source/ui/RelentlessPage.cpp
         source/ui/PressPage.cpp
         source/ui/PolymeterPage.cpp
         source/ui/OrnamentPage.cpp
