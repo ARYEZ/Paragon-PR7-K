@@ -141,6 +141,9 @@ namespace
         return rigs;
     }
 
+    // HARDWIRED (1.41.0): the presets the owner kept from the 18 (MACRO 3 SCRATCH on how many of them), library versions.
+    constexpr int hardwiredKept = 18, hardwiredKeptScratches = 9, hardwiredVersions = 3;
+
     juce::String typeOf (const Rig& rig)
     {
         for (const auto* type : { "Lead", "Pad", "Bass", "Keys", "Arp", "Pluck", "FX", "Vox", "Xtra", "Atmos", "Drums", "Instrument" })
@@ -235,6 +238,31 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 20);
             CHECK (perType["Arp"] == 2);
             CHECK (perType["Pluck"] == 1);
+            continue;
+        }
+        if (x == 6)
+        {
+            // HARDWIRED (1.41.0): the kept presets, then all of Analog Warrior (less its 20 copies), Corrosive and TRNSTR.
+            REQUIRE (rigs.size() == hardwiredKept + 92 + 32 + 31);
+            int warrior = 0, corrosive = 0, trnstr = 0;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "HW" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("HARDWIRED"));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                if (rigs[i].sampled != nullptr)
+                    CHECK (rigs[i].sampled->number == rigs[i].number);
+                warrior += rigs[i].tags.contains ("Analog Warrior") ? 1 : 0;
+                corrosive += rigs[i].tags.contains ("Corrosive") ? 1 : 0;
+                trnstr += rigs[i].tags.contains ("TRNSTR") ? 1 : 0;
+            }
+            CHECK (warrior == 92);
+            CHECK (corrosive == 32);
+            CHECK (trnstr == 31);
+            for (const auto* copy : { "Atlantis", "Warmpad", "Swarm", "Pure Saw", "Moodmaker" })
+                for (const auto& rig : rigs)
+                    CHECK (rig.name != copy);
             continue;
         }
         if (x == 3)
@@ -772,15 +800,27 @@ TEST_CASE ("HARDWIRED: MACRO 3 is SCRATCH on the sounds that hit, FLIP on those 
     // to nothing else; nine of each, never both.
     const juce::StringArray scratched { "Siren Lead", "Razor Riff", "Static Choir", "Reese Snarl", "Rave Stab", "Distortion Organ",
                                         "Hoover Pluck", "Scratch Pluck", "Crunch Pluck" };
-    int count = 0, versions = 0, scratches = 0, flips = 0;
+    // (1.41.0) The Zampler patches: SCRATCH on the leads and effects, FLIP on the rest.
+    const auto isScratched = [&scratched] (const Rig& rig)
+    {
+        if (rig.tags.contains ("Sampled"))
+            return rig.tags[0] == "Lead" || rig.tags[0] == "FX";
+        return scratched.contains (rig.name);
+    };
+    int count = 0, versions = 0, scratches = 0, flips = 0, kept = 0, keptScratches = 0;
     for (const auto& rig : makeExpansionRigs())
     {
         if (rig.bank != Rig::numBanks + 6)   // HARDWIRED: the seventh expansion (SIMULACRUM's place)
             continue;
         ++count;
         INFO (rig.name);
-        const auto scratch = scratched.contains (rig.name);
+        const auto scratch = isScratched (rig);
         (scratch ? scratches : flips) += 1;
+        if (! rig.tags.contains ("Sampled"))
+        {
+            ++kept;
+            keptScratches += scratch ? 1 : 0;
+        }
         for (const auto* version : { &rig, rig.sampled.get() })
         {
             if (version == nullptr)
@@ -813,10 +853,12 @@ TEST_CASE ("HARDWIRED: MACRO 3 is SCRATCH on the sounds that hit, FLIP on those 
             }
         }
     }
-    CHECK (count == 18);
-    CHECK (scratches == 9);
-    CHECK (flips == 9);
-    CHECK (versions == 3);   // Razor Riff, Static Choir, Machine Gun Arp
+    CHECK (kept == hardwiredKept);
+    CHECK (keptScratches == hardwiredKeptScratches);
+    CHECK (count == hardwiredKept + 155);   // (1.41.0) the kept presets, Analog Warrior 92, Corrosive 32, TRNSTR 31
+    CHECK (scratches == hardwiredKeptScratches + 30);   // Analog Warrior's 22 leads and 8 effects
+    CHECK (flips == count - scratches);
+    CHECK (versions == hardwiredVersions);
     CHECK (juce::String (expansions::list[6].name) == "HARDWIRED");
     CHECK (juce::String (expansions::list[6].code) == "HW");
 }
@@ -2734,7 +2776,11 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 5, &libraries::zamplerTheLegend(), { ParamIDs::blackholeOn } },       // LAST LIGHT (1.40.0): two packs
                          { 5, &libraries::zamplerEternalDrones(), { ParamIDs::blackholeOn } },
                          { 3, &libraries::zamplerHarmonyOfRealms(), { ParamIDs::polyOn } },      // SANDSEA (1.40.0): two packs
-                         { 3, &libraries::zamplerOasisOfPercussion(), { ParamIDs::polyOn } } };
+                         { 3, &libraries::zamplerOasisOfPercussion(), { ParamIDs::polyOn } },
+                         // HARDWIRED (1.41.0): three packs, SCRATCH or FLIP (switching off the one that isn't on changes nothing)
+                         { 6, &libraries::zamplerAnalogWarrior(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
+                         { 6, &libraries::zamplerCorrosive(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
+                         { 6, &libraries::zamplerTrnstr(), { ParamIDs::scratchOn, ParamIDs::flipOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).

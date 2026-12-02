@@ -13113,7 +13113,7 @@ namespace
         route (b, "macro3", ParamIDs::flipAmount, 1.0f);   // the macro is AMOUNT: a tag, then the bar's end, then whole bars
     }
 
-    void hardwired (Expansion x)
+    void hardwiredOriginal (Expansion x)
     {
         using DM = effects::Drive::Model;
         using AM = synth::arp::Mode;
@@ -13614,6 +13614,220 @@ namespace
         finish (crunch, "BRIGHT", "SCRATCH", RT::room, 0.3f, 0.08f);
         scratchMacro (crunch, { 0.13f, 0.4f, 1.0f });
         pkAdd (x, crunch);
+    }
+
+    // HARDWIRED (1.41.0, the owner's new way): the presets the owner kept from the bank (as approved, renumbered; their
+    // library versions with them), then all of Zampler's Analog Warrior, Corrosive and TRNSTR as sampled, less the
+    // copies: 18 Analog Warrior patches are the very same recordings as presets already in LIGHTCYCLE, HYPERDRIVE or
+    // UNSPOKEN; its Noisy Saw is Corrosive's again (Corrosive's kept) and its In Space is filed as both a lead and a pad (the lead kept).
+    // MACRO 3 as the kept ones: SCRATCH on the sounds that hit (leads, effects), FLIP on those that groove (pads,
+    // basses, keys, drums), on at AMOUNT 0 at the macro's left (untouched), the macro to AMOUNT at 1 and nothing else.
+    void hardwired (Expansion x)
+    {
+        std::vector<Rig> old;
+        hardwiredOriginal ({ x.bank, old });
+        static const char* kept[] { "Siren Lead", "Acid Line", "Razor Riff", "Warehouse Haze", "Phase Trip", "Static Choir",
+                                    "Reese Snarl", "Block Rocker Bass", "Cold Steel Bass", "Rave Stab", "Crate Keys",
+                                    "Distortion Organ", "Hardcore Arp", "Acid Sequence", "Machine Gun Arp", "Hoover Pluck",
+                                    "Scratch Pluck", "Crunch Pluck" };
+        int number = 0;
+        for (const auto* name : kept)
+            for (auto& rig : old)
+                if (rig.name == name)
+                {
+                    rig.number = ++number;
+                    if (rig.sampled != nullptr)   // (its library version moves to the same slot)
+                    {
+                        auto version = *rig.sampled;
+                        version.number = rig.number;
+                        rig.sampled = std::make_shared<const Rig> (std::move (version));
+                    }
+                    x.rigs.push_back (rig);
+                }
+        jassert (number == (int) std::size (kept));
+
+        const auto finish = [] (Builder& b, const juce::String& type)
+        {
+            const auto cut = type == "Lead" || type == "FX";
+            if (cut)
+                scratchMacro (b, {});
+            else
+                flipMacro (b, {});
+            macros (b, "ECHO", "SPACE", cut ? "SCRATCH" : "FLIP");
+            b.rig.notes = b.rig.notes.replace ("@MACRO3@", cut ? "SCRATCH (a turntablist cutting up what you just played, in "
+                                                                 "time with the song; none at all at the left)."
+                                                               : "FLIP (a sampler flipping a beat of what you just played, in "
+                                                                 "time with the song; none at all at the left).");
+        };
+
+        static const Patch warrior[] {
+            { "Lead", "Aerobique", "LD Aerobique", -4.34f },
+            { "Lead", "Big Lead", "LD Big Lead", -0.63f },
+            { "Lead", "Cycling", "LD Cycling", 0.74f },
+            { "Lead", "Downgrade", "LD Downgrade", 0.60f },
+            { "Lead", "Dwarves Home", "LD Dwarves Home", -6.52f },
+            { "Lead", "For The Masses", "LD For The Masses", 1.16f },
+            { "Lead", "In Space", "LD In Space", 4.56f },
+            { "Lead", "Iridium", "LD Iridium", 0.84f },
+            { "Lead", "Ironesque", "LD Ironesque", -0.79f },
+            { "Lead", "Live In Sync", "LD Live In Sync", -6.62f },
+            { "Lead", "Multitudes", "LD Multitudes", -1.60f },
+            { "Lead", "Murmux Keys", "LD Murmux Casio", -5.19f },
+            { "Lead", "Phaseman", "LD Phaseman", 0.82f },
+            { "Lead", "Poly Chord", "LD Poly Chord", 5.00f },
+            { "Lead", "Retro Tape Lead", "LD Retro Tape", -2.05f },
+            { "Lead", "Rider", "LD Rider", -2.53f },
+            { "Lead", "Spontanique", "LD Spontanique", -5.57f },
+            { "Lead", "Syncopath", "LD Syncopath", -6.11f },
+            { "Lead", "Timemachine", "LD Timemachine", -1.30f },
+            { "Lead", "Travelizer", "LD Travelizer", 1.42f },
+            { "Lead", "Tunnel Force", "LD Tunnel Force", -5.02f },
+            { "Lead", "Vintage", "LD Vintage", -2.87f },
+            { "Pad", "Bright Cycles", "PD Bright Cycles", -5.51f },
+            { "Pad", "Etherea", "PD Etherea", -4.25f },
+            { "Pad", "Ice Fairy", "PD Ice Fairy", 0.06f },
+            { "Pad", "In The Woods", "PD In The Woods", -2.95f },
+            { "Pad", "Martian Sunset", "PD Martian Sunset", -2.16f },
+            { "Pad", "Night Drops", "PD Night Drops", -5.05f },
+            { "Pad", "Power Pad II", "PD Power Pad", -6.00f },
+            { "Pad", "Remember The Time II", "PD Remember The Time", -4.24f },
+            { "Pad", "Retro Tape Pad", "PD Retro Tape", -6.68f },
+            { "Pad", "Synthvoice II", "PD Synthvoice", -3.26f },
+            { "Pad", "Tapemaker II", "PD Tapemaker", -3.68f },
+            { "FX", "Damaged Foghorn", "FX Damaged Foghorn", -0.47f },
+            { "FX", "Effective", "FX Effective", -1.83f },
+            { "FX", "Hook Spook", "FX Hook Spook", -4.93f },
+            { "FX", "Machinegun", "FX Machinegun", -0.88f },
+            { "FX", "Resomatic", "FX Resomatic", -1.22f },
+            { "FX", "The Haunting", "FX The Haunting", 3.52f },
+            { "FX", "Warhead", "FX Warhead", -4.11f },
+            { "FX", "Zaps", "FX Zaps", -0.68f },
+            { "Bass", "Agro Botanic", "BS Agro Botanic", -3.54f },
+            { "Bass", "Agro Charge", "BS Agro Charge", -3.52f },
+            { "Bass", "Another World", "BS Another World", 1.70f },
+            { "Bass", "Arpme", "BS Arpme", 0.77f },
+            { "Bass", "Artifact", "BS Artifact", -0.37f },
+            { "Bass", "Bassive", "BS Bassive", 2.40f },
+            { "Bass", "Bouncer", "BS Bouncer", 3.16f },
+            { "Bass", "Collateral", "BS Collateral", -2.52f },
+            { "Bass", "Crusher", "BS Crusher", -1.29f },
+            { "Bass", "Deep Bass 9", "BS Deep Bass 9", -2.73f },
+            { "Bass", "Filthy", "BS Filthy", -4.17f },
+            { "Bass", "Funmaker", "BS Funmaker", -1.15f },
+            { "Bass", "Industries", "BS Industries", 0.08f },
+            { "Bass", "Inside My Chip", "BS Inside My Sid", 1.82f },
+            { "Bass", "Justice Bass", "BS Justice", -0.19f },
+            { "Bass", "Metalwerx Bass", "BS Metalwerx", 2.27f },
+            { "Bass", "Mighty Magic", "BS Mighty Magic", -0.79f },
+            { "Bass", "Modulator", "BS Modulator", -3.43f },
+            { "Bass", "Ladder Boogie", "BS Moogy Boogy", -1.03f },
+            { "Bass", "Murmux Acid", "BS Murmux Acid", 1.38f },
+            { "Bass", "Nu Edge", "BS Nu Edge", 6.09f },
+            { "Bass", "Oomph", "BS Oomph", 2.39f },
+            { "Bass", "Eight Voice Bass", "BS Prophet8", -0.64f },
+            { "Bass", "Pulsator", "BS Pulsator", 3.54f },
+            { "Bass", "Rawness Bass", "BS Rawness", -3.08f },
+            { "Bass", "Sloppy", "BS Sloppy", 2.00f },
+            { "Bass", "Vanilla Sky Bass", "BS Vanilla Sky", -0.59f },
+            { "Bass", "Video Bass", "BS Video Bass", -0.54f },
+            { "Bass", "Virtual Analog Bass", "BS Virtual Analog", -3.41f },
+            { "Bass", "Wet Bacon", "BS Wet Bacon", 0.37f },
+            { "Bass", "Wombomb", "BS Wombomb", -1.64f },
+            { "Keys", "Bedtime Bells", "KY Bedtime Bells", 0.60f },
+            { "Keys", "Curly Wurly", "KY Curly Wurly", -6.97f },
+            { "Keys", "Mercury", "KY Mercury", -3.38f },
+            { "Keys", "Missing In Action", "KY Missing In Action", -5.94f },
+            { "Keys", "Organized", "KY Organized", -7.31f },
+            { "Keys", "Parish", "KY Parish", -3.41f },
+            { "Keys", "Piano-12", "KY Piano-12", -4.05f },
+            { "Keys", "Spook Sines", "KY Spook Sines", -4.56f },
+            { "Keys", "Tric Piano", "KY Tric Piano", -1.84f },
+            { "Keys", "Cellistic", "SY Cellistic", -0.25f },
+            { "Keys", "Chorder", "SY Chorder", -5.90f },
+            { "Keys", "Crystals", "SY Crystals", -1.29f },
+            { "Keys", "Detroit Calling", "SY Detroit Calling", 3.07f },
+            { "Keys", "Dreamers Choice Keys", "SY Dreamers Choice", -1.98f },
+            { "Keys", "Funky Brother", "SY Funky Brother", 2.21f },
+            { "Keys", "House Chords", "SY House Chords", -3.03f },
+            { "Keys", "Polynomials", "SY Polynomials", -0.17f },
+            { "Keys", "Power Horse", "SY Power Horse", -8.70f },
+            { "Drums", "Operator", "DR Operator", -1.17f },
+            { "Drums", "Perc Parade", "DR Perc Parade", 9.78f },
+        };
+        zamplerBank (x, libraries::zamplerAnalogWarrior(), warrior, "Analog Warrior", "@MACRO3@", finish, number);
+        number += (int) std::size (warrior);
+
+        static const Patch corrosive[] {
+            { "Bass", "AcidBass", "BS AcidBass", 2.22f },
+            { "Bass", "Acidic", "BS Acidic", -7.24f },
+            { "Bass", "Acustica", "BS Acustica", -0.59f },
+            { "Bass", "Analogics", "BS Analogics", -6.01f },
+            { "Bass", "Analogue Style", "BS Analogue Style", 2.61f },
+            { "Bass", "Brumft", "BS Brumft", -5.89f },
+            { "Bass", "Danger Approach", "BS Danger Approach", -3.66f },
+            { "Bass", "Destabilisator", "BS Destabilisator", -7.33f },
+            { "Bass", "Destroyer", "BS Destroyer", -5.83f },
+            { "Bass", "Dropper Bass", "BS Dropper", -4.42f },
+            { "Bass", "Dub Bass", "BS Dub Bass", -3.23f },
+            { "Bass", "Earthshaker", "BS Earthshaker", -5.33f },
+            { "Bass", "Elector", "BS Elector", -2.18f },
+            { "Bass", "Electro Zap", "BS Electro Zap", 6.17f },
+            { "Bass", "Froggy", "BS Froggy", -5.86f },
+            { "Bass", "Funky", "BS Funky", -1.33f },
+            { "Bass", "Harpsi Ladder", "BS Harpsi Moog", -4.45f },
+            { "Bass", "Hoodlum", "BS Hoodlum", -5.16f },
+            { "Bass", "Hybrid Bass", "BS Hybrid", 0.95f },
+            { "Bass", "Planet Bass", "BS JupiterBass", 0.05f },
+            { "Bass", "Kammerkamm", "BS Kammerkamm", -6.37f },
+            { "Bass", "Lowender", "BS Lowender", -7.25f },
+            { "Bass", "Manchild", "BS Manchild", -0.81f },
+            { "Bass", "Mechano", "BS Mechano", 1.99f },
+            { "Bass", "Mighty-FM", "BS Mighty-FM", 1.24f },
+            { "Bass", "Noisy Saw", "BS Noisy Saw", -0.35f },
+            { "Bass", "Powerhouse", "BS Powerhouse", -2.81f },
+            { "Bass", "Proglead", "BS Proglead", 0.04f },
+            { "Bass", "Slap-FM", "BS Slap-FM", 1.24f },
+            { "Bass", "Spacebass", "BS Spacebass", 0.61f },
+            { "Bass", "Synthfreak", "BS Synthfreak", -2.16f },
+            { "Bass", "The Fly", "BS The Fly", 8.62f },
+        };
+        zamplerBank (x, libraries::zamplerCorrosive(), corrosive, "Corrosive", "@MACRO3@", finish, number);
+        number += (int) std::size (corrosive);
+
+        static const Patch trnstr[] {
+            { "Bass", "Clean x0x", "BS Clean x0x", 0.16f },
+            { "Bass", "Destruction Bass", "BS Destruction", -2.38f },
+            { "Bass", "Direct Out Bass", "BS Direct Out", -0.04f },
+            { "Bass", "Groundshaker", "BS Groundshaker", 1.30f },
+            { "Bass", "Hardy", "BS Hardy", 0.41f },
+            { "Bass", "Hear Them Scream", "BS Hear Them Scream", 4.91f },
+            { "Bass", "Hottanaka", "BS Hottanaka", 3.49f },
+            { "Bass", "Hrdflr", "BS Hrdflr", 0.15f },
+            { "Bass", "Cartoon Mouse", "BS Mickey Mouse", -0.67f },
+            { "Bass", "Mostly Harmless", "BS Mostly Harmless", 3.60f },
+            { "Bass", "Muffled", "BS Muffled", -5.02f },
+            { "Bass", "Overdriven", "BS Overdriven", -4.26f },
+            { "Bass", "Overweight Bass", "BS Overweight", -2.59f },
+            { "Bass", "Sharpened", "BS Sharpened", 3.83f },
+            { "Bass", "Sloppy x0x", "BS Sloppy", 3.54f },
+            { "Bass", "Snap In", "BS Snap In", 0.99f },
+            { "Bass", "Stronghold", "BS Stronghold", -0.09f },
+            { "Bass", "Tied Soul", "BS Tied Soul", -2.86f },
+            { "Bass", "Wet Stuff", "BS Wet Stuff", 3.68f },
+            { "Bass", "What Dem Want", "BS What Dem Want", -0.93f },
+            { "Drums", "4x Cruncher Kit", "DR 909 4xCruncher", -2.34f },
+            { "Drums", "4x Foursome Kit", "DR 909 4xFoursome", -3.74f },
+            { "Drums", "4x Kitzzz", "DR 909 4xKitzzz", -3.53f },
+            { "Drums", "4x Traveller Kit", "DR 909 4xTraveller", -7.15f },
+            { "Drums", "Kick Selector", "DR 909 Kick Selector", -6.91f },
+            { "Drums", "Snare Selector", "DR 909 Snare Selector", 5.92f },
+            { "Drums", "X-Kits 1", "DR 909 X-Kits 1", -0.95f },
+            { "Drums", "X-Kits 2", "DR 909 X-Kits 2", -4.66f },
+            { "Drums", "X-Kits 3", "DR 909 X-Kits 3", -3.71f },
+            { "Drums", "Cassette Kit 1", "DR BPB Cassette 909-1", -0.67f },
+            { "Drums", "Cassette Kit 2", "DR BPB Cassette 909-2", -2.98f },
+        };
+        zamplerBank (x, libraries::zamplerTrnstr(), trnstr, "TRNSTR", "@MACRO3@", finish, number);
     }
 
     // GAME OVER (1.10.0, the owner's theme and name: a pixel world where 8-bit chiptune crashes into garage rock; our

@@ -586,13 +586,65 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerAnalogWarrior()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Analog Warrior";
+            l.folder = "Zampler Analog Warrior";
+            l.sfz = "LD Big Lead.sfz";
+            l.credit = "Analog Warrior by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ANALOG WARRIOR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerCorrosive()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Corrosive";
+            l.folder = "Zampler Corrosive";
+            l.sfz = "BS AcidBass.sfz";
+            l.credit = "Corrosive by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "CORROSIVE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerTrnstr()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "TRNSTR";
+            l.folder = "Zampler TRNSTR";
+            l.sfz = "BS Clean x0x.sfz";
+            l.credit = "TRNSTR by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TRNSTR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
                  &zamplerStringTheory(), &zamplerAenigma(),
                  &zamplerCastor(), &zamplerAlphaJuno(), &zamplerTrickster(), &zamplerPatchedGrand(), &zamplerNeurobass(),
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
-                 &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion() };
+                 &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
+                 &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr() };
     }
 
     juce::String refFor (const Library& library)
