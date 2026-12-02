@@ -35,7 +35,8 @@ UpdatePanel::UpdatePanel (PluginUpdater& u)
     updateNow.setColour (juce::TextButton::buttonColourId, ParagonColours::accentDim.withAlpha (0.6f));
     updateNow.setColour (juce::TextButton::textColourOffId, ParagonColours::accent);
     updateNow.setTooltip ("Downloads the new version and gets it ready: it replaces this PR7-K when you close your DAW "
-                          "(Windows won't let a plug-in be replaced while it's loaded). Nothing restarts by itself.");
+                          "(Windows won't let a plug-in be replaced while it's loaded). If PR7-K's folder is protected (Program Files), "
+                          "Windows asks once for permission. Nothing restarts by itself.");
     downloadOnly.setTooltip ("Downloads the zip into Documents/Paragon/Paragon PR7-K/Updates and shows it: you unzip it yourself");
     later.setTooltip ("Nothing now; SETTINGS stays marked until you update");
     cancel.setTooltip ("Stops the download and deletes what came");

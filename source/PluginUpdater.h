@@ -32,7 +32,7 @@ public:
         downloading,   // `getProgress()`
         downloaded,    // DOWNLOAD ONLY: the zip, shown in its folder
         waiting,       // UPDATE: unpacked, the helper waiting for the DAW to close
-        notWritable,   // UPDATE: unpacked, but the VST3 folder can't be written: copy it by hand
+        notWritable,   // UPDATE: unpacked, but the VST3 folder can't be written and Windows' permission wasn't given: copy it by hand
         installFailed, // UPDATE: unpacked, but the helper couldn't start or the bundle wasn't found
         updated        // this load is newer than the last one: "UPDATED TO x" once
     };
@@ -96,6 +96,10 @@ public:
     // Tests: start the helper or not (it's written either way), and the process id it waits for.
     bool startHelperForReal = true;
     int pidForTest = 0;
+    // (1.39.0) Tests: stands in for starting the helper with administrator rights when the VST3 folder can't be
+    // written (Windows' UAC prompt): given the script, returns "" (started), "declined" (said no) or why not.
+    std::function<juce::String (const juce::File& script)> startElevated;
+    bool notWritableForTest = false;   // (as Program Files without admin rights, even when the tests run as root)
 
 private:
     struct Downloaded

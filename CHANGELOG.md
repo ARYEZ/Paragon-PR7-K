@@ -2,6 +2,14 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.39.0
+
+**Updates install by themselves, even from Program Files.**
+
+- When PR7-K sits in a folder only an administrator may change (usually `C:\Program Files\Common Files\VST3`), UPDATE used to download and unzip the new version, then leave you to copy it in by hand. Now Windows asks once for permission (the usual "Do you want to allow this app to make changes" prompt) when you press UPDATE; say yes, and the update installs by itself as soon as you close your DAW. A small window named UPDATE waits for that; closing it cancels the update.
+- Say no to the prompt and nothing changes: the folder opens as before for copying by hand, and the message says you can press UPDATE again and choose yes.
+- This takes effect from the next update on: going to 1.39.0 itself is done by the 1.38.0 updater, so copy it in by hand this one last time.
+
 ## 1.38.0
 
 **No more duplicate presets across the expansions.**
