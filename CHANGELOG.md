@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.42.0
+
+**CYBERDYNE, a new expansion, with its own signature effect RELENTLESS; expansions listed A-Z.**
+
+- **CYBERDYNE** (18 presets, CY01-CY18): a war against the machines, three of each kind across three columns (the machines, the resistance, the chase). Leads: Endo Lead, Last Hope, Pursuit Lead. Pads: Chrome Horizon, Ash Lullaby, Burning Sky. Basses: Hydraulic Bass, Bunker Bass, Freeway Bass. Keys: Steel Piano, Campfire Keys, Motel Organ. Arps: Targeting Arp, Signal Arp, Chase Sequence. Plucks: Servo Pluck, Cinder Pluck, Shrapnel Pluck. Each is built from the synth (no samples needed). More presets from Zampler's Analog Titans and Brute Matrix will follow once you upload them.
+- **MACRO 3 RELENTLESS** on every CYBERDYNE preset: nothing at the macro's left, then the held notes are struck again in a limping march that stays locked to the bar.
+- **RELENTLESS** (the new signature effect, FX page > SIGNATURE): it isn't a sound on top. Each strike is a real new hit of the notes you're holding. PATTERN MARCH (3+3+3+3+4: four even strikes, then a longer step onto the bar line) or HEARTBEAT (3+3+2 twice). STEP 1/16, 1/8 or 1/32. AMOUNT brings the strikes in by thirds: the landings first, then the strike before each, then all of them. ACCENT makes the strikes off the landings softer. LIFT dips the sound just before each strike, so even a held pad is struck. It follows the song's position while the song plays, so it never drifts. AMOUNT, ACCENT and LIFT can be moved by the mod matrix ("FX Relentless").
+- **CYBERDYNE's artwork:** the war to come, a ruined city burning, a gunship and the machines marching at you. It's behind the preset list and on the front panel.
+- **Expansions are listed A-Z by name** (after banks A-E), on the PRESETS page and when stepping with the PRESET and RIG keys. Nothing about your saved projects or favourites changes.
+
 ## 1.41.0
 
 **HARDWIRED rebuilt with Zampler packs, whole.**
