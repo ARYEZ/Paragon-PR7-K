@@ -142,7 +142,7 @@ namespace
     }
 
     // HARDWIRED (1.41.0): the presets the owner kept from the 18 (MACRO 3 SCRATCH on how many of them), library versions.
-    constexpr int hardwiredKept = 18, hardwiredKeptScratches = 9, hardwiredVersions = 3;
+    constexpr int hardwiredKept = 11, hardwiredKeptScratches = 5, hardwiredVersions = 2;   // Razor Riff, Static Choir
 
     juce::String typeOf (const Rig& rig)
     {

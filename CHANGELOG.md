@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.41.0
+
+**HARDWIRED rebuilt with Zampler packs, whole.**
+
+- **HARDWIRED** (166 presets): your 11 kept presets (Siren Lead, Acid Line, Razor Riff, Warehouse Haze, Static Choir, Reese Snarl, Cold Steel Bass, Crate Keys, Distortion Organ, Hardcore Arp, Acid Sequence), then all of **Analog Warrior** (92), **Corrosive** (32) and **TRNSTR** (31), each exactly as sampled.
+- Left out of Analog Warrior: 18 patches that are the very same recordings as presets already in LIGHTCYCLE, HYPERDRIVE or UNSPOKEN, its Noisy Saw (Corrosive's is the same; that one is kept) and its pad copy of In Space (the lead is kept).
+- MACRO 3 as the bank's rule: SCRATCH (a turntablist cutting up what you just played) on the leads and effects, FLIP (a sampler flipping a beat of it) on the pads, basses, keys and drum kits; nothing at all at the macro's left.
+- Renamed on the plugin: Inside My Chip, Ladder Boogie, Murmux Keys, Eight Voice Bass, Harpsi Ladder, Planet Bass, Cartoon Mouse (trademarks); TRNSTR's kits without "909" and "BPB" (Kick Selector, Cassette Kit 1...); Sloppy x0x, Retro Tape Lead / Pad, and a word added where another bank has the name (Justice Bass, Power Pad II, Hybrid Bass...). You can rename any of them.
+- They need your own copies in PR7-K's Libraries folder: "Zampler Analog Warrior", "Zampler Corrosive" and "Zampler TRNSTR".
+
 ## 1.40.0
 
 **LAST LIGHT and SANDSEA rebuilt with Zampler packs, whole; rename factory presets; bigger INSERTS.**

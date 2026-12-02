@@ -13626,10 +13626,8 @@ namespace
     {
         std::vector<Rig> old;
         hardwiredOriginal ({ x.bank, old });
-        static const char* kept[] { "Siren Lead", "Acid Line", "Razor Riff", "Warehouse Haze", "Phase Trip", "Static Choir",
-                                    "Reese Snarl", "Block Rocker Bass", "Cold Steel Bass", "Rave Stab", "Crate Keys",
-                                    "Distortion Organ", "Hardcore Arp", "Acid Sequence", "Machine Gun Arp", "Hoover Pluck",
-                                    "Scratch Pluck", "Crunch Pluck" };
+        static const char* kept[] { "Siren Lead", "Acid Line", "Razor Riff", "Warehouse Haze", "Static Choir", "Reese Snarl",
+                                    "Cold Steel Bass", "Crate Keys", "Distortion Organ", "Hardcore Arp", "Acid Sequence" };
         int number = 0;
         for (const auto* name : kept)
             for (auto& rig : old)
