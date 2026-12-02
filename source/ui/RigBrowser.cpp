@@ -556,8 +556,8 @@ void RigBrowser::resized()
             const auto total = expansions * (height + gap) - gap;
             const auto width = sidebar.getWidth() - (total > sidebar.getHeight() ? expansionView.getScrollBarThickness() + 2 : 0);
             expansionHolder.setSize (width, total);
-            for (int index = Rig::numBanks + 1; index < bankButtons.size(); ++index)
-                bankButtons[index]->setBounds (0, (index - Rig::numBanks - 1) * (height + gap), width, height);
+            for (int index = Rig::numBanks + 1; index < bankButtons.size(); ++index)   // (1.42.0) A-Z by name
+                bankButtons[index]->setBounds (0, (Rig::displayOrder (index - 1) - Rig::numBanks) * (height + gap), width, height);
         }
         for (int index = Rig::numBanks + 1; index < bankButtons.size(); ++index)
             if (bankButtons[index]->getToggleState())

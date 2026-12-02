@@ -2941,7 +2941,7 @@ TEST_CASE ("Expansion presets come after the user's banks and can't be filed int
 {
     Plugin p;
     const auto& entries = p.processor.getRigLibrary().getEntries();
-    REQUIRE (entries.back().rig.bank == Rig::numBanksWithExpansions() - 1);
+    REQUIRE (Rig::displayOrder (entries.back().rig.bank) == Rig::numBanksWithExpansions() - 1);   // (1.42.0) the expansion last A-Z
     CHECK (entries.back().isFactory);
 
     p.load ("Brass Requiem");
@@ -2967,8 +2967,11 @@ TEST_CASE ("Expansion presets come after the user's banks and can't be filed int
     p.processor.loadRig (p.entryNamed ("Orbit Arp"));   // A59, the last factory preset in bank A
     p.processor.stepRig (1);
     CHECK (p.processor.getCurrentRig().name == "My Brass");
-    p.processor.stepRig (1);
-    CHECK (p.processor.getCurrentRig().name == expansionRigs (0).front().name);
+    p.processor.stepRig (1);   // (1.42.0) into the expansion first A-Z
+    int first = 0;
+    while (Rig::displayOrder (Rig::numBanks + first) != Rig::numBanks)
+        ++first;
+    CHECK (p.processor.getCurrentRig().name == expansionRigs (first).front().name);
 }
 
 TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays clean, and ends", "[rigs][expansions]")
@@ -5910,6 +5913,43 @@ TEST_CASE ("Expansions: the browser's list scrolls, so every bank can be reached
     browser.showFilter (0, Rig::numBanks + count - 1);
     const auto last = browser.getExpansionButton (count - 1)->getBounds();
     CHECK (view.getViewArea().contains (last));
+}
+
+TEST_CASE ("Expansions are listed A-Z by name, after banks A-E, in the browser and the library", "[expansions][rigs]")
+{
+    // (1.42.0, the owner's ask) The banks keep their numbers (presets, projects and favourites hold them); only the order
+    // they're shown in is alphabetical: the browser's buttons, the list of presets and the RIG keys' steps.
+    ParagonX1AudioProcessor processor;
+    RigBrowser browser (processor);
+    browser.setSize (1576, 670);
+    const auto count = (int) expansions::list.size();
+    std::vector<std::pair<int, juce::String>> byPlace;
+    for (int k = 0; k < count; ++k)
+        byPlace.push_back ({ browser.getExpansionButton (k)->getY(), expansions::list[(size_t) k].name });
+    std::sort (byPlace.begin(), byPlace.end());
+    for (size_t i = 1; i < byPlace.size(); ++i)
+    {
+        INFO (byPlace[i - 1].second << " then " << byPlace[i].second);
+        CHECK (byPlace[i - 1].first < byPlace[i].first);
+        CHECK (byPlace[i - 1].second.compareNatural (byPlace[i].second) < 0);
+    }
+    CHECK (byPlace.front().second == "ASCENSION");
+
+    // The library: A to E, then every expansion in name order, each bank's presets together.
+    juce::StringArray banks;
+    for (const auto& entry : processor.getRigLibrary().getEntries())
+        if (banks.isEmpty() || banks[banks.size() - 1] != Rig::bankName (entry.rig.bank))
+            banks.add (Rig::bankName (entry.rig.bank));
+    // (only bank A of the user's banks holds presets in a fresh library: the factory ones)
+    REQUIRE (banks.size() == 1 + count);
+    CHECK (banks[0] == "A");
+    for (int i = 2; i < banks.size(); ++i)
+    {
+        INFO (banks[i - 1] << " then " << banks[i]);
+        CHECK (banks[i - 1].compareNatural (banks[i]) < 0);
+    }
+    for (int bank = 0; bank < Rig::numBanksWithExpansions(); ++bank)
+        CHECK (Rig::bankName (bank) == (bank < Rig::numBanks ? Rig::bankName (bank) : juce::String (expansions::list[(size_t) (bank - Rig::numBanks)].name)));   // numbers unchanged
 }
 
 

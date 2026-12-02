@@ -22,6 +22,9 @@ struct Rig
     static constexpr int numBanks = 5;          // A to E: the user's (and the first factory presets')
     static int numBanksWithExpansions();        // A to E, then one bank per built-in expansion (Expansions.h)
     static bool isExpansionBank (int bankIndex) { return bankIndex >= numBanks; }
+    // (1.42.0, the owner's ask) Where a bank is shown: A to E first, then the expansions A-Z by name. The bank's own
+    // number (what presets, projects and favourites keep) never changes; only the order banks are listed in.
+    static int displayOrder (int bankIndex);
     static constexpr int maxNumber = 99;
 
     juce::String name { "New Rig" };

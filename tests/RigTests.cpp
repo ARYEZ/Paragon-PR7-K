@@ -354,7 +354,7 @@ TEST_CASE ("Rigs are sorted by bank and number, and < > wrap round", "[rigs]")
 
     const auto& entries = library.getEntries();
     for (size_t i = 1; i < entries.size(); ++i)
-        CHECK (std::make_pair (entries[i - 1].rig.bank, entries[i - 1].rig.number) <= std::make_pair (entries[i].rig.bank, entries[i].rig.number));   // (1.40.0: an expansion may pass 99)
+        CHECK (std::make_pair (Rig::displayOrder (entries[i - 1].rig.bank), entries[i - 1].rig.number) <= std::make_pair (Rig::displayOrder (entries[i].rig.bank), entries[i].rig.number));   // (1.40.0: an expansion may pass 99)
 
     // Late is the last of the user's banks; only the expansions' banks come after it.
     const auto lateEntry = std::find_if (entries.begin(), entries.end(), [] (const RigLibrary::Entry& e) { return e.rig.name == "Late"; });
@@ -465,8 +465,8 @@ TEST_CASE ("< and > step through the presets in order", "[rigs]")
     CHECK (r.processor.getCurrentRig().name == "Second");
     r.processor.stepRig (1);
     CHECK (r.processor.getCurrentRig().name == "Third");
-    r.processor.stepRig (1);   // on into the expansions' banks (NEON RAIN first)
-    CHECK (r.processor.getCurrentRig().name == "Brass Requiem");
+    r.processor.stepRig (1);   // on into the expansions' banks (1.42.0: A-Z by name, so ASCENSION first)
+    CHECK (r.processor.getCurrentRig().name == "Monk Solo");
     r.processor.loadRig (r.entryNamed ("Init"));
     r.processor.stepRig (-1);   // and from the first back round to the last
     CHECK (r.processor.getCurrentRig().name == r.processor.getRigLibrary().getEntries().back().rig.name);   // the last expansion's last

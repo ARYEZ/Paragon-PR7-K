@@ -79,7 +79,7 @@ void RigLibrary::rescan()
 
     std::stable_sort (entries.begin(), entries.end(), [] (const Entry& a, const Entry& b)
     {
-        if (a.rig.bank != b.rig.bank)     return a.rig.bank < b.rig.bank;
+        if (a.rig.bank != b.rig.bank)     return Rig::displayOrder (a.rig.bank) < Rig::displayOrder (b.rig.bank);   // (1.42.0) expansions A-Z
         if (a.rig.number != b.rig.number) return a.rig.number < b.rig.number;
         if (a.isFactory != b.isFactory)   return a.isFactory;   // factory first in a shared slot
         return a.rig.name.compareNatural (b.rig.name) < 0;

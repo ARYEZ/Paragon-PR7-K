@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <vector>
 #include "Rig.h"
 
 #include "Expansions.h"
@@ -25,6 +27,25 @@ namespace
 int Rig::numBanksWithExpansions()
 {
     return numBanks + (int) expansions::list.size();
+}
+
+int Rig::displayOrder (int bankIndex)
+{
+    if (! isExpansionBank (bankIndex) || bankIndex >= numBanksWithExpansions())
+        return bankIndex;
+    static const std::vector<int> places = []
+    {
+        std::vector<int> order ((size_t) expansions::list.size());
+        for (size_t i = 0; i < order.size(); ++i)
+            order[i] = (int) i;
+        std::stable_sort (order.begin(), order.end(), [] (int a, int b)
+                          { return juce::String (expansions::list[(size_t) a].name).compareNatural (expansions::list[(size_t) b].name) < 0; });
+        std::vector<int> place (order.size());
+        for (size_t rank = 0; rank < order.size(); ++rank)
+            place[(size_t) order[rank]] = (int) rank;
+        return place;
+    }();
+    return numBanks + places[(size_t) (bankIndex - numBanks)];
 }
 
 juce::String Rig::bankName (int bankIndex)
