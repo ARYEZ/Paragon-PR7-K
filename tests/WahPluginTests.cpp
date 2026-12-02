@@ -168,7 +168,8 @@ TEST_CASE ("WAH: the INSERTS view has it first of five, and its page shows each 
     CHECK (wahUnit.isVisible());
     for (int i = 0; i < 4; ++i)
         CHECK (wahUnit.getBottom() <= fx.getInsertUnit (0, i).getY());   // on top of DRIVE, GLITCH, MOD, LO-FI
-    CHECK (fx.getInsertUnit (0, 3).getBottom() <= fx.getHeight());       // all five fit
+    // (1.40.0) Four in view, the fifth (LO-FI) below, reached by scrolling.
+    CHECK (fx.getInsertUnit (0, 3).getBottom() == fx.getInsertView().getViewedComponent()->getHeight());
 
     fx.show (FxPage::View::insertWah);
     auto& page = fx.getInsertEffectPage (0, 2);

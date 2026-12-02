@@ -2,6 +2,7 @@
 
 #include "Rig.h"
 
+#include <map>
 #include <vector>
 
 // All the rigs the user can choose from: the built-in factory rigs plus the
@@ -17,6 +18,9 @@ public:
         Rig rig;
         juce::File file;        // empty for factory rigs
         bool isFactory = false;
+        // (1.40.0) A factory preset's built-in name, which never changes: what projects, favourites and the processor
+        // know it by. `rig.name` is what's shown: the owner's own name for it when renamed, else the same.
+        juce::String factoryKey;
     };
 
     // `folder` defaults to the user's Paragon PR7-K presets folder; tests pass a temporary one.
@@ -32,7 +36,7 @@ public:
     // Sorted by bank, then number, then name: the order the < > buttons step through.
     const std::vector<Entry>& getEntries() const noexcept { return entries; }
     const Entry* find (const juce::File& file) const;
-    const Entry* findFactory (const juce::String& name) const;
+    const Entry* findFactory (const juce::String& name) const;   // by its built-in name (or, failing that, its shown one)
 
     // Writes a new user rig. If `rig.name` is taken, adds " 2", " 3"...
     // Returns the new rig's file, or an empty File if it couldn't be written.
@@ -45,6 +49,11 @@ public:
 
     // Works for factory rigs too (remembered in a small file in the folder).
     void setFavourite (const Entry& entry, bool favourite);
+
+    // (1.40.0, the owner's ask: Zampler's patch names replaced by the owner's own) A factory preset's shown name,
+    // remembered in a small file in the folder by its built-in name. Empty, or its built-in name, puts the built-in
+    // name back. Returns false for an unknown key.
+    bool renameFactory (const juce::String& factoryKey, const juce::String& newName);
 
     // The lowest number not used by any rig in `bank`.
     int nextFreeNumber (int bank) const;
@@ -61,8 +70,11 @@ private:
     juce::String uniqueName (const juce::String& name) const;
     void loadFactoryFavourites();
     void saveFactoryFavourites() const;
+    void loadFactoryNames();
+    void saveFactoryNames() const;
 
     juce::File folder;
     std::vector<Entry> entries;
     juce::StringArray factoryFavourites;
+    std::map<juce::String, juce::String> factoryNames;   // built-in name -> the owner's
 };

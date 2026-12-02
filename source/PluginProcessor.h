@@ -102,6 +102,9 @@ public:
 
     // Rename, re-file or re-tag a user preset from the browser.
     bool updateRigDetails (const RigLibrary::Entry& entry, const Rig& newDetails);
+    // (1.40.0) Renames a factory preset as shown (its built-in name `factoryKey` stays its identity); empty puts the
+    // built-in name back.
+    bool renameFactoryRig (const juce::String& factoryKey, const juce::String& newName);
     bool deleteRig (const RigLibrary::Entry& entry);
 
     CurrentRig getCurrentRig() const { return currentRig; }

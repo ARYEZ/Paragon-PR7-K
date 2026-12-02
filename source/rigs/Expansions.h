@@ -46,7 +46,9 @@ namespace expansions
         { "LAST LIGHT", "LL",
           "Inspired by the score of a film about space, time and leaving the people you love: a soft cinematic felt "
           "piano, an enormous church organ, aching strings, a ticking clock and vast cold spaces. Sad and longing. "
-          "Built round BLACKHOLE (0.62.0), the last moments stretched into a haze, and MACRO 3, GRAVITY. Our own sounds." },
+          "Built round BLACKHOLE (0.62.0), the last moments stretched into a haze, and MACRO 3, GRAVITY. Since 1.40.0 "
+          "also all of Zampler's The Legend and Eternal Drones, each patch as sampled (needs your own copies in PR7-K's "
+          "Libraries folder)." },
         { "HARDWIRED", "HW",
           "Late-'90s cyberpunk as its records sounded: rave breakbeat punk (sirens, hoovers, reese basses, chord "
           "stabs), big beat (acid lines, fuzz-funk basses, phased loops, dusty keys) and industrial rock (crunchy "

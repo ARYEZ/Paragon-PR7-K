@@ -2,6 +2,21 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.40.0
+
+**LAST LIGHT and SANDSEA rebuilt with Zampler packs, whole; rename factory presets; bigger INSERTS.**
+
+The new way for every bank (your choice): the presets you kept from the bank first, then every patch of the Zampler packs chosen for it, each exactly as sampled, with the bank's MACRO 3. Copies of recordings that live in another bank are left out, so nothing appears twice.
+
+- **LAST LIGHT** (119 presets): your 11 kept presets (Lonely Signal, Wordless Elegy, Cathedral Organ, Horizon Strings, Fading Light, Gravity Well, Felt Memory, Distant Felt, Ticking Clock, Docking, Tesseract), then all of **The Legend** (54) and **Eternal Drones** (54). Left out: Eternal Drones' 20 patches that are the very same recordings as Castor's, Neurobass's or Oasis Of Percussion's, and The Legend's Up To The Sky (the same recordings and settings as its Instant Tech). MACRO 3 GRAVITY (BLACKHOLE's sinking haze) on every one. "Bells From Behind The Moog" is called Bells From Behind (a trademark), and Deep Space is Deep Space Pad (NEON RAIN has a Deep Space).
+- **SANDSEA** (185 presets): your 8 kept presets (Desert Cry, Chromatic Reed, E-Bow Strings, Herald Pipes, Monk Drone, Resonator Plate, Ostinato Engine, Fretless Slide), then all of **Harmony Of Realms** (71) and **Oasis Of Percussion** (106). Harmony Of Realms files ten patches twice under two types with the same recordings and settings (Duduk, Fairy Harps, Kalimba...): each is in once. Oasis keeps its copies of other packs' patches, as you decided. MACRO 3 POLYMETER (held notes struck again in 4, 3, 5 and 7 at once) on every one. Renamed on the plugin: Tube Scream, Singing Imps, Imp Monks, Throat Tyrant, Metallic Hit (trademarks), Elven Choir Pad, Mars Mouse, Bursts Pad and Airy Guitar (names already taken).
+- They need your own copies in PR7-K's Libraries folder: "Zampler The Legend", "Zampler Eternal Drones", "Zampler Harmony Of Realms" and "Zampler Oasis Of Percussion" (each preset says NEEDS ... until its folder is there).
+- An expansion can now hold more than 99 presets (slots LL100, SS185...).
+
+**Rename any factory preset.** Select it on the PRESETS page, type a new name in the name box and press SAVE DETAILS. The new name shows everywhere (the list, the header, the front panel's screen, search) and is remembered in your presets folder (`factory-names.txt`), so it survives updates. Clear the name and press SAVE DETAILS to put the original back. Favourites and saved projects keep finding a renamed preset (each keeps its original name underneath).
+
+**The INSERTS page's five effects are bigger.** Each is now the size four would be, and the page scrolls down to the fifth (LO-FI).
+
 ## 1.39.0
 
 **Updates install by themselves, even from Program Files.**

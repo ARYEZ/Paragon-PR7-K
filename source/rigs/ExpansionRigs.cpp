@@ -491,7 +491,8 @@ namespace
                        fx = type == "FX";
             const auto what = lead ? "lead" : type == "Vox" ? "vocal" : type == "Atmos" ? "atmosphere" : pad ? "pad"
                                    : bass ? "bass" : fx ? "effect"
-                                   : type == "Pluck" ? "pluck" : type == "Xtra" ? "extra" : "synth";
+                                   : type == "Pluck" ? "pluck" : type == "Xtra" ? "extra" : type == "Drums" ? "percussion"
+                                   : type == "Instrument" ? "instrument" : "synth";
             auto b = x.make (patch.name, ++number, { type, "Sampled", bankTitle },
                 juce::String (library.name) + "'s \"" + patch.file + "\" patch, the " + what + " exactly as it was sampled (a note "
                 "every four semitones, C1 to C5), with the DELAY and REVERB on. Needs Zampler's " + library.name + ": its folder "
@@ -725,7 +726,7 @@ namespace
         b.rig.notes = b.rig.notes.replace (oldText, newText);
     }
 
-    void lastLight (Expansion x)
+    void lastLightOriginal (Expansion x)
     {
         using SP5 = synth::mod::ShapePoint;
 
@@ -1116,6 +1117,165 @@ namespace
         space (kalimba);
         gravity (kalimba, "GRAVITY (a deep, sinking haze)", "GRAVITY (a deep, sinking haze)", { 0.9f, 0.7f, 0.3f, 0.4f, 0.9f, 0.45f });
         pkAdd (x, kalimba);
+    }
+
+    // LAST LIGHT (1.40.0, the owner's new way for every bank: the presets the owner kept, then every patch of the
+    // Zampler packs chosen for it, not starred one by one): the eleven presets the owner kept from the bank (as
+    // approved, renumbered), then all of Zampler's The Legend and Eternal Drones as sampled, less the copies: 20 Eternal
+    // Drones patches are the very same recordings as Castor's, Neurobass's or Oasis Of Percussion's, and The Legend's
+    // "Up To The Sky" is its own "Instant Tech" again. MACRO 3 GRAVITY on the Zampler patches as on the kept ones:
+    // BLACKHOLE at MIX 0 (untouched at the macro's left), the macro bringing the haze in and lengthening it.
+    // Over 99 presets: an expansion's numbers aren't limited to Rig::maxNumber (that's the user banks' files).
+    void lastLight (Expansion x)
+    {
+        std::vector<Rig> old;
+        lastLightOriginal ({ x.bank, old });
+        static const char* kept[] { "Lonely Signal", "Wordless Elegy", "Cathedral Organ", "Horizon Strings", "Fading Light",
+                                    "Gravity Well", "Felt Memory", "Distant Felt", "Ticking Clock", "Docking", "Tesseract" };
+        int number = 0;
+        for (const auto* name : kept)
+            for (auto& rig : old)
+                if (rig.name == name)
+                {
+                    rig.number = ++number;
+                    x.rigs.push_back (rig);
+                }
+        jassert (number == 11);
+
+        const auto finish = [] (Builder& b, const juce::String& type)
+        {
+            // Each type its own haze, as the kept presets have theirs: leads short and close, pads and atmospheres
+            // deep and sinking, basses brief so the low end stays clear.
+            Haze h;
+            if (type == "Lead")       h = { 0.55f, 0.4f, 0.1f, 0.55f, 0.7f, 0.35f };
+            else if (type == "Bass")  h = { 0.45f, 0.3f, 0.05f, 0.4f, 0.6f, 0.3f };
+            else if (type == "Keys")  h = { 0.7f, 0.5f, 0.15f, 0.5f, 0.8f, 0.4f };
+            else                      h = { 0.85f, 0.7f, 0.25f, 0.45f, 0.9f, 0.45f };   // pads, atmospheres, effects
+            b.set (ParamIDs::blackholeOn, 1.0f).set (ParamIDs::blackholeHold, h.hold).set (ParamIDs::blackholeSize, h.size)
+             .set (ParamIDs::blackholePull, h.pull).set (ParamIDs::blackholeTone, h.tone).set (ParamIDs::blackholeWidth, h.width)
+             .set (ParamIDs::blackholeMix, 0.0f);
+            route (b, "macro3", ParamIDs::blackholeMix, h.mixTop);
+            route (b, "macro3", ParamIDs::blackholeHold, 0.1f);
+            macros (b, "ECHO", "SPACE", "GRAVITY");
+        };
+        const auto gravityText = "GRAVITY (the sound stretched into a slowly sinking haze; none at all at the left).";
+
+        static const Patch legend[] {
+            { "Lead", "Digital Banjo", "LD Digital Banjo", -5.15f },
+            { "Lead", "Got Five", "LD Got Five", -2.56f },
+            { "Lead", "Got Seven", "LD Got Seven", -2.41f },
+            { "Lead", "Got Six", "LD Got Six", -3.64f },
+            { "Lead", "Immense Power", "LD Immense Power", -0.17f },
+            { "Lead", "Instant Tech", "LD Instant Tech", 1.73f },
+            { "Lead", "Let It Run", "LD Let It Run", -2.84f },
+            { "Lead", "Mouse From Mars", "LD Mouse From Mars", 3.97f },
+            { "Lead", "Overdriver", "LD Overdriver", -7.72f },
+            { "Lead", "Rocky Rocksen", "LD Rocky Rocksen", -4.98f },
+            { "Lead", "Rubberband", "LD Rubberband", -2.41f },
+            { "Lead", "Seniori Aggressi", "LD Seniori Aggressi", -1.81f },
+            { "Lead", "Stable Noise", "LD Stable Noise", 2.39f },
+            { "Lead", "Vollautomat", "LD Vollautomat", -0.47f },
+            { "Pad", "Balance Of Life", "PD Balance Of Life", -5.19f },
+            { "Pad", "Busy Bees", "PD Busy Bees", 8.62f },
+            { "Pad", "Eden", "PD Eden", -5.51f },
+            { "Pad", "Paraglider", "PD Paraglider", -1.66f },
+            { "Pad", "Silhouettes", "PD Silhouettes", 3.24f },
+            { "Pad", "Sneaky Snake", "PD Sneaky Snake", 4.14f },
+            { "Pad", "Sunny Side Of The Moon", "PD Sunny Side Of The Moon", -4.31f },
+            { "Pad", "The Grail", "PD The Grail", 2.26f },
+            { "Pad", "The Universe Is Flat", "PD The Universe Is Flat", -3.33f },
+            { "Pad", "Your Expedition", "PD Your Expedition", -0.47f },
+            { "FX", "Boom Goes Bass", "FX Boom Goes Bass", -9.61f },
+            { "FX", "Laserz", "FX Laserz", -1.52f },
+            { "Bass", "All That Goodness I", "BS All That Goodness I", -4.11f },
+            { "Bass", "All That Goodness II", "BS All That Goodness II", -3.89f },
+            { "Bass", "Bass Chord", "BS Bass Chord", -3.67f },
+            { "Bass", "Bit Biter", "BS Bit Biter", -5.87f },
+            { "Bass", "Do You Feel The Funk", "BS Do You Feel The Funk", -4.99f },
+            { "Bass", "Drum And Bass And Bass", "BS Drum And Bass And Bass", -2.61f },
+            { "Bass", "Edgy", "BS Edgy", -2.08f },
+            { "Bass", "Goliath", "BS Goliath", -0.93f },
+            { "Bass", "Illectro", "BS Illectro", -3.45f },
+            { "Bass", "New Quality", "BS New Quality", -4.28f },
+            { "Bass", "On The Move", "BS On The Move", 0.75f },
+            { "Bass", "Overloader", "BS Overloader", -4.34f },
+            { "Bass", "Psychic Widening", "BS Psychic Widening", -0.33f },
+            { "Bass", "Rauschebart", "BS Rauschebart", -4.54f },
+            { "Bass", "Roughneck", "BS Roughneck", -3.26f },
+            { "Bass", "Straight From Tape", "BS Straight From Tape", -3.75f },
+            { "Bass", "Talking Mood", "BS Talking Mood", -3.84f },
+            { "Bass", "The Legend Extends", "BS The Legend Extends", -5.03f },
+            { "Bass", "Trade Of All Jacks", "BS Trade Of All Jacks", -4.81f },
+            { "Bass", "Whistler", "BS Whistler", 4.03f },
+            { "Bass", "Your New Crush", "BS Your New Crush", -1.75f },
+            { "Keys", "Axelef", "SY Axelef", -0.17f },
+            { "Keys", "Bells From Behind", "SY Bells From Behind The Moog", 0.01f },
+            { "Keys", "Intimidating", "SY Intimidating", -8.77f },
+            { "Keys", "Little Fluffy", "SY Little Fluffy", 3.32f },
+            { "Keys", "Shivers", "SY Shivers", 10.18f },
+            { "Keys", "Thick Needles", "SY Thick Needles", 0.04f },
+            { "Keys", "Triple With Cheese", "SY Triple With Cheese", 4.49f },
+        };
+        zamplerBank (x, libraries::zamplerTheLegend(), legend, "The Legend", gravityText, finish, number);
+
+        static const Patch drones[] {
+            { "Lead", "Accordia", "LD Accordia", -1.82f },
+            { "Pad", "Adamant", "PD Adamant", -13.01f },
+            { "Pad", "Alpha Beta", "PD Alpha Beta", -2.48f },
+            { "Pad", "Anxious", "PD Anxious", -8.13f },
+            { "Pad", "Bronze Bird", "PD Bronze Bird", -8.21f },
+            { "Pad", "Chill Your Life", "PD Chill Your Life", 0.79f },
+            { "Pad", "Cobra", "PD Cobra", -3.84f },
+            { "Pad", "Cosmosis", "PD Cosmosis", 1.21f },
+            { "Pad", "Deep Space Pad", "PD Deep Space", -6.13f },
+            { "Pad", "Discovery", "PD Discovery", 1.07f },
+            { "Pad", "Doppelganger", "PD Doppelganger", -10.36f },
+            { "Pad", "Drohn", "PD Drohn", -3.32f },
+            { "Pad", "Evermelody", "PD Evermelody", 0.48f },
+            { "Pad", "Falcon", "PD Falcon", -6.50f },
+            { "Pad", "Feminine", "PD Feminine", 2.45f },
+            { "Pad", "Flower Of Life", "PD Flower Of Life", -3.78f },
+            { "Pad", "Flush Response", "PD Flush Response", -0.34f },
+            { "Pad", "Hectorio", "PD Hectorio", -7.53f },
+            { "Pad", "Hybrid", "PD Hybrid", -6.29f },
+            { "Pad", "Inner Demons", "PD Inner Demons", -0.33f },
+            { "Pad", "Lone Dancer", "PD Lone Dancer", -3.90f },
+            { "Pad", "Lone Wulf", "PD Lone Wulf", -7.15f },
+            { "Pad", "Machina", "PD Machina", -6.61f },
+            { "Pad", "Manifester", "PD Manifester", -5.58f },
+            { "Pad", "Meditatius", "PD Meditatius", -9.98f },
+            { "Pad", "Might Test", "PD Might Test", -8.88f },
+            { "Pad", "Miracle", "PD Miracle", -11.40f },
+            { "Pad", "Monk Business", "PD Monk Business", 1.50f },
+            { "Pad", "Morpheus", "PD Morpheus", -8.20f },
+            { "Pad", "Mother Nature", "PD Mother Nature", 1.20f },
+            { "Pad", "Oceanic", "PD Oceanic", -11.11f },
+            { "Pad", "Pacemaker", "PD Pacemaker", -7.66f },
+            { "Pad", "Parallels", "PD Parallels", -5.62f },
+            { "Pad", "Phoenix", "PD Phoenix", 0.55f },
+            { "Pad", "Saint Zero", "PD Saint Zero", -0.02f },
+            { "Pad", "Sentinel", "PD Sentinel", -1.50f },
+            { "Pad", "Slow Dragonfly", "PD Slow Dragonfly", -9.22f },
+            { "Pad", "Steamy Shape", "PD Steamy Shape", -2.08f },
+            { "Pad", "Stinger", "PD Stinger", -5.68f },
+            { "Pad", "Sunburn", "PD Sunburn", -1.96f },
+            { "Pad", "Synergy", "PD Synergy", 1.16f },
+            { "Pad", "Talking Serious", "PD Talking Serious", -2.62f },
+            { "Pad", "The Codec", "PD The Codec", -3.03f },
+            { "Pad", "The Genesis", "PD The Genesis", 1.28f },
+            { "Pad", "Wandering Soul", "PD Wandering Soul", -2.91f },
+            { "Pad", "Whispers", "PD Whispers", 4.00f },
+            { "Pad", "World Of Glass", "PD World Of Glass", 3.09f },
+            { "Atmos", "Air Marine", "AT Air Marine", -0.09f },
+            { "Atmos", "Bits And Bytes", "AT Bits And Bytes", 1.15f },
+            { "Atmos", "Computer Brain", "AT Computer Brain", -0.23f },
+            { "Atmos", "Etchy", "AT Etchy", -2.54f },
+            { "Atmos", "Them Talking", "AT Them Talking", 4.73f },
+            { "Atmos", "Water Element", "AT Water Element", -1.13f },
+            { "Atmos", "Your Inner Self", "AT Your Inner Self", 0.52f },
+        };
+        zamplerBank (x, libraries::zamplerEternalDrones(), drones, "Eternal Drones", gravityText, finish,
+                     number + (int) std::size (legend));
     }
 
 
@@ -11171,7 +11331,7 @@ namespace
         route (b, "macro3", ParamIDs::polyAmount, 1.0f);   // the macro is AMOUNT: the meters come in one a quarter
     }
 
-    void sandsea (Expansion x)
+    void sandseaOriginal (Expansion x)
     {
         using DM = effects::Drive::Model;
         using LW = synth::mod::LfoWave;
@@ -11717,6 +11877,231 @@ namespace
         finish (fretless, RT::hall, 0.6f, 0.18f);
         polymeter (fretless, { bar, x1, 0.45f, 0.0f });
         pkAdd (x, fretless);
+    }
+
+    // SANDSEA (1.40.0, the owner's new way: the presets kept, then every patch of the packs chosen for the bank): the
+    // eight presets the owner kept (as approved, renumbered; Herald Pipes and Resonator Plate keep their library
+    // versions), then all of Zampler's Harmony Of Realms and Oasis Of Percussion as sampled. Harmony Of Realms files ten
+    // of its patches twice under two types (the same recordings and settings): each is in once. Oasis keeps its copies
+    // of other packs' patches (the owner's word). MACRO 3 POLYMETER on the Zampler patches as on the kept ones: the
+    // held notes struck again in 4, 3, 5 and 7 at once, AMOUNT 0 at the macro's left (untouched).
+    void sandsea (Expansion x)
+    {
+        std::vector<Rig> old;
+        sandseaOriginal ({ x.bank, old });
+        static const char* kept[] { "Desert Cry", "Chromatic Reed", "E-Bow Strings", "Herald Pipes", "Monk Drone",
+                                    "Resonator Plate", "Ostinato Engine", "Fretless Slide" };
+        int number = 0;
+        for (const auto* name : kept)
+            for (auto& rig : old)
+                if (rig.name == name)
+                {
+                    rig.number = ++number;
+                    x.rigs.push_back (rig);
+                }
+        jassert (number == 8);
+
+        const auto finish = [] (Builder& b, const juce::String& type)
+        {
+            // The drums and instruments struck in a bar's meters, the held sounds over two bars, the leads and
+            // voices in two beats; subdivided only on the drums.
+            Meter m;
+            if (type == "Drums")                                 m = { 2, 1, 0.55f, 0.0f };
+            else if (type == "Instrument" || type == "Keys")     m = { 2, 0, 0.45f, 0.2f };
+            else if (type == "Lead" || type == "Vox")            m = { 1, 0, 0.4f, 0.3f };
+            else if (type == "Bass")                             m = { 2, 0, 0.5f, 0.2f };
+            else                                                 m = { 3, 0, 0.35f, 0.4f };   // pads, atmospheres, effects
+            polymeter (b, m);
+            macros (b, "ECHO", "SPACE", "POLYMETER");
+        };
+        const auto meterText = "POLYMETER (held notes struck again in several meters at once, 4 against 3, 5 and 7; none "
+                               "at all at the left).";
+
+        static const Patch harmony[] {
+            { "Lead", "Chanting Fly", "LD Chanting Fly", 3.11f },
+            { "Lead", "Computed Angels", "LD Computed Angels", 4.63f },
+            { "Lead", "From Nature To Machine", "LD From Nature To Machine", -3.93f },
+            { "Lead", "Lead Trumpet", "LD Lead Trumpet", -1.46f },
+            { "Lead", "Motor Horns", "LD Motor Horns", 0.38f },
+            { "Lead", "Pure Synthetics", "LD Pure Synthetics", -0.48f },
+            { "Lead", "Tube Scream", "LD Tube Screamer", 0.92f },
+            { "Vox", "Ahohe", "VO Ahohe", -2.72f },
+            { "Vox", "Bells N Fairies", "VO Bells N Fairies", 3.96f },
+            { "Vox", "Chirp Machine", "VO Chirp Machine", 2.75f },
+            { "Vox", "Ciccio Robo", "VO Ciccio Robo", -7.59f },
+            { "Vox", "Ciccio Voco", "VO Ciccio Voco", -6.17f },
+            { "Vox", "Cloned Males", "VO Cloned Males", -5.31f },
+            { "Vox", "Elven Choir", "VO Elven Choir", -4.14f },
+            { "Vox", "Humming Breath", "VO Humming Breath", -5.50f },
+            { "Vox", "Lonely Wolfess", "VO Lonely Wolfess", -6.88f },
+            { "Vox", "Loreley", "VO Loreley", -0.89f },
+            { "Vox", "Metronomicon", "VO Metronomicon", -1.35f },
+            { "Vox", "Neural Stripes", "VO Neural Stripes", -4.08f },
+            { "Vox", "Singing Imps", "VO Singing Smurfs", -3.17f },
+            { "Vox", "Uncontrolled Bursts", "VO Uncontrolled Bursts", -3.80f },
+            { "Vox", "Voicy Bells", "VO Voicy Bells", -1.95f },
+            { "Pad", "Elven Choir Pad", "PD Elven Choir", -3.00f },
+            { "Pad", "Ravers Legacy", "PD Ravers Legacy", -4.72f },
+            { "Pad", "Throat Tyrant", "PD Throat Vader", 4.12f },
+            { "FX", "Bowing Hard", "FX Bowing Hard", 3.14f },
+            { "FX", "Changing My Mind", "FX Changing My Mind", 2.21f },
+            { "FX", "Crying Bellz", "FX Crying Bellz", 4.31f },
+            { "FX", "Depressed Stone", "FX Depressed Stone", 1.03f },
+            { "FX", "Furrr", "FX Furrr", 4.72f },
+            { "FX", "Metallicum", "FX Metallicum", -0.78f },
+            { "FX", "Mood", "FX Mood", 5.98f },
+            { "FX", "Imp Monks", "FX Smurf Monks", 0.13f },
+            { "FX", "They Came From Outer Space", "FX They Came From Outer Space", 0.45f },
+            { "FX", "Whales In Wales", "FX Whales In Wales", 2.99f },
+            { "Bass", "Tonkori Bassist", "BS Tonkori Bassist", -1.48f },
+            { "Instrument", "Airy Guitar", "IN Air Guitar", -1.65f },
+            { "Instrument", "Bamboo Pizzi", "IN Bamboo Pizzi", 7.54f },
+            { "Instrument", "Bathroom Brass", "IN Bathroom Brass", 2.20f },
+            { "Instrument", "Bended Shaki", "IN Bended Shaki", -7.34f },
+            { "Instrument", "Double Tonkori", "IN Double Tonkori", 6.87f },
+            { "Instrument", "Duduk", "IN Duduk", -8.19f },
+            { "Instrument", "Fairy Harps", "IN Fairy Harps", 1.54f },
+            { "Instrument", "Fluffy Flute", "IN Fluffy Flute", -7.60f },
+            { "Instrument", "Fluto To Mars", "IN Fluto To Mars", -3.05f },
+            { "Instrument", "Fly Inside", "IN Fly Inside", -0.66f },
+            { "Instrument", "Intricate Flute", "IN Intricate Flute", -7.32f },
+            { "Instrument", "Introvert", "IN Introvert", 0.66f },
+            { "Instrument", "Kalimba", "IN Kalimba", -0.02f },
+            { "Instrument", "Mars Mouse", "IN Mouse From Mars", -4.81f },
+            { "Instrument", "Organic Organ", "IN Organic Organ", -0.96f },
+            { "Instrument", "Pianesque", "IN Pianesque", -5.21f },
+            { "Instrument", "Saw Vox Horn", "IN Saw Vox Horn", -4.09f },
+            { "Instrument", "Shakuhachi", "IN Shakuhachi", -3.69f },
+            { "Instrument", "Synthetic Sithar", "IN Synthetic Sithar", 3.34f },
+            { "Instrument", "The Blue Guys Flute", "IN The Blue Guys Flute", 5.18f },
+            { "Instrument", "Tonkori", "IN Tonkori", 2.93f },
+            { "Instrument", "Tu Whit To Whoo", "IN Tu Whit To Whoo", -0.09f },
+            { "Instrument", "Vocaflute", "IN Vocaflute", -10.73f },
+            { "Instrument", "Wood Concert", "IN Wood Concert", -7.44f },
+            { "Keys", "Crystal Organ", "SY Crystal Organ", -0.43f },
+            { "Keys", "Dafty Keys", "SY Dafty Keys", -3.74f },
+            { "Keys", "Electro Bird", "SY Electro Bird", -1.76f },
+            { "Keys", "Intimate Error", "SY Intimate Error", 2.97f },
+            { "Keys", "Misses Bender", "SY Misses Bender", -7.42f },
+            { "Keys", "Overstretched Strings", "SY Overstretched Strings", 10.09f },
+            { "Keys", "Science Fiction", "SY Science Fiction", -6.43f },
+            { "Keys", "Strange Synth Strings", "SY Strange Synth Strings", 10.37f },
+            { "Keys", "Xylovox", "SY Xylovox", -4.27f },
+            { "Drums", "Takka Takka", "DR Takka Takka", 7.85f },
+            { "Drums", "Tank Drum", "DR Tank Drum", 0.54f },
+        };
+        zamplerBank (x, libraries::zamplerHarmonyOfRealms(), harmony, "Harmony Of Realms", meterText, finish, number);
+
+        static const Patch oasis[] {
+            { "Pad", "All Chimes", "PD All Chimes", -1.32f },
+            { "Pad", "Bassy Bells", "PD Bassy Bells", -9.76f },
+            { "Pad", "Black Glass", "PD Black Glass", -3.82f },
+            { "Pad", "Black Noise", "PD Black Noise", -3.08f },
+            { "Pad", "Bursts Pad", "PD Bursts", -4.40f },
+            { "Pad", "Cymbalium", "PD Cymbalium", -2.47f },
+            { "Pad", "Drum Pad", "PD Drum Pad", -2.19f },
+            { "Pad", "Earth Flute", "PD Earth Flute", -5.62f },
+            { "Pad", "El Basso", "PD El Basso", -7.13f },
+            { "Pad", "Endless Malletts", "PD Endless Malletts", -8.46f },
+            { "Pad", "Forest", "PD Forest", 4.14f },
+            { "Pad", "Glitter Chimes", "PD Glitter Chimes", -6.49f },
+            { "Pad", "Inner Peace", "PD Inner Peace", -8.04f },
+            { "Pad", "Instant Wellness", "PD Instant Wellness", -2.03f },
+            { "Pad", "Magnetic Sanza", "PD Magnetic Sanza", 1.30f },
+            { "Pad", "Organia Percussiva", "PD Organia Percussiva", -3.10f },
+            { "Pad", "Otherworld", "PD Otherworld", -8.01f },
+            { "Pad", "Pick Color", "PD Pick Color", -1.58f },
+            { "Pad", "Rubber Duck", "PD Rubber Duck", -6.89f },
+            { "Pad", "Sensual Sphere", "PD Sensual Sphere", -4.66f },
+            { "Pad", "Sentimenta", "PD Sentimenta", 2.63f },
+            { "Pad", "Strobinski", "PD Strobinski", 6.67f },
+            { "Pad", "Sub Massage", "PD Sub Massage", -10.77f },
+            { "Atmos", "Cerebrus", "AT Cerebrus", 3.06f },
+            { "Atmos", "Corresponder", "AT Corresponder", 2.83f },
+            { "Atmos", "Down Under", "AT Down Under", 3.79f },
+            { "Atmos", "Ghosts", "AT Ghosts", 3.82f },
+            { "Atmos", "Multi Atmosphere", "AT Multi Atmosphere", -0.06f },
+            { "Atmos", "Phantom", "AT Phantom", -7.08f },
+            { "FX", "Bash", "FX Bash", 5.35f },
+            { "FX", "Chakra Bells", "FX Chakra Bells", 2.22f },
+            { "FX", "Chineso Dong", "FX Chineso Dong", 12.00f },
+            { "FX", "Endless Drumofon", "FX Endless Drumofon", 6.71f },
+            { "FX", "Psychedelic Rainmaker", "FX Psychedelic Rainmaker", 10.82f },
+            { "FX", "Trap Burundi", "FX Trap Burundi", 6.48f },
+            { "Instrument", "Banghra Style", "IN Banghra Style", 4.52f },
+            { "Instrument", "Big Whistle", "IN Big Whistle", -11.16f },
+            { "Instrument", "Bigger Whistle", "IN Bigger Whistle", -6.04f },
+            { "Instrument", "Chimes", "IN Chimes", -4.75f },
+            { "Instrument", "Detuned Plate", "IN Detuned Plate", -3.33f },
+            { "Instrument", "Empty Shadow", "IN Empty Shadow", -2.20f },
+            { "Instrument", "Glass Drum", "IN Glass Drum", 0.90f },
+            { "Instrument", "Hybrid Flute Loop", "IN Hybrid Flute Loop", -0.39f },
+            { "Instrument", "Little Big Whistle", "IN Little Big Whistle", -2.97f },
+            { "Instrument", "Paraflute", "IN Paraflute", -1.03f },
+            { "Instrument", "Plucked Stringz", "IN Plucked Stringz", 3.34f },
+            { "Instrument", "Synthetic Banjo", "IN Synthetic Banjo", 6.58f },
+            { "Instrument", "Zupf", "IN Zupf", 4.75f },
+            { "Drums", "African Flair", "DR African Flair", 2.88f },
+            { "Drums", "Ascendant", "DR Ascendant", -1.78f },
+            { "Drums", "Balian Percussion", "DR Balian Percussion", 1.49f },
+            { "Drums", "Barrells", "DR Barrells", 1.99f },
+            { "Drums", "Big Gong", "DR Big Gong", -0.73f },
+            { "Drums", "Bingobongo", "DR Bingobongo", -1.24f },
+            { "Drums", "Blip", "DR Blip", 12.00f },
+            { "Drums", "Bongo Kick", "DR Bongo Kick", -1.25f },
+            { "Drums", "Boom Bong", "DR Boom Bong", -2.28f },
+            { "Drums", "Boomer I", "DR Boomer I", 6.73f },
+            { "Drums", "Boomer II", "DR Boomer II", 6.06f },
+            { "Drums", "Bowed", "DR Bowed", 12.00f },
+            { "Drums", "Bummer I", "DR Bummer I", -2.38f },
+            { "Drums", "Bummer II", "DR Bummer II", -5.74f },
+            { "Drums", "Burundi", "DR Burundi", -4.41f },
+            { "Drums", "Chinese Gong", "DR Chinese Gong", 3.33f },
+            { "Drums", "Clapper", "DR Clapper", 3.99f },
+            { "Drums", "Conga Carl", "DR Conga Carl", 0.85f },
+            { "Drums", "Congas", "DR Congas", -0.25f },
+            { "Drums", "Deep Conga", "DR Deep Conga", -0.56f },
+            { "Drums", "Drum Synth", "DR Drum Synth", 0.79f },
+            { "Drums", "Exotic Percussion", "DR Exotic Percussion", 2.15f },
+            { "Drums", "Flutter", "DR Flutter", 3.22f },
+            { "Drums", "Frantic", "DR Frantic", 2.59f },
+            { "Drums", "Ghost Drummer", "DR Ghost Drummer", 3.75f },
+            { "Drums", "Giant Bell", "DR Giant Bell", 1.86f },
+            { "Drums", "Giant Cymbal", "DR Giant Cymbal", 5.10f },
+            { "Drums", "Glassmetal", "DR Glassmetal", -2.18f },
+            { "Drums", "Heavy Cymbal", "DR Heavy Cymbal", 2.01f },
+            { "Drums", "Hollow Log", "DR Hollow Log", 4.06f },
+            { "Drums", "Hollow Tree", "DR Hollow Tree", 1.45f },
+            { "Drums", "Huge Cinema", "DR Huge Cinema", 1.04f },
+            { "Drums", "Melodic Hammer", "DR Melodic Hammer", 3.19f },
+            { "Drums", "Metal Perc", "DR Metal Perc", 4.48f },
+            { "Drums", "Metal Tambourine", "DR Metal Tambourine", 1.28f },
+            { "Drums", "Metallic Hit", "DR Metallika", 2.71f },
+            { "Drums", "Noise In A Tank", "DR Noise In A Tank", -3.52f },
+            { "Drums", "Noisefool", "DR Noisefool", 2.76f },
+            { "Drums", "Oversaturated Tin", "DR Oversaturated Tin", 0.04f },
+            { "Drums", "Pot Drum", "DR Pot Drum", 9.20f },
+            { "Drums", "Pseudo Bongo", "DR Pseudo Bongo", 8.18f },
+            { "Drums", "Raindrop Drum", "DR Raindrop Drum", 4.11f },
+            { "Drums", "Rubber Kick", "DR Rubber Kick", 5.13f },
+            { "Drums", "Sacred Bells", "DR Sacred Bells", 0.75f },
+            { "Drums", "Sick Bongos", "DR Sick Bongos", -2.10f },
+            { "Drums", "Spine", "DR Spine", 4.81f },
+            { "Drums", "Sploosh", "DR Sploosh", 7.13f },
+            { "Drums", "Sploosh Max", "DR Sploosh Max", 4.97f },
+            { "Drums", "Strong Tin Drum", "DR Strong Tin Drum", 1.83f },
+            { "Drums", "Tabla", "DR Tabla", 5.72f },
+            { "Drums", "Thump Bong", "DR Thump Bong", -2.10f },
+            { "Drums", "Timpan I", "DR Timpan I", 3.18f },
+            { "Drums", "Timpani II", "DR Timpani II", 0.71f },
+            { "Drums", "Vatulu", "DR Vatulu", -5.60f },
+            { "Drums", "Water Drum", "DR Water Drum", -2.67f },
+            { "Drums", "Weighty Drum", "DR Weighty Drum", 0.45f },
+            { "Drums", "Wooden Clap", "DR Wooden Clap", 0.25f },
+            { "Drums", "Woodworm", "DR Woodworm", 3.49f },
+        };
+        zamplerBank (x, libraries::zamplerOasisOfPercussion(), oasis, "Oasis Of Percussion", meterText, finish,
+                     number + (int) std::size (harmony));
     }
 
     // WICKED GAME (1.0.0, the owner's theme (a young-adult film series of boys trapped in a glade inside a giant

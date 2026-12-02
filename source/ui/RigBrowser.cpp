@@ -187,7 +187,7 @@ const RigLibrary::Entry* RigBrowser::selectedEntry() const
 void RigBrowser::selectEntry (const RigLibrary::Entry* entry)
 {
     selectedFile = entry != nullptr && ! entry->isFactory ? entry->file : juce::File();
-    selectedFactoryName = entry != nullptr && entry->isFactory ? entry->rig.name : juce::String();
+    selectedFactoryName = entry != nullptr && entry->isFactory ? entry->factoryKey : juce::String();
 }
 
 const RigLibrary::Entry* RigBrowser::visibleEntry (int row) const
@@ -250,7 +250,7 @@ void RigBrowser::paintListBoxItem (int row, juce::Graphics& g, int width, int he
 
     const auto& entry = *found;
     const auto current = processor.getCurrentRig();
-    const auto isCurrent = entry.isFactory ? current.factoryName == entry.rig.name
+    const auto isCurrent = entry.isFactory ? current.factoryName == entry.factoryKey
                                            : current.file == entry.file;
 
     if (selected)
@@ -309,7 +309,11 @@ void RigBrowser::showDetails()
     for (auto* component : std::initializer_list<juce::Component*> { &nameEditor, &tagsEditor, &bankBox, &numberBox,
                                                                       &saveDetailsButton, &deleteButton })
         component->setEnabled (editable);
-    nameEditor.setReadOnly (! editable);
+    // (1.40.0) A factory preset's name can be changed too (nothing else about it): SAVE DETAILS renames it.
+    const auto renamable = hasEntry && entry->isFactory;
+    nameEditor.setEnabled (editable || renamable);
+    saveDetailsButton.setEnabled (editable || renamable);
+    nameEditor.setReadOnly (! (editable || renamable));
     tagsEditor.setReadOnly (! editable);
     favouriteButton.setEnabled (hasEntry);
     loadButton.setEnabled (hasEntry);
@@ -322,7 +326,8 @@ void RigBrowser::showDetails()
         if (rig.notes.isNotEmpty())
             text << "\n\n" << rig.notes;
         if (entry->isFactory)
-            text << "\n\nFactory presets can't be changed: load it, then save a copy.";
+            text << "\n\nFactory presets can't be changed: load it, then save a copy. You can rename one: type a new "
+                    "name above and press SAVE DETAILS (clear it to put back \"" + entry->factoryKey + "\").";
     }
     else
     {
@@ -334,8 +339,14 @@ void RigBrowser::showDetails()
 void RigBrowser::saveDetails()
 {
     const auto* entry = selectedEntry();
-    if (entry == nullptr || entry->isFactory)
+    if (entry == nullptr)
         return;
+    if (entry->isFactory)
+    {
+        processor.renameFactoryRig (entry->factoryKey, nameEditor.getText());
+        refreshList();
+        return;
+    }
 
     Rig details;
     details.name = nameEditor.getText();

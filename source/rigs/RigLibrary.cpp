@@ -5,6 +5,7 @@
 namespace
 {
     constexpr auto factoryFavouritesFile = "factory-favourites.txt";
+    constexpr auto factoryNamesFile = "factory-names.txt";   // (1.40.0) "built-in name<TAB>your name" a line
 
     bool writeRig (const juce::File& file, const Rig& rig)
     {
@@ -41,14 +42,19 @@ void RigLibrary::rescan()
 {
     entries.clear();
     loadFactoryFavourites();
+    loadFactoryNames();
 
     auto factory = makeFactoryRigs();
     for (auto& rig : makeExpansionRigs())
         factory.push_back (std::move (rig));
     for (auto& rig : factory)
     {
-        rig.favourite = factoryFavourites.contains (rig.name);
-        entries.push_back ({ std::move (rig), {}, true });
+        const auto key = rig.name;
+        rig.favourite = factoryFavourites.contains (key);
+        const auto renamed = factoryNames.find (key);
+        if (renamed != factoryNames.end())
+            rig.name = renamed->second;
+        entries.push_back ({ std::move (rig), {}, true, key });
     }
 
     if (folder.isDirectory())
@@ -91,6 +97,9 @@ const RigLibrary::Entry* RigLibrary::find (const juce::File& file) const
 const RigLibrary::Entry* RigLibrary::findFactory (const juce::String& name) const
 {
     for (const auto& entry : entries)
+        if (entry.isFactory && entry.factoryKey == name)
+            return &entry;
+    for (const auto& entry : entries)   // (a name shown after renaming, as a project saved before 1.40.0 can't hold)
         if (entry.isFactory && entry.rig.name == name)
             return &entry;
     return nullptr;
@@ -154,9 +163,9 @@ void RigLibrary::setFavourite (const Entry& entry, bool favourite)
 {
     if (entry.isFactory)
     {
-        factoryFavourites.removeString (entry.rig.name);
+        factoryFavourites.removeString (entry.factoryKey);
         if (favourite)
-            factoryFavourites.add (entry.rig.name);
+            factoryFavourites.add (entry.factoryKey);
         saveFactoryFavourites();
         rescan();
     }
@@ -166,6 +175,45 @@ void RigLibrary::setFavourite (const Entry& entry, bool favourite)
         rig.favourite = favourite;
         overwrite (entry.file, rig);
     }
+}
+
+bool RigLibrary::renameFactory (const juce::String& factoryKey, const juce::String& newName)
+{
+    if (std::none_of (entries.begin(), entries.end(), [&] (const Entry& e) { return e.isFactory && e.factoryKey == factoryKey; }))
+        return false;
+    // One line a name in the file: no tabs or line breaks in it.
+    const auto name = newName.replaceCharacters ("\t\r\n", "   ").trim();
+    if (name.isEmpty() || name == factoryKey)
+        factoryNames.erase (factoryKey);
+    else
+        factoryNames[factoryKey] = name;
+    saveFactoryNames();
+    rescan();
+    return true;
+}
+
+void RigLibrary::loadFactoryNames()
+{
+    factoryNames.clear();
+    juce::StringArray lines;
+    lines.addLines (folder.getChildFile (factoryNamesFile).loadFileAsString());
+    for (const auto& line : lines)
+    {
+        const auto key = line.upToFirstOccurrenceOf ("\t", false, false).trim();
+        const auto name = line.fromFirstOccurrenceOf ("\t", false, false).trim();
+        if (key.isNotEmpty() && name.isNotEmpty() && line.containsChar ('\t'))
+            factoryNames[key] = name;
+    }
+}
+
+void RigLibrary::saveFactoryNames() const
+{
+    if (! folder.createDirectory())
+        return;
+    juce::StringArray lines;
+    for (const auto& [key, name] : factoryNames)
+        lines.add (key + "\t" + name);
+    folder.getChildFile (factoryNamesFile).replaceWithText (lines.joinIntoString ("\n") + (lines.isEmpty() ? "" : "\n"));
 }
 
 int RigLibrary::nextFreeNumber (int bank) const

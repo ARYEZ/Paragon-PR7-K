@@ -285,6 +285,62 @@ TEST_CASE ("Favourites stick, including on factory rigs", "[rigs]")
     CHECK_FALSE (reopenedAgain.findFactory ("Init")->rig.favourite);
 }
 
+TEST_CASE ("1.40.0: a factory preset can be renamed; it keeps its built-in name as its identity", "[rigs]")
+{
+    TempRigFolder temp;
+    {
+        RigLibrary library (temp.folder);
+        library.setFavourite (*library.findFactory ("Supersaw Lead"), true);
+        REQUIRE (library.renameFactory ("Supersaw Lead", "My Big Lead"));
+        const auto* renamed = library.findFactory ("Supersaw Lead");
+        REQUIRE (renamed != nullptr);
+        CHECK (renamed->rig.name == "My Big Lead");
+        CHECK (renamed->factoryKey == "Supersaw Lead");
+        CHECK (renamed->rig.favourite);                               // (kept by its built-in name)
+        CHECK (library.findFactory ("My Big Lead") == renamed);       // (found by the shown name too)
+        CHECK_FALSE (library.renameFactory ("No Such Preset", "x"));
+        // A user preset is never renamed this way.
+        Rig mine;
+        mine.name = "Mine";
+        library.saveAsNew (mine);
+        CHECK_FALSE (library.renameFactory ("Mine", "Other"));
+    }
+    {
+        RigLibrary reopened (temp.folder);                            // remembered in the folder
+        CHECK (reopened.findFactory ("Supersaw Lead")->rig.name == "My Big Lead");
+        REQUIRE (reopened.renameFactory ("Supersaw Lead", "   "));    // empty: the built-in name back
+        CHECK (reopened.findFactory ("Supersaw Lead")->rig.name == "Supersaw Lead");
+    }
+    RigLibrary again (temp.folder);
+    CHECK (again.findFactory ("Supersaw Lead")->rig.name == "Supersaw Lead");
+    CHECK (again.findFactory ("Supersaw Lead")->rig.favourite);
+}
+
+TEST_CASE ("1.40.0: renaming the factory preset playing shows its new name, in a saved project too", "[rigs]")
+{
+    RigRig r;
+    r.processor.loadRig (r.entryNamed ("Unison Strings"));
+    REQUIRE (r.processor.renameFactoryRig ("Unison Strings", "Silk Section"));
+    CHECK (r.processor.getCurrentRig().name == "Silk Section");
+    CHECK (r.processor.getCurrentRig().factoryName == "Unison Strings");
+    const auto* entry = r.processor.findCurrentRigEntry();
+    REQUIRE (entry != nullptr);
+    CHECK (entry->rig.name == "Silk Section");
+
+    juce::MemoryBlock saved;
+    r.processor.getStateInformation (saved);
+    // Renamed again after the project was saved: the project shows the name it has now.
+    REQUIRE (r.processor.renameFactoryRig ("Unison Strings", "Glass Section"));
+    r.processor.setStateInformation (saved.getData(), (int) saved.getSize());
+    CHECK (r.processor.getCurrentRig().name == "Glass Section");
+    CHECK (r.processor.getCurrentRig().factoryName == "Unison Strings");
+
+    // Loading it again (by its entry) shows the new name, and the sound is the factory preset's.
+    r.processor.loadRig (r.entryNamed ("Glass Section"));
+    CHECK (r.processor.getCurrentRig().name == "Glass Section");
+    CHECK_FALSE (r.processor.isRigModified());
+}
+
 TEST_CASE ("Rigs are sorted by bank and number, and < > wrap round", "[rigs]")
 {
     TempRigFolder temp;

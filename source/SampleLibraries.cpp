@@ -518,12 +518,81 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerTheLegend()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "The Legend";
+            l.folder = "Zampler The Legend";
+            l.sfz = "LD Got Five.sfz";
+            l.credit = "The Legend by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "THE LEGEND";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerEternalDrones()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Eternal Drones";
+            l.folder = "Zampler Eternal Drones";
+            l.sfz = "PD Evermelody.sfz";
+            l.credit = "Eternal Drones by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ETERNAL DRONES";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerHarmonyOfRealms()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Harmony Of Realms";
+            l.folder = "Zampler Harmony Of Realms";
+            l.sfz = "IN Duduk.sfz";
+            l.credit = "Harmony Of Realms by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "HARMONY OF REALMS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerOasisOfPercussion()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Oasis Of Percussion";
+            l.folder = "Zampler Oasis Of Percussion";
+            l.sfz = "DR Tabla.sfz";
+            l.credit = "Oasis Of Percussion by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "OASIS OF PERCUSSION";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
                  &zamplerStringTheory(), &zamplerAenigma(),
                  &zamplerCastor(), &zamplerAlphaJuno(), &zamplerTrickster(), &zamplerPatchedGrand(), &zamplerNeurobass(),
-                 &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia() };
+                 &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
+                 &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion() };
     }
 
     juce::String refFor (const Library& library)

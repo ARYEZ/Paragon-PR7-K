@@ -143,7 +143,7 @@ namespace
 
     juce::String typeOf (const Rig& rig)
     {
-        for (const auto* type : { "Lead", "Pad", "Bass", "Keys", "Arp", "Pluck", "FX", "Vox", "Xtra", "Atmos" })
+        for (const auto* type : { "Lead", "Pad", "Bass", "Keys", "Arp", "Pluck", "FX", "Vox", "Xtra", "Atmos", "Drums", "Instrument" })
             if (rig.tags[0] == type)
                 return type;
         return {};
@@ -235,6 +235,53 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 20);
             CHECK (perType["Arp"] == 2);
             CHECK (perType["Pluck"] == 1);
+            continue;
+        }
+        if (x == 3)
+        {
+            // SANDSEA (1.40.0): the eight kept presets, then all of Harmony Of Realms (less its ten patches filed twice)
+            // and Oasis Of Percussion.
+            REQUIRE (rigs.size() == 185);
+            int harmony = 0, oasis = 0;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SS" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("SANDSEA"));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                harmony += rigs[i].tags.contains ("Harmony Of Realms") ? 1 : 0;
+                oasis += rigs[i].tags.contains ("Oasis Of Percussion") ? 1 : 0;
+            }
+            CHECK (harmony == 71);
+            CHECK (oasis == 106);
+            CHECK (rigs[0].name == "Desert Cry");
+            CHECK (rigs[7].name == "Fretless Slide");
+            continue;
+        }
+        if (x == 5)
+        {
+            // LAST LIGHT (1.40.0): the eleven kept presets, then all of The Legend and Eternal Drones less the copies
+            // (54 of 55 and 54 of 74).
+            REQUIRE (rigs.size() == 119);
+            std::map<juce::String, int> perType;
+            int legend = 0, drones = 0;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "LL" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("LAST LIGHT"));
+                ++perType[typeOf (rigs[i])];
+                legend += rigs[i].tags.contains ("The Legend") ? 1 : 0;
+                drones += rigs[i].tags.contains ("Eternal Drones") ? 1 : 0;
+            }
+            CHECK (legend == 54);
+            CHECK (drones == 54);
+            CHECK (rigs[0].name == "Lonely Signal");
+            CHECK (rigs[10].name == "Tesseract");
+            CHECK (rigs[10].sampled != nullptr);   // (its Salamander version kept)
+            for (const auto* copy : { "Up To The Sky", "Wobbo", "Ganesh", "Phantom", "Glass - Drone" })
+                for (const auto& rig : rigs)
+                    CHECK (rig.name != copy);
             continue;
         }
         if (x == 17)
@@ -714,9 +761,9 @@ TEST_CASE ("SANDSEA: MACRO 3 is POLYMETER on every preset, resting at its left; 
             CHECK (ModDestinations::find (r.destination) != nullptr);
         }
     }
-    CHECK (count == 18);
-    CHECK (sampled == 6);       // Fuzz Cello, Sisterhood, Herald Pipes, Prayer Bell, Resonator Plate, Anti-Groove
-    CHECK (used.size() == 4);   // the orchestra (its cello and choir), Squidpipes, VCSL and Big Rusty Drums
+    CHECK (count == 185);       // (1.40.0) eight kept presets, then Harmony Of Realms and Oasis Of Percussion
+    CHECK (sampled == 2);       // Herald Pipes, Resonator Plate
+    CHECK (used.size() == 2);   // Squidpipes and VCSL
 }
 
 TEST_CASE ("HARDWIRED: MACRO 3 is SCRATCH on the sounds that hit, FLIP on those that groove, its versions too", "[rigs][expansions][scratch][flip]")
@@ -2683,7 +2730,11 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 30, &libraries::zamplerNeurobass(), { ParamIDs::submergeOn } },
                          { 15, &libraries::zamplerAlchemist(), { ParamIDs::trailOn } },
                          { 10, &libraries::zamplerTitanium(), { ParamIDs::leviathanOn } },
-                         { 17, &libraries::zamplerSynthia(), { ParamIDs::infernalOn } } };
+                         { 17, &libraries::zamplerSynthia(), { ParamIDs::infernalOn } },
+                         { 5, &libraries::zamplerTheLegend(), { ParamIDs::blackholeOn } },       // LAST LIGHT (1.40.0): two packs
+                         { 5, &libraries::zamplerEternalDrones(), { ParamIDs::blackholeOn } },
+                         { 3, &libraries::zamplerHarmonyOfRealms(), { ParamIDs::polyOn } },      // SANDSEA (1.40.0): two packs
+                         { 3, &libraries::zamplerOasisOfPercussion(), { ParamIDs::polyOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
@@ -2696,6 +2747,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
         {
             if (rig.sfz.empty())
                 continue;   // the kept presets: PR7-K's own synth, not a Zampler patch (NEON RAIN's are checked in its own test)
+            if (! rig.sfz.begin()->second.startsWith ("{sfz:" + juce::String (bank.library->folder) + "}"))
+                continue;   // another pack's patch in the same bank (LAST LIGHT): checked with its own pack
             INFO (rig.name);
             const auto render = [&] (bool effect)
             {

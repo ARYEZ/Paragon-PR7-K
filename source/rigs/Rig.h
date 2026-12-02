@@ -26,7 +26,7 @@ struct Rig
 
     juce::String name { "New Rig" };
     int bank = 0;                               // 0 = A
-    int number = 1;                             // 1 to maxNumber
+    int number = 1;                             // 1 to maxNumber (a factory expansion may go past it: LAST LIGHT)
     bool favourite = false;
     juce::StringArray tags;
 

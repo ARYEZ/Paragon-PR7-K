@@ -3024,7 +3024,8 @@ void ParagonX1AudioProcessor::loadRig (const RigLibrary::Entry& entry)
     const auto playsSampled = entry.rig.sampled != nullptr && libraryOf (*entry.rig.sampled) != nullptr
                            && missingLibraryOf (*entry.rig.sampled) == nullptr;
     const auto rig = playsSampled ? *entry.rig.sampled : entry.rig;
-    currentRig = { rig.name, entry.file, entry.isFactory ? rig.name : juce::String() };
+    // (1.40.0) A factory preset is known by its built-in name and shown by the owner's, if renamed.
+    currentRig = { entry.rig.name, entry.file, entry.isFactory ? entry.factoryKey : juce::String() };
     applyRig (rig);
     requestCheckpoint();
     rigBroadcaster.sendChangeMessage();
@@ -3101,6 +3102,17 @@ void ParagonX1AudioProcessor::stepRigBank (int direction)
 {
     if (const auto* next = rigLibrary->stepBank (findCurrentRigEntry(), direction))
         loadRig (*next);
+}
+
+bool ParagonX1AudioProcessor::renameFactoryRig (const juce::String& factoryKey, const juce::String& newName)
+{
+    if (! rigLibrary->renameFactory (factoryKey, newName))
+        return false;
+    if (currentRig.factoryName == factoryKey)
+        if (const auto* entry = rigLibrary->findFactory (factoryKey))
+            currentRig.name = entry->rig.name;
+    rigBroadcaster.sendChangeMessage();
+    return true;
 }
 
 bool ParagonX1AudioProcessor::updateRigDetails (const RigLibrary::Entry& entry, const Rig& newDetails)
@@ -3308,6 +3320,9 @@ void ParagonX1AudioProcessor::setStateInformation (const void* data, int sizeInB
     currentRig = { state.getProperty (rigNameKey, "Init").toString(),
                    rigFile.isNotEmpty() ? juce::File (rigFile) : juce::File(),
                    state[rigFactoryKey].toString() };
+    if (currentRig.factoryName.isNotEmpty())   // (1.40.0) its name as shown now (renamed since the project was saved)
+        if (const auto* entry = rigLibrary->findFactory (currentRig.factoryName))
+            currentRig = { entry->rig.name, {}, entry->factoryKey };
     rigModified = (bool) state.getProperty (rigModifiedKey, false);
 
     // A different project or preset: start the undo history afresh from it.

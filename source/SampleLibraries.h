@@ -126,6 +126,10 @@ namespace libraries
     const Library& zamplerAlchemist();   // (1.33.0) REFRACTION's
     const Library& zamplerTitanium();   // (1.34.0) UNSPOKEN's
     const Library& zamplerSynthia();    // (1.35.0) BLOODWAVE's
+    const Library& zamplerTheLegend();      // (1.40.0) LAST LIGHT's
+    const Library& zamplerEternalDrones();  // (1.40.0) LAST LIGHT's
+    const Library& zamplerHarmonyOfRealms();     // (1.40.0) SANDSEA's
+    const Library& zamplerOasisOfPercussion();   // (1.40.0) SANDSEA's
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 

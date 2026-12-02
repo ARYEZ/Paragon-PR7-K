@@ -144,6 +144,7 @@ public:
     juce::TextButton& getInsertsTab() noexcept { return insertsTab; }
     InsertBusStrip& getInsertStrip() noexcept { return insertStrip; }
     RackUnit& getInsertUnit (int bus, int index) noexcept { return *insertUnits[(size_t) bus][(size_t) index]; }
+    juce::Viewport& getInsertView() noexcept { return insertView; }
     InsertEffectPage& getInsertEffectPage (int bus, int index) noexcept { return *insertEffectPages[(size_t) bus][(size_t) index]; }   // DRIVE, GLITCH, WAH
     ModFxPage& getInsertModFxPage (int bus, int index) noexcept { return *insertModFxPages[(size_t) bus][(size_t) index]; }       // MOD, LO-FI
     juce::TextButton& getSendsTab() noexcept { return sendsTab; }
@@ -169,6 +170,10 @@ private:
     juce::TextButton insertsTab { "INSERTS" }, sendsTab { "SENDS" }, modFxTab { "MOD / LO-FI" }, masterTab { "MASTER" };
     InsertBusStrip insertStrip;
     std::array<std::array<std::unique_ptr<RackUnit>, 5>, ParamIDs::numInsertBuses> insertUnits;   // DRIVE, GLITCH, MOD, LO-FI, WAH (drawn first)
+    // (1.40.0, the owner's ask: five units were too small) The units sized as four would be, in a view that scrolls
+    // down to the fifth.
+    juce::Viewport insertView;
+    juce::Component insertHolder;
     std::array<std::array<std::unique_ptr<InsertEffectPage>, 3>, ParamIDs::numInsertBuses> insertEffectPages;   // DRIVE, GLITCH, WAH
     std::array<std::array<std::unique_ptr<ModFxPage>, 2>, ParamIDs::numInsertBuses> insertModFxPages;
     SendMatrix matrix;

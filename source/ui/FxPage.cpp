@@ -178,7 +178,7 @@ FxPage::FxPage (ParagonX1AudioProcessor& processor)
         for (size_t i = 0; i < specs.size(); ++i)
         {
             insertUnits[(size_t) b][i] = std::make_unique<RackUnit> (processor.getParameters(), std::move (specs[i]));
-            addChildComponent (*insertUnits[(size_t) b][i]);
+            insertHolder.addChildComponent (*insertUnits[(size_t) b][i]);
         }
         insertEffectPages[(size_t) b][0] = std::make_unique<InsertEffectPage> (processor, InsertEffectPage::Kind::drive, b);
         insertEffectPages[(size_t) b][1] = std::make_unique<InsertEffectPage> (processor, InsertEffectPage::Kind::glitch, b);
@@ -196,6 +196,10 @@ FxPage::FxPage (ParagonX1AudioProcessor& processor)
             addChildComponent (*page);
         }
     }
+    insertView.setViewedComponent (&insertHolder, false);
+    insertView.setScrollBarsShown (true, false);   // (vertical only, and only when the fifth doesn't fit)
+    insertView.setScrollBarThickness (10);
+    addChildComponent (insertView);
     addChildComponent (insertStrip);
     insertStrip.onBusChanged = [this] (int) { show (View::inserts); };
     for (auto* tab : { &insertsTab, &sendsTab, &modFxTab, &masterTab })
@@ -279,6 +283,7 @@ void FxPage::show (View newView)
     flipPage.setVisible (view == View::flip);
     const auto bus = insertStrip.getBus();
     insertStrip.setVisible (view == View::inserts);
+    insertView.setVisible (view == View::inserts);
     for (int b = 0; b < ParamIDs::numInsertBuses; ++b)
     {
         for (auto& unit : insertUnits[(size_t) b])
@@ -338,22 +343,28 @@ void FxPage::resized()
     for (auto* page : std::initializer_list<juce::Component*> { &eqPage, &dominionPage, &compPage, &limiterPage, &delayPage, &reverbPage,
                                                                 modFxPages[0].get(), modFxPages[1].get(), modFxPages[2].get(), &echoesPage, &cracklePage, &downpourPage, &siroccoPage, &infernalPage, &afterglowPage, &lightTrailPage, &blackHolePage, &dilationPage, &remnantPage, &proximityPage, &hazePage, &spectrePage, &leviathanPage, &nuclearSpringPage, &bloomPage, &legionPage, &overchargePage, &aftermathPage, &submergePage, &lockstepPage, &colossusPage, &canyonPage, &jackInPage, &sweepPage, &redlinePage, &freezeTagPage, &crossroadsPage, &gearworksPage, &ragtimePage, &sortPage, &wobblePage, &runnerPage, &pressPage, &polymeterPage, &ornamentPage, &tranceGatePage, &talkBackPage, &cartridgePage, &scratchPage, &flipPage })
         page->setBounds (getLocalBounds());
-    // INSERTS: the strip, then the bus's five units in the order they play (the WAH, last in the list, first), sized
-    // to fit what's left.
+    // INSERTS: the strip, then the bus's five units in the order they play (the WAH, last in the list, first). (1.40.0,
+    // the owner's ask: five to the height were too small) Sized as four would be, in a view that scrolls to the fifth.
     {
         auto insertArea = rackArea;
         insertStrip.setBounds (insertArea.removeFromTop (ParamControl::knobHeight + 8));
         constexpr int insertGap = 6;
         insertArea.removeFromTop (insertGap);
+        insertView.setBounds (insertArea);
         const auto count = (float) insertUnits[0].size();
-        const auto byHeightNow = ((float) insertArea.getHeight() - (count - 1.0f) * insertGap) / count;
-        const auto w = juce::jmin ((float) insertArea.getWidth(), byHeightNow * RackUnit::referenceWidth / RackUnit::referenceHeight);
+        constexpr float rowsShown = 4.0f;
+        const auto scrollBar = (float) insertView.getScrollBarThickness() + 4.0f;
+        const auto byHeightNow = ((float) insertArea.getHeight() - (rowsShown - 1.0f) * insertGap) / rowsShown;
+        const auto w = juce::jmin ((float) insertArea.getWidth() - 2.0f * scrollBar, byHeightNow * RackUnit::referenceWidth / RackUnit::referenceHeight);
         const auto h = w * RackUnit::referenceHeight / RackUnit::referenceWidth;
+        const auto holderHeight = count * h + (count - 1.0f) * insertGap;
+        insertHolder.setSize (insertArea.getWidth() - (holderHeight > (float) insertArea.getHeight() ? juce::roundToInt (scrollBar) : 0),
+                              juce::roundToInt (holderHeight));
         for (auto& busUnits : insertUnits)
             for (size_t i = 0; i < busUnits.size(); ++i)
             {
                 const auto row = (float) ((i + 1) % busUnits.size());   // the WAH (4) on row 0, DRIVE (0) on row 1...
-                busUnits[i]->setBounds (juce::Rectangle<float> ((float) insertArea.getCentreX() - w * 0.5f, (float) insertArea.getY() + row * (h + insertGap),
+                busUnits[i]->setBounds (juce::Rectangle<float> ((float) insertArea.getWidth() * 0.5f - w * 0.5f, row * (h + insertGap),
                                                                 w, h).toNearestInt());
             }
         for (int b = 0; b < ParamIDs::numInsertBuses; ++b)
