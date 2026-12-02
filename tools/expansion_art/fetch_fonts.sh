@@ -18,7 +18,8 @@ for f in tiltneon/TiltNeon%5BXROT,YROT%5D.ttf blackhansans/BlackHanSans-Regular.
          fredoka/Fredoka%5Bwdth,wght%5D.ttf imfellenglishsc/IMFeENsc28P.ttf sancreek/Sancreek-Regular.ttf outfit/Outfit%5Bwght%5D.ttf \
          chakrapetch/ChakraPetch-SemiBold.ttf kronaone/KronaOne-Regular.ttf teko/Teko%5Bwght%5D.ttf rubikmaze/RubikMaze-Regular.ttf \
          shojumaru/Shojumaru-Regular.ttf pirataone/PirataOne-Regular.ttf tektur/Tektur%5Bwdth,wght%5D.ttf \
-         pressstart2p/PressStart2P-Regular.ttf uncialantiqua/UncialAntiqua-Regular.ttf; do
+         pressstart2p/PressStart2P-Regular.ttf uncialantiqua/UncialAntiqua-Regular.ttf \
+         lexendzetta/LexendZetta%5Bwght%5D.ttf; do
   curl -sfLO "https://raw.githubusercontent.com/google/fonts/main/ofl/$f"
 done
 for f in yellowtail/Yellowtail-Regular.ttf syncopate/Syncopate-Bold.ttf; do

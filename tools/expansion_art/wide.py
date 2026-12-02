@@ -45,11 +45,13 @@ SPEC = [
     ('offworld', 'OW', 250, 950, 850, True), ('steeltitans', 'ST', 280, 1100, -1, False), ('wickedgame', 'WG', 250, 1150, -1, False),
     ('ronin', 'RN', 150, 1100, -1, False), ('nightreign', 'NG', 150, 1200, -1, True), ('sunthrone', 'SU', 150, 1220, -1, False),
     ('gameover', 'GO', 250, 950, -1, False), ('sanctum', 'SN', 200, 1200, -1, False),
+    ('cyberdyne', 'CY', 470, 1200, 860, False),
 ]
 OPTIONS = {
     'playground': dict(sky=0.3),                                          # its left edge is the red light's glare
     'machinesupremacy': dict(lines=['MACHINE', 'SUPREMACY']),             # one line came out small
     'finaldivide': dict(fade=90, y=(330, 1000)),                          # more of the dawn farmland on the left
+    'cyberdyne': dict(sky=0.45),                                          # the smoke's bands across the sky
 }
 
 DRAWN_TITLES = {'refraction', 'playground', 'highnoon'}

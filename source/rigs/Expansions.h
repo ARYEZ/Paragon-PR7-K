@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 48> list
+    inline constexpr std::array<Expansion, 49> list
     {{
         { "NEON RAIN", "NR",
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
@@ -321,5 +321,14 @@ namespace expansions
           "dark atmospheres, basses and bells, each exactly as it was sampled, with echoes and reverb. Needs your own copy "
           "of Aenigma in PR7-K's Libraries folder (silent without it). MACRO 3, SPECTRE: a whispered ghost following the "
           "sound, none at all at its left." },
+        { "CYBERDYNE", "CY",
+          "Inspired by a story of a machine sent back in time to hunt one woman, the war it came from and the people who "
+          "fight it: a hard-synced lead with a servo's settle, one lonely melody left in the ruins and a driving chase "
+          "lead; a field of chrome machines at dawn, a lullaby in a bunker and the night the sky caught fire; a hydraulic "
+          "press, the bombardment overhead and a freeway sequencer bass; a steel-framed piano, an electric piano by the "
+          "fire and a motel bar's organ; a red eye scanning, a dying radio and the chase through the city; a twitching "
+          "servo, a string by the fire and flying shrapnel. Three columns: the machines, the resistance and the chase. "
+          "Built round RELENTLESS (1.42.0) and MACRO 3, RELENTLESS: the notes you hold struck again in a limping march "
+          "locked to the bar, coming in by thirds. Our own sounds." },
     }};
 }

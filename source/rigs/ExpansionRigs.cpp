@@ -12591,6 +12591,462 @@ namespace
     }
 
 
+    // CYBERDYNE (1.42.0, the owner's theme (a machine sent back in time to hunt one woman, the war it came from and the
+    // people who fight it) and the owner's name, kept for the owner's own use; no film, character, place, line or music
+    // on the plugin; our own sounds). Three columns in every category: the machines (chrome, hydraulics, a red eye
+    // scanning), the resistance (ash, a lullaby in a bunker, a fire to sit round), the chase (a city at night, a
+    // freeway, a motel, the burning sky). MACRO 3, RELENTLESS (1.42.0): on at AMOUNT 0 (the preset as built), the macro
+    // to AMOUNT, so the march comes in by thirds; each preset its own PATTERN (MARCH or HEARTBEAT), STEP, ACCENT and LIFT.
+    // Every preset keeps some sustain (a note at sustain 0 ends and can't be struck again), and the arps carry a keys
+    // layer (RELENTLESS strikes keys, not arp notes). The owner's Zampler packs (Analog Titans, Brute Matrix) follow these.
+    struct March
+    {
+        int pattern = 0, division = 0;   // synth::relentless::patternNames, divisionNames
+        float accent = 0.4f, lift = 0.5f;
+    };
+    void relentless (Builder& b, March m)
+    {
+        b.set (ParamIDs::relentlessOn, 1.0f).set (ParamIDs::relentlessAmount, 0.0f)
+         .set (ParamIDs::relentlessPattern, (float) m.pattern).set (ParamIDs::relentlessDivision, (float) m.division)
+         .set (ParamIDs::relentlessAccent, m.accent).set (ParamIDs::relentlessLift, m.lift);
+        route (b, "macro3", ParamIDs::relentlessAmount, 1.0f);   // the macro is AMOUNT: its thirds bring the tiers in
+    }
+
+    void cyberdyne (Expansion x)
+    {
+        using DM = effects::Drive::Model;
+        using LW = synth::mod::LfoWave;
+        using AM = synth::arp::Mode;
+        constexpr int marchP = 0, heart = 1;     // patterns
+        constexpr int s16 = 0, s8 = 1, s32 = 2;   // steps
+        const auto unison = [] (Builder& b, int o, int voices, float mix, float detune, float spread)
+        {
+            b.osc (o, "UniVoices", (float) voices).osc (o, "UniMix", mix).osc (o, "UniDetune", detune).osc (o, "UniSpread", spread);
+        };
+        const auto on = [] (Builder& b, int o, float wave, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        };
+        const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Gain", 0.0f).osc (o, "Noise", 0.5f).osc (o, "NoiseColour", colour)
+             .osc (o, "NoiseWidth", 2.0f).osc (o, "Volume", volume);
+        };
+        const auto lfo = [] (Builder& b, int l, LW wave, float hz)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), hz)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
+        {
+            for (const auto o : oscs)
+                b.osc (o, "Arp", 1.0f);
+            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
+             .set (ParamIDs::arp (0, "Gate"), gate);
+        };
+        const auto fm = [] (Builder& b, int o, float ratio, float amount)
+        {
+            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        const auto ring = [] (Builder& b, int o, float ratio, float amount)   // AM at a free ratio: metal
+        {
+            b.osc (o, "AmAmount", amount).osc (o, "AmShape", 0.0f).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        const auto finish = [] (Builder& b, RT room, float size, float mix)
+        {
+            macros (b, "BRIGHT", "SPACE", "RELENTLESS");
+            reverb (b, room, size, mix, 15.0f, 5.0f);
+            space (b);
+        };
+
+        // ---- LEADS -------------------------------------------------------------------------------------------
+        auto endo = x.make ("Endo Lead", 1, { "Lead", "Machines", "Sync", "Metal" },
+            "The machine under the skin: a hard-synced saw whose sync sweeps down on every note like a servo settling, "
+            "a square an octave down, a diode shaper, no vibrato at all, a cold metal room. Turn up RELENTLESS and the "
+            "held note is struck again in a limping heartbeat, landing on every bar. MOD WHEEL: more sync. MACROS: "
+            "BRIGHT, SPACE, RELENTLESS.");
+        endo.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "SyncAmount", 0.25f).osc (0, "SyncEnv", 0.45f)
+            .osc (0, "SyncEnvTime", 260.0f).osc (0, "SyncEnvCurve", -0.5f);
+        on (endo, 1, pulse, 0.25f);
+        endo.osc (1, "Width", 0.5f).osc (1, "Transpose", -12.0f);
+        endo.filter (FilterType::lp24, 3200.0f, 0.25f, 0.25f).filterEnvelope (1.0f, 300.0f, 0.6f, 200.0f).set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (2.0f, 300.0f, 0.85f, 180.0f)
+            .shaper (0, synth::ShaperModel::diode, 0.3f)
+            .mono (35.0f);
+        pkVelocity (endo, 0.4f, 0.2f, 0.4f);
+        route (endo, "modWheel", ParamIDs::osc (0, "SyncAmount"), 0.35f);
+        route (endo, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (endo, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
+        finish (endo, RT::plate, 0.45f, 0.14f);
+        relentless (endo, { heart, s16, 0.45f, 0.45f });
+        endo.set (ParamIDs::patchLevel, -6.0f);
+        x.add (endo);
+
+        auto hope = x.make ("Last Hope", 2, { "Lead", "Resistance", "Triangle", "Lonely" },
+            "The one melody left in the ruins: a soft triangle and a hollow square a fifth under it, a slow vibrato that "
+            "aches in late, a chorus like an old tape, a long dark hall. Play it slow. RELENTLESS turns a held note "
+            "into a pulse that won't stop. MOD WHEEL: deeper vibrato. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        hope.osc (0, "Wave", triangle).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f)
+            .osc (0, "VibAmount", 12.0f).osc (0, "VibRate", 4.6f).osc (0, "VibFade", 900.0f).osc (0, "VibCurve", 0.5f);
+        on (hope, 1, pulse, 0.14f);
+        hope.osc (1, "Width", 0.3f).osc (1, "Transpose", -5.0f).osc (1, "VibAmount", 12.0f).osc (1, "VibRate", 4.6f).osc (1, "VibFade", 900.0f);
+        hope.filter (FilterType::lp12, 2400.0f, 0.15f, 0.1f).filterEnvelope (40.0f, 800.0f, 0.7f, 500.0f).set (ParamIDs::fltKey, 0.5f)
+            .ampEnvelope (60.0f, 600.0f, 0.85f, 600.0f)
+            .mono (90.0f).set (ParamIDs::glideMode, (float) synth::GlideMode::legato);
+        chorus (hope, ParamIDs::modIds, MT::chorus, 0.35f, 0.5f, 0.35f);
+        route (hope, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (hope, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.3f);
+        route (hope, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (hope, "1/4", 0.35f, 0.14f, false, 3.5f);
+        finish (hope, RT::hall, 0.8f, 0.24f);
+        relentless (hope, { marchP, s8, 0.5f, 0.4f });
+        hope.set (ParamIDs::patchLevel, -4.5f);
+        x.add (hope);
+
+        auto pursuit = x.make ("Pursuit Lead", 3, { "Lead", "Chase", "Saw", "Drive" },
+            "Headlights in the mirror: two saws a few cents apart and a square an octave down through a driven bus, the "
+            "filter biting on every note, quick glides, a slapback off the underpass. RELENTLESS stamps a held note into "
+            "a march. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        pursuit.osc (0, "Wave", saw).osc (0, "Volume", 0.45f).osc (0, "Insert", 1.0f);
+        unison (pursuit, 0, 2, 0.6f, 0.1f, 0.5f);
+        on (pursuit, 1, pulse, 0.3f);
+        pursuit.osc (1, "Width", 0.42f).osc (1, "Transpose", -12.0f).osc (1, "Insert", 1.0f);
+        pursuit.filter (FilterType::lp18, 2000.0f, 0.35f, 0.4f).filterEnvelope (1.0f, 180.0f, 0.4f, 120.0f).set (ParamIDs::fltKey, 0.4f)
+               .ampEnvelope (1.0f, 250.0f, 0.8f, 120.0f)
+               .mono (18.0f);
+        drive (pursuit, 0, DM::screamer, 5.0f, 6.0f, -2.0f, 0.2f, 0.2f);
+        pkVelocity (pursuit, 0.5f, 0.2f, 0.4f);
+        route (pursuit, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (pursuit, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (pursuit, "1/16", 0.15f, 0.12f, false, 4.0f);
+        finish (pursuit, RT::room, 0.35f, 0.1f);
+        relentless (pursuit, { marchP, s16, 0.4f, 0.5f });
+        pursuit.set (ParamIDs::patchLevel, 3.6f);
+        x.add (pursuit);
+
+        // ---- PADS --------------------------------------------------------------------------------------------
+        auto chrome = x.make ("Chrome Horizon", 4, { "Pad", "Machines", "Wavetable", "Cold" },
+            "Dawn over a field of machines: a cold metallic wavetable drifting through its frames, a sine a twelfth up "
+            "rung into metal, a flanger turning very slowly, a vast cathedral. Hold chords; RELENTLESS marches through "
+            "them like an army. MOD WHEEL: more metal. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        chrome.osc (0, "Wave", wavetable).osc (0, "Table", table ("Comb Sweep")).osc (0, "WtIndex", 0.2f).osc (0, "Volume", 0.45f);
+        unison (chrome, 0, 4, 0.7f, 0.15f, 1.0f);
+        on (chrome, 1, sine, 0.0f);
+        chrome.osc (1, "Transpose", 19.0f).osc (1, "PhaseRand", 0.0f);
+        ring (chrome, 1, 2.76f, 0.8f);
+        chrome.filter (FilterType::lp12, 3800.0f, 0.15f, 0.1f).filterEnvelope (300.0f, 2000.0f, 0.8f, 1500.0f).set (ParamIDs::fltKey, 0.3f)
+              .ampEnvelope (400.0f, 1500.0f, 0.9f, 2200.0f);
+        lfo (chrome, 0, LW::sine, 0.07f);
+        route (chrome, "lfo1", ParamIDs::osc (0, "WtIndex"), 0.25f);
+        route (chrome, "modWheel", ParamIDs::osc (1, "Volume"), 0.12f);
+        route (chrome, "macro1", ParamIDs::fltCutoff, 0.2f);
+        chorus (chrome, ParamIDs::modIds, MT::flanger, 0.08f, 0.4f, 0.3f);
+        finish (chrome, RT::cathedral, 0.85f, 0.3f);
+        relentless (chrome, { marchP, s8, 0.35f, 0.7f });
+        chrome.set (ParamIDs::patchLevel, -7.6f);
+        x.add (chrome);
+
+        auto ash = x.make ("Ash Lullaby", 5, { "Pad", "Resistance", "Strings", "Warm" },
+            "A lullaby in the bunker: soft string-machine saws, each player its own vibrato, a triangle an octave down, "
+            "a warm chorus, the filter low and glowing like a lamp. Hold chords; RELENTLESS makes them throb like a "
+            "heart that keeps going. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        ash.osc (0, "Wave", saw).osc (0, "Volume", 0.42f);
+        pkSection (ash, 0, 6, 0.22f, 9.0f, 4.8f, 500.0f);
+        on (ash, 1, triangle, 0.3f);
+        ash.osc (1, "Transpose", -12.0f);
+        ash.filter (FilterType::lp24, 1400.0f, 0.1f, 0.12f).filterEnvelope (200.0f, 1200.0f, 0.75f, 1200.0f).set (ParamIDs::fltKey, 0.4f)
+           .ampEnvelope (250.0f, 1000.0f, 0.9f, 1600.0f);
+        chorus (ash, ParamIDs::modIds, MT::dimension, 0.2f, 0.6f, 0.45f);
+        route (ash, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (ash, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (ash, RT::hall, 0.75f, 0.24f);
+        relentless (ash, { heart, s8, 0.45f, 0.65f });
+        ash.set (ParamIDs::patchLevel, -9.3f);
+        x.add (ash);
+
+        auto sky = x.make ("Burning Sky", 6, { "Pad", "Chase", "Noise", "Dark" },
+            "The night the sky caught fire: saws grinding a whole tone apart under a tube shaper, a roar of dark noise "
+            "rising behind them, a filter heaving on its own, a huge reverse-swelling space. Slow chords; RELENTLESS "
+            "pounds through the blaze. MOD WHEEL: more fire. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        sky.osc (0, "Wave", saw).osc (0, "Volume", 0.42f);
+        unison (sky, 0, 5, 0.8f, 0.25f, 0.9f);
+        on (sky, 1, saw, 0.3f);
+        sky.osc (1, "Transpose", -10.0f);
+        noiseOsc (sky, 2, 0.08f, 0.55f);
+        sky.filter (FilterType::lp24, 900.0f, 0.3f, 0.2f).filterEnvelope (600.0f, 2500.0f, 0.7f, 1500.0f).set (ParamIDs::fltKey, 0.3f)
+           .ampEnvelope (300.0f, 1500.0f, 0.9f, 1800.0f)
+           .shaper (0, synth::ShaperModel::tube, 0.45f);
+        lfo (sky, 0, LW::smoothRandom, 0.3f);
+        route (sky, "lfo1", ParamIDs::fltCutoff, 0.15f);
+        route (sky, "modWheel", ParamIDs::osc (2, "Volume"), 0.12f);
+        route (sky, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (sky, RT::reverse, 0.7f, 0.22f);
+        relentless (sky, { marchP, s16, 0.5f, 0.75f });
+        sky.set (ParamIDs::patchLevel, -11.8f);
+        x.add (sky);
+
+        // ---- BASSES ------------------------------------------------------------------------------------------
+        auto hydraulic = x.make ("Hydraulic Bass", 7, { "Bass", "Machines", "Saw", "Hydraulic" },
+            "A press coming down: a saw and a square that drop half an octave into every note like a hydraulic ram, a "
+            "RABID-driven bus, a clean sine underneath holding the floor. Hold the root; RELENTLESS stamps it into the "
+            "machine's march. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        hydraulic.osc (0, "Wave", saw).osc (0, "Volume", 0.45f).osc (0, "Insert", 1.0f);
+        on (hydraulic, 1, pulse, 0.3f);
+        hydraulic.osc (1, "Width", 0.35f).osc (1, "Insert", 1.0f);
+        on (hydraulic, 2, sine, 0.45f);
+        hydraulic.osc (2, "Transpose", -12.0f).osc (2, "Filter", 0.0f).osc (2, "PhaseRand", 0.0f).osc (2, "PitchEnv", 0.0f);
+        pkBend (hydraulic, 6.0f, 0.09f, -0.6f);
+        hydraulic.filter (FilterType::lp24, 700.0f, 0.3f, 0.4f).filterEnvelope (1.0f, 220.0f, 0.35f, 120.0f).set (ParamIDs::fltKey, 0.3f)
+                 .ampEnvelope (1.0f, 300.0f, 0.85f, 120.0f)
+                 .mono (0.0f);
+        drive (hydraulic, 0, DM::rabid, 3.5f, 5.0f, -4.0f, 0.0f, 0.1f);
+        route (hydraulic, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (hydraulic, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (hydraulic, RT::room, 0.3f, 0.0f);
+        relentless (hydraulic, { marchP, s16, 0.4f, 0.5f });
+        hydraulic.set (ParamIDs::patchLevel, 3.4f);
+        x.add (hydraulic);
+
+        auto bunker = x.make ("Bunker Bass", 8, { "Bass", "Resistance", "Sine", "Deep" },
+            "Deep under the ground: a round sine and a narrow pulse buzzing like the walls shaking, tube grit, a thump "
+            "like a far-off blast on every note, the dust coming down in a short room. Hold the root; RELENTLESS is the bombardment overhead. "
+            "MOD WHEEL: harder thump. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        bunker.osc (0, "Wave", sine).osc (0, "Volume", 0.7f).osc (0, "PhaseRand", 0.0f).osc (0, "Filter", 0.0f);
+        on (bunker, 1, pulse, 0.22f);
+        bunker.osc (1, "Width", 0.18f).osc (1, "PhaseRand", 0.0f);
+        pkStrike (bunker, 2, 0, 0.3f, 40.0f, 0.8f);
+        bunker.filter (FilterType::lp24, 420.0f, 0.35f, 0.3f).filterEnvelope (0.0f, 150.0f, 0.3f, 100.0f).set (ParamIDs::fltKey, 0.3f)
+              .ampEnvelope (2.0f, 400.0f, 0.6f, 200.0f)
+              .shaper (0, synth::ShaperModel::tube, 0.4f)
+              .mono (0.0f);
+        pkVelocity (bunker, 0.4f, 0.2f, 0.5f);
+        route (bunker, "modWheel", ParamIDs::osc (2, "Volume"), 0.25f);
+        route (bunker, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (bunker, RT::room, 0.35f, 0.06f);
+        relentless (bunker, { heart, s16, 0.5f, 0.4f });
+        bunker.set (ParamIDs::patchLevel, -3.7f);
+        x.add (bunker);
+
+        auto freeway = x.make ("Freeway Bass", 9, { "Bass", "Chase", "Pulse", "Sequence" },
+            "Night on the freeway: an 80s sequencer bass, a narrow pulse and its octave, a filter that clicks open on "
+            "each note and shuts fast, a touch of chorus. Hold the root; RELENTLESS drives it like tyres on the road. "
+            "MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        freeway.osc (0, "Wave", pulse).osc (0, "Width", 0.3f).osc (0, "Volume", 0.5f);
+        on (freeway, 1, saw, 0.25f);
+        freeway.osc (1, "Transpose", 12.0f);
+        freeway.filter (FilterType::lp24, 650.0f, 0.4f, 0.5f).filterEnvelope (1.0f, 140.0f, 0.2f, 80.0f).set (ParamIDs::fltKey, 0.5f)
+               .ampEnvelope (1.0f, 220.0f, 0.65f, 80.0f)
+               .mono (0.0f);
+        pkVelocity (freeway, 0.5f, 0.2f, 0.5f);
+        chorus (freeway, ParamIDs::modIds, MT::chorus, 0.5f, 0.3f, 0.2f);
+        route (freeway, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (freeway, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (freeway, "1/8", 0.2f, 0.06f, false, 4.0f);
+        finish (freeway, RT::room, 0.3f, 0.0f);
+        relentless (freeway, { marchP, s32, 0.35f, 0.55f });
+        freeway.set (ParamIDs::patchLevel, -0.6f);
+        x.add (freeway);
+
+        // ---- KEYS --------------------------------------------------------------------------------------------
+        auto steel = x.make ("Steel Piano", 10, { "Keys", "Machines", "FM", "Metal" },
+            "A piano with a steel frame and steel hammers: a sine struck by FM at 3.5 that dies fast, a sine ring-modulated "
+            "at 2.76 for the struck metal, a hard shaper, a little sustain left ringing in a cold plate. RELENTLESS "
+            "hammers the chords again and again. MOD WHEEL: harder hammers. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        steel.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f);
+        fm (steel, 0, 3.5f, 0.04f);
+        pkShot (steel, 0, { PK { 0.0f, 1.0f, -0.5f }, PK { 0.35f, 0.0f, 0.0f } });
+        route (steel, "env1", ParamIDs::osc (0, "FmAmount"), 0.3f);
+        on (steel, 1, sine, 0.0f);
+        steel.osc (1, "PhaseRand", 0.0f);
+        ring (steel, 1, 2.76f, 0.9f);
+        pkPartial (steel, 1, 1, 0.25f, 0.6f);
+        steel.filter (FilterType::lp12, 5500.0f, 0.1f, 0.2f).set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (1.0f, 900.0f, 0.2f, 400.0f).set (ParamIDs::ampDecayCurve, -0.5f)
+             .shaper (0, synth::ShaperModel::hard, 0.2f);
+        pkVelocity (steel, 0.0f, 0.2f, 0.5f);
+        route (steel, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.2f);
+        route (steel, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (steel, RT::plate, 0.5f, 0.16f);
+        relentless (steel, { heart, s16, 0.45f, 0.4f });
+        steel.set (ParamIDs::patchLevel, -10.9f);
+        x.add (steel);
+
+        auto campfire = x.make ("Campfire Keys", 11, { "Keys", "Resistance", "Electric", "Tine" },
+            "A battered reed electric piano by the fire in the ruins: a sine and a triangle struck with a reedy FM at 7 "
+            "that fades in a moment, barking through a tube when played hard, a slow tremolo panning it side to side, a "
+            "warm room. RELENTLESS strikes the "
+            "chords like a slow march home. MOD WHEEL: brighter tine. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        campfire.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f);
+        fm (campfire, 0, 7.0f, 0.03f);
+        pkShot (campfire, 0, { PK { 0.0f, 1.0f, -0.5f }, PK { 0.18f, 0.0f, 0.0f } });
+        route (campfire, "env1", ParamIDs::osc (0, "FmAmount"), 0.18f);
+        on (campfire, 1, triangle, 0.22f);
+        campfire.osc (1, "PhaseRand", 0.0f);
+        campfire.filter (FilterType::lp12, 3000.0f, 0.05f, 0.1f).set (ParamIDs::fltKey, 0.4f)
+                .ampEnvelope (1.0f, 1400.0f, 0.35f, 500.0f).set (ParamIDs::ampDecayCurve, -0.4f)
+                .shaper (0, synth::ShaperModel::tube, 0.45f);
+        pkVelocity (campfire, 0.0f, 0.25f, 0.5f);
+        chorus (campfire, ParamIDs::modIds, MT::autoPan, 0.6f, 0.45f, 0.5f);
+        route (campfire, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.12f);
+        route (campfire, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (campfire, RT::room, 0.5f, 0.18f);
+        relentless (campfire, { marchP, s8, 0.4f, 0.45f });
+        campfire.set (ParamIDs::patchLevel, -11.6f);
+        x.add (campfire);
+
+        auto motel = x.make ("Motel Organ", 12, { "Keys", "Chase", "Organ", "Rotary" },
+            "A cheap combo organ in a roadside motel bar: square stops at 8', 4' and 2 2/3', a click on each key, a "
+            "spinning speaker, worn cassette tape. RELENTLESS pumps the chords like a jukebox stuck on one record. "
+            "MOD WHEEL: the speaker fast. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        motel.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.35f).osc (0, "PhaseRand", 0.0f);
+        on (motel, 1, pulse, 0.2f);
+        motel.osc (1, "Width", 0.5f).osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        on (motel, 2, sine, 0.18f);
+        motel.osc (2, "Transpose", 19.0f).osc (2, "PhaseRand", 0.0f);
+        pkStrike (motel, 3, 0, 0.12f, 6.0f, 0.2f);
+        motel.filter (FilterType::lp12, 4200.0f, 0.05f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+             .ampEnvelope (2.0f, 300.0f, 0.95f, 60.0f);
+        chorus (motel, ParamIDs::mod2Ids, MT::rotary, 0.25f, 0.6f, 0.8f);
+        motel.set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::cassette)
+             .set (ParamIDs::lofiAmount, 3.0f).set (ParamIDs::lofiNoise, 0.0f).set (ParamIDs::lofiMix, 0.6f);
+        route (motel, "modWheel", ParamIDs::mod2Ids.rate, 0.5f);
+        route (motel, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (motel, RT::room, 0.4f, 0.12f);
+        relentless (motel, { heart, s8, 0.3f, 0.6f });
+        motel.set (ParamIDs::patchLevel, -2.4f);
+        x.add (motel);
+
+        // ---- ARPS --------------------------------------------------------------------------------------------
+        auto target = x.make ("Targeting Arp", 13, { "Arp", "Machines", "Square", "Scan" },
+            "A red eye scanning the street: square blips leaping at random over two octaves in 32nds, each with a tick of "
+            "FM, a bitcrushed edge, and a cold sine holding the chord on the keys under them (RELENTLESS strikes that "
+            "one: the arp keeps its own time). MOD WHEEL: more crush. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        target.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.35f).osc (0, "Transpose", 12.0f)
+              .osc (0, "Crush", 0.25f);
+        fm (target, 0, 3.0f, 0.03f);
+        arpOn (target, { 0 }, AM::random, "1/32", 2.0f, 0.35f);
+        on (target, 1, sine, 0.3f);
+        unison (target, 1, 3, 0.5f, 0.06f, 0.8f);
+        target.filter (FilterType::lp12, 5000.0f, 0.1f, 0.1f).set (ParamIDs::fltKey, 0.3f)
+              .ampEnvelope (1.0f, 200.0f, 0.55f, 150.0f);
+        route (target, "modWheel", ParamIDs::osc (0, "Crush"), 0.35f);
+        route (target, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (target, "1/16", 0.3f, 0.12f, true, 6.0f);
+        finish (target, RT::digital, 0.45f, 0.14f);
+        relentless (target, { marchP, s16, 0.35f, 0.6f });
+        target.set (ParamIDs::patchLevel, -1.7f);
+        x.add (target);
+
+        auto signal = x.make ("Signal Arp", 14, { "Arp", "Resistance", "Sine", "Radio" },
+            "A message on a dying radio: soft sine pulses climbing the chord in eighths through a telephone-thin band, "
+            "an echo answering from far off, and a warm triangle pad holding the chord on the keys (RELENTLESS strikes "
+            "that one). MOD WHEEL: opens the band. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        signal.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f).osc (0, "Transpose", 12.0f);
+        arpOn (signal, { 0 }, AM::up, "1/8", 2.0f, 0.45f);
+        on (signal, 1, triangle, 0.3f);
+        signal.osc (1, "Filter", 0.0f);
+        unison (signal, 1, 3, 0.6f, 0.1f, 0.9f);
+        signal.filter (FilterType::bp12, 1400.0f, 0.3f, 0.0f).set (ParamIDs::fltKey, 0.6f)
+              .ampEnvelope (2.0f, 300.0f, 0.6f, 250.0f);
+        route (signal, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (signal, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (signal, "1/4 dotted", 0.45f, 0.2f, true, 3.5f);
+        finish (signal, RT::hall, 0.6f, 0.18f);
+        relentless (signal, { heart, s16, 0.4f, 0.55f });
+        signal.set (ParamIDs::patchLevel, 2.2f);
+        x.add (signal);
+
+        auto chase = x.make ("Chase Sequence", 15, { "Arp", "Chase", "Saw", "Sequence" },
+            "The chase through the city: a driving saw sequence in sixteenths, up and down the chord, accented on the "
+            "beat, the filter snapping, and a low square holding the root on the keys (RELENTLESS stamps that one into "
+            "the march under it). MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        chase.osc (0, "Wave", saw).osc (0, "Volume", 0.45f);
+        unison (chase, 0, 2, 0.5f, 0.08f, 0.6f);
+        arpOn (chase, { 0 }, AM::upDown, "1/16", 2.0f, 0.5f);
+        {
+            auto& blocks = chase.rig.modulation.arps[0].patterns[0].blocks;
+            for (int k = 0; k < 16; ++k)
+                blocks[(size_t) k].velocity = k % 4 == 0 ? 1.0f : k % 2 == 0 ? 0.8f : 0.65f;
+        }
+        on (chase, 1, pulse, 0.3f);
+        chase.osc (1, "Width", 0.5f).osc (1, "Transpose", -12.0f);
+        chase.filter (FilterType::lp24, 1800.0f, 0.3f, 0.45f).filterEnvelope (1.0f, 140.0f, 0.25f, 90.0f).set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (1.0f, 220.0f, 0.5f, 100.0f);
+        pkVelocity (chase, 0.5f, 0.2f, 0.5f);
+        route (chase, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (chase, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (chase, "1/8 dotted", 0.25f, 0.1f, true, 4.0f);
+        finish (chase, RT::room, 0.45f, 0.1f);
+        relentless (chase, { marchP, s16, 0.5f, 0.5f });
+        chase.set (ParamIDs::patchLevel, -2.1f);
+        x.add (chase);
+
+        // ---- PLUCKS ------------------------------------------------------------------------------------------
+        auto servo = x.make ("Servo Pluck", 16, { "Pluck", "Machines", "Ring", "Whine" },
+            "A servo twitching: a square ring-modulated at 1.5 into a metallic buzz, a pitch whine sliding down into each "
+            "note, a filter snapping shut, a click on the strike. RELENTLESS twitches what you hold in a limping beat. "
+            "MOD WHEEL: more whine. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        servo.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.45f);
+        ring (servo, 0, 1.5f, 0.6f);
+        pkStrike (servo, 1, 0, 0.25f, 5.0f, 0.1f);
+        pkBend (servo, 7.0f, 0.05f, -0.7f);
+        servo.filter (FilterType::lp24, 1600.0f, 0.35f, 0.5f).filterEnvelope (1.0f, 180.0f, 0.08f, 120.0f).set (ParamIDs::fltKey, 0.5f)
+             .ampEnvelope (1.0f, 350.0f, 0.12f, 180.0f).set (ParamIDs::ampDecayCurve, -0.6f);
+        pkVelocity (servo);
+        route (servo, "modWheel", ParamIDs::pitchEnvRange, 0.3f);
+        route (servo, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (servo, "1/8", 0.25f, 0.12f, true, 5.0f);
+        finish (servo, RT::plate, 0.4f, 0.12f);
+        relentless (servo, { heart, s16, 0.45f, 0.4f });
+        servo.set (ParamIDs::patchLevel, 2.3f);
+        x.add (servo);
+
+        auto cinder = x.make ("Cinder Pluck", 17, { "Pluck", "Resistance", "String", "Warm" },
+            "A nylon string by the fire: a hollow narrow pulse and a sine an octave up struck a hair sharp through a "
+            "filter snapping shut, a thump of the body, a little ring left in a warm room. RELENTLESS plucks what you hold again and again "
+            "like a song to keep the night away. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        cinder.osc (0, "Wave", pulse).osc (0, "Width", 0.22f).osc (0, "Volume", 0.45f);
+        on (cinder, 1, sine, 0.18f);
+        cinder.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        pkStrike (cinder, 2, 0, 0.22f, 14.0f, 0.6f);
+        pkBend (cinder, 0.3f, 0.04f, -0.6f);
+        cinder.filter (FilterType::lp24, 1100.0f, 0.15f, 0.5f).filterEnvelope (1.0f, 260.0f, 0.06f, 160.0f).set (ParamIDs::fltKey, 0.5f)
+              .ampEnvelope (1.0f, 600.0f, 0.12f, 300.0f).set (ParamIDs::ampDecayCurve, -0.6f);
+        pkVelocity (cinder);
+        chorus (cinder, ParamIDs::modIds, MT::chorus, 0.3f, 0.3f, 0.2f);
+        route (cinder, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (cinder, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (cinder, RT::room, 0.4f, 0.14f);
+        relentless (cinder, { marchP, s8, 0.4f, 0.4f });
+        cinder.set (ParamIDs::patchLevel, -2.8f);
+        x.add (cinder);
+
+        auto shrapnel = x.make ("Shrapnel Pluck", 18, { "Pluck", "Chase", "Noise", "Blast" },
+            "Glass and metal flying: a burst of bright noise and a sine frequency-modulated at 5.4 into a jagged clang, "
+            "a fold shaper, a filter slamming shut, a ping-pong echo scattering the pieces. RELENTLESS keeps the "
+            "explosions coming. MOD WHEEL: more clang. MACROS: BRIGHT, SPACE, RELENTLESS.");
+        shrapnel.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f);
+        fm (shrapnel, 0, 5.4f, 0.06f);
+        pkShot (shrapnel, 1, { PK { 0.0f, 1.0f, -0.5f }, PK { 0.15f, 0.0f, 0.0f } });
+        route (shrapnel, "env2", ParamIDs::osc (0, "FmAmount"), 0.3f);
+        pkStrike (shrapnel, 1, 0, 0.35f, 25.0f, 0.05f);
+        shrapnel.filter (FilterType::lp12, 4500.0f, 0.2f, 0.4f).filterEnvelope (1.0f, 200.0f, 0.1f, 150.0f).set (ParamIDs::fltKey, 0.4f)
+                .ampEnvelope (1.0f, 300.0f, 0.1f, 200.0f).set (ParamIDs::ampDecayCurve, -0.6f)
+                .shaper (0, synth::ShaperModel::sineFold, 0.25f);
+        pkVelocity (shrapnel);
+        route (shrapnel, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.2f);
+        route (shrapnel, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (shrapnel, "1/8", 0.3f, 0.15f, true, 6.0f);
+        finish (shrapnel, RT::room, 0.4f, 0.1f);
+        relentless (shrapnel, { marchP, s16, 0.45f, 0.4f });
+        shrapnel.set (ParamIDs::patchLevel, -6.0f);
+        x.add (shrapnel);
+    }
+
+
     // NIGHT REIGN (1.6.0, the owner's theme and name: a vampire's castle, played as symphonic metal, a huge gothic
     // choir at its heart). Three columns in every category: the cathedral (the choir, the organ, the bells), the
     // ballroom (the violin, the strings, the harpsichord, a masked dance), the crypt (the guitars, the requiem, the
@@ -21518,6 +21974,7 @@ std::vector<Rig> makeExpansionRigs()
     sunthrone ({ Rig::numBanks + 45, rigs });
     gameOver ({ Rig::numBanks + 46, rigs });
     sanctum ({ Rig::numBanks + 47, rigs });
+    cyberdyne ({ Rig::numBanks + 48, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
     return rigs;

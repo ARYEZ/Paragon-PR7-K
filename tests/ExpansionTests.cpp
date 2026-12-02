@@ -2203,6 +2203,54 @@ TEST_CASE ("WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to b
     CHECK (count == 18);
 }
 
+TEST_CASE ("CYBERDYNE: MACRO 3 is RELENTLESS on every preset, both rhythms used, every note able to be struck", "[rigs][expansions][relentless]")
+{
+    // 1.42.0: RELENTLESS on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
+    // nothing else; both PATTERNs used across the bank; every preset keeps some sustain (a note at sustain 0 ends and
+    // can't be struck), and an arp keeps an oscillator on the keys for RELENTLESS to strike.
+    int count = 0;
+    std::set<int> patterns;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 48)   // CYBERDYNE: the forty-ninth expansion
+            continue;
+        if (rig.sfz.size() > 0)   // (the owner's Zampler packs, to come after the 18, play as sampled)
+            continue;
+        ++count;
+        INFO (rig.name);
+        const auto value = [&] (const juce::String& id, float otherwise)
+        {
+            const auto it = rig.parameters.find (id);
+            return it == rig.parameters.end() ? otherwise : it->second;
+        };
+        CHECK (value (ParamIDs::relentlessOn, 0.0f) == 1.0f);
+        CHECK (value (ParamIDs::relentlessAmount, 1.0f) == 0.0f);
+        CHECK (value (ParamIDs::ampSustain, 0.8f) > 0.0f);
+        patterns.insert (juce::roundToInt (value (ParamIDs::relentlessPattern, 0.0f)));
+        CHECK (rig.modulation.macroNames[2] == "RELENTLESS");
+        CHECK (rig.notes.contains ("RELENTLESS"));
+        CHECK (rig.sampled == nullptr);   // synth only (the owner's ask)
+        int toAmount = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::relentlessAmount);
+                CHECK (r.amount == 1.0f);
+                ++toAmount;
+            }
+        CHECK (toAmount == 1);
+        if (value (ParamIDs::arp (0, "On"), 0.0f) > 0.5f)
+        {
+            auto keys = false;
+            for (int o = 0; o < synth::numOscillators; ++o)
+                keys = keys || (value (ParamIDs::osc (o, "On"), o == 0 ? 1.0f : 0.0f) > 0.5f && value (ParamIDs::osc (o, "Arp"), 0.0f) < 0.5f);
+            CHECK (keys);
+        }
+    }
+    CHECK (count == 18);
+    CHECK (patterns == std::set<int> { 0, 1 });
+}
+
 TEST_CASE ("NIGHT REIGN: MACRO 3 is ORNAMENT on every preset, in D harmonic minor, its versions too", "[rigs][expansions][ornament]")
 {
     // 1.6.0: ORNAMENT on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and
@@ -3030,8 +3078,9 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         const auto reign = rig.bank == Rig::numBanks + 44;     // NIGHT REIGN: 112 BPM in D harmonic minor, Dm Bb Gm A
         const auto sun = rig.bank == Rig::numBanks + 45;       // SUNTHRONE: 100 BPM in E minor, Em C Am B, call and response
         const auto game = rig.bank == Rig::numBanks + 46;      // GAME OVER: 150 BPM in A minor, Am F C G (chords held for CARTRIDGE's turns)
+        const auto cyber = rig.bank == Rig::numBanks + 48;     // CYBERDYNE: 95 BPM in F minor, Fm Db Bbm C (held, for RELENTLESS)
         p.song.bpm = hell ? 140.0 : star ? 100.0 : sand ? 90.0 : data ? 120.0 : last ? 70.0 : sim ? 130.0 : dream ? 80.0
-                   : night ? 100.0 : unspoken ? 70.0 : shrine ? 72.0 : stowaway ? 60.0 : fury ? 140.0 : ascent ? 80.0 : refract ? 75.0 : psi ? 120.0 : blood ? 120.0 : dust ? 70.0 : super ? 90.0 : sev ? 96.0 : sling ? 110.0 : para ? 80.0 : melt ? 66.0 : atomic ? 116.0 : hyper ? 104.0 : cinema ? 72.0 : maestro ? 90.0 : twin ? 95.0 : stolen ? 72.0 : drowned ? 92.0 : eden ? 108.0 : gun ? 96.0 : machine ? 128.0 : lastday ? 100.0 : play ? 108.0 : divide ? 84.0 : descent ? 96.0 : noon ? 96.0 : steel ? 140.0 : wicked ? 128.0 : ronin ? 84.0 : reign ? 112.0 : sun ? 100.0 : game ? 150.0 : 85.0;
+                   : night ? 100.0 : unspoken ? 70.0 : shrine ? 72.0 : stowaway ? 60.0 : fury ? 140.0 : ascent ? 80.0 : refract ? 75.0 : psi ? 120.0 : blood ? 120.0 : dust ? 70.0 : super ? 90.0 : sev ? 96.0 : sling ? 110.0 : para ? 80.0 : melt ? 66.0 : atomic ? 116.0 : hyper ? 104.0 : cinema ? 72.0 : maestro ? 90.0 : twin ? 95.0 : stolen ? 72.0 : drowned ? 92.0 : eden ? 108.0 : gun ? 96.0 : machine ? 128.0 : lastday ? 100.0 : play ? 108.0 : divide ? 84.0 : descent ? 96.0 : noon ? 96.0 : steel ? 140.0 : wicked ? 128.0 : ronin ? 84.0 : reign ? 112.0 : sun ? 100.0 : game ? 150.0 : cyber ? 95.0 : 85.0;
         const auto beat = 60.0 / p.song.bpm;
         for (const auto& item : overrides)
             if (auto* parameter = p.processor.getParameters().getParameter (item.upToFirstOccurrenceOf ("=", false, false)))
@@ -3090,6 +3139,15 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
             line ({ { 0, 1, 62 }, { 1, 1, 63 }, { 2, 2, 66 }, { 4, 1, 67 }, { 5, 1, 69 }, { 6, 2, 70 }, { 8, 1, 69 },
                     { 9, 1, 67 }, { 10, 2, 66 } }, 105);
             chord (e, at (12.0), at (15.8), { 62, 66, 69 }, 105);
+            length = 19.0 * beat;
+        }
+        else if (cyber && type == "Pluck")
+        {
+            // CYBERDYNE's plucks (1.42.0): notes held a beat or two in F minor, so RELENTLESS has notes to strike
+            // again, then a three-note chord held a bar.
+            line ({ { 0, 1, 65 }, { 1, 1, 68 }, { 2, 2, 72 }, { 4, 1, 70 }, { 5, 1, 68 }, { 6, 2, 65 }, { 8, 1, 63 },
+                    { 9, 1, 65 }, { 10, 2, 67 } }, 105);
+            chord (e, at (12.0), at (15.8), { 65, 68, 72 }, 105);
             length = 19.0 * beat;
         }
         else if (type == "Pluck")
@@ -4305,6 +4363,58 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
                     const std::vector<int> n (chords[(size_t) c].begin() + 1, chords[(size_t) c].end());
                     chord (e, at (c * 4.0), at (c * 4.0 + 1.9), n, 100);
                     chord (e, at (c * 4.0 + 2.0), at (c * 4.0 + 3.9), n, 85);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 19.0 * beat;
+            }
+            else if (type == "Pluck")
+            {
+                for (int c = 0; c < 4; ++c)
+                {
+                    const auto& n = chords[(size_t) c];
+                    line ({ { c * 4.0, 1.0, n[2] + 12 }, { c * 4.0 + 1.0, 1.0, n[3] + 12 }, { c * 4.0 + 2.0, 1.9, n[4] + 12 } }, 105);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 18.0 * beat;
+            }
+            else   // the pads and arps: chords held a bar each
+            {
+                for (int c = 0; c < 4; ++c)
+                    chord (e, at (c * 4.0), at (c * 4.0 + 3.9), std::vector<int> (chords[(size_t) c].begin() + 1, chords[(size_t) c].end()), 92);
+                wheel (8.0, 14.0, 90);
+                length = 20.0 * beat;
+            }
+        }
+        else if (cyber)
+        {
+            // Our own phrases (none from any film): F minor, the chords F minor, D flat, B flat minor and C at 95 BPM;
+            // every note held a beat or more so RELENTLESS has something to strike.
+            const std::vector<std::vector<int>> chords { { 29, 53, 56, 60, 65 }, { 25, 53, 56, 61, 65 },
+                                                         { 34, 53, 58, 61, 65 }, { 36, 52, 55, 60, 64 } };
+            if (type == "Lead")
+            {
+                line ({ { 0, 3, 72 }, { 3, 1, 70 }, { 4, 2, 68 }, { 6, 2, 65 }, { 8, 3, 73 }, { 11, 1, 72 }, { 12, 2, 70 },
+                        { 14, 2, 67 } }, 100);
+                wheel (8.0, 14.0, 90);
+                length = 19.0 * beat;
+            }
+            else if (type == "Bass")
+            {
+                for (int c = 0; c < 4; ++c)
+                {
+                    const auto r = chords[(size_t) c][0];
+                    line ({ { c * 4.0, 2.9, r }, { c * 4.0 + 3.0, 0.9, r + 12 } }, 110);
+                }
+                wheel (8.0, 14.0, 90);
+                length = 18.0 * beat;
+            }
+            else if (type == "Keys")
+            {
+                for (int c = 0; c < 4; ++c)
+                {
+                    const std::vector<int> n (chords[(size_t) c].begin() + 1, chords[(size_t) c].end());
+                    chord (e, at (c * 4.0), at (c * 4.0 + 2.9), n, 100);
+                    chord (e, at (c * 4.0 + 3.0), at (c * 4.0 + 3.9), n, 85);
                 }
                 wheel (8.0, 14.0, 90);
                 length = 19.0 * beat;
@@ -5727,14 +5837,15 @@ TEST_CASE ("The arp randomizer's added scales: Phrygian dominant, double harmoni
 TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for the banks that have one", "[expansions][rigs]")
 {
     // (1.25.0) The owner's design: each expansion a picture and its title in the list's empty middle, drawn as approved
-    // a batch at a time (tools/expansion_art). Batches 1-6 (1.25.0-1.30.0): all forty-eight expansions.
+    // a batch at a time (tools/expansion_art). Batches 1-6 (1.25.0-1.30.0): all forty-eight expansions; CYBERDYNE (1.42.0).
     const char* drawn[] { "NEON RAIN", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE",
                           "NEGATIVE SPACE", "NIGHTDRIVE", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
                           "PSI STORM", "BLOODWAVE", "DUSTFALL", "SUPERPOSITION", "SEVERED", "SLINGBLADE", "PARADOX", "MELTDOWN",
                           "ATOMIC AGE", "HYPERDRIVE", "EPIC 88", "MAESTRO", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
                           "GUNSLINGER", "MACHINE SUPREMACY", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",
-                          "OFFWORLD", "STEEL TITANS", "WICKED GAME", "RONIN", "NIGHT REIGN", "SUNTHRONE", "GAME OVER", "SANCTUM" };
-    for (int k = 0; k < 48; ++k)
+                          "OFFWORLD", "STEEL TITANS", "WICKED GAME", "RONIN", "NIGHT REIGN", "SUNTHRONE", "GAME OVER", "SANCTUM",
+                          "CYBERDYNE" };
+    for (int k = 0; k < 49; ++k)
     {
         const auto bank = Rig::numBanks + k;
         INFO (Rig::bankName (bank));
@@ -5750,9 +5861,9 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
         CHECK (wide.getHeight() == 428);
     }
     CHECK_FALSE (RigBrowser::wideArtworkFor (0).isValid());
-    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 48).isValid());
+    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 49).isValid());
     CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
-    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 48).isValid());   // nor a bank past the last expansion
+    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 49).isValid());   // nor a bank past the last expansion
     CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());
 
     ParagonX1AudioProcessor processor;
