@@ -165,6 +165,13 @@ for sx in (-1, 1):
         v.box(4, LX + sx * 3.1 - 0.35, LX + sx * 3.1 + 0.35, LY + sy * 2.2 - 0.35, LY + sy * 2.2 + 0.35, 0, 0.12)
 v.boxAlong(4, (LX - 2.4, LY - 0.3, 1.7), (LX - 4.6, LY - 0.3, 0.05), 1.3, 0.12)   # the ramp
 
+DX, DY = LX - 3.4, LY + 3.2                                     # a dish beside the lander, turned to the sky: still calling home
+v.rod(4, (DX, DY, 0), (DX, DY, 2.6), 0.09)
+v.rod(4, (DX - 0.6, DY - 0.4, 0), (DX, DY, 1.4), 0.06); v.rod(4, (DX + 0.6, DY - 0.4, 0), (DX, DY, 1.4), 0.06)
+ax_ = np.array((-0.55, 0.45, 0.7)); ax_ /= np.linalg.norm(ax_); dc = np.array((DX, DY, 2.8))
+v.cyl(4, tuple(dc - ax_ * 0.08), tuple(dc + ax_ * 0.08), 1.0, n=20)           # the dish
+v.rod(4, tuple(dc), tuple(dc + ax_ * 1.0), 0.04)                               # its feed
+
 # ---- the astronaut at the water's edge, looking up ----
 AX, AY = 0.5, 4.6
 v.boxAlong(6, (AX - 0.12, AY, 0.0), (AX - 0.12, AY + 0.02, 0.85), 0.2, 0.22, up=(0, 1, 0))
@@ -173,6 +180,15 @@ v.box(6, AX - 0.28, AX + 0.28, AY - 0.18, AY + 0.18, 0.85, 1.55)              # 
 v.box(6, AX - 0.24, AX + 0.24, AY - 0.42, AY - 0.18, 0.95, 1.5)               # the pack, on its back towards us
 for sx in (-1, 1): v.boxAlong(6, (AX + sx * 0.32, AY, 1.5), (AX + sx * 0.38, AY + 0.02, 0.95), 0.14, 0.14, up=(0, 1, 0))
 v.sphere(6, (AX, AY + 0.05, 1.76), 0.22)                                      # the helmet
+poolL = Image.new('L', (WS, HS)); pd_ = ImageDraw.Draw(poolL)     # the disc's faint light on the shore round the astronaut
+pc_ = P((AX, AY - 1.5, 0)); prx = float(v.px(5.5, (AX, AY - 1.5, 0))); pd_.ellipse([pc_[0] - prx, pc_[1] - prx * 0.32, pc_[0] + prx, pc_[1] + prx * 0.32], fill=255)
+poolL = poolL.filter(ImageFilter.GaussianBlur(prx * 0.35))
+v.art = Image.composite(Image.new('RGB', (WS, HS), (58, 18, 20)), v.art, poolL.point(lambda q: int(q * 0.8)))
+shL = Image.new('L', (WS, HS)); shd = ImageDraw.Draw(shL)        # the astronaut's shadow, cast towards us by the disc's light
+sp = [P((AX - 0.25, AY + 0.1, 0.01)), P((AX + 0.25, AY + 0.1, 0.01)), P((AX + 0.45, AY - 3.6, 0.01)), P((AX + 0.05, AY - 4.2, 0.01)), P((AX - 0.35, AY - 3.6, 0.01))]
+shd.polygon(sp, fill=235); shL = shL.filter(ImageFilter.GaussianBlur(1.5 * S))
+v.art = Image.composite(Image.new('RGB', (WS, HS), (3, 0, 2)), v.art, shL)
+v.ad = ImageDraw.Draw(v.art)
 mask = v.render_faces()
 ad, gd = v.ad, v.gd
 # lights: the lander's windows and beacon, the suit's lamp
@@ -181,6 +197,16 @@ for k in range(3):
     ad.polygon(q, fill=(255, 150, 110)); gd.polygon(q, fill=(200, 60, 30))
 b = P((LX, LY, 5.6)); br = v.px(0.1, (LX, LY, 5.6))
 gd.ellipse([b[0] - 6 * br, b[1] - 6 * br, b[0] + 6 * br, b[1] + 6 * br], fill=(200, 30, 50)); ad.ellipse([b[0] - br, b[1] - br, b[0] + br, b[1] + br], fill=(255, 190, 190))
+lc_ = P((LX - 1.5, LY - 2.0, 0)); lrx = v.px(7.0, (LX - 1.5, LY - 2, 0)); lry = lrx * 0.22      # the camp's warm light on the ground
+for k in range(7):
+    f = 1 - k / 7; hd.ellipse([lc_[0] - lrx * f, lc_[1] - lry * f, lc_[0] + lrx * f, lc_[1] + lry * f], fill=dim((200, 80, 30), 0.1))
+    gd.ellipse([lc_[0] - lrx * f * 0.6, lc_[1] - lry * f * 0.6, lc_[0] + lrx * f * 0.6, lc_[1] + lry * f * 0.6], fill=dim((160, 60, 24), 0.08))
+if MODE != 'tall':                                                 # a slow ripple running across the water under the title
+    rp = [P((x, 52 + 6.0 * math.sin(x * 0.05) + 2.0 * math.sin(x * 0.13), 0.02)) for x in np.linspace(-260, -30, 260)]
+    rp = [p for p in rp if p[0] > 0]
+    for k in range(len(rp) - 1):
+        c = v.neon(rp[k][0]); f = 0.25 + 0.5 * (k / len(rp))
+        ad.line([rp[k], rp[k + 1]], fill=dim(c, f), width=max(1, S)); gd.line([rp[k], rp[k + 1]], fill=dim(c, f * 0.5), width=5 * S)
 ram = [P((LX - 2.4, LY - 0.3, 1.7)), P((LX - 4.6, LY - 0.3, 0.05))]               # light spilling down the ramp
 gd.line(ram, fill=(160, 50, 30), width=10 * S)
 h_ = P((AX + 0.12, AY - 0.43, 1.42)); hr = v.px(0.04, (AX, AY, 1.4))             # a small light on the pack
