@@ -158,6 +158,9 @@ def draw(camz):
     YC1 = Y0 + BAY * 1.5
     selves = [((0.9, -1.4, 0.7, -0.8)[i], FY + 3.5 + i * 4.0, hue(0.15 + 0.17 * i), 'echo', 0.55 - 0.1 * i) for i in range(4)]   # echoes down the corridor
     selves += [(-HW + 0.75, YC1 + 0.1, PINK, 'ghost', 1), (HW - 0.75, YC1 + 0.1, ORANGE, 'ghost', 1)]                   # out of the doors
+    for j in range(5, 0, -1):                                  # copies of him peeling off either side, fainter the further out
+        for sd in (-1, 1):
+            selves.append((FX + sd * 0.27 * j, FY + 0.04 * j, hue(0.5 + sd * (0.1 + 0.08 * j)), 'ghost', 0.8 * 0.72 ** (j - 1)))
     selves += [(FX, FY, mix(PINK, WHITE, 0.45), 'solid', 1)]
     for k_, (fx_, fy_, col, kind, lev) in enumerate(selves):
         m = figure(fx_, fy_); solid = kind == 'solid'
@@ -171,8 +174,8 @@ def draw(camz):
             oa = oa * (1 - M) + np.array((4, 1, 3), np.float32) * M
             oa = oa + c * E * 1.0 + c * Eg * 2.2
         else:
-            oa = oa * (1 - 0.55 * lev * M) + c * 0.06 * lev * M    # a ghost: half there, its outline a little dimmer
-            oa = oa + c * E * 0.6 * lev + c * Eg * 1.4 * lev
+            oa = oa * (1 - 0.4 * lev * M) + c * 0.16 * lev * M     # a ghost: half there, tinted, its outline glowing
+            oa = oa + c * E * 1.1 * lev + c * Eg * 2.0 * lev
 
     return oa, v, mainM
 
