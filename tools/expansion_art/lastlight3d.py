@@ -70,10 +70,22 @@ discBand(True)
 for k in range(6):                                              # a haze of light round it all
     rr = R * (2.2 + 0.5 * k); hd.ellipse([bc[0] - rr * 1.5, bc[1] - rr * 0.6, bc[0] + rr * 1.5, bc[1] + rr * 0.6], fill=dim((140, 30, 40), 0.12))
 mask_ = Image.new('L', (WS, HS)); md = ImageDraw.Draw(mask_); md.ellipse([bc[0] - R, bc[1] - R, bc[0] + R, bc[1] + R], fill=255)
+starSky = v.art.copy()                                         # the sky without it, for the lake's mirror
 v.art.paste((0, 0, 0), (0, 0), mask_)                           # no stars inside the dark
 v.art = ImageChops.add(v.art, bh)
 v.glow = ImageChops.add(v.glow, bh.filter(ImageFilter.GaussianBlur(2 * S)))
 ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
+mc = (bc[0] + R * 2.75, bc[1] - R * 0.55); mr = R * 0.16             # a small moon at the edge of the disc's light
+gd.ellipse([mc[0] - 1.5 * mr, mc[1] - 1.5 * mr, mc[0] + 1.5 * mr, mc[1] + 1.5 * mr], fill=(36, 10, 14))
+ad.ellipse([mc[0] - mr, mc[1] - mr, mc[0] + mr, mc[1] + mr], fill=(210, 96, 76))      # lit on the side facing the disc
+ad.ellipse([mc[0] - mr * 0.6, mc[1] - mr * 1.02, mc[0] + mr * 1.42, mc[1] + mr * 1.02], fill=(14, 3, 7))
+x0, y0 = (WS * 0.12, hzS * 0.96) if MODE == 'tall' else (WS * 0.62, hzS * 0.95)   # a ship leaving orbit: its trail of light
+x1, y1 = (WS * 0.3, hzS * 0.3) if MODE == 'tall' else (WS * 0.7, hzS * 0.2)
+tr = [(x0 + (x1 - x0) * t + (x1 - x0) * 0.6 * t * (1 - t) * -1.2, y0 + (y1 - y0) * t ** 0.8) for t in np.linspace(0, 1, 40)]
+for k in range(len(tr) - 1):
+    t = k / (len(tr) - 1); c = mix(ORANGE, PINK, t)
+    ad.line([tr[k], tr[k + 1]], fill=dim(c, 0.2 + 0.6 * t), width=max(1, int((0.6 + 1.2 * t) * S))); gd.line([tr[k], tr[k + 1]], fill=dim(c, 0.12 + 0.4 * t), width=int((3 + 4 * t) * S))
+e = tr[-1]; gd.ellipse([e[0] - 7 * S, e[1] - 7 * S, e[0] + 7 * S, e[1] + 7 * S], fill=(230, 120, 120)); ad.ellipse([e[0] - 1.6 * S, e[1] - 1.6 * S, e[0] + 1.6 * S, e[1] + 1.6 * S], fill=(255, 240, 235))
 
 # ---- the ground: dark, with a faint grid; far mountains ----
 rr0 = random.Random(4); xs = np.linspace(-3000, 3000, 120)
@@ -94,7 +106,9 @@ for k in range(-2, 120):
 LAKE = [(-400, 60), (-80, 26), (-30, 12), (-17, 13.5), (-6, 7.5), (6, 6.2), (16, 7.5), (40, 14), (120, 30), (400, 70), (400, 1300), (-400, 1300)]
 lq = [P((x, y, 0)) for x, y in LAKE]
 lm = Image.new('L', (WS, HS)); ImageDraw.Draw(lm).polygon(lq, fill=255)
-sky = v.art.crop((0, 0, WS, hzS)).transpose(Image.FLIP_TOP_BOTTOM)
+bhMask = ImageChops.lighter(bh.convert('L').point(lambda q: 255 if q > 6 else 0), mask_).filter(ImageFilter.MaxFilter(9))
+mirrorSrc = v.art.copy(); mirrorSrc.paste(starSky, (0, 0), bhMask)  # the lake mirrors the stars and mountains, not the black hole
+sky = mirrorSrc.crop((0, 0, WS, hzS)).transpose(Image.FLIP_TOP_BOTTOM)
 refl = Image.new('RGB', (WS, HS)); refl.paste(sky, (0, hzS))
 refl = refl.point(lambda q: int(q * 0.6))
 ripple = Image.new('RGB', (WS, HS)); rpd = ImageDraw.Draw(ripple); rr_ = random.Random(6)
@@ -104,6 +118,21 @@ for _ in range(int(160 * WS / 2200)):                            # faint ripples
 refl = ImageChops.subtract(refl, ripple)
 v.art.paste(refl, (0, 0), lm)
 v.glow.paste(refl.point(lambda q: q // 4), (0, 0), lm)
+glit = Image.new('RGB', (WS, HS)); gld = ImageDraw.Draw(glit); rg = random.Random(21)    # the disc's light streaking across the lake
+for _ in range(int(900 * WS / 2200)):
+    y = hzS + (rg.random() ** 1.6) * (HS - hzS) * 0.62; t = (y - hzS) / max(1, HS - hzS)
+    wdt = (0.03 + 0.5 * t) * R * 2.2; x = bc[0] + rg.gauss(0, 1) * wdt * 0.5; L = rg.uniform(2, 9) * S * (0.4 + 3 * t)
+    c = mix((255, 200, 170), mix(ORANGE, PINK, rg.random()), 0.6 + 0.4 * t)
+    gld.line([(x - L, y), (x + L, y)], fill=dim(c, rg.uniform(0.25, 0.8) * (1.1 - t)), width=max(1, S))
+glit2 = Image.new('RGB', (WS, HS)); glit2.paste(glit, (0, 0), lm)
+v.art = ImageChops.add(v.art, glit2); v.glow = ImageChops.add(v.glow, glit2.filter(ImageFilter.GaussianBlur(2 * S)).point(lambda q: q // 2))
+mist = Image.new('RGB', (WS, HS)); msd = ImageDraw.Draw(mist); rm_ = random.Random(8)   # mist drifting low over the water
+for _ in range(26):
+    y = hzS + rm_.uniform(0.01, 0.3) * (HS - hzS); x = rm_.uniform(-0.2, 1.0) * WS; L = rm_.uniform(0.15, 0.5) * WS; th = rm_.uniform(4, 14) * S
+    msd.ellipse([x, y - th, x + L, y + th], fill=(rm_.randint(28, 46), 12, 18))
+mist = mist.filter(ImageFilter.GaussianBlur(10 * S))
+v.art = ImageChops.add(v.art, mist)
+ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
 shore = lq[:10] if MODE == 'tall' else lq[2:10]
 ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
 for a_, b_ in zip(shore, shore[1:]):
@@ -154,6 +183,18 @@ ram = [P((LX + 2.4, LY - 0.3, 1.7)), P((LX + 4.6, LY - 0.3, 0.05))]             
 gd.line(ram, fill=(160, 50, 30), width=10 * S)
 h_ = P((AX + 0.12, AY - 0.43, 1.42)); hr = v.px(0.04, (AX, AY, 1.4))             # a small light on the pack
 gd.ellipse([h_[0] - 5 * hr, h_[1] - 5 * hr, h_[0] + 5 * hr, h_[1] + 5 * hr], fill=(200, 60, 40)); ad.ellipse([h_[0] - hr, h_[1] - hr, h_[0] + hr, h_[1] + hr], fill=(255, 200, 180))
+FX_, FY_ = -4.5, 6.2                                              # a marker planted on the shore, its flag hanging
+v_pole = [P((FX_, FY_, 0)), P((FX_, FY_, 2.2))]
+ad.line(v_pole, fill=(255, 170, 160), width=max(1, S)); gd.line(v_pole, fill=(160, 40, 50), width=4 * S)
+flag = [P((FX_, FY_, 2.2)), P((FX_ + 0.9, FY_, 2.1)), P((FX_ + 0.85, FY_, 1.55)), P((FX_, FY_, 1.65))]
+ad.polygon(flag, fill=(40, 6, 14), outline=(255, 80, 110)); gd.line(flag + flag[:1], fill=(180, 30, 60), width=4 * S)
+for k in range(12):                                                 # a second trail of prints, smaller, wandering to the rocks
+    t = k / 11; x = AX + 0.2 + (13.0 - AX) * t + 0.5 * math.sin(t * 5); y = AY - 0.8 + (2.8 - (AY - 0.8)) * t + (0.15 if k % 2 else -0.15)
+    c = P((x, y, 0.01)); fr = v.px(0.1, (x, y, 0))
+    ad.ellipse([c[0] - fr, c[1] - fr * 0.4, c[0] + fr, c[1] + fr * 0.4], fill=(90, 34, 34))
+hc = P((AX, AY + 0.05, 1.76)); hrr = v.px(0.24, (AX, AY, 1.76))     # the helmet's rim catching the disc's glow
+ad.arc([hc[0] - hrr, hc[1] - hrr, hc[0] + hrr, hc[1] + hrr], 200, 340, fill=(255, 190, 170), width=max(1, S))
+gd.arc([hc[0] - 1.6 * hrr, hc[1] - 1.6 * hrr, hc[0] + 1.6 * hrr, hc[1] + 1.6 * hrr], 190, 350, fill=(220, 90, 70), width=4 * S)
 fp = random.Random(2)                                              # footprints from the lander to the edge
 for k in range(9):
     t = k / 8; x = LX + 4.6 + (AX - (LX + 4.6)) * t; y = LY - 0.3 + (AY - 0.6 - (LY - 0.3)) * t + (0.2 if k % 2 else -0.2)
