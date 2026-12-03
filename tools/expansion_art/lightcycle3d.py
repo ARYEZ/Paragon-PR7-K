@@ -51,6 +51,33 @@ def ridge(y, amp, seed, col_dim):
         c = v.neon(pts[k][0]); ad.line([pts[k], pts[k + 1]], fill=dim(c, col_dim), width=max(1, S)); gd.line([pts[k], pts[k + 1]], fill=dim(c, col_dim * 0.5), width=4 * S)
         if k % 2 == 0:                                         # the facets down each peak
             b = P((xs[k] + 12, y - 60, 0)); ad.line([pts[k], b], fill=dim(c, col_dim * 0.45), width=max(1, S))
+rd_ = random.Random(31)                                       # data falling from the sky, far behind everything
+for _ in range(int(70 * WS / 2200)):
+    x = rd_.uniform(0, WS); y0 = rd_.uniform(-0.2, 0.7) * hzS; L = rd_.uniform(0.15, 0.5) * hzS; c = v.neon(x)
+    y = y0
+    while y < min(y0 + L, hzS):
+        seg = rd_.uniform(3, 14) * S
+        ad.line([(x, y), (x, y + seg)], fill=dim(c, 0.18 + 0.3 * (y - y0) / L), width=max(1, S)); y += seg + rd_.uniform(2, 8) * S
+    gd.line([(x, y0 + L * 0.7), (x, min(y0 + L, hzS))], fill=dim(c, 0.12), width=3 * S)
+PL = (-560.0, 3000.0, 1020.0) if MODE == 'tall' else (-2900.0, 3000.0, 960.0)   # a ringed planet rising over the mountains
+pc = P(PL); pr = v.px(200 if MODE == 'tall' else 210, PL)
+for k in range(6): hd.ellipse([pc[0] - pr * (1.6 - 0.1 * k), pc[1] - pr * (1.6 - 0.1 * k), pc[0] + pr * (1.6 - 0.1 * k), pc[1] + pr * (1.6 - 0.1 * k)], fill=dim((120, 20, 50), 0.15 + 0.05 * k))
+def ringArc(front):
+    for k in range(5):
+        rx, ry = pr * (1.75 + 0.12 * k), pr * (0.38 + 0.03 * k)
+        box = [pc[0] - rx, pc[1] - ry, pc[0] + rx, pc[1] + ry]; c = hue(0.15 + 0.15 * k)
+        ad.arc(box, 0 if front else 180, 180 if front else 360, fill=dim(c, 0.75), width=max(1, int(1.4 * S)))
+        gd.arc(box, 0 if front else 180, 180 if front else 360, fill=dim(c, 0.35), width=5 * S)
+ringArc(False)
+ad.ellipse([pc[0] - pr, pc[1] - pr, pc[0] + pr, pc[1] + pr], fill=(30, 6, 16))
+for k in range(12):                                           # its lit side, a crescent
+    o = pr * (0.5 + 0.04 * k); ad.chord([pc[0] - pr + o * 0, pc[1] - pr, pc[0] + pr, pc[1] + pr], 290, 70, fill=mix((30, 6, 16), (120, 30, 40), k / 11 * 0.6))
+for k in range(9):                                            # its bands, lit on one side
+    yy = pc[1] - pr + (k + 0.5) * 2 * pr / 9; hw_ = math.sqrt(max(0, pr ** 2 - (yy - pc[1]) ** 2))
+    ad.line([(pc[0] - hw_ * 0.2, yy), (pc[0] + hw_, yy)], fill=dim(v.neon(pc[0]), 0.35 + 0.08 * (k % 3)), width=max(1, int(1.5 * S)))
+ad.arc([pc[0] - pr, pc[1] - pr, pc[0] + pr, pc[1] + pr], 270, 90, fill=mix(v.neon(pc[0]), WHITE, 0.3), width=max(1, int(1.6 * S)))
+gd.arc([pc[0] - pr, pc[1] - pr, pc[0] + pr, pc[1] + pr], 260, 100, fill=dim(v.neon(pc[0]), 0.6), width=8 * S)
+ringArc(True)
 ridge(1400, 260, 2, 0.45)
 ridge(1100, 150, 3, 0.6)
 # the horizon's line of light
@@ -75,13 +102,23 @@ for x0 in (-260, -130, 140, 270, 5):                         # light towers
     v.box(2, x0 - 2.5, x0 + 2.5, AY - 12, AY - 7, 0, 40)
     v.box(2, x0 - 9, x0 + 9, AY - 13, AY - 6, 40, 45)
 
+BX = 520 if MODE == 'tall' else 1600
+v.boxAlong(1, (-BX, 360, 95), (520, 360, 95), 6, 2.5)          # a bridge of light spanning the arena, high up
+for x0 in range(-BX, 521, 40):
+    v.boxAlong(1, (x0, 360, 92.5), (x0 + 20, 360, 82), 1.2, 1.2); v.boxAlong(1, (x0 + 20, 360, 82), (x0 + 40, 360, 92.5), 1.2, 1.2)
+PX, PY = (48.0, 230.0) if MODE == 'tall' else (60.0, 230.0)    # a platform floating over the floor
+for k, (w_, z0, z1) in enumerate(((22, 46, 49), (16, 49, 53), (8, 53, 58))):
+    v.box(1, PX - w_, PX + w_, PY - w_ * 0.6, PY + w_ * 0.6, z0, z1)
+v.box(1, PX - 3, PX + 3, PY - 3, PY + 3, 39, 46)
+
 # ---- the trails: walls of light left behind, turning at right angles ----
 PINKC, ORANGEC = (255, 46, 120), (255, 66, 16)
 BIKES = [((5.5, 5.0), 1, PINKC, [(-14, 150), (-14, 60), (-5, 60), (-5, 26), (-1, 26), (-1, 5.0), (5.5 - 1.9, 5.0)]),
          ((12.5, 13.0), -1, ORANGEC, [(30, 160), (30, 70), (22, 70), (22, 32), (27, 32), (27, 13), (12.5 + 1.9, 13.0)])]
 FAR = [(0, 0, (255, 40, 90), [(-90, 300), (-40, 300), (-40, 200), (-20, 200), (-20, 150)]),
        (0, 0, (255, 60, 20), [(110, 340), (80, 340), (80, 230), (55, 230)]),
-       (0, 0, (255, 50, 70), [(-160, 140), (-160, 90), (-110, 90)])]
+       (0, 0, (255, 50, 70), [(-160, 140), (-160, 90), (-110, 90)]),
+       (0, 0, (255, 40, 60), [(-40, 75), (-40, 44), (-5.4, 44)])]       # a racer who hit the pink wall
 walls = Image.new('RGBA', (WS, HS), (0, 0, 0, 0)); wd = ImageDraw.Draw(walls)
 TH = 1.05                                                     # a wall's height
 def wall(path, col):
@@ -139,8 +176,38 @@ def bike(bx, by, d):
         v.boxAlong(6, L(0.45, sy, 1.02), L(0.05, sy, 0.55), 0.2, 0.2)         # shin down to the peg
     v.rod(6, L(1.5, -0.36, 1.42), L(1.5, 0.36, 1.42), 0.05)                  # the handlebar
 for (bx, by), d, col, _ in BIKES: bike(bx, by, d)
+rc = random.Random(77); CUBES = []                             # where it hit: the bike bursting into cubes of light
+for _ in range(70):
+    a = rc.uniform(-0.3, math.pi + 0.3); dist = rc.uniform(0.2, 5.5) ** 1.1
+    cx_ = -5.4 - abs(math.cos(a)) * dist * 0.9; cy_ = 44 + math.sin(a) * dist * 0.5 - 0.5; cz = rc.uniform(0, 5.0) * (1 - dist / 7) + 0.1
+    sz = rc.uniform(0.2, 0.7) * (1 - dist / 9)
+    if rc.random() < 0.5: v.box(7, cx_ - sz, cx_ + sz, cy_ - sz, cy_ + sz, cz, cz + 2 * sz)
+    CUBES.append((cx_, cy_, cz + sz, sz))
 mask = v.render_faces()
 ad, gd = v.ad, v.gd
+for cx_, cy_, cz, sz in CUBES:                                  # the cubes glowing as they fly
+    c = P((cx_, cy_, cz)); rr_ = max(1.0, v.px(sz, (cx_, cy_, cz)))
+    gd.rectangle([c[0] - 2.5 * rr_, c[1] - 2.5 * rr_, c[0] + 2.5 * rr_, c[1] + 2.5 * rr_], fill=(150, 20, 40))
+    ad.rectangle([c[0] - rr_, c[1] - rr_, c[0] + rr_, c[1] + rr_], outline=(255, 140, 150), width=max(1, S // 2 + 1))
+fl = P((-5.4, 44, 0.8)); fr_ = v.px(2.5, (-5.4, 44, 0.8))           # the flash
+gd.ellipse([fl[0] - 2 * fr_, fl[1] - fr_, fl[0] + 2 * fr_, fl[1] + fr_], fill=(200, 30, 60))
+for x0 in range(-420, 440, 40):                                # light panels on the stands
+    for (y_, z0, z1, x1, x2) in ((420, 2, 7, x0 + 4, x0 + 35), (440, 11, 15, x0 + 6, x0 + 33)):
+        q = [P((x1, y_ - 0.1, z0)), P((x2, y_ - 0.1, z0)), P((x2, y_ - 0.1, z1)), P((x1, y_ - 0.1, z1))]
+        c = v.neon(q[0][0]); on = (x0 // 40) % 3
+        ad.polygon(q, fill=dim(c, 0.25 + 0.15 * on)); gd.polygon(q, fill=dim(c, 0.35))
+        for k in range(1, 4):                                  # their bars of light
+            xx = x1 + (x2 - x1) * k / 4; ad.line([P((xx, y_ - 0.12, z0)), P((xx, y_ - 0.12, z1))], fill=dim(c, 0.7), width=max(1, S))
+yb = [P((x, 360, 93.75)) for x in np.linspace(-BX, 520, 90)]   # the bridge's light strip
+gd.line(yb, fill=(200, 40, 90), width=8 * S); ad.line(yb, fill=(255, 150, 190), width=max(1, int(1.4 * S)))
+pb = P((PX, PY, 37)); pbr = v.px(10, (PX, PY, 37))               # the platform's light, shining down
+gd.ellipse([pb[0] - pbr, pb[1] - pbr * 0.4, pb[0] + pbr, pb[1] + pbr * 0.4], fill=(200, 60, 30))
+rs_ = random.Random(3); (bx, by), d, col, _ = BIKES[0]          # sparks off the pink bike's rear wheel, turning hard
+w0 = P((bx - d * 1.3, by - 0.3, 0.06))
+for _ in range(60):
+    a = rs_.uniform(0.05, 0.9); L = rs_.uniform(0.4, 2.6); sx_ = bx - d * (1.3 + L * math.cos(a)); sz_ = 0.06 + L * math.sin(a) * 0.6
+    e = P((sx_, by - 0.3 - rs_.uniform(0, 0.8), sz_)); c = mix((255, 90, 40), (255, 230, 200), rs_.random())
+    gd.line([w0, e], fill=dim(c, 0.5), width=3 * S); ad.line([w0, e], fill=c, width=max(1, S))
 for (bx, by), d, col, _ in BIKES:
     for wx in (-1.3, 1.3):                                     # the rims, burning, on the near side, under the hull
         ring = [P((bx + d * wx + 0.58 * math.cos(t), by - 0.25, 0.62 + 0.58 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 48)]
