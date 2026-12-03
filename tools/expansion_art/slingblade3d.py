@@ -22,7 +22,7 @@ src = src[:a] + "    pyramid3d(sc, hz)\n" + src[b:]
 PYRAMID = r'''
 def pyramid3d(sc, hz):
     # The pyramid of rank in 3D, drawn into the scene's layers (tall picture coordinates): a stepped pyramid seen from
-    # far off (a long lens, so it keeps the approved footprint), turned so two faces show; the face towards Mars lit,
+    # far off (a long lens, so it keeps the approved footprint), turned so two faces show (the owner: no triangles in the tiers, cleaner); the face towards Mars lit,
     # the other in shadow; each tier stepping in with a shadow under its ledge; a glowing capstone whose light runs
     # down the edges; iron drops striking its faces in sparks. pyramidReflection() then mirrors it in the ground.
     sys.path.insert(0, HERE)
@@ -67,16 +67,6 @@ def pyramid3d(sc, hz):
             band = [pt(i, lo, hi, hi - 0.006, 0.01), pt(i, lo, hi, hi - 0.006, 0.99),
                     pt(i, lo, hi, hi - 0.04, 0.99), pt(i, lo, hi, hi - 0.04, 0.01)]
             v.ad.polygon([v.proj(p) for p in band], fill=(3, 1, 1))
-    for i in range(4):
-        if not seen(i): continue
-        for (lo, hi, cells) in ((0.6, 0.79, 3), (0.42, 0.6, 5)):          # the upper tiers in triangles
-            k_ = (cells + 1) // 2
-            for k in range(k_):
-                f0, f1 = lo + 0.004, hi - 0.045
-                pa, ptop, pb = pt(i, lo, hi, f0, k / k_), pt(i, lo, hi, f1, (k + 0.5) / k_), pt(i, lo, hi, f0, (k + 1) / k_)
-                v.tube([v.proj(pa), v.proj(ptop), v.proj(pb)], dim(ORANGE, 0.6), 1.0, 5)
-        for k in (1, 2):                                # the lower tier in three cells
-            v.line3d(pt(i, 0.21, 0.42, 0.375, k / 3 + 0.04), pt(i, 0.21, 0.42, 0.214, k / 3 - 0.04), dim(ORANGE, 0.6), 1.0, 5)
     hot = (255, 196, 130)
     for i in range(4):                                  # the capstone's edges white-hot, its light running down
         top = at(i, 0.9, half * 0.1)
