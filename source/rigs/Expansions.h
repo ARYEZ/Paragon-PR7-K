@@ -330,6 +330,6 @@ namespace expansions
           "fire and a motel bar's organ; a red eye scanning, a dying radio and the chase through the city; a twitching "
           "servo, a string by the fire and flying shrapnel. Three columns: the machines, the resistance and the chase. "
           "Built round RELENTLESS (1.42.0) and MACRO 3, RELENTLESS: the notes you hold struck again in a limping march "
-          "locked to the bar, coming in by thirds. Our own sounds." },
+          "locked to the bar, coming in by thirds. Our own sounds. Then Zampler's Brute Matrix, as sampled (your own copy)." },
     }};
 }

@@ -654,6 +654,23 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerBruteMatrix()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Brute Matrix";
+            l.folder = "Zampler Brute Matrix";
+            l.sfz = "BS All In.sfz";
+            l.credit = "Brute Matrix by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BRUTE MATRIX";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
@@ -661,7 +678,7 @@ namespace libraries
                  &zamplerCastor(), &zamplerAlphaJuno(), &zamplerTrickster(), &zamplerPatchedGrand(), &zamplerNeurobass(),
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
-                 &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978() };
+                 &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix() };
     }
 
     juce::String refFor (const Library& library)

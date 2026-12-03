@@ -240,6 +240,22 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Pluck"] == 1);
             continue;
         }
+        if (x == 48)
+        {
+            // CYBERDYNE (1.43.0): its 18 synth presets, then all of Brute Matrix (Analog Titans is Analog Warrior's copy).
+            REQUIRE (rigs.size() == 18 + 51);
+            int brute = 0;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "CY" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                brute += rigs[i].tags.contains ("Brute Matrix") ? 1 : 0;
+                CHECK ((i < 18) == ! rigs[i].tags.contains ("Brute Matrix"));
+            }
+            CHECK (brute == 51);
+            continue;
+        }
         if (x == 8)
         {
             // NEGATIVE SPACE (1.43.0): its 18 presets as approved, then all of Model 1978 (less its copy of LIGHTCYCLE's Niceguy).
@@ -2231,21 +2247,31 @@ TEST_CASE ("CYBERDYNE: MACRO 3 is RELENTLESS on every preset, both rhythms used,
     // 1.42.0: RELENTLESS on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
     // nothing else; both PATTERNs used across the bank; every preset keeps some sustain (a note at sustain 0 ends and
     // can't be struck), and an arp keeps an oscillator on the keys for RELENTLESS to strike.
-    int count = 0;
+    int count = 0, brute = 0;
     std::set<int> patterns;
     for (const auto& rig : makeExpansionRigs())
     {
         if (rig.bank != Rig::numBanks + 48)   // CYBERDYNE: the forty-ninth expansion
             continue;
-        if (rig.sfz.size() > 0)   // (the owner's Zampler packs, to come after the 18, play as sampled)
-            continue;
-        ++count;
         INFO (rig.name);
         const auto value = [&] (const juce::String& id, float otherwise)
         {
             const auto it = rig.parameters.find (id);
             return it == rig.parameters.end() ? otherwise : it->second;
         };
+        if (rig.number > 18)   // 1.43.0: then Zampler's Brute Matrix, as sampled, RELENTLESS at 0 on the macro
+        {
+            ++brute;
+            CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Brute Matrix}/"));
+            CHECK (value (ParamIDs::relentlessOn, 0.0f) == 1.0f);
+            CHECK (value (ParamIDs::relentlessAmount, 1.0f) == 0.0f);
+            CHECK (rig.modulation.macroNames[2] == "RELENTLESS");
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::relentlessAmount);
+            continue;
+        }
+        ++count;
         CHECK (value (ParamIDs::relentlessOn, 0.0f) == 1.0f);
         CHECK (value (ParamIDs::relentlessAmount, 1.0f) == 0.0f);
         CHECK (value (ParamIDs::ampSustain, 0.8f) > 0.0f);
@@ -2271,6 +2297,7 @@ TEST_CASE ("CYBERDYNE: MACRO 3 is RELENTLESS on every preset, both rhythms used,
         }
     }
     CHECK (count == 18);
+    CHECK (brute == 51);
     CHECK (patterns == std::set<int> { 0, 1 });
 }
 
@@ -2852,7 +2879,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 6, &libraries::zamplerAnalogWarrior(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
                          { 6, &libraries::zamplerCorrosive(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
                          { 6, &libraries::zamplerTrnstr(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
-                         { 8, &libraries::zamplerModel1978(), { ParamIDs::proximityOn } } };   // NEGATIVE SPACE (1.43.0)
+                         { 8, &libraries::zamplerModel1978(), { ParamIDs::proximityOn } },   // NEGATIVE SPACE (1.43.0)
+                         { 48, &libraries::zamplerBruteMatrix(), { ParamIDs::relentlessOn } } };   // CYBERDYNE (1.43.0)
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).

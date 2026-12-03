@@ -13144,6 +13144,81 @@ namespace
         relentless (shrapnel, { marchP, s16, 0.45f, 0.4f });
         shrapnel.set (ParamIDs::patchLevel, -6.0f);
         x.add (shrapnel);
+
+        // Then Zampler's Brute Matrix (1.43.0, the owner's "i uploaded brute matrix and analog titans"), all 51 as
+        // sampled: none of its recordings is in another pack. Analog Titans adds nothing: all 102 of its patches are
+        // the very same recordings as Analog Warrior's (in HARDWIRED, kept there). MACRO 3 RELENTLESS as the synth
+        // presets: on at AMOUNT 0 (the patch untouched bit for bit), the macro bringing the tiers in; leads and keys
+        // MARCH in sixteenths, basses MARCH in eighths, pads and effects HEARTBEAT in eighths. Renamed on the plugin
+        // (a band, a TV sketch, a song, a brand): Beasty Bass, Swine In Space, Energy Burst, Ladderheimer.
+        const auto bruteFinish = [] (Builder& b, const juce::String& type)
+        {
+            March m;
+            if (type == "Pad" || type == "FX")
+                m = { 1, 1, 0.35f, 0.3f };
+            else if (type == "Bass")
+                m = { 0, 1, 0.4f, 0.45f };
+            else
+                m = { 0, 0, 0.4f, 0.4f };
+            relentless (b, m);
+            macros (b, "ECHO", "SPACE", "RELENTLESS");
+        };
+        static const Patch bruteMatrix[] {
+            { "Lead", "Angels Voice", "LD Angels Voice", -1.94f },
+            { "Lead", "Asia Snack", "LD Asia Snack", -1.20f },
+            { "Lead", "Class Of A11", "LD Class of A11", 0.83f },
+            { "Lead", "Energetic Push Up", "LD Energetic Push Up", -0.90f },
+            { "Lead", "Flyerg", "LD Flyerg", -1.68f },
+            { "Lead", "Matrix Organ", "LD Matrix Organ", -0.72f },
+            { "Lead", "Neuro Vibrant", "LD Neuro Vibrant", -5.98f },
+            { "Lead", "Old To Nu Skool", "LD Old To Nu Skool", 0.14f },
+            { "Lead", "Once Upon A Time", "LD Once Upon A Time", -0.93f },
+            { "Lead", "OverDrive-In", "LD OverDrive-In", -3.90f },
+            { "Lead", "Swine In Space", "LD Pigs In Space", 0.61f },
+            { "Lead", "Planet Of Bugs", "LD Planet Of Bugs", 0.24f },
+            { "Lead", "Playaz", "LD Playaz", -0.61f },
+            { "Lead", "Prodigious Memory", "LD Prodigious Memory", -1.75f },
+            { "Lead", "Solo Idealist", "LD Solo Idealist", 0.46f },
+            { "Lead", "Synth Trumpet", "LD Synth Trumpet", 1.90f },
+            { "Pad", "Analog Angels", "PD Analog Angels", -7.01f },
+            { "Pad", "Asian Touch Pad", "PD Asian Touch Pad", -6.14f },
+            { "Pad", "Broken String Machine", "PD Broken String Machine", -8.56f },
+            { "Pad", "Brute Stringz", "PD Brute Stringz", -8.71f },
+            { "Pad", "Fundamental Base", "PD Fundamental Base", -5.55f },
+            { "Pad", "Pads In Space", "PD Pads In Space", -4.24f },
+            { "Pad", "Trumpet Pad", "PD Trumpet Pad", -3.58f },
+            { "FX", "Double Wobbler", "FX Double Wobbler", 1.70f },
+            { "FX", "Forth And Back", "FX Forth And Back", 1.39f },
+            { "FX", "Hells Acoustics", "FX Hells Acoustics", 1.24f },
+            { "FX", "Majestic", "FX Majestic", -1.64f },
+            { "FX", "Synth Racing", "FX Synth Racing", 0.47f },
+            { "Bass", "All In", "BS All In", -0.28f },
+            { "Bass", "Almost Acid", "BS Almost Acid", -2.16f },
+            { "Bass", "Beasty Bass", "BS Beasty Boy", -1.97f },
+            { "Bass", "Energy Burst", "BS Energy Flash", -6.93f },
+            { "Bass", "Flipper", "BS Flipper", -1.74f },
+            { "Bass", "From Sub To Leader", "BS From Sub To Leader", -0.63f },
+            { "Bass", "Funky Powa", "BS Funky Powa", -1.14f },
+            { "Bass", "Groove In The Heart", "BS Groove In The Heart", -3.28f },
+            { "Bass", "Inner Space", "BS Inner Space", -2.46f },
+            { "Bass", "Kicka", "BS Kicka", -1.92f },
+            { "Bass", "Lyzerz", "BS Lyzerz", -2.71f },
+            { "Bass", "Ladderheimer", "BS Moogenheimer", -0.21f },
+            { "Bass", "Passing By", "BS Passing By", 4.01f },
+            { "Bass", "Resonating Vibes", "BS Resonating Vibes", -4.63f },
+            { "Bass", "The Truth", "BS The Truth", -4.91f },
+            { "Keys", "Arp Champ", "SY Arp Champ", 1.12f },
+            { "Keys", "Arp Sirena", "SY Arp Sirena", -5.86f },
+            { "Keys", "Belly Whistles", "SY Belly Whistles", -7.17f },
+            { "Keys", "Blip Blops", "SY Blip Blops", 7.89f },
+            { "Keys", "Game Selecta", "SY Game Selecta", 7.44f },
+            { "Keys", "Highly Resonant", "SY Highly Resonant", -4.07f },
+            { "Keys", "Snappy Bells", "SY Snappy Bells", -0.71f },
+            { "Keys", "The Color Of Mood", "SY The Color Of Mood", -6.58f },
+        };
+        zamplerBank (x, libraries::zamplerBruteMatrix(), bruteMatrix, "Brute Matrix",
+                     "RELENTLESS (the held notes struck again on a 16-step cycle locked to the bar: left untouched, right every tier in).",
+                     bruteFinish, 18);
     }
 
 
