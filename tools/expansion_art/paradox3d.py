@@ -89,7 +89,7 @@ def build(camz):
         y = rt.uniform(SHORE + 1, 95); x = rt.uniform(-XW if MODE == 'tall' else -XW * 0.42, XW) * (y / 50)
         if abs(x) < 7 and y < SHORE + 7: continue          # the rock's place
         if abs(x - tx) < 7 and abs(y - ty) < 8: continue
-        trees.append((x, y, rt.uniform(7, 13) * (0.8 + y / 120)))
+        trees.append((x, y, rt.uniform(8, 14) * (0.8 + y / 120)))
     if MODE != 'tall':                                  # the forest thinning out towards the title
         for _ in range(26):
             y = rt.uniform(SHORE + 4, 95); u = rt.random() ** 0.6
@@ -99,16 +99,16 @@ def build(camz):
         trees.append((x, y, rt.uniform(8, 12)))
     tiers = []
     for (x, y, h) in trees:
-        w = 0.22 * h; c = np.array((x, y, 0.0))
-        for j in range(4):                                  # four tiers, each a cone over the one below
-            z0 = h * (0.2 * j) - (0.3 if j == 0 else 0); z1 = z0 + h * 0.42; rr = w * (1 - 0.2 * j)
-            if j == 3: z1 = h
+        w = 0.19 * h; c = np.array((x, y, 0.0)); NT = 6
+        for j in range(NT):                                 # six tiers of branches, a narrow spire at the top
+            z0 = h * (0.1 + 0.135 * j); z1 = z0 + h * 0.27; rr = w * (1 - 0.15 * j)
+            if j == NT - 1: z1 = h
             base = [c + (rr * math.cos(a), rr * math.sin(a), z0) for a in np.linspace(0, 2 * math.pi, 9)[:-1]]
             tip = c + (0, 0, z1)
             for i in range(8):
                 nn = (base[i] + base[(i + 1) % 8]) / 2 - c; nn[2] = rr * 0.6
                 v.face(3, [base[i], base[(i + 1) % 8], tip], nn, seams=False, fill=(4, 0, 2))
-            tiers.append((base, tip, y))
+            tiers.append((base, tip, y, c, j, h))
         for tri in (((-0.12, 0, 0), (0.12, 0, 0), (0.12, 0, h * 0.14)), ((-0.12, 0, 0), (0.12, 0, h * 0.14), (-0.12, 0, h * 0.14))):
             v.face(3, [c + t_ for t_ in tri], (0, -1, 0), seams=False, fill=(4, 0, 2))
     A = v.render_faces(); ad, gd = v.ad, v.gd
@@ -124,10 +124,21 @@ def build(camz):
     for k in (3, 6, 9):                                     # the shell's bands, only their near half
         near = [p for p in rings[k] if p[1] < ty]
         near.sort(key=lambda p: P(p)[0]); v.tube([P(p) for p in near], dim(RED, 0.3), 1, 3)
-    for base, tip, y in tiers:
+    for base, tip, y, c, j, h in tiers:                     # each tier's branches: drooping arms, their tips flicked up
         lo = min(base, key=lambda p: P(p)[0]); hi = max(base, key=lambda p: P(p)[0])
         col = dim(v.neon(P(tip)[0]), 0.18 + 0.42 * min(1.0, 34.0 / y) ** 1.5)
-        v.tube([P(lo), P(tip), P(hi)], col, 1.0, 4)
+        T, L_, H_ = P(tip), P(lo), P(hi); sag = (L_[1] - T[1]) * 0.12
+        def arm(E):
+            ctrl = (T[0] + (E[0] - T[0]) * 0.35, E[1] - sag * 0.2)
+            pts = [((1 - t) ** 2 * T[0] + 2 * (1 - t) * t * ctrl[0] + t * t * E[0],
+                    (1 - t) ** 2 * T[1] + 2 * (1 - t) * t * ctrl[1] + t * t * E[1]) for t in np.linspace(0, 1, 9)]
+            dx = E[0] - T[0]
+            pts.append((E[0] + dx * 0.06, E[1] - sag * 0.35))          # the branch tip flicked out and up
+            return pts
+        la, ha = arm(L_), arm(H_)
+        v.tube(la[::-1] + ha[1:], col, 1.0, 4)
+        if j == 0:
+            v.tube([P(c), P(c + (0, 0, base[0][2]))], dim(col, 0.7), 1.0, 3)
     # ---- the rock: a low-poly mound on the shore, its facets catching the light ----
     rr_ = random.Random(15)
     RC, RX, RY, RZ = np.array((0.3, SHORE + 3.0, 0.0)), 6.4, 4.0, 7.6
