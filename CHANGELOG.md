@@ -2,6 +2,17 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.45.0
+
+**Five more Zampler packs, each in the bank it was planned for.**
+
+- **CYBERSHRINE** (96 presets): its 18, then all 34 of **RoboTxtr** and all 44 of **Voxifyr** (robot voices, choirs and talking synths), each as sampled. MACRO 3 SPECTRE: none at the left, so each sounds exactly as sampled there.
+- **NIGHTDRIVE** (150 presets): its 18, then **Wave Runner** (72: its other ten patches are the same recordings STARCOURT already has from String Theory, so they're left out) and all 60 of **Wave Runner II**. MACRO 3 HAZE, none at the left.
+- **GAME OVER** (84 presets): its 18, then all 66 of **Amiga Flashback**. MACRO 3 CARTRIDGE, none at the left.
+- Each needs its pack's folder in PR7-K's Libraries folder: "Zampler RoboTxtr", "Zampler Voxifyr", "Zampler Wave Runner", "Zampler Wave Runner II", "Zampler Amiga Flashback". Without it a preset is silent and its screen says what it needs.
+- Names that borrowed real products, characters or titles were changed (Akai and Emu to Sampler, PD Vader to Iron Mask Pad, CMI 6 to Sampler Six, Dark Matter to Black Matter, Undertaker to Gravedigger Bass and a few more). Rename any you like in the preset browser.
+- Fat Fatty isn't in yet: it has no bank chosen.
+
 ## 1.44.0
 
 **NEGATIVE SPACE: your keepers.**

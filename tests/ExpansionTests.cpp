@@ -592,7 +592,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 3);
             continue;
         }
-        REQUIRE (rigs.size() == 18);
+        // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
+        const auto packs = x == 9 ? 72 + 60 : x == 11 ? 34 + 44 : x == 46 ? 66 : 0;
+        REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
         {
@@ -600,7 +602,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (rigs[i].number == (int) i + 1);
             CHECK (rigs[i].getSlotName() == juce::String (expansions::list[(size_t) x].code) + juce::String (i + 1).paddedLeft ('0', 2));
             CHECK (rigs[i].tags.contains (expansions::list[(size_t) x].name));
-            ++perType[typeOf (rigs[i])];
+            CHECK ((i >= 18) == rigs[i].tags.contains ("Sampled"));
+            if (i < 18)
+                ++perType[typeOf (rigs[i])];
         }
         // 3 leads, 3 pads, 3 basses, 3 keys, 3 arps, 3 plucks (0.70.0, slots 16-18). (CHROMEFURY was lead-heavy until
         // its rebuild in 0.88.0.)
@@ -610,7 +614,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         CHECK (perType["Keys"] == 3);
         CHECK (perType["Arp"] == 3);
         CHECK (perType["Pluck"] == 3);
-        for (size_t i = 15; i < rigs.size(); ++i)
+        for (size_t i = 15; i < 18; ++i)
             CHECK (typeOf (rigs[i]) == "Pluck");
     }
 }
@@ -955,14 +959,17 @@ TEST_CASE ("NIGHTDRIVE: MACRO 3 is HAZE on every preset, no movement at its left
         ++count;
         INFO (rig.name);
         CHECK (rig.modulation.macroNames[2] == "HAZE");
-        CHECK (rig.notes.contains ("HAZE (streetlights passing, plus "));
+        if (rig.number <= 18)
+            CHECK (rig.notes.contains ("HAZE (streetlights passing, plus "));
+        else
+            CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Wave Runner"));   // (1.45.0) the Wave Runner packs
         CHECK (rig.parameters.at (ParamIDs::hazeOn) == 1.0f);
         CHECK (rig.parameters.at (ParamIDs::hazeDepth) == 0.0f);   // no movement until the macro: the sound as approved
         const auto routed = std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
                                          { return r.source == "macro3" && r.destination == ParamIDs::hazeDepth && r.amount >= 0.25f; });
         CHECK (routed);
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 72 + 60);   // (1.45.0) the 18, then Wave Runner less its 10 copies, then Wave Runner II
 }
 
 TEST_CASE ("UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left", "[rigs][expansions][leviathan]")
@@ -1053,14 +1060,17 @@ TEST_CASE ("CYBERSHRINE: MACRO 3 is SPECTRE on every preset, no ghost at its lef
         ++count;
         INFO (rig.name);
         CHECK (rig.modulation.macroNames[2] == "SPECTRE");
-        CHECK (rig.notes.contains ("SPECTRE (a whispered ghost following it, plus "));
+        if (rig.number <= 18)
+            CHECK (rig.notes.contains ("SPECTRE (a whispered ghost following it, plus "));
+        else
+            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler RoboTxtr}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Voxifyr}/")));
         CHECK (rig.parameters.at (ParamIDs::spectreOn) == 1.0f);
         CHECK (rig.parameters.at (ParamIDs::spectreMix) == 0.0f);   // no ghost until the macro: the sound as approved
         const auto routed = std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
                                          { return r.source == "macro3" && r.destination == ParamIDs::spectreMix && r.amount >= 0.15f; });
         CHECK (routed);
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 34 + 44);   // (1.45.0) the 18, then RoboTxtr and Voxifyr
 }
 
 TEST_CASE ("ATOMIC AGE: MACRO 3 is SPRING on every preset, the tank brought in by the macro", "[rigs][expansions][nuclearspring]")
@@ -2426,7 +2436,7 @@ TEST_CASE ("GAME OVER: MACRO 3 is CARTRIDGE on every preset, its versions too", 
             CHECK (toAmount == 1);
         }
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 66);   // (1.45.0) the 18, then Amiga Flashback
     CHECK (versions == 2);   // Fuzz Hook, Garage Pluck
 }
 
@@ -2880,7 +2890,13 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 6, &libraries::zamplerCorrosive(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
                          { 6, &libraries::zamplerTrnstr(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
                          { 8, &libraries::zamplerModel1978(), { ParamIDs::proximityOn } },   // NEGATIVE SPACE (1.43.0)
-                         { 48, &libraries::zamplerBruteMatrix(), { ParamIDs::relentlessOn } } };   // CYBERDYNE (1.43.0)
+                         { 48, &libraries::zamplerBruteMatrix(), { ParamIDs::relentlessOn } },   // CYBERDYNE (1.43.0)
+                         // (1.45.0) CYBERSHRINE, NIGHTDRIVE and GAME OVER's packs
+                         { 11, &libraries::zamplerRoboTxtr(), { ParamIDs::spectreOn } },
+                         { 11, &libraries::zamplerVoxifyr(), { ParamIDs::spectreOn } },
+                         { 9, &libraries::zamplerWaveRunner(), { ParamIDs::hazeOn } },
+                         { 9, &libraries::zamplerWaveRunner2(), { ParamIDs::hazeOn } },
+                         { 46, &libraries::zamplerAmigaFlashback(), { ParamIDs::cartOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).

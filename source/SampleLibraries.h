@@ -135,6 +135,11 @@ namespace libraries
     const Library& zamplerTrnstr();              // (1.41.0) HARDWIRED's
     const Library& zamplerModel1978();           // (1.43.0) NEGATIVE SPACE's
     const Library& zamplerBruteMatrix();         // (1.43.0) CYBERDYNE's
+    const Library& zamplerRoboTxtr();              // (1.45.0) CYBERSHRINE's
+    const Library& zamplerVoxifyr();               // (1.45.0) CYBERSHRINE's
+    const Library& zamplerWaveRunner();            // (1.45.0) NIGHTDRIVE's
+    const Library& zamplerWaveRunner2();           // (1.45.0) NIGHTDRIVE's
+    const Library& zamplerAmigaFlashback();        // (1.45.0) GAME OVER's
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 

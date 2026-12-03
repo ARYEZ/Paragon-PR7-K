@@ -671,6 +671,91 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerRoboTxtr()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "RoboTxtr";
+            l.folder = "Zampler RoboTxtr";
+            l.sfz = "PD Vader.sfz";
+            l.credit = "RoboTxtr by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ROBOTXTR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerVoxifyr()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Voxifyr";
+            l.folder = "Zampler Voxifyr";
+            l.sfz = "PD Basic Choir.sfz";
+            l.credit = "Voxifyr by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "VOXIFYR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerWaveRunner()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Wave Runner";
+            l.folder = "Zampler Wave Runner";
+            l.sfz = "PD Up.sfz";
+            l.credit = "Wave Runner by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "WAVE RUNNER";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerWaveRunner2()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Wave Runner II";
+            l.folder = "Zampler Wave Runner II";
+            l.sfz = "PD Day Ends.sfz";
+            l.credit = "Wave Runner II by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "WAVE RUNNER II";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerAmigaFlashback()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Amiga Flashback";
+            l.folder = "Zampler Amiga Flashback";
+            l.sfz = "LD Flute.sfz";
+            l.credit = "Amiga Flashback by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "AMIGA FLASHBACK";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
@@ -678,7 +763,8 @@ namespace libraries
                  &zamplerCastor(), &zamplerAlphaJuno(), &zamplerTrickster(), &zamplerPatchedGrand(), &zamplerNeurobass(),
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
-                 &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix() };
+                 &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback() };
     }
 
     juce::String refFor (const Library& library)

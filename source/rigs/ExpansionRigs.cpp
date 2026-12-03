@@ -2764,6 +2764,160 @@ namespace
         space (bell);
         passing (bell, "SHINE (more FM)", { 0, 0.6f, 0.45f, 0.35f, 0.8f, 0.5f });
         pkAdd (x, bell);
+        // NIGHTDRIVE's Zampler packs (1.45.0, the owner's new way): every patch of Wave Runner and Wave Runner II after
+        // the 18 presets, as sampled (Wave Runner's ten patches whose recordings STARCOURT already has left out), MACRO 3
+        // HAZE (on at DEPTH, DOPPLER and WHOOSH 0: untouched at the left; pads pass every two bars, the rest every bar).
+        static const Patch waveRunner[] {
+            { "Pad", "Sampler Pad 35", "PD Akai Pad 35", -3.92f },
+            { "Pad", "Sampler Oooz", "PD Akai S1000 Oooz", -4.60f },
+            { "Pad", "Sampler Thriller", "PD Akai S1000 Thriller", -2.01f },
+            { "Pad", "Alguien Llama", "PD Alguien Llama", 3.15f },
+            { "Pad", "Ambient Synth", "PD Ambient Synth", 1.38f },
+            { "Pad", "Angel Flying", "PD Angel Flying", -1.08f },
+            { "Pad", "Angel Luis", "PD Angel Luis", -4.96f },
+            { "Pad", "Arpy Atmos", "PD Arpy Atmos", 2.89f },
+            { "Pad", "Asian Orchester", "PD Asian Orchester", -4.71f },
+            { "Pad", "BeamUp", "PD BeamUp", -1.21f },
+            { "Pad", "Bedding", "PD Bedding", 3.58f },
+            { "Pad", "Sampler Six", "PD CMI 6", -1.83f },
+            { "Pad", "Cheap Voice", "PD Cheap Voice", 2.55f },
+            { "Pad", "Choir Wont Shut", "PD Choir wont shut", 1.18f },
+            { "Pad", "Cloister", "PD Cloister", -4.32f },
+            { "Pad", "Distressing", "PD Distressing", -6.68f },
+            { "Pad", "Dragons World", "PD Dragons World", -7.27f },
+            { "Pad", "Spectral Pad", "PD Ensoniq Spectral", -5.31f },
+            { "Pad", "Hollow Shell", "PD Ghost Shell", -2.79f },
+            { "Pad", "Great Big", "PD Great Big", -5.53f },
+            { "Pad", "Green Clouds", "PD Green Clouds", -3.38f },
+            { "Pad", "Grey Matters", "PD Grey Matters", -1.30f },
+            { "Pad", "Into The Blue", "PD Into The Blue", -4.25f },
+            { "Pad", "Kena Flute", "PD Kena Flute", -11.17f },
+            { "Pad", "Kona", "PD Kona", -4.80f },
+            { "Pad", "Kracker Blocks Pad", "PD Kracker Blocks Pad", -4.72f },
+            { "Pad", "Space Vox", "PD M1 Space Vox", -7.39f },
+            { "Pad", "Magic Pad", "PD Magic Pad", -5.64f },
+            { "Pad", "Mumbo", "PD Mumbo", -3.01f },
+            { "Pad", "No Remorse", "PD No Remorse", -1.82f },
+            { "Pad", "Organic Silence", "PD Organic Silence", -0.84f },
+            { "Pad", "Planet", "PD Planet", -3.91f },
+            { "Pad", "Pluto", "PD Pluto", 4.90f },
+            { "Pad", "Pulsating Universe", "PD Pulsating Unive", 2.25f },
+            { "Pad", "Ray Of Light", "PD Ray of Light", -2.60f },
+            { "Pad", "Remedy LoFi Flute", "PD Remedy LoFi Flute", -13.42f },
+            { "Pad", "Secret Garden", "PD Secret Garden", -7.14f },
+            { "Pad", "Solar Freeway", "PD Solar Freeway", -4.46f },
+            { "Pad", "Space Pad", "PD Space", -7.17f },
+            { "Pad", "Oddity Pad", "PD Space Oddity", -4.45f },
+            { "Pad", "Spacechords", "PD Spacechords", -7.67f },
+            { "Pad", "Spacedrift", "PD Spacedrift", -5.21f },
+            { "Pad", "Starforce Pad", "PD Starforce Pad", -1.38f },
+            { "Pad", "Sud De La France", "PD Sud dela France", -5.22f },
+            { "Pad", "Tegxyl Strings", "PD Tegxyl Strings", -2.47f },
+            { "Pad", "Trill Pad", "PD Trill Pad", -0.36f },
+            { "Pad", "UHF Strings", "PD UHF Strings", -5.06f },
+            { "Pad", "Up Pad", "PD Up", -0.28f },
+            { "Pad", "Usagi Yo", "PD Usagi Yo", -6.97f },
+            { "Pad", "Vocoder Vox", "PD VP330 VOX", -3.35f },
+            { "Pad", "Adrianna", "PD XT Adrianna", -2.14f },
+            { "Pad", "Purity", "PD XT Purity", -3.35f },
+            { "Vox", "Anah Choir", "VO ANah Choir", -3.89f },
+            { "Vox", "Choir Ahs", "VO Choir Ahs", -2.01f },
+            { "Vox", "Choir Oh-Ah", "VO Choir Oh-Ah", 11.77f },
+            { "Vox", "Choir Oos", "VO Choir Oos", -1.13f },
+            { "Vox", "Jazzcombo", "VO Jazzcombo", 0.90f },
+            { "Vox", "Men Ees", "VO Men Ees", -2.75f },
+            { "Vox", "Shoobidoo", "VO Shoobidoo", -1.12f },
+            { "Vox", "Women Ahs", "VO Women Ahs", 3.75f },
+            { "Atmos", "CPU Melody", "AT CPU Melody", 2.32f },
+            { "Atmos", "Down", "AT Down", -1.37f },
+            { "Atmos", "Film Soundtrack", "AT Film Soundtrack", 4.89f },
+            { "Atmos", "Lonely Alien", "AT Lonely Alien", 0.82f },
+            { "Atmos", "Pleijades Acid", "AT Pleijades Acid", -2.62f },
+            { "Atmos", "Radar Blips", "AT Radar Blips", 3.17f },
+            { "Atmos", "Syn Mystic", "AT Syn Mystic", 0.06f },
+            { "Atmos", "Uncommon Language", "AT Uncommon Language", -1.65f },
+            { "Atmos", "Filmscore", "AT XT Filmscore", -0.77f },
+            { "Atmos", "Sputnik", "AT XT Sputnik", 5.41f },
+            { "Keys", "Wave Acoustic Guitar", "KY Acoustic Guitar", -3.65f },
+            { "Instrument", "Organic Ud", "IN Organic Ud", 2.04f },
+        };
+        static const Patch waveRunner2[] {
+            { "Lead", "Come And Go", "LD Come And Go", -2.90f },
+            { "Lead", "Dreamy Keys", "LD Dreamy Keys", -6.47f },
+            { "Lead", "Eight To Nine", "LD Eight To Nine", -7.82f },
+            { "Lead", "Glashaus", "LD Glashaus", -2.88f },
+            { "Lead", "Soft Blippers", "LD Soft Blippers", -3.73f },
+            { "Pad", "Almost Flutey", "PD Almost Flutey", -15.91f },
+            { "Pad", "Alpha Omega", "PD Alpha Omega", -8.32f },
+            { "Pad", "Blips And Bells", "PD Blips And Bells", -8.97f },
+            { "Pad", "Craving Flutes", "PD Craving Flutes", -12.47f },
+            { "Pad", "Cultism", "PD Cultism", -12.42f },
+            { "Pad", "Day Ends", "PD Day Ends", -8.80f },
+            { "Pad", "Dem Birds", "PD Dem Birds", -2.78f },
+            { "Pad", "Driving Drifter", "PD Driving Drifter", -3.22f },
+            { "Pad", "Engine Starter", "PD Engine Starter", -9.75f },
+            { "Pad", "Frogs In Space", "PD Frogs In Space", -13.19f },
+            { "Pad", "Galactic Travel", "PD Galactic Travel", -2.49f },
+            { "Pad", "Heads Over Heels", "PD Heads Over Heels", -4.57f },
+            { "Pad", "Hollow Mass", "PD Hollow Mass", -5.29f },
+            { "Pad", "Impactor", "PD Impactor", -10.06f },
+            { "Pad", "Incompatible", "PD Incompatible", -6.16f },
+            { "Pad", "Into The Night", "PD Into The Night", -5.61f },
+            { "Pad", "Like A Wave", "PD Like A Wave", -4.69f },
+            { "Pad", "Lurking Shadows", "PD Lurking Shadows", -8.95f },
+            { "Pad", "Male Tape Tale", "PD Male Tape Tale", -4.88f },
+            { "Pad", "Multitude Of Sins", "PD Multitude Of Sins", -5.39f },
+            { "Pad", "On The Long Run", "PD On The Long Run", -10.98f },
+            { "Pad", "Phantasia", "PD Phantasia", -7.41f },
+            { "Pad", "Phobium", "PD Phobium", -8.12f },
+            { "Pad", "Radio Silence", "PD Radio Silence", -7.88f },
+            { "Pad", "Rave Signals", "PD Rave Signals", -4.74f },
+            { "Pad", "Rhythmic Redemption", "PD Rhythmic Redemption", -8.11f },
+            { "Pad", "Sad Fox", "PD Sad Fox", -11.54f },
+            { "Pad", "Screaming For Silence", "PD Screaming For Silence", -4.13f },
+            { "Pad", "Shimmering", "PD Shimmering", -5.36f },
+            { "Pad", "Snow Meets Metal", "PD Snow Meets Metal", -4.83f },
+            { "Pad", "Soulful Waves", "PD Soulful Waves", -15.45f },
+            { "Pad", "Supercozymoody", "PD Supercozymoody", -10.60f },
+            { "Pad", "Talking Melody", "PD Talking Melody", -7.98f },
+            { "Pad", "The Dreamer Dude", "PD The Dreamer Dude", -3.37f },
+            { "Pad", "They Are Approaching", "PD They Are Approaching", -12.22f },
+            { "Atmos", "Can You Hear Them", "AT Can You Hear Them", 4.96f },
+            { "Atmos", "Direction Nirvana", "AT Direction Nirvana", -3.73f },
+            { "Atmos", "Universe Creator", "AT Universe Creator", -1.86f },
+            { "Bass", "Base Port", "BS Base Port", -3.48f },
+            { "Bass", "Bass Bed", "BS Bass Bed", -1.39f },
+            { "Bass", "Bass Like A Man", "BS Bass Like A Man", -10.28f },
+            { "Bass", "Beefy", "BS Beefy", -1.95f },
+            { "Bass", "Dancefloor Maker", "BS Dancefloor Maker", 1.43f },
+            { "Bass", "Praise Your Sampler", "BS Praise Your Emu", -10.25f },
+            { "Bass", "This Fits Everywhere", "BS This Fits Everywhere", -9.96f },
+            { "Bass", "Titanium Steel", "BS Titanium Steel", -8.04f },
+            { "Bass", "True Beef", "BS True Beef", -5.54f },
+            { "Bass", "Ultimator", "BS Ultimator", -10.79f },
+            { "Keys", "Bloopers", "SY Bloopers", 2.98f },
+            { "Keys", "Cloudy", "SY Cloudy", -8.79f },
+            { "Keys", "Dreaming Of You", "SY Dreaming Of You", -8.88f },
+            { "Keys", "Drifters", "SY Drifters", -9.31f },
+            { "Keys", "Drops", "SY Drops", 7.00f },
+            { "Keys", "Glamour", "SY Glamour", -13.20f },
+            { "Keys", "Sunjam", "SY Sunjam", -7.97f },
+        };
+        const auto hazeFinish = [] (Builder& b, const juce::String& type)
+        {
+            const auto pad = type == "Pad" || type == "Vox" || type == "Atmos", bass = type == "Bass";
+            const Lights l { pad ? 2 : 1, bass ? 0.4f : 0.6f, bass ? 0.25f : 0.45f, bass ? 0.15f : 0.3f, bass ? 0.5f : 0.8f, 0.45f };
+            b.set (ParamIDs::hazeOn, 1.0f).set (ParamIDs::hazeDivision, (float) l.division).set (ParamIDs::hazeDepth, 0.0f)
+             .set (ParamIDs::hazeDoppler, 0.0f).set (ParamIDs::hazeWhoosh, 0.0f).set (ParamIDs::hazeWidth, l.width)
+             .set (ParamIDs::hazeTone, l.tone);
+            route (b, "macro3", ParamIDs::hazeDepth, l.depthTop);
+            route (b, "macro3", ParamIDs::hazeDoppler, l.dopplerTop);
+            route (b, "macro3", ParamIDs::hazeWhoosh, l.whooshTop);
+            macros (b, "ECHO", "SPACE", "HAZE");
+        };
+        const juce::String hazeText ("HAZE (the sound sweeping past like streetlights; none at all at the left).");
+        zamplerBank (x, libraries::zamplerWaveRunner(), waveRunner, "Wave Runner", hazeText, hazeFinish, 18);
+        zamplerBank (x, libraries::zamplerWaveRunner2(), waveRunner2, "Wave Runner II", hazeText, hazeFinish, 18 + 72);
     }
     // UNSPOKEN's centrepiece (0.68.0, the owner's ask): LEVIATHAN on every preset, MACRO 3 LEVIATHAN. Each preset gets
     // its own voice beneath it (how deep, how restless its vowel, how rough, how slow to answer, how big) at MIX 0, so
@@ -3877,6 +4031,103 @@ namespace
         space (ghostGlass);
         haunt (ghostGlass, "DEPTH (deeper FM)", { 0.3f, 0.5f, 0.8f, 0.5f, 0.6f, 0.0f, 0.15f });
         pkAdd (x, ghostGlass);
+        // CYBERSHRINE's Zampler packs (1.45.0, the owner's new way): every patch of RoboTxtr and Voxifyr after the 18
+        // presets, as sampled, MACRO 3 SPECTRE (on at MIX 0: untouched at the left), as SANCTUM's.
+        static const Patch roboTxtr[] {
+            { "Pad", "Console Singing", "PD Atari Singing", -3.85f },
+            { "Pad", "Processor Mantra", "PD Processor Mantra", -5.23f },
+            { "Pad", "Robocoir A", "PD Robocoir A", -2.51f },
+            { "Pad", "Robocoir E", "PD Robocoir E", -1.56f },
+            { "Pad", "Robocoir O", "PD Robocoir O", -4.99f },
+            { "Pad", "Robocoir U", "PD Robocoir U", -5.63f },
+            { "Pad", "Robocoir U Are", "PD Robocoir U Are", -4.60f },
+            { "Pad", "Robot In His Box", "PD Robot In His Box", -3.29f },
+            { "Pad", "Iron Mask Pad", "PD Vader", -4.11f },
+            { "FX", "Crusher FX", "FX Crusher", 1.83f },
+            { "FX", "Modular Alpha", "FX Modular Alpha", 10.37f },
+            { "FX", "Modular Beta", "FX Modular Beta", 7.52f },
+            { "FX", "Modular Delta", "FX Modular Delta", 3.88f },
+            { "FX", "Modular Gamma", "FX Modular Gamma", -6.40f },
+            { "FX", "Modular Omega", "FX Modular Omega", 4.01f },
+            { "FX", "Percussives", "FX Percussives", 11.10f },
+            { "FX", "Transistor FX", "FX Transistor FX", 12.00f },
+            { "FX", "Transistor Loops", "FX Transistor Loops", 8.23f },
+            { "FX", "Transistor Vox", "FX Transistor Vox", 2.51f },
+            { "Keys", "A Big B", "CH A Big B -38-", 4.36f },
+            { "Keys", "Sampler Chords", "CH Akais Amiga -49-", 5.59f },
+            { "Keys", "Outer Space", "CH Outer Space -58-", 3.48f },
+            { "Keys", "Robochord", "CH Robochord -38-", 2.90f },
+            { "Keys", "The Rock", "CH The Rock -37-", 1.80f },
+            { "Keys", "Wanna Be A Pad", "CH Wanna Be A Pad -58-", 3.30f },
+            { "Keys", "You And I", "CH You And I -47-", 2.80f },
+            { "Keys", "You Are", "CH You Are -38-", 1.04f },
+            { "Keys", "Catch Ya", "SY Catch Ya", -2.23f },
+            { "Keys", "Egomanic", "SY Egomanic", -4.27f },
+            { "Keys", "Hi Crusher", "SY Hi Crusher", -0.29f },
+            { "Keys", "I Could Be A Bass", "SY I Could Be A Bass", -1.70f },
+            { "Keys", "What Am I", "SY What Am I", -3.23f },
+            { "Keys", "Ya Ya", "SY Ya Ya", -3.18f },
+            { "Keys", "You Is It", "SY You Is It", -3.34f },
+        };
+        static const Patch voxifyr[] {
+            { "Lead", "Air Guitar Voice", "LD Air Guitar", 1.19f },
+            { "Lead", "Asthma", "LD Asthma", -5.31f },
+            { "Lead", "Brutalinski", "LD Brutalinski", 1.45f },
+            { "Lead", "Robot Singer", "LD Daft Singer", -0.12f },
+            { "Lead", "Dark Monk", "LD Dark Monk", -0.03f },
+            { "Lead", "Fast Singer", "LD Fast Singer", 1.62f },
+            { "Lead", "It Hurts", "LD It Hurts", 3.53f },
+            { "Lead", "Jajaja", "LD Jajaja", -4.95f },
+            { "Lead", "Knarko", "LD Knarko", 0.60f },
+            { "Lead", "Larynx", "LD Larynx", 1.95f },
+            { "Lead", "Lyflyk", "LD Lyflyk", 4.63f },
+            { "Lead", "Mr General", "LD Mr General", 3.10f },
+            { "Lead", "So Drunk", "LD So Drunk", 8.15f },
+            { "Lead", "Yo", "LD Yo", 10.08f },
+            { "Pad", "Ayo", "PD Ayo", 1.60f },
+            { "Pad", "Basic Choir", "PD Basic Choir", 0.04f },
+            { "Pad", "Robot Pad", "PD Daftpad", -5.62f },
+            { "Pad", "Lamentation", "PD Lamentation", -3.91f },
+            { "Pad", "Mixed Choir Pad", "PD Mixed Choir", -3.08f },
+            { "Pad", "Sharp Choir", "PD Sharp Choir", 3.15f },
+            { "Pad", "Wind Whispers", "PD Wind Whispers", -2.30f },
+            { "Pad", "Woooooow", "PD Woooooow", -1.48f },
+            { "Pad", "Wowpad", "PD Wowpad", 6.32f },
+            { "FX", "Hurt Me Not", "FX Baby Dont Hurt Me", 4.05f },
+            { "FX", "Dying CPU", "FX Dying CPU", 5.44f },
+            { "FX", "Tiny Voice", "FX Papa Smurf", 5.54f },
+            { "FX", "Roboter", "FX Roboter", -4.11f },
+            { "FX", "Start Up", "FX Start Up", 9.31f },
+            { "Bass", "Nordic Voice Bass", "BS Bjorkman", -6.21f },
+            { "Bass", "Funkmaster", "BS Funkmaster", -6.18f },
+            { "Bass", "Vocalator", "BS Vocalator", 1.50f },
+            { "Keys", "Come On Baby", "SY Come On Baby", 1.14f },
+            { "Keys", "Robot Shove", "SY Daftschubbse", 4.59f },
+            { "Keys", "Dark Breather", "SY Dark Vader", -5.03f },
+            { "Keys", "Dencity", "SY Dencity", 1.85f },
+            { "Keys", "Frog Hop", "SY Frogger", 3.80f },
+            { "Keys", "Lonely Talker", "SY Lonely Talker", -4.82f },
+            { "Keys", "Squeaky Voice", "SY Mickey Mouse", -2.52f },
+            { "Keys", "Mixed Choir Keys", "SY Mixed Choir", -3.35f },
+            { "Keys", "Multi Purpose", "SY Multi Purpose", -1.60f },
+            { "Keys", "Ou Ou Ou", "SY Ou Ou Ou", -0.74f },
+            { "Keys", "Polyvocal", "SY Polyvocal", -2.81f },
+            { "Keys", "Priest Of Ra", "SY Priest Of Ra", -4.09f },
+            { "Keys", "Tube Gremlin", "SY Tube Fraggle", -3.62f },
+        };
+        const auto spectreFinish = [] (Builder& b, const juce::String& type)
+        {
+            const auto pad = type == "Pad" || type == "Vox" || type == "Atmos", bass = type == "Bass";
+            b.set (ParamIDs::spectreOn, 1.0f).set (ParamIDs::spectreMix, 0.0f).set (ParamIDs::spectreTrail, 0.3f)
+             .set (ParamIDs::spectreLinger, 0.45f).set (ParamIDs::spectreAir, 0.6f).set (ParamIDs::spectreDrift, 0.6f)
+             .set (ParamIDs::spectreShift, pad ? -0.25f : bass ? 0.5f : 0.0f);
+            route (b, "macro3", ParamIDs::spectreMix, bass ? 0.6f : pad ? 0.25f : 0.3f);
+            route (b, "macro3", ParamIDs::spectreLinger, 0.15f);
+            macros (b, "ECHO", "SPACE", "SPECTRE");
+        };
+        const juce::String spectreText ("SPECTRE (a whispered ghost following the sound; none at all at the left).");
+        zamplerBank (x, libraries::zamplerRoboTxtr(), roboTxtr, "RoboTxtr", spectreText, spectreFinish, 18);
+        zamplerBank (x, libraries::zamplerVoxifyr(), voxifyr, "Voxifyr", spectreText, spectreFinish, 18 + 34);
     }
     // STOWAWAY (the owner's name): inspired by the score and sound of a 1979 science-fiction horror film about
     // something hiding aboard a ship in deep space: a sparse, slow score of echoing woodwinds, primitive horns,
@@ -14891,6 +15142,84 @@ namespace
         finish (extra, "BRIGHT", RT::plate, 0.4f, 0.1f);
         cartridge (extra, { 1, 3, 0.5f, 0.4f });
         pkAdd (x, extra);
+        // GAME OVER's Zampler pack (1.45.0, the owner's new way): every patch of Amiga Flashback after the 18 presets,
+        // as sampled, MACRO 3 CARTRIDGE (on at AMOUNT 0: untouched at the left).
+        static const Patch amiga[] {
+            { "Lead", "Allrounder", "LD Allrounder", -1.02f },
+            { "Lead", "Bit Prophet", "LD Amiprophet", 1.06f },
+            { "Lead", "Bad Sector Brass", "LD Bad Sector Brass", 6.84f },
+            { "Lead", "Brass Key", "LD Brass Key", 4.93f },
+            { "Lead", "Brassment", "LD Brassment", 7.13f },
+            { "Lead", "Can You Use That", "LD Can You Use That", 0.92f },
+            { "Lead", "Black Matter", "LD Dark Matter", 1.55f },
+            { "Lead", "Deeper Highs", "LD Deeper Highs", 0.20f },
+            { "Lead", "Dominatrix", "LD Dominatrix", -1.88f },
+            { "Lead", "Bit Flute", "LD Flute", -1.22f },
+            { "Lead", "Generica", "LD Generica", 1.66f },
+            { "Lead", "Gladiators", "LD Gladiators", 6.34f },
+            { "Lead", "House Of Soul", "LD House Of Soul", 4.69f },
+            { "Lead", "In The Shadows", "LD In The Shadows", 5.03f },
+            { "Lead", "Instant Jazz", "LD Instant Jazz", 4.34f },
+            { "Lead", "Instant Mood", "LD Instant Mood", 4.27f },
+            { "Lead", "Instant Mood Enhanced", "LD Instant Mood Enhanced", 4.31f },
+            { "Lead", "Looper", "LD Looper", 4.47f },
+            { "Lead", "Lush Moments", "LD Lush Moments", 4.27f },
+            { "Lead", "Most Common", "LD Most Common", -0.29f },
+            { "Lead", "Sesame", "LD Sesame", 1.48f },
+            { "Lead", "So Nineties", "LD So Nineties", 3.52f },
+            { "Lead", "Iron Nails", "LD Ten Inch Nails", -1.93f },
+            { "Lead", "The Polynom", "LD The Polynom", -0.99f },
+            { "Lead", "Your Sacrifice", "LD Your Sacrifice", 0.31f },
+            { "Pad", "Aggressor Pad", "PD Aggressor Pad", -3.21f },
+            { "Pad", "Dem Birds II", "PD Dem Birds", -3.98f },
+            { "Pad", "Get High", "PD Get High", -7.50f },
+            { "Pad", "High Five", "PD High Five", -5.50f },
+            { "Pad", "Introvert Pad", "PD Introvert", -0.25f },
+            { "Pad", "Padmachine", "PD Padmachine", -3.40f },
+            { "Pad", "Underneath", "PD Underneath", -4.20f },
+            { "Pad", "Whale Song Pad", "PD Whales Voyage", -3.38f },
+            { "FX", "Sweeper FX", "FX Sweeper", 3.08f },
+            { "FX", "Wild Bells", "FX Wild Bells", 7.77f },
+            { "Bass", "Acidical", "BS Acidical", 2.47f },
+            { "Bass", "Banjabass", "BS Banjabass", -2.93f },
+            { "Bass", "Bass Brass", "BS Bass Brass", -3.46f },
+            { "Bass", "Bwauu", "BS Bwauu", -1.10f },
+            { "Bass", "Chimer", "BS Chimer", -2.61f },
+            { "Bass", "Doubler", "BS Doubler", -5.48f },
+            { "Bass", "Doubler II", "BS Doubler II", -4.20f },
+            { "Bass", "Even Smoother", "BS Even Smoother", -7.66f },
+            { "Bass", "Fluid Softy", "BS Fluid Softy", -6.20f },
+            { "Bass", "Fluid Softy II", "BS Fluid Softy II", -7.13f },
+            { "Bass", "Frog Bass", "BS Frogger", -1.11f },
+            { "Bass", "Full On Power", "BS Full On Power", -4.45f },
+            { "Bass", "Low Energy", "BS Low Energy", -4.61f },
+            { "Bass", "Short Pulse", "BS Short Pulse", -3.58f },
+            { "Bass", "Smooth And Solid", "BS Smooth And Solid", -2.84f },
+            { "Bass", "That Bass", "BS That Bass", -4.30f },
+            { "Bass", "The Dark Side", "BS The Dark Side", -2.96f },
+            { "Bass", "The Opener", "BS The Opener", -3.22f },
+            { "Bass", "Thunder Bass", "BS Thundercats", -1.21f },
+            { "Bass", "Gravedigger Bass", "BS Undertaker", -1.59f },
+            { "Bass", "Wobbler", "BS Wobbler", -1.81f },
+            { "Bass", "Wobbler II", "BS Wobbler II", -0.37f },
+            { "Bass", "Home Computer Bass", "BS Your Amiga Bass", -2.51f },
+            { "Keys", "Chirp Keys", "SY Chirp", 5.64f },
+            { "Keys", "Phone Caller", "SY Phone Caller", 0.98f },
+            { "Keys", "Pseudo C", "SY Pseudo C", 0.69f },
+            { "Keys", "Reverberator", "SY Reverberator", -4.33f },
+            { "Keys", "Sweepah", "SY Sweepah", -1.62f },
+            { "Keys", "Synthetic Banjo II", "SY Synthetic Banjo", 7.92f },
+            { "Keys", "The Icon", "SY The Icon", 0.60f },
+            { "Keys", "Wood Plucker", "SY Wood Plucker", 3.25f },
+        };
+        zamplerBank (x, libraries::zamplerAmigaFlashback(), amiga, "Amiga Flashback",
+                     "CARTRIDGE (the sound forced through an old console's sound chip, a limit at a time; none at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            const auto pad = type == "Pad" || type == "Vox" || type == "Atmos";
+            cartridge (b, { 1, pad ? 4 : 3, pad ? 0.5f : 0.6f, pad ? 0.3f : 0.4f });
+            macros (b, "ECHO", "SPACE", "CARTRIDGE");
+        }, 18);
     }
 
     void nightReign (Expansion x)
