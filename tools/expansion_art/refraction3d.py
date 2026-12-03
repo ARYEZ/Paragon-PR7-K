@@ -40,13 +40,38 @@ for y in range(HS):
 for _ in range(int(400 * WS / 2200)):
     x, y = r.uniform(0, WS), r.uniform(0, hz * 0.7); b = r.random() ** 3
     v.ad.point((x, y), fill=dim(mix(WHITE, hue(x / WS), 0.4), 0.3 + 0.7 * b))
+rs3 = random.Random(91)
+for _ in range(int(26 * WS / 2200)):                                                    # stars copied three times over
+    x, y = rs3.uniform(0, WS), rs3.uniform(0, hz * 0.6)
+    for k, c in enumerate((PINK, RED, ORANGE)):
+        q = (x + (k - 1) * 4 * S, y + (k - 1) * 1.5 * S); v.gd.ellipse([q[0] - 2 * S, q[1] - 2 * S, q[0] + 2 * S, q[1] + 2 * S], fill=dim(c, 0.7)); v.ad.ellipse([q[0] - S * 0.7, q[1] - S * 0.7, q[0] + S * 0.7, q[1] + S * 0.7], fill=mix(c, WHITE, 0.5))
+# a far ridge seen through the dome, blurred and split into three colours
+ridgeImg = Image.new('RGB', (WS, HS)); rdr = ImageDraw.Draw(ridgeImg); rr_ = random.Random(19)
+hs = [0.0] * 65; st = 64; amp = 9.0
+while st > 1:
+    for i in range(0, 64, st): hs[i + st // 2] = (hs[i] + hs[i + st]) / 2 + rr_.uniform(-amp, amp)
+    st //= 2; amp *= 0.6
+for k, c in enumerate((PINK, RED, ORANGE)):
+    RW = 5 if MODE == 'tall' else 14
+    pts = [P((-32 * RW + i * RW + (k - 1) * 1.6, 120, 9 + hs[i] + 14 * math.exp(-((i - 32) / 9) ** 2))) for i in range(65)]
+    rdr.polygon(pts + [(pts[-1][0], hz), (pts[0][0], hz)], fill=dim(c, 0.22)); rdr.line(pts, fill=dim(c, 0.8), width=2 * S)
+v.art = ImageChops.add(v.art, ridgeImg.filter(ImageFilter.GaussianBlur(2 * S))); v.ad = ImageDraw.Draw(v.art)
 
 # ---- the floor: a faint grid ----
+def warp(x, y):                                                                       # bent near the dome's edge
+    d = math.hypot(x - DC[0], y - DC[1]); w = math.exp(-((d - DR) / 2.5) ** 2)
+    return x + 0.9 * w * math.sin(y * 0.9), y + 0.9 * w * math.cos(x * 0.9)
+def gridLine(a, b, col, n=120):
+    pts = []
+    for t in np.linspace(0, 1, n):
+        x, y = a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t; x, y = warp(x, y)
+        if v.depth((x, y, 0)) > 0.8: pts.append(P((x, y, 0)))
+    if len(pts) > 1: v.tube(pts, col, 1.0, 3, dimGlow=0.3)
 for k in range(-30, 31):
-    x = k * 3.0; v.line3d((x, 1, 0), (x, 120, 0), dim(GRIDC, 0.35), 1.0, 3, steps=12, dimGlow=0.3)
+    gridLine((k * 3.0, 1), (k * 3.0, 120), dim(GRIDC, 0.35))
 Yk = 2.0
 while Yk < 120:
-    v.line3d((-90, Yk, 0), (90, Yk, 0), dim(GRIDC, 0.3 * max(0.2, 1 - Yk / 120)), 1.0, 3, steps=6, dimGlow=0.25); Yk += 1.5 + Yk * 0.05
+    gridLine((-90, Yk), (90, Yk), dim(GRIDC, 0.3 * max(0.2, 1 - Yk / 120)), n=240); Yk += 1.5 + Yk * 0.05
 
 # ---- crystal trees ----
 def shard(grp, c, s_, col=None):
@@ -75,6 +100,16 @@ TREES.sort(key=lambda t: -t[1])
 for (x, y, h, k) in TREES: tree(x, y, h, k)
 DOUBLED = min(TREES, key=lambda t: abs(t[0] - 9) + abs(t[1] - 26))                    # one tree copied in full, leaning away
 tree(DOUBLED[0] + 0.8, DOUBLED[1] + 0.3, DOUBLED[2], DOUBLED[3], lean=0.32)
+MUT = min(TREES, key=lambda t: abs(t[0] + 9) + abs(t[1] - 30))
+mx_, my_, mh_ = MUT[0], MUT[1], MUT[2]
+for c_ in range(3):                                                                    # coils climbing round its trunk
+    prev = None
+    for j in range(40):
+        t = j / 39; a = t * 5 * math.pi + c_ * 2.1; rr = 0.6 + 1.6 * t
+        p = (mx_ + rr * math.cos(a), my_ + rr * math.sin(a) * 0.7, mh_ * (0.25 + 0.85 * t))
+        if prev: v.boxAlong(2, prev, p, 0.09, 0.09, up=(0, 0, 1))
+        prev = p
+    shard(2, prev, 0.3); TIPS.append(prev)
 # 5: shards hanging in the air above the forest
 AIR = []
 ra = random.Random(77)
@@ -102,8 +137,20 @@ for t in TIPS:                                                                  
 
 # ---- the beam: white in from the sky, split three ways by the crystal ----
 pp = P(prism)
-src_ = P((-60, 60, 80))
-v.gd.line([src_, pp], fill=(255, 230, 225), width=5 * S); v.ad.line([src_, pp], fill=WHITE, width=2 * S)
+A_ = np.array(prism, float); D_ = np.array((-60, 60, 80), float) - A_; D_ /= np.linalg.norm(D_)
+oc = A_ - np.array(DC, float); bq = oc @ D_; tq = -bq + math.sqrt(max(0, bq * bq - (oc @ oc - DR * DR)))
+hit = A_ + D_ * tq                                                                     # where the beam crosses the skin
+c_, s_ = math.cos(0.32), math.sin(0.32); D2 = np.array((D_[0] * c_ - D_[2] * s_, D_[1], D_[0] * s_ + D_[2] * c_))
+outer = hit + D2 * 200
+for a_, b_ in ((P(tuple(outer)), P(tuple(hit))), (P(tuple(hit)), pp)):
+    v.gd.line([a_, b_], fill=(255, 230, 225), width=5 * S); v.ad.line([a_, b_], fill=WHITE, width=2 * S)
+hq = P(tuple(hit)); v.gd.ellipse([hq[0] - 10 * S, hq[1] - 10 * S, hq[0] + 10 * S, hq[1] + 10 * S], fill=(255, 200, 200))
+# 3: some of the floating shards split light too
+for c in AIR[:4]:
+    q = P(c)
+    for k, col in enumerate((PINK, RED, mix(ORANGE, RED, 0.35))):
+        e = P((c[0] + 1.5 + k * 1.2, c[1] - 1.0, c[2] - 4.0))
+        v.gd.line([q, e], fill=dim(col, 0.5), width=4 * S); v.ad.line([q, e], fill=col, width=max(1, S))
 for k, col in enumerate((PINK, RED, mix(ORANGE, RED, 0.35))):
     end = P((2 + k * 9, 20 + k * 4, 0))
     v.gd.line([pp, end], fill=dim(col, 0.5), width=12 * S); v.ad.line([pp, end], fill=col, width=3 * S)
