@@ -59,25 +59,6 @@ for _ in range(int(70 * WS / 2200)):
         seg = rd_.uniform(3, 14) * S
         ad.line([(x, y), (x, y + seg)], fill=dim(c, 0.18 + 0.3 * (y - y0) / L), width=max(1, S)); y += seg + rd_.uniform(2, 8) * S
     gd.line([(x, y0 + L * 0.7), (x, min(y0 + L, hzS))], fill=dim(c, 0.12), width=3 * S)
-PL = (-560.0, 3000.0, 1020.0) if MODE == 'tall' else (-2900.0, 3000.0, 960.0)   # a ringed planet rising over the mountains
-pc = P(PL); pr = v.px(200 if MODE == 'tall' else 210, PL)
-for k in range(6): hd.ellipse([pc[0] - pr * (1.6 - 0.1 * k), pc[1] - pr * (1.6 - 0.1 * k), pc[0] + pr * (1.6 - 0.1 * k), pc[1] + pr * (1.6 - 0.1 * k)], fill=dim((120, 20, 50), 0.15 + 0.05 * k))
-def ringArc(front):
-    for k in range(5):
-        rx, ry = pr * (1.75 + 0.12 * k), pr * (0.38 + 0.03 * k)
-        box = [pc[0] - rx, pc[1] - ry, pc[0] + rx, pc[1] + ry]; c = hue(0.15 + 0.15 * k)
-        ad.arc(box, 0 if front else 180, 180 if front else 360, fill=dim(c, 0.75), width=max(1, int(1.4 * S)))
-        gd.arc(box, 0 if front else 180, 180 if front else 360, fill=dim(c, 0.35), width=5 * S)
-ringArc(False)
-ad.ellipse([pc[0] - pr, pc[1] - pr, pc[0] + pr, pc[1] + pr], fill=(30, 6, 16))
-for k in range(12):                                           # its lit side, a crescent
-    o = pr * (0.5 + 0.04 * k); ad.chord([pc[0] - pr + o * 0, pc[1] - pr, pc[0] + pr, pc[1] + pr], 290, 70, fill=mix((30, 6, 16), (120, 30, 40), k / 11 * 0.6))
-for k in range(9):                                            # its bands, lit on one side
-    yy = pc[1] - pr + (k + 0.5) * 2 * pr / 9; hw_ = math.sqrt(max(0, pr ** 2 - (yy - pc[1]) ** 2))
-    ad.line([(pc[0] - hw_ * 0.2, yy), (pc[0] + hw_, yy)], fill=dim(v.neon(pc[0]), 0.35 + 0.08 * (k % 3)), width=max(1, int(1.5 * S)))
-ad.arc([pc[0] - pr, pc[1] - pr, pc[0] + pr, pc[1] + pr], 270, 90, fill=mix(v.neon(pc[0]), WHITE, 0.3), width=max(1, int(1.6 * S)))
-gd.arc([pc[0] - pr, pc[1] - pr, pc[0] + pr, pc[1] + pr], 260, 100, fill=dim(v.neon(pc[0]), 0.6), width=8 * S)
-ringArc(True)
 ridge(1400, 260, 2, 0.45)
 ridge(1100, 150, 3, 0.6)
 # the horizon's line of light
@@ -202,12 +183,6 @@ yb = [P((x, 360, 93.75)) for x in np.linspace(-BX, 520, 90)]   # the bridge's li
 gd.line(yb, fill=(200, 40, 90), width=8 * S); ad.line(yb, fill=(255, 150, 190), width=max(1, int(1.4 * S)))
 pb = P((PX, PY, 37)); pbr = v.px(10, (PX, PY, 37))               # the platform's light, shining down
 gd.ellipse([pb[0] - pbr, pb[1] - pbr * 0.4, pb[0] + pbr, pb[1] + pbr * 0.4], fill=(200, 60, 30))
-rs_ = random.Random(3); (bx, by), d, col, _ = BIKES[0]          # sparks off the pink bike's rear wheel, turning hard
-w0 = P((bx - d * 1.3, by - 0.3, 0.06))
-for _ in range(60):
-    a = rs_.uniform(0.05, 0.9); L = rs_.uniform(0.4, 2.6); sx_ = bx - d * (1.3 + L * math.cos(a)); sz_ = 0.06 + L * math.sin(a) * 0.6
-    e = P((sx_, by - 0.3 - rs_.uniform(0, 0.8), sz_)); c = mix((255, 90, 40), (255, 230, 200), rs_.random())
-    gd.line([w0, e], fill=dim(c, 0.5), width=3 * S); ad.line([w0, e], fill=c, width=max(1, S))
 for (bx, by), d, col, _ in BIKES:
     for wx in (-1.3, 1.3):                                     # the rims, burning, on the near side, under the hull
         ring = [P((bx + d * wx + 0.58 * math.cos(t), by - 0.25, 0.62 + 0.58 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 48)]
