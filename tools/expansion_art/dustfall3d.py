@@ -77,27 +77,8 @@ def windows(seed, rate=0.12):
     return draw
 
 r = random.Random(73)
-def frustum(group, x, y, a, b, z0, z1):                    # a blunt pyramid: a square a wide at z0, b wide at z1
-    c0 = [(x - a, y - a), (x + a, y - a), (x + a, y + a), (x - a, y + a)]
-    c1 = [(x - b, y - b), (x + b, y - b), (x + b, y + b), (x - b, y + b)]
-    h, sl = z1 - z0, a - b
-    for i, nn in enumerate(((0, -h, sl), (h, 0, sl), (0, h, sl), (-h, 0, sl))):
-        j = (i + 1) % 4
-        v.face(group, [(*c0[i], z0), (*c0[j], z0), (*c1[j], z1), (*c1[i], z1)], nn)
-    v.face(group, [(*c1[0], z1), (*c1[1], z1), (*c1[2], z1), (*c1[3], z1)], (0, 0, 1))
 def tower(x, y, w, d, top, seed):
-    rb = random.Random(seed * 3 + 1); kind = rb.random()      # (its own dice: the approved layout doesn't move)
-    if kind < 0.35 and top > 30:                           # brutalist: blunt stepped slabs
-        z1, z2 = GROUND + (top - GROUND) * 0.55, GROUND + (top - GROUND) * 0.8
-        v.box(3, x - w / 2, x + w / 2, y - d / 2, y + d / 2, GROUND, z1, detail=windows(seed))
-        v.box(3, x - w * 0.37, x + w * 0.37, y - d * 0.37, y + d * 0.37, z1, z2, detail=windows(seed + 2))
-        v.box(3, x - w * 0.24, x + w * 0.24, y - d * 0.24, y + d * 0.24, z2, top, detail=windows(seed + 3))
-    elif kind < 0.55 and top > 30:                         # brutalist: a slab under a blunt pyramid
-        zp = GROUND + (top - GROUND) * 0.7
-        v.box(3, x - w / 2, x + w / 2, y - w / 2, y + w / 2, GROUND, zp, detail=windows(seed))
-        frustum(3, x, y, w / 2, w * 0.14, zp, top)
-    else:
-        v.box(3, x - w / 2, x + w / 2, y - d / 2, y + d / 2, GROUND, top, detail=windows(seed))
+    v.box(3, x - w / 2, x + w / 2, y - d / 2, y + d / 2, GROUND, top, detail=windows(seed))
     if r.random() < 0.5:                                   # a smaller block stepped on top, an aerial
         w2 = w * r.uniform(0.4, 0.7)
         v.box(3, x - w2 / 2, x + w2 / 2, y - w2 / 2, y + w2 / 2, top, top + r.uniform(4, 14), detail=windows(seed + 1))
@@ -112,35 +93,6 @@ mask = Image.fromarray((np.asarray(A_far, np.float32) * 0.58).astype(np.uint8))
 v.art = Image.composite(fade, v.art, mask); v.ad = ImageDraw.Draw(v.art); ad = v.ad
 v.glow = v.glow.point(lambda q: int(q * 0.55)); v.gd = ImageDraw.Draw(v.glow); gd = v.gd
 
-# ---- a machine at work: a heavy cargo craft crossing the sky behind her, a container slung under it ----
-def world_at(sx, sy, d):
-    return v.C + v.f * d + v.r * (sx * S - v.CX) / v.FOC * d + v.u * (v.CY - sy * S) / v.FOC * d
-CR = world_at(*((840, 320) if MODE == 'tall' else (2560, 75)), 115.0)
-ax = np.array((1.0, 0.25, 0.0))
-v.boxAlong(3, CR - ax * 14, CR + ax * 14, 7.0, 3.6)                       # the hull
-v.boxAlong(3, CR + ax * 9 + (0, 0, 2.6), CR + ax * 14 + (0, 0, 2.6), 4.0, 1.6)   # the cab
-for sgn in (-1, 1):
-    for t in (-10, 10):                                    # four engine pods
-        c = CR + ax * t + np.array((-ax[1], ax[0], 0)) * sgn * 5.2
-        v.cyl(3, c + (0, 0, -1.6), c + (0, 0, 1.6), 1.6, n=10)
-BOX = CR + (0, 0, -13)
-v.boxAlong(3, BOX - ax * 7, BOX + ax * 7, 4.5, 4.5)                       # the container
-A_craft = v.render_faces(); ad, gd = v.ad, v.gd
-for t in (-5, 5):                                          # its cables
-    v.line3d(CR + ax * t + (0, 0, -1.8), BOX + ax * t + (0, 0, 2.25), dim(ORANGE, 0.6), 1.0, 3)
-for sgn in (-1, 1):
-    for t in (-10, 10):                                    # thrust glowing under the pods, lights on the hull
-        c = CR + ax * t + np.array((-ax[1], ax[0], 0)) * sgn * 5.2
-        q = P(c + (0, 0, -1.8)); rr_ = v.px(1.2, c)
-        gd.ellipse([q[0] - rr_ * 2, q[1] - rr_, q[0] + rr_ * 2, q[1] + rr_ * 3], fill=dim(ORANGE, 0.8))
-        hd.ellipse([q[0] - rr_ * 10, q[1] - rr_ * 6, q[0] + rr_ * 10, q[1] + rr_ * 14], fill=(50, 16, 8))
-for t in (-14, 14):
-    q = P(CR + ax * t); rr_ = max(S, v.px(0.5, CR))
-    ad.ellipse([q[0] - rr_, q[1] - rr_, q[0] + rr_, q[1] + rr_], fill=mix(RED, WHITE, 0.4))
-    gd.ellipse([q[0] - rr_ * 4, q[1] - rr_ * 4, q[0] + rr_ * 4, q[1] + rr_ * 4], fill=dim(RED, 0.9))
-v.art = Image.composite(fade, v.art, Image.fromarray((np.asarray(A_craft, np.float32) * 0.3).astype(np.uint8)))
-v.ad = ImageDraw.Draw(v.art); ad = v.ad
-
 # the near city: fewer, closer, kept off her face and her hand
 for k in range(int(12 * XMAX)):
     y = r.uniform(80, 160); x = r.uniform(-1, 1) * y * 0.8 * XMAX
@@ -151,12 +103,6 @@ A_near = v.render_faces()
 dust = Image.new('RGB', (WS, HS), tuple(int(c * 0.8) for c in HAZE))
 v.art = Image.composite(dust, v.art, Image.fromarray((np.asarray(A_near, np.float32) * 0.42).astype(np.uint8)))
 v.ad = ImageDraw.Draw(v.art); ad = v.ad
-bands = Image.new('RGB', (WS, HS)); bd = ImageDraw.Draw(bands); rd_ = random.Random(31)
-for _ in range(14 if MODE == 'tall' else 22):               # drifting bands of dust across the city
-    cy_ = hzp + rd_.uniform(-520, 160) * S * (1 if MODE == 'tall' else 0.5); cx_ = rd_.uniform(-0.2, 1.2) * WS
-    hw, hh_ = rd_.uniform(0.25, 0.6) * WS, rd_.uniform(12, 40) * S
-    bd.ellipse([cx_ - hw, cy_ - hh_, cx_ + hw, cy_ + hh_], fill=dim(mix(ORANGE, (150, 60, 40), 0.5), rd_.uniform(0.3, 0.6)))
-v.art = ImageChops.add(v.art, bands.filter(ImageFilter.GaussianBlur(24 * S))); v.ad = ImageDraw.Draw(v.art); ad = v.ad
 
 # ---- the walkway: a narrow deck crossing in front of us from a tower on the left and away off the right, its
 # railing, lamps on its posts ----
@@ -176,12 +122,7 @@ for t in np.arange(T0 + 1, T1, 1.6):                        # posts both sides
 for t in np.arange(T0 + 8, T1, 14.0):                        # struts down to the streets
     v.rod(4, deck(t, 0, DZ - 0.5), deck(t, 0, GROUND), 0.25)
 c0 = FIGP + DIR * T0                                        # the pylon it leaves from, on the left
-PY = [(c0[0] + dx, c0[1] + dy) for dx, dy in ((-0.35, -0.3), (0.15, -0.3), (0.15, 0.3), (-0.35, 0.3))]
-for x_, y_ in PY: v.rod(4, (x_, y_, GROUND), (x_, y_, DZ + 3.0), 0.05)    # a slim lattice pylon
-for z_ in np.arange(DZ + 3.0, GROUND, -1.6):
-    for i in range(4):
-        a_, b_ = PY[i], PY[(i + 1) % 4]
-        v.rod(4, (*a_, z_), (*b_, z_ - 1.6), 0.025); v.rod(4, (*a_, z_), (*b_, z_), 0.035)
+v.box(4, c0[0] - 0.9, c0[0] + 0.3, c0[1] - 0.9, c0[1] + 0.9, GROUND, DZ + 3.2)
 A_walk = v.render_faces(); ad, gd = v.ad, v.gd
 for wo in (-DW / 2 + 0.06, DW / 2 - 0.06):                   # top and middle rails as neon
     for z, c in ((DZ + 1.1, ORANGE), (DZ + 0.55, RED)):
@@ -212,8 +153,6 @@ oa = oa * (1 - fM)
 out = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8)); od = ImageDraw.Draw(out)
 rim = (255, 190, 120)
 od.line(coat[:4], fill=rim, width=max(2, int(2.2 * k)), joint='curve')
-od.line([coat[0], coat[8], coat[7]], fill=mix(PINK, WHITE, 0.25), width=max(2, int(2.2 * k)), joint='curve')   # her light
-od.line(g['circle'](fx, fy - 131 * k, 10 * k, 30)[26:31] + g['circle'](fx, fy - 131 * k, 10 * k, 30)[1:6], fill=mix(PINK, WHITE, 0.25), width=max(2, int(2 * k)))
 g_c = g['circle'](fx, fy - 131 * k, 10 * k, 30)[12:28]
 od.line(g_c, fill=rim, width=max(2, int(2 * k)), joint='curve')
 
@@ -278,11 +217,6 @@ add = holoArt + gl * 0.8 + np.asarray(fx_.filter(ImageFilter.GaussianBlur(40)), 
       + np.asarray(streak, np.float32) + np.asarray(spark, np.float32) + np.asarray(flare, np.float32) * 0.6
 behind = np.asarray(her.filter(ImageFilter.GaussianBlur(25)), np.float32)[..., None] / 255
 sa = np.asarray(scene, np.float32) * (1 - 0.55 * behind * (1 - occ)) + add * (1 - occ * 0.92)
-yy, xx = np.mgrid[0:H, 0:W]                                 # her pink light falling on what stands near her
-lc = (hx0 + tw * 0.6, hy0 + th * 0.55)
-fall = np.clip(1 - np.hypot(xx - lc[0], (yy - lc[1]) * 1.2) / (th * 0.95), 0, 1)[..., None] ** 1.6
-occN = np.asarray(Image.fromarray((np.maximum(np.asarray(A_near, np.float32), np.asarray(A_walk, np.float32))).astype(np.uint8)).resize((W, H), Image.LANCZOS), np.float32)[..., None] / 255
-sa = sa + np.array((255, 50, 100), np.float32) * 0.16 * fall * occN
 
 # ---- ash and grey snow falling through it all, a few close flakes out of focus ----
 rs = random.Random(9)
@@ -311,5 +245,5 @@ else:
     exec(compile(wsrc, 'wide.py', 'exec'), w)
     S_, A_, SH_ = w['wideTitle'](('drawn', (s, al), {}))
     sa = np.asarray(scene, np.float32); xs = np.arange(sa.shape[1])[None, :, None]
-    sa = sa * (0.25 + 0.75 * np.clip((xs - 900) / 1100, 0, 1)) ** 1.6    # the title on a darker, moodier left
+    sa = sa * (0.5 + 0.5 * np.clip((xs - 500) / 1000, 0, 1))
     w['finish'](sa, (S_, A_, SH_ * 0), 'DF')
