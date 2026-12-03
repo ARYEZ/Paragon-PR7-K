@@ -51,6 +51,43 @@ def shrine(W, cx):
     for side in (-1, 1):
         hose([(cx + side * (300 + 9 * t + 40 * math.sin(t / 7)), 360 + t * 24) for t in range(26)], hue(0.5 + side * 0.45))
     sc.h.ellipse([cx - 380, 420, cx + 380, 1120], fill=(80, 20, 46))
+    rs = random.Random(23)                                      # the screens' own, so the cables stay as approved
+    def screen(x0, y0, col, kind):
+        # what a wall screen shows: a heartbeat, a spectrum, lines of glyphs, a ring gauge, a wave, a wireframe head
+        lit = mix(col, WHITE, 0.25); x1, y1 = x0 + 120, y0 + 150; mx, my = x0 + 60, y0 + 75
+        for gy in range(y0 + 25, y1, 25): sc.d.line([(x0 + 4, gy), (x1 - 4, gy)], fill=dim(col, 0.12))
+        sc.d.rectangle([x0 + 6, y0 + 6, x0 + 60, y0 + 9], fill=dim(col, 0.6))                   # a title bar
+        if kind == 0:
+            pts = []
+            for i in range(41):
+                x = x0 + 6 + i * 2.7; t = i % 20
+                y = my + (-38 if t == 8 else 22 if t == 9 else -8 if t == 10 else rs.uniform(-2, 2))
+                pts.append((x, y))
+            sc.tube(pts, lit, 1, 5)
+        elif kind == 1:
+            for i in range(11):
+                hgt = 15 + 90 * abs(math.sin(i * 0.9 + x0)) * rs.uniform(0.5, 1)
+                sc.d.rectangle([x0 + 8 + i * 10, y1 - 10 - hgt, x0 + 14 + i * 10, y1 - 10], fill=dim(lit, 0.85))
+                sc.g.rectangle([x0 + 8 + i * 10, y1 - 10 - hgt, x0 + 14 + i * 10, y1 - 10 - hgt + 3], fill=lit)
+        elif kind == 2:
+            for row in range(8):
+                gx = x0 + 8
+                while gx < x1 - 12 and rs.random() < 0.9:
+                    wl = rs.choice((6, 10, 14, 22)); gy = y0 + 20 + row * 15
+                    sc.d.rectangle([gx, gy, gx + wl, gy + 4], fill=dim(lit, rs.uniform(0.5, 1))); gx += wl + 5
+            sc.g.rectangle([x0 + 8, y0 + 125, x0 + 14, y0 + 133], fill=WHITE)                        # a cursor
+        elif kind == 3:
+            for rr_, a1 in ((40, 290), (30, 200), (20, 120)):
+                sc.tube([(mx + rr_ * math.cos(math.radians(-90 + a)), my + rr_ * math.sin(math.radians(-90 + a))) for a in range(0, a1 + 1, 10)], lit, 2, 5)
+            sc.g.ellipse([mx - 4, my - 4, mx + 4, my + 4], fill=WHITE)
+        elif kind == 4:
+            for f, a, d in ((0.11, 25, 1.0), (0.23, 12, 0.6)):
+                sc.tube([(x0 + 6 + i * 3, my + a * math.sin(i * f * 3 + x0) * math.sin(i / 36 * math.pi)) for i in range(37)], dim(lit, d), 1, 4)
+        else:
+            sc.tube([(mx + 28 * math.cos(t / 30 * 2 * math.pi), my - 8 + 38 * math.sin(t / 30 * 2 * math.pi)) for t in range(31)], lit, 1, 4)
+            for e in (-11, 11): sc.d.line([(mx + e - 6, my - 12), (mx + e + 6, my - 12)], fill=lit, width=2)
+            for yy in range(-30, 31, 12): sc.d.line([(mx - 28 * math.sqrt(max(0, 1 - ((yy + 8) / 38) ** 2)), my + yy), (mx + 28 * math.sqrt(max(0, 1 - ((yy + 8) / 38) ** 2)), my + yy)], fill=dim(col, 0.35))
+            sc.d.line([(mx, my - 46), (mx, my + 30)], fill=dim(col, 0.35))
     # screens of glyphs on the walls either side (in the wide picture, more of them to the left)
     cols = [cx - 510, cx + 390] + ([cx - 720, cx - 930] if W > 1100 else [])
     for x0 in cols:
@@ -60,14 +97,10 @@ def shrine(W, cx):
             y0 = 470 + j * 190
             sc.d.rectangle([x0, y0, x0 + 120, y0 + 150], fill=(14, 3, 8))
             sc.tube([(x0, y0), (x0 + 120, y0), (x0 + 120, y0 + 150), (x0, y0 + 150)], dim(col, 0.55), 1, 5, closed=True)
-            for row in range(9):
-                for c in range(8):
-                    if r.random() < 0.55:
-                        gx, gy = x0 + 10 + c * 13, y0 + 12 + row * 15; kind = r.randrange(3); gc = dim(col, r.uniform(0.3, 0.8))
-                        if kind == 0: sc.d.rectangle([gx, gy, gx + 7, gy + 2], fill=gc)
-                        elif kind == 1: sc.d.line([(gx + 3, gy - 3), (gx + 3, gy + 5)], fill=gc, width=2)
-                        else: sc.d.rectangle([gx, gy - 3, gx + 6, gy + 4], outline=gc)
-            sc.h.rectangle([x0, y0, x0 + 120, y0 + 150], fill=dim(col, 0.12))
+            screen(x0, y0, col, ([0, 3, 1, 4][cols.index(x0)] + j) % 6)
+            for _ in range(72):                                     # the random numbers the approved picture's glyphs
+                if r.random() < 0.55: r.randrange(3); r.uniform(0.3, 0.8)   # used, so its cables fall as approved
+            sc.h.rectangle([x0, y0, x0 + 120, y0 + 150], fill=dim(col, 0.2))
     # the halo behind her head
     hc = F(920, 160)
     for i, rr in enumerate((150, 118)):
