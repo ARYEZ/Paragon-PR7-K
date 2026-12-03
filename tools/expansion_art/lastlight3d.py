@@ -165,12 +165,13 @@ for sx in (-1, 1):
         v.box(4, LX + sx * 3.1 - 0.35, LX + sx * 3.1 + 0.35, LY + sy * 2.2 - 0.35, LY + sy * 2.2 + 0.35, 0, 0.12)
 v.boxAlong(4, (LX - 2.4, LY - 0.3, 1.7), (LX - 4.6, LY - 0.3, 0.05), 1.3, 0.12)   # the ramp
 
-DX, DY = LX - 3.4, LY + 3.2                                     # a dish beside the lander, turned to the sky: still calling home
-v.rod(4, (DX, DY, 0), (DX, DY, 2.6), 0.09)
-v.rod(4, (DX - 0.6, DY - 0.4, 0), (DX, DY, 1.4), 0.06); v.rod(4, (DX + 0.6, DY - 0.4, 0), (DX, DY, 1.4), 0.06)
-ax_ = np.array((-0.55, 0.45, 0.7)); ax_ /= np.linalg.norm(ax_); dc = np.array((DX, DY, 2.8))
-v.cyl(4, tuple(dc - ax_ * 0.08), tuple(dc + ax_ * 0.08), 1.0, n=20)           # the dish
-v.rod(4, tuple(dc), tuple(dc + ax_ * 1.0), 0.04)                               # its feed
+DX, DY, DS = -7.5, 4.6, 1.3                                     # a dish on its own on the left shore, turned to the sky: still calling home
+v.rod(4, (DX, DY, 0), (DX, DY, 2.6 * DS), 0.09 * DS)
+for sx_, sy_ in ((-0.7, -0.4), (0.7, -0.4), (0, 0.8)):
+    v.rod(4, (DX + sx_ * DS, DY + sy_ * DS, 0), (DX, DY, 1.4 * DS), 0.06 * DS)
+ax_ = np.array((0.35, -0.4, 0.85)); ax_ /= np.linalg.norm(ax_); dc = np.array((DX, DY, 2.8 * DS))
+v.cyl(4, tuple(dc - ax_ * 0.08 * DS), tuple(dc + ax_ * 0.08 * DS), 1.0 * DS, n=24)   # the dish
+v.rod(4, tuple(dc), tuple(dc + ax_ * 1.0 * DS), 0.04 * DS)                           # its feed
 
 # ---- the astronaut at the water's edge, looking up ----
 AX, AY = 0.5, 4.6
