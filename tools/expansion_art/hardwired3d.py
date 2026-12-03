@@ -86,10 +86,46 @@ def codeFace(view, fc, rd, rgd, nc):
             col = (255, 240, 235) if dist == 0 else dim(view.neon(q[0]), 0.9 * (1 - t) ** 1.2)
             rd.text((q[0] - size * 0.3, q[1] - size * 0.5), rr.choice(GLYPHS), font=fnt, fill=col + (255,))
             if dist == 0: rgd.ellipse([q[0] - size * 0.3, q[1] - size * 0.3, q[0] + size * 0.3, q[1] + size * 0.3], fill=dim(nc, 0.35))
+# ---- far off in the void: dim wireframe structures, built of light ----
+def wire(pts, edges, c, k=0.32):
+    for a, b in edges:
+        A, B = P(pts[a]), P(pts[b])
+        ad.line([A, B], fill=dim(c, k), width=max(1, S)); gd.line([A, B], fill=dim(c, k * 0.5), width=3 * S)
+rw = random.Random(7)
+for x0, y0, kind, hgt in ((-120, 210, 0, 40), (-55, 260, 1, 55), (60, 240, 0, 34), (130, 200, 1, 46), (-200, 230, 1, 38), (210, 260, 0, 50), (-300, 250, 0, 44), (-420, 270, 1, 60)):
+    if MODE == 'tall' and abs(x0) > 160: continue
+    c = v.neon(P((x0, y0, 0))[0]); w_ = hgt * 0.35
+    if kind == 0:                                                  # a tower: a box, ringed every few storeys
+        bs = [(x0 - w_, y0 - w_), (x0 + w_, y0 - w_), (x0 + w_, y0 + w_), (x0 - w_, y0 + w_)]
+        pts = [(bx, by, 0) for bx, by in bs] + [(bx, by, hgt) for bx, by in bs]
+        wire(pts, [(0, 4), (1, 5), (2, 6), (3, 7), (4, 5), (5, 6), (6, 7), (7, 4)], c)
+        for k in range(1, 6):
+            z = hgt * k / 6; wire([(bx, by, z) for bx, by in bs], [(0, 1), (1, 2), (2, 3), (3, 0)], c, 0.18)
+    else:                                                          # a pyramid of light
+        bs = [(x0 - w_ * 1.4, y0 - w_ * 1.4), (x0 + w_ * 1.4, y0 - w_ * 1.4), (x0 + w_ * 1.4, y0 + w_ * 1.4), (x0 - w_ * 1.4, y0 + w_ * 1.4)]
+        pts = [(bx, by, 0) for bx, by in bs] + [(x0, y0, hgt)]
+        wire(pts, [(0, 1), (1, 2), (2, 3), (3, 0), (0, 4), (1, 4), (2, 4), (3, 4)], c)
+        for k in range(1, 4):
+            f = k / 4; wire([(x0 + (bx - x0) * (1 - f), y0 + (by - y0) * (1 - f), hgt * f) for bx, by in bs], [(0, 1), (1, 2), (2, 3), (3, 0)], c, 0.16)
+
+# ---- the path: a faint line of light on the grid from the figure's feet to the door ----
+def pathAt(t):                                                     # the trail behind the figure, then on to the door
+    y = -4.0 + (64.0 + 4.0) * t
+    x = -1.0 if y < 3.2 else -1.0 + (y - 3.2) / (64.0 - 3.2)
+    return (x, y, 0.01)
+for k in range(120):
+    t0, t1 = k / 120, (k + 1) / 120
+    a, b = pathAt(t0), pathAt(t1)
+    near = max(0.0, 1 - a[1] / 30)
+    cc = dim((255, 150, 160), 0.85)
+    ad.line([P(a), P(b)], fill=cc, width=max(1, int(S * (1 + 3 * near)))); gd.line([P(a), P(b)], fill=dim(cc, 0.55), width=int(S * (3 + 12 * near)))
+
 # ---- cyberspace: code falling all around, column by column, far to near ----
 rcz = random.Random(19); COLS = []
 for _ in range(260 if MODE == 'tall' else 520):
     COLS.append((rcz.uniform(-70, 70) if MODE == 'tall' else rcz.uniform(-160, 70), rcz.uniform(3, 110), rcz.uniform(6, 16), rcz.randint(5, 22), rcz.random()))
+for _ in range(170 if MODE == 'tall' else 260):                  # tall columns, raining from high in the sky
+    COLS.append((rcz.uniform(-90, 90) if MODE == 'tall' else rcz.uniform(-200, 90), rcz.uniform(40, 130), rcz.uniform(30, 95), rcz.randint(25, 70), rcz.random()))
 for _ in range(40 if MODE == 'tall' else 60):                    # nearer columns, falling round the figure
     COLS.append((rcz.choice((-1, 1)) * rcz.uniform(2.5, 14), rcz.uniform(4, 22), rcz.uniform(5, 9), rcz.randint(6, 14), rcz.random()))
 COLS.sort(key=lambda c: -c[1])
@@ -104,8 +140,23 @@ for x, y, ztop, L, ph in COLS:
         if z > ztop + 6 or z < 0.2: continue
         q = P((x, y, z)); t = k / L
         col = (255, 240, 235) if k == 0 else dim(v.neon(q[0]), 0.85 * (1 - t) ** 1.2)
-        ad.text((q[0] - size * 0.3, q[1] - size * 0.5), rg_.choice(GLYPHS), font=fnt, fill=col)
+        ch = rg_.choice(GLYPHS)
+        ad.text((q[0] - size * 0.3, q[1] - size * 0.5), ch, font=fnt, fill=col)
+        if y < 40 and z < 5:                                       # its reflection in the glossy floor
+            qr = P((x, y, -z)); ad.text((qr[0] - size * 0.3, qr[1] - size * 0.5), ch, font=fnt, fill=dim(col, 0.18 * (1 - z / 5)))
         if k == 0: gd.ellipse([q[0] - size * 0.4, q[1] - size * 0.4, q[0] + size * 0.4, q[1] + size * 0.4], fill=dim(v.neon(q[0]), 0.45))
+# code landing on the grid near the figure: a bright glyph and its ripples
+rl = random.Random(23)
+for _ in range(14 if MODE == 'tall' else 18):
+    lx = rl.choice((-1, 1)) * rl.uniform(1.6, 9 if MODE == 'tall' else 14); ly = rl.uniform(4.5, 22)
+    if MODE == 'wide' and lx > 0: lx = -lx * 1.2 + rl.uniform(-2, 6)
+    c = v.neon(P((lx, ly, 0))[0])
+    for ri, rr in enumerate((0.35, 0.8, 1.35)):
+        ring = [P((lx + rr * math.cos(a_), ly + rr * 0.9 * math.sin(a_), 0.01)) for a_ in np.linspace(0, 2 * math.pi, 40)]
+        ad.line(ring, fill=dim(c, 0.75 - 0.22 * ri), width=max(1, S)); gd.line(ring, fill=dim(c, 0.4 - 0.1 * ri), width=4 * S)
+    q = P((lx, ly, 0.15)); sz = v.px(0.55, (lx, ly, 0.2))
+    ad.text((q[0] - sz * 0.3, q[1] - sz * 0.7), rl.choice(GLYPHS), font=font(sz), fill=(255, 235, 230))
+    gd.ellipse([q[0] - sz * 0.4, q[1] - sz * 0.2, q[0] + sz * 0.4, q[1] + sz * 0.2], fill=dim(c, 0.35))
 # the door of light at the end
 DY = CL
 v.box(2, -2.5, -2.2, DY, DY + 0.3, 0, 5.1); v.box(2, 2.2, 2.5, DY, DY + 0.3, 0, 5.1); v.box(2, -2.5, 2.5, DY, DY + 0.3, 4.8, 5.1)   # just a thin frame round the door
@@ -124,6 +175,8 @@ def coat(group):
     v.face(group, [(FX - 0.46, FY - 0.27, 2.2), (FX + 0.46, FY - 0.27, 2.2), (FX + 0.46, FY + 0.27, 2.2), (FX - 0.46, FY + 0.27, 2.2)], (0, 0, 1))
 dq = [P((-2.2, DY + 0.1, 0)), P((2.2, DY + 0.1, 0)), P((2.2, DY + 0.1, 4.8)), P((-2.2, DY + 0.1, 4.8))]
 ad.polygon(dq, fill=(255, 240, 232)); gd.polygon(dq, fill=(255, 255, 255))
+dqr = [P((-2.2, DY + 0.1, 0)), P((2.2, DY + 0.1, 0)), P((2.2, DY + 0.1, -4.8)), P((-2.2, DY + 0.1, -4.8))]   # its reflection
+ad.polygon(dqr, fill=(120, 70, 74)); gd.polygon(dqr, fill=(110, 60, 70))
 coat(6)
 for sx, st in ((-1, 0.18), (1, -0.18)):                         # legs in stride
     v.boxAlong(6, (FX + sx * 0.18, FY + st, 0.0), (FX + sx * 0.16, FY, 0.6), 0.2, 0.22, up=(0, 1, 0))
@@ -166,7 +219,7 @@ for rr_ in (rim, rim2):                                            # the rims ag
 out = v.render(halo=90)
 ImageDraw.Draw(out).polygon(fig2, fill=(24, 6, 10))                 # the figure in the doorway, dark against the light
 rgl = random.Random(66); oa = np.asarray(out).copy()               # the signal glitching: a few bands knocked sideways
-for _ in range(6 if MODE == 'tall' else 9):
+for _ in range(2 if MODE == 'tall' else 3):
     y = rgl.randint(int(HS * 0.35), int(HS * 0.95)); h = rgl.randint(2, 9) * S; sh_ = rgl.randint(-40, 40) * S
     band = oa[y:y + h].copy(); band = np.roll(band, sh_, axis=1)
     band[..., 0] = np.minimum(255, band[..., 0].astype(int) + 30); oa[y:y + h] = band
