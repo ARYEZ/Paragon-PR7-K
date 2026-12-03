@@ -23,18 +23,19 @@ from neon3d import View
 mix, dim, hue, WHITE = g['mix'], g['dim'], g['hue'], g['WHITE']
 PINK, RED, ORANGE, GRIDC = g['PINK'], g['RED'], g['ORANGE'], g['GRIDC']
 
-CAM, TARGET = (0.0, 0.0, 4.4), (0.0, 11.0, 0.4)           # looking down on the island from above head height
+CAM, TARGET = (0.0, 0.0, 4.4), (0.0, 10.0, 0.4)           # looking down on the island from above head height
 if MODE == 'tall':
-    v = View(g, 1100, 1260, 2, CAM, TARGET, 820, 550, 760)
+    v = View(g, 1100, 1260, 2, CAM, TARGET, 1000, 550, 690)
 else:
     v = View(g, 2840, 570, 2, CAM, TARGET, 620, 2330, 330, hue0=0.55)
 S, WS, HS = v.S, v.WS, v.HS
 P, ad, gd, hd = v.proj, v.ad, v.gd, v.hd
-CEIL = 7.5; ISL = np.array((0.0, 8.6))                    # the ceiling's height; the island's centre on the floor
+CEIL = 7.5; ISL = np.array((0.0, 8.0))                    # the ceiling's height; the island's centre on the floor
 XW = 60.0 if MODE == 'tall' else 140.0
 
 for y in range(HS): ad.line([(0, y), (WS, y)], fill=(8, 2, 5))
 
+rl = random.Random(12)
 # ---- the ceiling: fluorescent panels in rows running to the far wall ----
 for row in range(40):
     y = 4.0 + row * 2.4
@@ -43,9 +44,21 @@ for row in range(40):
         x = col * 3.0
         q = [P((x - 0.6, y - 0.3, CEIL)), P((x + 0.6, y - 0.3, CEIL)), P((x + 0.6, y + 0.3, CEIL)), P((x - 0.6, y + 0.3, CEIL))]
         if max(p[0] for p in q) < 0 or min(p[0] for p in q) > WS: continue
-        b = 0.25 + 0.6 * min(1.0, 14 / y) ** 0.6
+        dead = rl.random()
+        if dead < 0.07: continue                                   # a few panels dead
+        b = (0.25 + 0.6 * min(1.0, 14 / y) ** 0.6) * (0.3 if dead < 0.1 else 1.0)   # and a few failing
         c = mix(mix(PINK, WHITE, 0.55), v.neon(q[0][0]), 0.25)
         gd.polygon(q, fill=dim(c, b * 0.7)); ad.polygon(q, fill=dim(c, b))
+wall = [P((-XW, 100, 0)), P((XW, 100, 0)), P((XW, 100, CEIL)), P((-XW, 100, CEIL))]
+ad.polygon(wall, fill=(14, 4, 8))
+door = [P((-1.6, 100, 0)), P((1.6, 100, 0)), P((1.6, 100, 3.2)), P((-1.6, 100, 3.2))]   # the way out: a lit doorway, its doors apart
+hd.polygon([P((-6, 100, 0)), P((6, 100, 0)), P((6, 100, 6)), P((-6, 100, 6))], fill=(120, 40, 40))
+gd.polygon(door, fill=(255, 150, 140)); ad.polygon(door, fill=(255, 225, 215))
+ad.line([P((0, 100, 0)), P((0, 100, 3.2))], fill=(40, 10, 16), width=S)
+for x_ in (-1.6, 1.6): v.line3d((x_, 100, 0), (x_, 100, 3.2), ORANGE, 1.4, 5)
+v.line3d((-1.6, 100, 3.2), (1.6, 100, 3.2), ORANGE, 1.4, 5)
+glow_ = [P((-1.6, 100, 0)), P((1.6, 100, 0)), P((3.5, 60, 0)), P((-3.5, 60, 0))]
+gd.polygon(glow_, fill=(50, 16, 16))
 v.line3d((-XW, 100, CEIL), (XW, 100, CEIL), dim(PINK, 0.3), 1, 3)
 v.line3d((-XW, 100, 0), (XW, 100, 0), dim(PINK, 0.45), 1, 5)          # the far wall's foot, where the carpet ends
 
@@ -54,6 +67,12 @@ for i in range(-int(XW), int(XW) + 1, 2):
     v.line3d((i, 2.0, 0), (i, 100, 0), dim(GRIDC, 0.4), 1.0, 2, steps=40, dimGlow=0.4)
 for y in np.arange(2.0, 100, 2.0):
     v.line3d((-XW, y, 0), (XW, y, 0), dim(GRIDC, 0.32 + 0.3 * min(1, 8 / y)), 1.0, 2, dimGlow=0.35)
+path = [P((-1.0, 1.0, 0)), P((1.0, 1.0, 0)), P((1.0, ISL[1] - 2.6, 0)), P((-1.0, ISL[1] - 2.6, 0))]   # a path of lighter tiles to the island
+ad.polygon(path, fill=(26, 8, 12))
+for y in np.arange(2.0, ISL[1] - 2.5, 1.0):
+    v.line3d((-1.0, y, 0.01), (1.0, y, 0.01), dim(GRIDC, 0.75), 1.0, 3, dimGlow=0.5)
+for x_ in (-1.0, 0.0, 1.0):
+    v.line3d((x_, 1.0, 0.01), (x_, ISL[1] - 2.6, 0.01), dim(GRIDC, 0.85), 1.2, 4, dimGlow=0.6)
 pool = [P((ISL[0] + 4.2 * math.cos(a), ISL[1] + 3.2 * math.sin(a), 0)) for a in np.linspace(0, 2 * math.pi, 50)]
 hd.polygon(pool, fill=(60, 20, 26)); gd.polygon(pool, fill=(22, 7, 9))
 
@@ -80,19 +99,29 @@ for sx in (-1, 1):
         v.box(3, chx - 0.24, chx + 0.24, chy - 0.24, chy + 0.24, 0.42, 0.48)
         v.box(3, chx - 0.24, chx + 0.24, chy + sy * 0.22 - 0.03, chy + sy * 0.22 + 0.03, 0.48, 0.95)
         v.rod(3, (chx, chy, 0.05), (chx, chy, 0.42), 0.035)
+wx, wy = cx - 1.5 - 0.1, cy + 1.2 + 0.85                    # a lone worker at the far-left desk, facing us over his screen
+v.box(3, wx - 0.2, wx + 0.2, wy - 0.12, wy + 0.12, 0.5, 1.12)            # his torso
+v.box(3, wx - 0.24, wx + 0.24, wy - 0.13, wy + 0.13, 1.0, 1.16)          # shoulders
+v.sphere(3, (wx, wy - 0.02, 1.32), 0.12, n=6)                            # his head
+for sx_ in (-1, 1):
+    v.boxAlong(3, (wx + sx_ * 0.22, wy, 1.1), (wx + sx_ * 0.16, wy - 0.42, 0.86), 0.09, 0.09)   # arms to the keys
 A = v.render_faces(); ad, gd = v.ad, v.gd
 rs = random.Random(75)
 for pts in screens:                                            # screens: lit, with rows of numbers (only those facing us show)
     face = pts[4]; q = [P(p) for p in pts[:4]]
     if face > 0: continue                                      # facing away: only its glow shows
-    gd.polygon(q, fill=(200, 60, 40)); ad.polygon(q, fill=(170, 50, 36))
+    gd.polygon(q, fill=(255, 80, 55)); ad.polygon(q, fill=(200, 62, 44))
     for j in range(5):
         z = 1.08 - j * 0.05; x0 = pts[0][0] + 0.03
         a_, b_ = P((x0, pts[0][1] - 0.005, z)), P((x0 + rs.uniform(0.12, 0.3), pts[0][1] - 0.005, z))
         ad.line([a_, b_], fill=(255, 190, 150), width=max(1, int(1.2 * S)))
 for pts in screens:                                            # every terminal throws its light up onto its desk
     p = np.mean(pts[:4], 0); q = P(p); rr = v.px(0.9, p)
-    hd.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(70, 30, 20))
+    hd.ellipse([q[0] - rr * 1.3, q[1] - rr * 1.3, q[0] + rr * 1.3, q[1] + rr * 1.3], fill=(130, 50, 34))
+    gd.ellipse([q[0] - rr * 0.3, q[1] - rr * 0.2, q[0] + rr * 0.3, q[1] + rr * 0.2], fill=(70, 26, 18))
+fq = P((wx, wy - 0.13, 1.25)); fr_ = v.px(0.35, (wx, wy, 1.2))          # his screen's light on his face
+hd.ellipse([fq[0] - fr_ * 2, fq[1] - fr_ * 2, fq[0] + fr_ * 2, fq[1] + fr_ * 2], fill=(110, 40, 30))
+gd.ellipse([fq[0] - fr_ * 0.5, fq[1] - fr_ * 0.6, fq[0] + fr_ * 0.5, fq[1] + fr_ * 0.4], fill=(120, 40, 30))
 out = v.render()
 oa = np.asarray(out, np.float32)
 
