@@ -141,10 +141,10 @@ ys_, xs_ = np.nonzero(al > 0.2); ty0, ty1, tx0, tx1 = ys_.min(), ys_.max(), xs_.
 yy, xx = np.mgrid[0:al.shape[0], 0:al.shape[1]]
 cutY = (ty0 + ty1) / 2 + 3 + (xx - (tx0 + tx1) / 2) * -0.035      # the cut's line, rising gently to the right
 d = yy - cutY
-top, bot, gap, DX = d < -2.5, d > 2.5, 3, 13
+top, bot, gap, DX = d < -2.5, d > 2.5, 3, 7
 def cut(arr):
     m = (lambda q: q[..., None]) if arr.ndim == 3 else (lambda q: q)
-    return np.roll(np.where(m(top), arr, 0), -DX, axis=1) + np.roll(np.where(m(bot), arr, 0), DX, axis=1)
+    return np.roll(np.where(m(top), arr, 0), -DX, axis=1) + np.roll(np.where(m(bot), arr, 0), DX - 1, axis=1)
 s, al = cut(s), cut(al)
 line = np.exp(-(d / 1.2) ** 2) * np.clip(1 - np.abs(xx - (tx0 + tx1) / 2) / ((tx1 - tx0) * 0.62), 0, 1) ** 0.7
 glowL = np.exp(-(d / 7.0) ** 2) * np.clip(1 - np.abs(xx - (tx0 + tx1) / 2) / ((tx1 - tx0) * 0.6), 0, 1)
