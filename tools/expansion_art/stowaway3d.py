@@ -147,7 +147,7 @@ for _ in range(220):                                                            
 
 # ---- the scanner in the foreground ----
 if MODE == 'tall': cx, cy, R = 550 * S, 1150 * S, 210 * S
-else: cx, cy, R = 2620 * S, 545 * S, 120 * S
+else: cx, cy, R = 2150 * S, 528 * S, 130 * S
 body = [(cx - R * 1.25, cy + R * 0.3), (cx - R * 1.15, cy - R * 1.12), (cx + R * 1.15, cy - R * 1.12), (cx + R * 1.25, cy + R * 0.3)]
 ad.polygon(body, fill=(14, 3, 6)); ad.line(body, fill=dim(mix(RED, ORANGE, 0.5), 0.7), width=2 * S)
 gd.line(body, fill=dim(RED, 0.4), width=6 * S)
