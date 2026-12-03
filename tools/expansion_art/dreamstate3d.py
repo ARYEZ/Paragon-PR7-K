@@ -90,10 +90,10 @@ while y < 260:
     x = -XR + rt.uniform(0, 4)
     while x < XR:
         w_ = rt.uniform(3, 7)
-        if abs(x + w_ / 2) > 6 + 0.04 * y and rt.random() < 0.5 and not (MODE == 'wide' and x < -25 and y < 45):  # an avenue down the middle, under the stair
+        if abs(x + w_ / 2) > 6 + 0.04 * y and rt.random() < (0.5 if MODE == 'tall' else 0.28) and not (MODE == 'wide' and x < -25 and y < 45):  # an avenue down the middle, under the stair
             TOWERS.append((x, x + w_, y, y + d, rt.uniform(2, 9) * (1 + 0.006 * y)))
-        x += w_ + rt.uniform(2, 6)
-    y += d + rt.uniform(2, 6)
+        x += w_ + (rt.uniform(2, 6) if MODE == 'tall' else rt.uniform(4, 10))
+    y += d + (rt.uniform(2, 6) if MODE == 'tall' else rt.uniform(4, 10))
 for t_ in TOWERS:
     tower(*t_, up=True); tower(*t_, up=False)
 
