@@ -94,6 +94,8 @@ while y < 260:
             TOWERS.append((x, x + w_, y, y + d, rt.uniform(2, 9) * (1 + 0.006 * y)))
         x += w_ + (rt.uniform(2, 6) if MODE == 'tall' else rt.uniform(4, 10))
     y += d + (rt.uniform(2, 6) if MODE == 'tall' else rt.uniform(4, 10))
+if MODE == 'wide':                                                 # the furthest left (and its mirror) taken out, at the owner's word
+    TOWERS.remove(min(TOWERS, key=lambda t: P(((t[0] + t[1]) / 2, (t[2] + t[3]) / 2, 0))[0]))
 for t_ in TOWERS:
     tower(*t_, up=True); tower(*t_, up=False)
 
