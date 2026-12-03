@@ -218,39 +218,6 @@ for _ in range(12):                                            # tumbled blocks 
     if abs(x) < 6: continue
     v.box(4, x - s_, x + s_, y - s_ * 0.8, y + s_ * 0.8, 0, s_ * r.uniform(0.6, 1.4))
 
-# ---- in front: a fallen stone face half-buried, and a toppled statue's hand reaching out of the sand ----
-def faceCarve(view, fc, rd, rgd, nc):
-    p0, p1, p2, p3 = [np.asarray(p, float) for p in fc['pts']]
-    def at(u, w): return view.proj((p0 + (p1 - p0) * u) * (1 - w) + (p3 + (p2 - p3) * u) * w)
-    def ln(pts, a=0.8):
-        rd.line(pts, fill=dim(nc, a) + (255,), width=max(1, S)); rgd.line(pts, fill=dim(nc, 0.35), width=3 * S)
-    for sx in (0.3, 0.7):                                       # closed eyes under a heavy brow
-        ln([at(sx - 0.13, 0.62), at(sx, 0.57), at(sx + 0.13, 0.62)])
-        ln([at(sx - 0.16, 0.72), at(sx, 0.76), at(sx + 0.16, 0.72)], 0.55)
-    ln([at(0.5, 0.66), at(0.45, 0.38), at(0.55, 0.36)])        # the nose
-    ln([at(0.36, 0.24), at(0.5, 0.21), at(0.64, 0.24)])        # the lips, set
-    ln([at(0.5, 0.21), at(0.5, 0.17)], 0.5)
-    ln([at(0.78, 1.0), at(0.7, 0.8), at(0.84, 0.55), at(0.76, 0.3)], 0.6)   # a crack across it
-FX, FY = (-17.0, 22.0) if MODE == 'tall' else (-34.0, 30.0)
-fp = [(FX - 6.5, FY, 0.0), (FX + 6.5, FY + 1.2, 0.0), (FX + 6.0, FY + 4.5, 9.0), (FX - 6.0, FY + 3.3, 9.0)]
-v.face(6, fp, (0.0, -1.0, 0.36), detail=faceCarve)                # its face, tilted back to the sky
-back = [(p[0], p[1] + 6.0, p[2] * 0.6) for p in fp]
-v.face(6, [fp[3], fp[2], back[2], back[3]], (0, 0.3, 1))          # the top of its head
-v.face(6, [fp[0], fp[3], back[3], back[0]], (-1, 0, 0))
-v.face(6, [fp[1], back[1], back[2], fp[2]], (1, 0, 0))
-HX, HY = (15.0, 20.0) if MODE == 'tall' else (30.0, 26.0)
-W = np.array((HX, HY, 3.0))
-v.boxAlong(6, (HX + 6, HY + 5, -1.5), tuple(W), 3.4, 3.0)          # the forearm, out of the sand
-Pm = W + np.array((-0.6, -1.6, 6.0))
-v.boxAlong(6, tuple(W), tuple(Pm), 6.0, 1.8, up=(0, -1, 0.25))     # the palm, open to the sky
-for dx, ln_, spread in ((-2.3, 4.6, -1.6), (-0.8, 5.4, -0.5), (0.8, 5.2, 0.6), (2.3, 4.2, 1.7)):
-    a_ = Pm + np.array((dx, 0, 0)); b_ = a_ + np.array((spread, -ln_ * 0.35, ln_ * 0.55)); c_ = b_ + np.array((spread * 0.5, -ln_ * 0.55, ln_ * 0.12))
-    v.boxAlong(6, tuple(a_), tuple(b_), 1.25, 1.15, up=(0, -1, 0.3)); v.boxAlong(6, tuple(b_), tuple(c_), 1.1, 1.0, up=(0, -1, 0.3))
-v.boxAlong(6, tuple(W + np.array((-3.0, -0.5, 1.5))), tuple(W + np.array((-6.0, -2.8, 3.5))), 1.5, 1.4)   # the thumb
-for _ in range(10):                                            # chips of the statue around them
-    x, y = r.uniform(FX - 10, HX + 10), r.uniform(FY - 6, FY + 8); s_ = r.uniform(0.4, 1.1)
-    if abs(x - FX) < 8 or abs(x - HX) < 5: continue
-    v.box(6, x - s_, x + s_, y - s_, y + s_, 0, s_)
 mask = v.render_faces()
 ad, gd = v.ad, v.gd
 face = [P((-4.0, CY - 7.1, 88)), P((4.0, CY - 7.1, 88)), P((3.0, CY - 6.4, 100)), P((0, CY - 6.2, 103)), P((-3.0, CY - 6.4, 100))]
