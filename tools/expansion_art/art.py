@@ -962,59 +962,9 @@ def stowaway():
     compose(17, sc.render(), s, a, sh, 'stowaway', 'SW')
 
 def chromefury():
-    # A war truck tearing across the desert under a lightning-lit sandstorm, flames from its stacks, dust behind.
-    sc = Scene(); r = random.Random(56); hz = 720
-    sc.sky(hz, low=(140, 50, 20), high=(30, 6, 4), power=1.2)
-    for _ in range(6):                 # the storm's lightning
-        x = r.randint(100, W - 100); y = 160; pts = [(x, y)]
-        while y < hz - 60:
-            y += r.randint(30, 70); x += r.randint(-50, 50); pts.append((x, y))
-        sc.g.line(pts, fill=PINK, width=7); sc.d.line(pts, fill=(255, 190, 200), width=2)
-    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((60, 18, 8), (12, 3, 2), (y - hz) / (H - hz)))
-    for k in range(-18, 19): sc.d.line([(W // 2 + k * 6, hz), (W // 2 + k * 140, H)], fill=dim(ORANGE, 0.25), width=2)
-    tx, ty = 560, 1000                 # the war rig, side-on, charging right: long-nosed cab, a tanker, big wheels
-    def wheel(wx, R):
-        sc.d.ellipse([wx - R, ty - R, wx + R, ty + R], fill=(6, 1, 1))
-        sc.tube([(wx + R * math.cos(a / 10), ty + R * math.sin(a / 10)) for a in range(64)], RED, 2, 7)
-        sc.tube([(wx + R * 0.45 * math.cos(a / 6), ty + R * 0.45 * math.sin(a / 6)) for a in range(39)], dim(ORANGE, 0.8), 2, 5)
-        for k in range(6):
-            a = k * math.pi / 3; sc.d.line([(wx, ty), (wx + R * 0.45 * math.cos(a), ty + R * 0.45 * math.sin(a))], fill=dim(ORANGE, 0.6), width=2)
-    # the tanker: a long cylinder on a frame, end caps, a walkway and spikes on top
-    sc.d.rounded_rectangle([tx - 520, ty - 210, tx - 10, ty - 70], 70, fill=(14, 2, 2))
-    sc.g.rounded_rectangle([tx - 520, ty - 210, tx - 10, ty - 70], 70, outline=RED, width=8)
-    sc.d.rounded_rectangle([tx - 520, ty - 210, tx - 10, ty - 70], 70, outline=(255, 120, 80), width=3)
-    for k in range(5): sc.d.line([(tx - 430 + k * 95, ty - 208), (tx - 430 + k * 95, ty - 72)], fill=dim(RED, 0.5), width=2)   # bands
-    sc.tube([(tx - 500, ty - 240), (tx - 30, ty - 240)], dim(ORANGE, 0.7), 2, 5)
-    for k in range(10):
-        x = tx - 480 + k * 48; sc.tube([(x, ty - 240), (x + 4, ty - 270)], dim(RED, 0.9), 2, 5)
-    sc.tube([(tx - 540, ty - 50), (tx + 60, ty - 50)], dim(ORANGE, 0.7), 3, 7)                                                  # the frame
-    # the cab: sleeper, windscreen, a long bonnet, a grille, a ram with spikes on the front
-    cab = [(tx + 20, ty - 40), (tx + 20, ty - 250), (tx + 150, ty - 250), (tx + 185, ty - 165), (tx + 330, ty - 150),
-           (tx + 345, ty - 120), (tx + 345, ty - 40)]
-    sc.d.polygon(cab, fill=(12, 2, 2)); sc.tube(cab, ORANGE, 3, 10, closed=True)
-    sc.tube([(tx + 105, ty - 240), (tx + 145, ty - 240), (tx + 172, ty - 172), (tx + 105, ty - 172)], dim(PINK, 0.9), 2, 6, closed=True)   # window
-    for k in range(5): sc.d.line([(tx + 330 + k * 3, ty - 140), (tx + 330 + k * 3, ty - 50)], fill=dim(ORANGE, 0.7), width=1)       # grille
-    ram = [(tx + 345, ty - 110), (tx + 400, ty - 100), (tx + 400, ty - 30), (tx + 345, ty - 30)]
-    sc.d.polygon(ram, fill=(10, 1, 1)); sc.tube(ram, RED, 2, 7, closed=True)
-    for k in range(4):
-        y = ty - 96 + k * 20; sc.tube([(tx + 400, y), (tx + 440, y + 6), (tx + 400, y + 12)], dim(RED, 0.9), 2, 5)
-    sc.g.ellipse([tx + 318, ty - 132, tx + 338, ty - 112], fill=(255, 200, 150))                                             # a headlamp
-    for sx in (tx + 30, tx + 52):      # twin stacks behind the cab, throwing fire
-        sc.tube([(sx, ty - 250), (sx, ty - 330)], ORANGE, 3, 8)
-        for _ in range(110):
-            a = -math.pi / 2 - 0.65 + r.uniform(-0.35, 0.3); L = r.uniform(40, 260)
-            sc.g.line([(sx, ty - 332), (sx + math.cos(a) * L, ty - 332 + math.sin(a) * L)], fill=mix(RED, ORANGE, r.random()), width=5)
-        sc.g.ellipse([sx - 14, ty - 346, sx + 14, ty - 318], fill=(255, 170, 110))
-    for wx in (tx - 440, tx - 340, tx - 120, tx + 90, tx + 270): wheel(wx, 52 if wx > tx else 48)
-    for _ in range(40):                # dust thrown up behind
-        x, y = r.randint(int(tx - 900), int(tx - 300)), r.randint(ty - 160, ty + 40)
-        sc.h.ellipse([x - 70, y - 30, x + 70, y + 30], fill=(70, 26, 12))
-    for _ in range(600):               # dust and sand
-        x, y = r.randint(0, W), r.randint(300, H); L = r.randint(8, 40)
-        sc.t.line([(x, y), (x - L, y + L * 0.1)], fill=dim(ORANGE, r.uniform(0.1, 0.4)))
-    s, a, sh = title('CHROMEFURY', 'RubikDirt-Regular.ttf', 140, 120, 'metal')
-    compose(18, sc.render(), s, a, sh, 'chromefury', 'CF')
-
+    # (1.46.0) drawn by chase_tall.py: the truck in 3D, neon edges, the chase
+    import subprocess
+    subprocess.run([sys.executable, '-I', _os.path.join(HERE, 'chase_tall.py'), FONTS, OUT], check=True)
 
 def ascension():
     # Ancient alien spires on a cliff, a beam of light rising from the tallest into the sky, rays fanning like a

@@ -2,6 +2,12 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.46.0
+
+- **CHROMEFURY has new artwork**, both the picture behind its preset list and its picture on the front panel. The truck is drawn in 3D from a low camera, so its perspective is true: black gloss bodywork with glowing neon edges (pink at the tanker, through red, to orange at the plough), a spiked plough, fire roaring back from its stacks and engine, sand thrown off its wheels and plough, and sparks.
+- Behind it a wall of storm towers over the desert, lit from inside by lightning, and pursuers (buggies, a spiked car, bikes) chase it out of the dust.
+- Only the pictures change: no sound, preset or setting is different.
+
 ## 1.45.0
 
 **Five more Zampler packs, each in the bank it was planned for.**

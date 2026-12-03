@@ -333,5 +333,9 @@ def slingblade():
 for fn, code, y0, y1, hzT, withStars in SPEC:
     if ONLY and fn not in ONLY:
         continue
-    slingblade() if fn == 'slingblade' else generic(fn, code, y0, y1, hzT, withStars)
+    if fn == 'chromefury':                                               # (1.46.0) drawn by chase_wide.py
+        import subprocess
+        subprocess.run([sys.executable, '-I', os.path.join(HERE, 'chase_wide.py'), FONTS, OUT], check=True)
+    else:
+        slingblade() if fn == 'slingblade' else generic(fn, code, y0, y1, hzT, withStars)
     print('done', fn)
