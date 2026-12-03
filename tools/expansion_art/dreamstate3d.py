@@ -2,6 +2,8 @@
 # the picture as approved (a city folding over onto itself, an endless staircase floating between), now built in
 # depth (neon3d.py): a street of towers whose far end bends up into the sky and hangs overhead, upside down, the grid
 # folding with it; the staircase hovering over the street. Our own design: no film's imagery.
+# (Since redrawn at the owner's word: the two cities top and bottom, a city on the floor and its mirror hanging from a
+# ceiling of grid, the staircase and its twin in the gap, a seam of light where they meet at the horizon.)
 #
 #   python3 -I tools/expansion_art/dreamstate3d.py <fonts folder> <out folder> [tall|wide]
 import sys, os, math, random
@@ -21,48 +23,38 @@ from neon3d import View
 mix, dim, hue, WHITE = g['mix'], g['dim'], g['hue'], g['WHITE']
 PINK, RED, ORANGE, GRIDC = g['PINK'], g['RED'], g['ORANGE'], g['GRIDC']
 
+
+# Two cities, one on the ground and its mirror image hanging from a ceiling of grid above, the stair floating between.
+ZC = 52.0                                                          # the ceiling's height
 if MODE == 'tall':
-    CAM, TARGET = (0.0, -8.0, 1.8), (0.0, 40.0, 13.0)
-    v = View(g, 1100, 1260, 2, CAM, TARGET, 600, 550, 700)
-else:                                                              # further back, so the whole fold fits the strip
-    CAM, TARGET = (0.0, -48.0, 7.0), (0.0, 40.0, 33.0)      # further back, so the whole fold fits the strip
-    v = View(g, 2840, 570, 2, CAM, TARGET, 400, 2000, 290, hue0=0.55)
+    CAM, TARGET = (0.0, -12.0, ZC / 2), (0.0, 40.0, ZC / 2)
+    v = View(g, 1100, 1260, 2, CAM, TARGET, 620, 550, 660)
+else:
+    CAM, TARGET = (0.0, -12.0, ZC / 2), (0.0, 40.0, ZC / 2)
+    v = View(g, 2840, 570, 2, CAM, TARGET, 330, 2050, 285, hue0=0.55)
 S, WS, HS = v.S, v.WS, v.HS
 P, ad, gd, hd = v.proj, v.ad, v.gd, v.hd
 r = random.Random(14)
 
-# ---- the fold: flat street to Y0, then the ground bends up round a circle of radius R ----
-Y0, R = 26.0, 34.0
-SMAX = math.pi * R * 0.93
-def Wp(x, s, h):
-    if s <= 0: return (x, Y0 + s, h)
-    a = s / R
-    return (x, Y0 + R * math.sin(a) - h * math.sin(a), R * (1 - math.cos(a)) + h * math.cos(a))
-def tangent(s):
-    a = max(0.0, s) / R; return np.array([0, math.cos(a), math.sin(a)])
-def upN(s):
-    a = max(0.0, s) / R; return np.array([0, -math.sin(a), math.cos(a)])
-
-# ---- the sky: violet to black, stars ----
+# ---- the void: violet at the horizon, black above and below, stars ----
+hzS = int(v.hz * S)
 for y in range(HS):
-    t = y / HS; ad.line([(0, y), (WS, y)], fill=mix((6, 0, 6), (34, 2, 20), t ** 1.4))
-for _ in range(500 if MODE == 'tall' else 900):
-    x, y = r.uniform(0, WS), r.uniform(0, HS * 0.8); b = r.random() ** 3
-    ad.point((x, y), fill=dim(WHITE, 0.3 + 0.6 * b))
-    if b > 0.85: gd.ellipse([x - 2 * S, y - 2 * S, x + 2 * S, y + 2 * S], fill=dim(PINK, 0.5))
+    t = abs(y - hzS) / max(hzS, HS - hzS); ad.line([(0, y), (WS, y)], fill=mix((40, 3, 24), (4, 0, 4), t ** 0.7))
+for _ in range(400 if MODE == 'tall' else 800):
+    x, y = r.uniform(0, WS), r.uniform(0, HS); b = r.random() ** 3
+    ad.point((x, y), fill=dim(WHITE, 0.2 + 0.5 * b))
 
-# ---- the grid on the folding ground ----
+# ---- the two grids: the floor, and the ceiling ----
 def gridLine(pts, k=0.7):
     q = [P(p) for p in pts if v.depth(p) > 0.6]
     if len(q) > 1:
         ad.line(q, fill=dim(GRIDC, k), width=max(1, S)); gd.line(q, fill=dim(GRIDC, k * 0.3), width=3 * S)
-XW = 40 if MODE == 'tall' else 140
-for k in range(-XW, XW + 1, 2):
-    gridLine([Wp(k, s, 0.01) for s in np.linspace(-34 if MODE == 'tall' else -110, SMAX, 200)], 0.7 if abs(k) < 4 else 0.5)
-for s in np.arange(-34 if MODE == 'tall' else -110, SMAX, 2.0):
-    gridLine([Wp(x, s, 0.01) for x in np.linspace(-XW, XW, 40)], 0.6)
+XW = 60 if MODE == 'tall' else 160
+for zz in (0.01, ZC - 0.01):
+    for k in range(-XW, XW + 1, 2): gridLine([(k, -14, zz), (k, 260, zz)], 0.65)
+    for yy in range(-12, 260, 2): gridLine([(-XW, yy, zz), (XW, yy, zz)], 0.55)
 
-# ---- the towers, standing on the ground wherever it has bent to ----
+# ---- the towers: the city below, and the same city hanging above ----
 def windows(view, fc, rd, rgd, nc):
     q = [view.proj(p) for p in fc['pts']]
     rr = random.Random(int(abs(sum(q[0])) * 7))
@@ -77,70 +69,63 @@ def windows(view, fc, rd, rgd, nc):
             c = ORANGE if rr.random() < 0.6 else PINK
             rd.rectangle([p_[0] - sz, p_[1] - sz * 1.3, p_[0] + sz, p_[1] + sz * 1.3], fill=dim(c, 0.85) + (255,))
             rgd.rectangle([p_[0] - sz * 1.5, p_[1] - sz * 1.8, p_[0] + sz * 1.5, p_[1] + sz * 1.8], fill=dim(c, 0.3))
-def tower(x0, x1, s0, s1, h, group=1):
-    c = lambda x, s, z: Wp(x, s, z)
-    sm = (s0 + s1) / 2; T0, T1, N = tangent(s0), tangent(s1), upN(sm)
-    nw, nh = max(1, int(abs(x1 - x0) / 1.1)), max(1, int(h / 1.4))
-    ns = max(1, int(abs(s1 - s0) / 1.1))
-    k = dict(detail=windows)
-    def F(pts, n, grid): v.face(group, pts, n, detail=windows); v.faces[-1]['grid'] = grid
-    F([c(x1, s0, 0), c(x1, s1, 0), c(x1, s1, h), c(x1, s0, h)], (1, 0, 0), (ns, nh))
-    F([c(x0, s1, 0), c(x0, s0, 0), c(x0, s0, h), c(x0, s1, h)], (-1, 0, 0), (ns, nh))
-    F([c(x0, s0, 0), c(x1, s0, 0), c(x1, s0, h), c(x0, s0, h)], -T0, (nw, nh))
-    F([c(x1, s1, 0), c(x0, s1, 0), c(x0, s1, h), c(x1, s1, h)], T1, (nw, nh))
-    v.face(group, [c(x0, s0, h), c(x1, s0, h), c(x1, s1, h), c(x0, s1, h)], N)
-rt = random.Random(5)
-XR = (6.0, 26) if MODE == 'tall' else (6.0, 60)
-for side in (-1, 1):
-    for lane in range(3):
-        s = -20.0 + lane * 2 + rt.uniform(0, 3)
-        while s < SMAX - 2:
-            d = rt.uniform(2.5, 6); xin = XR[0] + lane * 7 + rt.uniform(0, 1.5); xout = xin + rt.uniform(3, 6)
-            h = rt.uniform(3, 9) * (1 + lane * 0.6) * (1 + 0.5 * max(0, s) / SMAX)
-            if rt.random() < 0.9: tower(side * xin if side > 0 else -xout, side * xout if side > 0 else -xin, s, s + d, h)
-            s += d + rt.uniform(0.6, 2.5)
-    if MODE == 'wide':
-        for lane in range(3, 9 if side < 0 else 6):                                 # more city off to the left, under the title
-            s = -20.0 + rt.uniform(0, 3)
-            while s < SMAX - 2:
-                d = rt.uniform(3, 7); xin = XR[0] + lane * 7 + rt.uniform(0, 1.5); xout = xin + rt.uniform(3, 6)
-                h = rt.uniform(4, 12) * (1 + lane * 0.3)
-                if rt.random() < 0.8: tower(-xout, -xin, s, s + d, h) if side < 0 else tower(xin, xout, s, s + d, h)
-                s += d + rt.uniform(0.6, 3)
+def tower(x0, x1, y0, y1, h, up=True, group=1):
+    Z = (lambda z: z) if up else (lambda z: ZC - z)
+    c = lambda x, y, z: (x, y, Z(z))
+    nw, nh, ns = max(1, int((x1 - x0) / 1.1)), max(1, int(h / 1.4)), max(1, int((y1 - y0) / 1.1))
+    def F(pts, n, grid):
+        if not up: pts = pts[::-1]
+        v.face(group, pts, n, detail=windows); v.faces[-1]['grid'] = grid
+    F([c(x1, y0, 0), c(x1, y1, 0), c(x1, y1, h), c(x1, y0, h)], (1, 0, 0), (ns, nh))
+    F([c(x0, y1, 0), c(x0, y0, 0), c(x0, y0, h), c(x0, y1, h)], (-1, 0, 0), (ns, nh))
+    F([c(x0, y0, 0), c(x1, y0, 0), c(x1, y0, h), c(x0, y0, h)], (0, -1, 0), (nw, nh))
+    F([c(x1, y1, 0), c(x0, y1, 0), c(x0, y1, h), c(x1, y1, h)], (0, 1, 0), (nw, nh))
+    top = [c(x0, y0, h), c(x1, y0, h), c(x1, y1, h), c(x0, y1, h)]
+    v.face(group, top if up else top[::-1], (0, 0, 1) if up else (0, 0, -1))
+rt = random.Random(5); TOWERS = []
+XR = 70 if MODE == 'tall' else 180
+y = 14.0
+while y < 260:
+    d = rt.uniform(3, 7)
+    x = -XR + rt.uniform(0, 4)
+    while x < XR:
+        w_ = rt.uniform(3, 7)
+        if abs(x + w_ / 2) > 6 + 0.04 * y and rt.random() < 0.5 and not (MODE == 'wide' and x < -25 and y < 45):  # an avenue down the middle, under the stair
+            TOWERS.append((x, x + w_, y, y + d, rt.uniform(2, 9) * (1 + 0.006 * y)))
+        x += w_ + rt.uniform(2, 6)
+    y += d + rt.uniform(2, 6)
+for t_ in TOWERS:
+    tower(*t_, up=True); tower(*t_, up=False)
 
-# ---- the endless staircase, floating over the street ----
-SC_, SY, SZ = 0.0, 15.0, 8.0
+# ---- the endless staircase, floating in the gap ----
+SC_, SY, SZ = 0.0, 14.0, ZC / 2 - 3.5
 steps = [(-1.5, -1.5), (-0.5, -1.5), (0.5, -1.5), (1.5, -1.5), (1.5, -0.5), (1.5, 0.5), (1.5, 1.5), (0.5, 1.5), (-0.5, 1.5), (-1.5, 1.5), (-1.5, 0.5), (-1.5, -0.5)]
 for i, (a_, b_) in enumerate(steps):
-    z = SZ + i * 0.55; sz = 2.0
-    v.box(3, SC_ + a_ * sz - sz / 2, SC_ + a_ * sz + sz / 2, SY + b_ * sz - sz / 2, SY + b_ * sz + sz / 2, z - 0.9, z, fill=(70, 24, 40))
-# a lone figure partway round the stair
-st = steps[4]; fz = SZ + 4 * 0.55; fx, fy = SC_ + st[0] * 2.0, SY + st[1] * 2.0
-for sx in (-1, 1): v.box(4, fx + sx * 0.14 - 0.08, fx + sx * 0.14 + 0.08, fy - 0.1, fy + 0.1, fz, fz + 0.8)
-v.box(4, fx - 0.26, fx + 0.26, fy - 0.15, fy + 0.15, fz + 0.8, fz + 1.65)
-v.sphere(4, (fx, fy, fz + 1.88), 0.18, n=6)
-
-# its twin, hanging upside down from the city overhead
-IY, IZ = 30.0, 34.0
+    z = SZ + i * 0.4; sz = 1.5
+    v.box(3, SC_ + a_ * sz - sz / 2, SC_ + a_ * sz + sz / 2, SY + b_ * sz - sz / 2, SY + b_ * sz + sz / 2, z - 0.7, z, fill=(70, 24, 40))
+# a lone figure partway round
+st = steps[4]; fz = SZ + 4 * 0.4; fx, fy = SC_ + st[0] * 1.5, SY + st[1] * 1.5
+for sx in (-1, 1): v.box(4, fx + sx * 0.12 - 0.07, fx + sx * 0.12 + 0.07, fy - 0.09, fy + 0.09, fz, fz + 0.7)
+v.box(4, fx - 0.22, fx + 0.22, fy - 0.13, fy + 0.13, fz + 0.7, fz + 1.45)
+v.sphere(4, (fx, fy, fz + 1.65), 0.16, n=6)
+# its twin, upside down, hanging above it
 for i, (a_, b_) in enumerate(steps):
-    z = IZ - i * 0.55; sz = 1.8
-    v.box(1, a_ * sz - sz / 2, a_ * sz + sz / 2, IY + b_ * sz - sz / 2, IY + b_ * sz + sz / 2, z, z + 0.9, fill=(60, 20, 36))
-
-# debris drifting loose between the two halves: broken blocks and grid tiles
+    z = ZC - SZ - i * 0.4; sz = 1.5
+    v.box(3, SC_ + a_ * sz - sz / 2, SC_ + a_ * sz + sz / 2, SY + 6 + b_ * sz - sz / 2, SY + 6 + b_ * sz + sz / 2, z, z + 0.7, fill=(60, 20, 36))
+# debris drifting between the two cities
 rd_ = random.Random(77)
-for _ in range(28 if MODE == 'tall' else 40):
-    c = np.array([rd_.uniform(-9, 9), rd_.uniform(8, 44), rd_.uniform(5, 38)])
-    if abs(c[0]) < 3.5 and abs(c[1] - SY) < 5 and c[2] < 16: continue   # keep clear of the stair
+for _ in range(30 if MODE == 'tall' else 50):
+    c = np.array([rd_.uniform(-12, 12) if MODE == 'tall' else rd_.uniform(-40, 12), rd_.uniform(10, 60), rd_.uniform(10, ZC - 10)])
+    if abs(c[0]) < 4 and abs(c[1] - SY - 3) < 7: continue
     d = np.array([rd_.uniform(-1, 1), rd_.uniform(-1, 1), rd_.uniform(-1, 1)]); d /= np.linalg.norm(d)
-    L = rd_.uniform(0.4, 1.6); up = np.cross(d, [0.3, 0.2, 1.0])
-    if rd_.random() < 0.5: v.boxAlong(1, tuple(c), tuple(c + d * L), L * 0.8, 0.08, up=tuple(up))   # a tile
-    else: v.boxAlong(1, tuple(c), tuple(c + d * L), L * 0.6, L * 0.6, up=tuple(up))              # a block
-
-# a spinning top on the grid, near us
-TX, TY = (2.6, -3.5) if MODE == 'tall' else (14.0, -12.0)
-TS = 0.5 if MODE == 'tall' else 1.6
+    L = rd_.uniform(0.4, 1.4); up = np.cross(d, [0.3, 0.2, 1.0])
+    if rd_.random() < 0.5: v.boxAlong(2, tuple(c), tuple(c + d * L), L * 0.8, 0.08, up=tuple(up))
+    else: v.boxAlong(2, tuple(c), tuple(c + d * L), L * 0.6, L * 0.6, up=tuple(up))
+# a spinning top on the stair's highest step
+lst = steps[-1]; TS = 0.32
+tip = np.array([SC_ + lst[0] * 1.5, SY + lst[1] * 1.5, SZ + 11 * 0.4])
 tilt = np.array([0.12, 0.05, 1.0]); tilt /= np.linalg.norm(tilt)
-tip = np.array([TX, TY, 0.0]); mid = tip + tilt * TS * 0.9; top = tip + tilt * TS * 1.3
+mid = tip + tilt * TS * 0.9; top = tip + tilt * TS * 1.3
 e1 = np.cross(tilt, [1, 0, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(tilt, e1)
 ring = lambda c, rad, k, n=16: c + rad * (math.cos(2 * math.pi * k / n) * e1 + math.sin(2 * math.pi * k / n) * e2)
 for k in range(16):
@@ -148,30 +133,27 @@ for k in range(16):
     v.face(5, [tip, ring(mid, TS * 0.5, k + 1), ring(mid, TS * 0.5, k)], tuple(nn - tilt * 0.4), seams=False)
     v.face(5, [ring(mid, TS * 0.5, k), ring(mid, TS * 0.5, k + 1), top], tuple(nn + tilt * 0.8), seams=False)
 v.cyl(5, tuple(top - tilt * 0.05), tuple(top + tilt * TS * 0.35), TS * 0.07, n=8)
-# the seam: a line of light where the street starts to fold (before the towers, so they stand in front of it)
-SW_ = 30 if MODE == 'tall' else 70
-seam = [P(Wp(x, 0.0, 0.03)) for x in np.linspace(-SW_, SW_, 120) if v.depth(Wp(x, 0.0, 0.03)) > 0.6]
+# the seam: the far line where the two cities meet, glowing
+seam = [P((x, 400, ZC / 2)) for x in np.linspace(-400, 400, 60)]
 ad.line(seam, fill=(255, 225, 225), width=max(1, 2 * S)); gd.line(seam, fill=(255, 90, 130), width=10 * S)
 mask = v.render_faces()
 ad, gd = v.ad, v.gd
-cc = P((SC_, SY, SZ + 2)); cr = v.px(5.0, (SC_, SY, SZ + 2))
+cc = P((SC_, SY, SZ + 1)); cr = v.px(4.5, (SC_, SY, SZ + 1))
 hd.ellipse([cc[0] - cr, cc[1] - cr, cc[0] + cr, cc[1] + cr], fill=(150, 50, 90))
 for i, (a_, b_) in enumerate(steps):                                # each step's front edge white-hot
-    z = SZ + i * 0.55; sz = 2.0
+    z = SZ + i * 0.4; sz = 1.5
     e = [P((SC_ + a_ * sz - sz / 2, SY + b_ * sz - sz / 2, z)), P((SC_ + a_ * sz + sz / 2, SY + b_ * sz - sz / 2, z))]
     ad.line(e, fill=(255, 235, 235), width=max(1, S)); gd.line(e, fill=(255, 120, 150), width=6 * S)
-# the top's light: its spin as rings round it, its glow on the grid
-tc = P(tuple(mid)); trd = v.px(TS * 0.75, tuple(mid))
+tc = P(tuple(mid)); trd = v.px(TS * 0.8, tuple(mid))                # the top's spin as rings round it
 for k in range(3):
-    rr_ = trd * (1 + 0.25 * k)
+    rr_ = trd * (1 + 0.3 * k)
     gd.arc([tc[0] - rr_, tc[1] - rr_ * 0.35, tc[0] + rr_, tc[1] + rr_ * 0.35], 190, 350, fill=dim(PINK, 0.7 - 0.2 * k), width=2 * S)
     ad.arc([tc[0] - rr_, tc[1] - rr_ * 0.35, tc[0] + rr_, tc[1] + rr_ * 0.35], 200, 340, fill=dim((255, 200, 210), 0.7 - 0.2 * k), width=max(1, S))
-tb = P((TX, TY, 0)); hd.ellipse([tb[0] - trd * 1.5, tb[1] - trd * 0.4, tb[0] + trd * 1.5, tb[1] + trd * 0.4], fill=(120, 40, 70))
-# mist in the gap between the street and the city overhead
+# mist in the gap, along the horizon
 mist = Image.new('RGB', (WS, HS)); md = ImageDraw.Draw(mist); rm = random.Random(9)
-for _ in range(40):
-    p = (rm.uniform(-14, 14), rm.uniform(18, 44), rm.uniform(14, 30)); q = P(p); rr_ = v.px(rm.uniform(3, 7), p)
-    md.ellipse([q[0] - rr_ * 2, q[1] - rr_ * 0.6, q[0] + rr_ * 2, q[1] + rr_ * 0.6], fill=(26, 8, 18))
+for _ in range(50):
+    p = (rm.uniform(-40, 40) if MODE == 'tall' else rm.uniform(-120, 40), rm.uniform(30, 120), ZC / 2 + rm.uniform(-3, 3)); q = P(p); rr_ = v.px(rm.uniform(5, 12), p)
+    md.ellipse([q[0] - rr_ * 2, q[1] - rr_ * 0.5, q[0] + rr_ * 2, q[1] + rr_ * 0.5], fill=(26, 8, 18))
 mist = mist.filter(ImageFilter.GaussianBlur(14 * S))
 v.art = ImageChops.add(v.art, mist)
 out = v.render(halo=70)
