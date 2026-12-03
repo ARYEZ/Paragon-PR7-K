@@ -44,6 +44,18 @@ for i in range(-int(XW), int(XW) + 1, 4):
 for y in list(np.arange(6.0, 40, 3.0)) + list(np.arange(40, 160, 6.0)):
     v.line3d((-XW, y, 0), (XW, y, 0), dim(GRIDC, (0.25 + 0.3 * min(1, 14 / y)) * (1 if MODE == 'tall' else 0.6)), 1.0, 2, dimGlow=0.3)
 
+# ---- a cooling tower on the horizon behind, its shell curved, steam rising from it ----
+TX, TY, TH = 22.0, 178.0, 46.0
+def towerR(t): return 9.5 + 6.5 * ((t - 0.74) / 0.74) ** 2
+trings = []
+for k in range(11):
+    t = k / 10; r_ = towerR(t)
+    trings.append([np.array((TX + r_ * math.cos(a), TY + r_ * math.sin(a), TH * t)) for a in np.linspace(0, 2 * math.pi, 21)[:-1]])
+for k in range(10):
+    for i in range(20):
+        a0, a1, b0, b1 = trings[k][i], trings[k][(i + 1) % 20], trings[k + 1][i], trings[k + 1][(i + 1) % 20]
+        nn = (a0 + a1) / 2 - np.array((TX, TY, a0[2]))
+        v.face(1, [a0, a1, b1], nn, seams=False, fill=(10, 2, 3)); v.face(1, [a0, b1, b0], nn, seams=False, fill=(10, 2, 3))
 # ---- the stack in its lattice frame, behind the hall on the right ----
 SX, SY, SH = 21.0, 60.0, 52.0
 v.cyl(2, (SX, SY, 0), (SX, SY, SH), 1.9, n=14, fill=(12, 2, 2))
@@ -51,6 +63,34 @@ for k in range(4):                                        # the frame's four leg
     a = math.pi / 4 + k * math.pi / 2
     v.rod(2, (SX + 4.2 * math.cos(a), SY + 4.2 * math.sin(a), 0), (SX + 2.4 * math.cos(a), SY + 2.4 * math.sin(a), SH * 0.82), 0.12, fill=(10, 2, 2))
 A = v.render_faces(); ad, gd = v.ad, v.gd
+lo = [min(r, key=lambda p: P(p)[0]) for r in trings]; hi = [max(r, key=lambda p: P(p)[0]) for r in trings]
+v.tube([P(p) for p in lo], dim(PINK, 0.4), 1.0, 4); v.tube([P(p) for p in hi], dim(PINK, 0.4), 1.0, 4)
+v.tube([P(p) for p in trings[-1] + [trings[-1][0]]], dim(PINK, 0.45), 1.0, 4)
+for k in range(7):                                        # its steam
+    c_ = (TX + 3 * k, TY, TH + 6 + 7 * k); r_ = 9 + 4 * k
+    arc = [P((c_[0] + r_ * math.cos(t_), TY, c_[2] + r_ * 0.5 * math.sin(t_))) for t_ in np.linspace(0.2, 2.9, 20)]
+    v.tube(arc, dim(PINK, 0.22 - 0.025 * k), 1, 4)
+# ---- power lines: pylons marching away from the plant, wires sagging between them ----
+pyl = [np.array((29 + 5 * k, 30 + 20 * k, 0.0)) for k in range(7)]
+tips = []
+for c_ in pyl:
+    hgt = 16.0
+    legs = [c_ + (dx, dy, 0) for dx, dy in ((-2, -2), (2, -2), (2, 2), (-2, 2))]
+    topc = c_ + (0, 0, hgt)
+    for L_ in legs:
+        v.line3d(L_, topc + (L_ - c_) * 0.15, dim(RED, 0.5), 0.9, 3, steps=6)
+    for j in range(1, 5):
+        z = hgt * j / 5; f = 1 - 0.85 * j / 5
+        sq = [c_ + (dx * f, dy * f, z) for dx, dy in ((-2, -2), (2, -2), (2, 2), (-2, 2))]
+        v.tube([P(q) for q in sq + [sq[0]]], dim(RED, 0.3), 0.7, 2)
+    arm = [topc + (-5, 0, -2), topc + (5, 0, -2)]
+    v.line3d(arm[0], arm[1], dim(ORANGE, 0.5), 1.0, 3, steps=6)
+    tips.append(arm)
+for k in range(len(tips) - 1):
+    for side in (0, 1):
+        a_, b_ = tips[k][side], tips[k + 1][side]
+        pts = [P(a_ + (b_ - a_) * t + np.array((0, 0, -3.0 * 4 * t * (1 - t)))) for t in np.linspace(0, 1, 20)]
+        v.tube(pts, dim(ORANGE, 0.35), 0.8, 3)
 # the frame's cross braces and the stack's bands
 for k in range(4):
     a0, a1 = math.pi / 4 + k * math.pi / 2, math.pi / 4 + (k + 1) * math.pi / 2
@@ -81,6 +121,21 @@ for sd in (-1, 1):                                        # the torn edges: jagg
         y = HY0 + 1.5 + k * 3.2; hh = rr.uniform(1.2, 3.5)
         v.face(4, [(x0, y, 15), (x0, y + 2.4, 15), (x0 + sd * 0.01, y + 1.2, 15 + hh)], (-sd, -0.2, 0.3), fill=(14, 3, 2))
 v.render_faces(); ad, gd = v.ad, v.gd                     # the hall over the stack's frame
+# ---- smoke: a plume curling out of the break beside the light, half see-through, lit from inside ----
+sm = Image.new('L', (WS, HS)); smd = ImageDraw.Draw(sm)
+rims = []
+for k in range(10):
+    c_ = np.array((2.5 + 1.8 * k + 0.6 * math.sin(k), 41.0 + 0.8 * k, 15.0 + 5.2 * k)); r_ = 2.6 + 1.25 * k
+    q = P(c_); rp = v.px(r_, c_); box_ = [q[0] - rp, q[1] - rp * 0.8, q[0] + rp, q[1] + rp * 0.8]
+    smd.ellipse(box_, fill=int(215 - 10 * k)); rims.append((box_, k))
+    hd.ellipse([q[0] - rp * 0.6, q[1] - rp * 0.4, q[0] + rp * 0.4, q[1] + rp * 0.5], fill=(50 - 4 * k, 14, 9))
+sm = sm.filter(ImageFilter.GaussianBlur(3 * S))
+v.art = Image.composite(Image.new('RGB', (WS, HS), (38, 11, 9)), v.art, sm)
+v.glow = Image.composite(Image.new('RGB', (WS, HS)), v.glow, sm.point(lambda a: int(a * 0.8)))
+ad, gd = v.ad, v.gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow)
+for box_, k in rims:
+    ad.arc(box_, 100, 250, fill=dim(ORANGE, 0.65 - 0.04 * k), width=max(1, S))
+    gd.arc(box_, 100, 250, fill=dim(ORANGE, 0.25 - 0.02 * k), width=3 * S)
 # ---- the column of light, out of the broken hall into the sky (drawn over the hall from its roof's height up) ----
 CX, CY0 = 0.0, 41.0
 base = P((CX, CY0, 15.5)); topP = P((CX, CY0, 260.0))
@@ -110,6 +165,29 @@ for x in np.arange(-15, 16, 3.0):                          # the wall's ribs
 fq = P((0, (HY0 + HY1) / 2, 7)); fr_ = v.px(9, (0, 41, 7))
 hd.ellipse([fq[0] - fr_, fq[1] - fr_ * 0.6, fq[0] + fr_, fq[1] + fr_ * 0.6], fill=(220, 90, 44))
 
+# ---- emergency lights turning on the hall's corners, their beams sweeping the ground ----
+rb = random.Random(3)
+for corner in ((-16, 34, 15), (-4, 34, 15), (16, 34, 15), (26, 36, 9), (-16, 48, 15)):
+    q = P(corner); rq = max(2 * S, v.px(0.4, corner))
+    gd.ellipse([q[0] - rq * 2, q[1] - rq * 2, q[0] + rq * 2, q[1] + rq * 2], fill=(255, 40, 50)); ad.ellipse([q[0] - rq, q[1] - rq, q[0] + rq, q[1] + rq], fill=(255, 150, 150))
+    hd.ellipse([q[0] - rq * 10, q[1] - rq * 10, q[0] + rq * 10, q[1] + rq * 10], fill=(90, 10, 16))
+    for b_ in range(2):
+        ang = rb.uniform(0, 2 * math.pi) + b_ * math.pi
+        e1 = (corner[0] + 12 * math.cos(ang - 0.18), corner[1] + 12 * math.sin(ang - 0.18), 0)
+        e2 = (corner[0] + 12 * math.cos(ang + 0.18), corner[1] + 12 * math.sin(ang + 0.18), 0)
+        hd.polygon([q, P(e1), P(e2)], fill=(120, 14, 22)); gd.polygon([q, P(e1), P(e2)], fill=(30, 3, 6))
+# ---- a fire engine left by the road, its lights dead, glowing faintly ----
+TRX, TRY = -12.0, 24.0
+v.box(5, TRX - 3.4, TRX - 0.8, TRY, TRY + 2.4, 0.7, 3.0, fill=(14, 3, 3))           # the cab
+v.box(5, TRX - 0.8, TRX + 6.2, TRY, TRY + 2.4, 0.7, 3.3, fill=(12, 3, 3))           # the body
+v.box(5, TRX + 0.2, TRX + 6.0, TRY + 0.3, TRY + 2.1, 3.3, 3.6, fill=(14, 3, 3))      # the ladder's bed
+for wx_ in (TRX - 2.4, TRX + 1.4, TRX + 4.8):
+    v.cyl(5, (wx_, TRY - 0.05, 0.6), (wx_, TRY + 0.25, 0.6), 0.6, n=12, fill=(6, 1, 1))
+v.render_faces(); ad, gd = v.ad, v.gd
+for k in range(9):                                        # the ladder's rungs
+    x_ = TRX + 0.4 + 0.65 * k; v.line3d((x_, TRY + 0.4, 3.62), (x_, TRY + 2.0, 3.62), dim(ORANGE, 0.45), 0.8, 2, steps=3)
+v.line3d((TRX - 3.3, TRY - 0.02, 2.2), (TRX - 1.2, TRY - 0.02, 2.2), dim(ORANGE, 0.4), 0.8, 2, steps=4)   # the cab's window line
+pane(np.array((TRX - 3.2, TRY - 0.03, 1.9)), np.array((1.9, 0, 0)), np.array((0, 0, 0.9)), (40, 12, 10))
 # ---- the fence along the road in front, posts running away, and its warning sign ----
 FY = 18.0
 for x in np.arange(-XW, XW + 0.1, 3.0):
@@ -133,6 +211,18 @@ for k in range(3):
 ad.ellipse([cq[0] - cr * 0.3, cq[1] - cr * 0.3, cq[0] + cr * 0.3, cq[1] + cr * 0.3], fill=(40, 14, 2)); ad.ellipse([cq[0] - cr * 0.17, cq[1] - cr * 0.17, cq[0] + cr * 0.17, cq[1] + cr * 0.17], fill=ORANGE)
 hd.ellipse([cq[0] - cr * 3, cq[1] - cr * 3, cq[0] + cr * 3, cq[1] + cr * 3], fill=(90, 40, 10))
 
+# ---- a figure in a hazard suit at the fence, looking up at the light ----
+fp = np.array((-2.2, 16.6, 0.0)); fh = v.px(2.3, fp); fb = P(fp)
+U = lambda dx, dy: (fb[0] + dx * fh, fb[1] - dy * fh)
+suit = [U(-0.14, 0), U(-0.17, 0.38), U(-0.22, 0.45), U(-0.26, 0.62), U(-0.24, 0.74), U(-0.16, 0.8), U(-0.13, 0.84),
+        U(-0.12, 0.95), U(-0.05, 1.0), U(0.05, 1.0), U(0.12, 0.95), U(0.13, 0.84), U(0.18, 0.8), U(0.27, 0.66),
+        U(0.25, 0.48), U(0.17, 0.42), U(0.15, 0.0), U(0.03, 0.0), U(0.0, 0.4), U(-0.03, 0.0)]
+ad.polygon(suit, fill=(0, 0, 0)); gd.polygon(suit, fill=(0, 0, 0))
+tank = [U(-0.24, 0.5), U(-0.32, 0.5), U(-0.32, 0.78), U(-0.24, 0.78)]
+ad.polygon(tank, fill=(0, 0, 0))
+ad.line(suit[8:] + [suit[0]], fill=(255, 170, 130), width=max(1, S)); gd.line(suit[8:] + [suit[0]], fill=(200, 70, 50), width=3 * S)
+visor = [U(0.02, 0.86), U(0.11, 0.88), U(0.1, 0.95), U(0.03, 0.95)]
+ad.polygon(visor, fill=(255, 170, 120)); gd.polygon(visor, fill=(220, 90, 50))
 # ---- ash and specks in the air at every distance ----
 ra = random.Random(78)
 for _ in range(int(900 * WS / 2200)):
