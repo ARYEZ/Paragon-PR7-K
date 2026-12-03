@@ -21,51 +21,119 @@ src = src[:a] + "    pyramid3d(sc, hz)\n" + src[b:]
 
 PYRAMID = r'''
 def pyramid3d(sc, hz):
-    """The pyramid of rank in 3D, drawn into the scene's layers (tall picture coordinates)."""
+    # The pyramid of rank in 3D, drawn into the scene's layers (tall picture coordinates): a stepped pyramid seen from
+    # far off (a long lens, so it keeps the approved footprint), turned so two faces show; the face towards Mars lit,
+    # the other in shadow; each tier stepping in with a shadow under its ledge; a glowing capstone whose light runs
+    # down the edges; iron drops striking its faces in sparks. pyramidReflection() then mirrors it in the ground.
     sys.path.insert(0, HERE)
     from neon3d import View
     S = 2; ns = globals()
-    D, Hp, half, turn = 260.0, 67.3, 34.0, math.radians(22)
+    D, Hp, half, turn, st = 260.0, 67.3, 34.0, math.radians(22), 1.3
     v = View(ns, W, H, S, (0.0, 0.0, 0.3), (0.0, 100.0, 0.3), 2600, W / 2, hz)
     c0 = np.array((0.0, D, 0.0))
-    def corner(i, f):                                   # corner i (0 front-left, 1 front-right ...) at height share f
+    def at(i, f, rad):                                  # corner i at height share f, its half-width rad
         a_ = turn + math.pi / 4 + i * math.pi / 2 + math.pi
-        r_ = half * (1 - f) * math.sqrt(2)
+        r_ = rad * math.sqrt(2)
         return c0 + np.array((r_ * math.sin(a_), r_ * math.cos(a_), Hp * f))
-    levels = [0.0, 0.21, 0.42, 0.6, 0.79, 1.0]
+    levels = [0.0, 0.21, 0.42, 0.6, 0.79, 0.9, 1.0]
+    def wallR(lo, hi, f):                               # the tier's wall leans in, its top a step wider than the next
+        top = half * (1 - hi) + (st if hi < 1 else 0)
+        return half * (1 - lo) + (top - half * (1 - lo)) * (f - lo) / (hi - lo)
+    def pt(i, lo, hi, f, s):
+        a0, a1 = at(i, f, wallR(lo, hi, f)), at((i + 1) % 4, f, wallR(lo, hi, f))
+        return a0 + (a1 - a0) * s
+    Ldir = np.array((-0.85, -0.35, 0.4)); Ldir /= np.linalg.norm(Ldir)        # the light from Mars, on the left
+    def normal(i, lo, hi):
+        n = np.cross(pt(i, lo, hi, lo, 1) - pt(i, lo, hi, lo, 0), pt(i, lo, hi, hi, 0.5) - pt(i, lo, hi, lo, 0.5))
+        return n / np.linalg.norm(n)
+    def seen(i):
+        return normal(i, 0, 0.21) @ (v.C - pt(i, 0, 0.21, 0.1, 0.5)) > 0
     for lo, hi in zip(levels[:-1], levels[1:]):
         for i in range(4):
-            j = (i + 1) % 4
-            pts = [corner(i, lo), corner(j, lo), corner(j, hi), corner(i, hi)]
+            pts = [pt(i, lo, hi, lo, 0), pt(i, lo, hi, lo, 1), pt(i, lo, hi, hi, 1), pt(i, lo, hi, hi, 0)]
             if hi == 1.0: pts = pts[:3]
-            v.face(3, pts, fill=(18, 5, 5))
+            lam = max(0.0, float(normal(i, lo, hi) @ Ldir))
+            fill = mix((7, 2, 2), (60, 18, 11), lam ** 0.8)
+            if hi == 1.0: fill = mix(fill, (150, 62, 26), 0.6)                  # the capstone, glowing from within
+            v.face(3, pts, fill=fill)
+            if hi < 1.0:                                # the ledge where the next tier steps in
+                j = (i + 1) % 4
+                v.face(3, [at(i, hi, wallR(lo, hi, hi)), at(j, hi, wallR(lo, hi, hi)),
+                           at(j, hi, half * (1 - hi)), at(i, hi, half * (1 - hi))], fill=fill)
     A = v.render_faces()
-    def on(i, f, s):                                    # a point on face i (corner i to i+1) at height f, across s
-        return corner(i, f) + (corner((i + 1) % 4, f) - corner(i, f)) * s
+    for i in range(4):                                  # a shadow under each ledge, on the faces we see
+        if not seen(i): continue
+        for lo, hi in zip(levels[:-2], levels[1:-1]):
+            band = [pt(i, lo, hi, hi - 0.006, 0.01), pt(i, lo, hi, hi - 0.006, 0.99),
+                    pt(i, lo, hi, hi - 0.04, 0.99), pt(i, lo, hi, hi - 0.04, 0.01)]
+            v.ad.polygon([v.proj(p) for p in band], fill=(3, 1, 1))
     for i in range(4):
-        n = np.cross(corner((i + 1) % 4, 0) - corner(i, 0), corner(i, 0.5) - corner(i, 0))
-        if n @ (v.C - corner(i, 0.3)) <= 0: continue    # only the faces we see
-        for (f0, f1, cells) in ((0.6, 0.79, 3), (0.42, 0.6, 5)):        # the upper tiers in triangles
+        if not seen(i): continue
+        for (lo, hi, cells) in ((0.6, 0.79, 3), (0.42, 0.6, 5)):          # the upper tiers in triangles
             k_ = (cells + 1) // 2
             for k in range(k_):
-                s0, s1 = k / k_, (k + 1) / k_
-                pa, pt, pb = on(i, f0, s0), on(i, f1, (k + 0.5) / k_), on(i, f0, s1)
-                v.tube([v.proj(pa), v.proj(pt), v.proj(pb)], dim(ORANGE, 0.6), 1.0, 5)
+                f0, f1 = lo + 0.004, hi - 0.045
+                pa, ptop, pb = pt(i, lo, hi, f0, k / k_), pt(i, lo, hi, f1, (k + 0.5) / k_), pt(i, lo, hi, f0, (k + 1) / k_)
+                v.tube([v.proj(pa), v.proj(ptop), v.proj(pb)], dim(ORANGE, 0.6), 1.0, 5)
         for k in (1, 2):                                # the lower tier in three cells
-            v.line3d(on(i, 0.42, k / 3 + 0.04), on(i, 0.21, k / 3 - 0.04), dim(ORANGE, 0.6), 1.0, 5)
+            v.line3d(pt(i, 0.21, 0.42, 0.375, k / 3 + 0.04), pt(i, 0.21, 0.42, 0.214, k / 3 - 0.04), dim(ORANGE, 0.6), 1.0, 5)
+    hot = (255, 196, 130)
+    for i in range(4):                                  # the capstone's edges white-hot, its light running down
+        top = at(i, 0.9, half * 0.1)
+        v.line3d(top, c0 + (0, 0, Hp), hot, 1.4, 8)
+        for (lo, hi), fade in zip(reversed(list(zip(levels[:-2], levels[1:-1]))), (0.6, 0.42, 0.3, 0.2, 0.12)):
+            v.line3d(at(i, hi, wallR(lo, hi, hi)), at(i, lo, wallR(lo, hi, lo)), dim(hot, fade), 1.2, 7, dimGlow=fade)
     ap = v.proj(c0 + (0, 0, Hp))
-    v.gd.ellipse([ap[0] - 20, ap[1] - 20, ap[0] + 20, ap[1] + 20], fill=(255, 200, 140))
+    v.gd.ellipse([ap[0] - 22, ap[1] - 22, ap[0] + 22, ap[1] + 22], fill=(255, 200, 140))
     art = v.art.resize((W, H), Image.LANCZOS); glow = v.glow.resize((W, H), Image.LANCZOS)
     m = A.resize((W, H), Image.LANCZOS)
     sc.art.paste(art, (0, 0), m)
     G = np.asarray(sc.glow, np.float32) * (1 - np.asarray(m, np.float32)[..., None] / 255) + np.asarray(glow, np.float32)
     sc.glow.paste(Image.fromarray(np.clip(G, 0, 255).astype(np.uint8)), (0, 0))
     apS = (ap[0] / S, ap[1] / S)
-    sc.h.polygon([(p[0] / S, p[1] / S) for p in [v.proj(corner(i, 0)) for i in range(4)]], fill=(40, 10, 6))
-    sc.g.ellipse([apS[0] - 10, apS[1] - 10, apS[0] + 10, apS[1] + 10], fill=(255, 200, 140))
-    sc.h.ellipse([apS[0] - 120, apS[1] - 120, apS[0] + 120, apS[1] + 120], fill=(120, 50, 20))   # the apex glowing
+    sc.h.polygon([(p[0] / S, p[1] / S) for p in [v.proj(at(i, 0, half)) for i in range(4)]], fill=(40, 10, 6))
+    sc.g.ellipse([apS[0] - 11, apS[1] - 11, apS[0] + 11, apS[1] + 11], fill=(255, 205, 150))
+    sc.h.ellipse([apS[0] - 150, apS[1] - 150, apS[0] + 150, apS[1] + 150], fill=(140, 58, 22))   # the apex glowing
+    # iron drops striking the faces: a short fall of fire into a burst of sparks where each hits
+    rs = random.Random(31)
+    vis = [i for i in range(4) if seen(i)]
+    for (i, lo, hi, f, s_, sz) in ((vis[0], 0.42, 0.6, 0.5, 0.35, 0.9), (vis[-1], 0.21, 0.42, 0.33, 0.62, 1.1),
+                                   (vis[-1], 0.6, 0.79, 0.7, 0.4, 0.7)):
+        hx, hy = (q / S for q in v.proj(pt(i, lo, hi, f, s_)))
+        ironRain(sc, [(hx, hy, 150 * sz, sz)])
+        for _ in range(16):
+            ang = rs.uniform(math.pi * 0.95, math.pi * 2.05); ln = rs.uniform(10, 36) * sz
+            ex, ey = hx + math.cos(ang) * ln, hy + math.sin(ang) * ln * 0.8 - 4
+            sc.d.line([(hx, hy), (ex, ey)], fill=mix(WHITE, ORANGE, rs.random()), width=1)
+            sc.g.line([(hx, hy), (ex, ey)], fill=dim(ORANGE, 0.6), width=3)
+        sc.g.ellipse([hx - 9 * sz, hy - 9 * sz, hx + 9 * sz, hy + 9 * sz], fill=(255, 225, 180))
+        sc.h.ellipse([hx - 55 * sz, hy - 55 * sz, hx + 55 * sz, hy + 55 * sz], fill=(150, 60, 20))
+    globals()['PYRAMID_LAYERS'] = (np.asarray(sc.art, np.float32) * (np.asarray(m, np.float32)[..., None] / 255),
+                                   np.asarray(glow, np.float32), np.asarray(m, np.float32) / 255)
+
+def pyramidReflection(sc, hz):
+    # the pyramid mirrored faintly in the glossy ground under it, fading with distance from the horizon
+    art, glow, m = PYRAMID_LAYERS
+    L = H - hz
+    src_ = slice(max(0, hz - L), hz)
+    ra, rg = art[src_][::-1], glow[src_][::-1]
+    n = ra.shape[0]
+    t = np.arange(n, dtype=np.float32)[:, None, None] / max(1, n)
+    fade = 0.75 * np.clip(1 - t / 0.8, 0, 1) ** 1.4
+    A_ = np.asarray(sc.art, np.float32); G_ = np.asarray(sc.glow, np.float32)
+    A_[hz:hz + n] = np.clip(A_[hz:hz + n] + ra * fade, 0, 255)
+    G_[hz:hz + n] = np.clip(G_[hz:hz + n] + rg * fade * 1.1, 0, 255)
+    sc.art.paste(Image.fromarray(A_.astype(np.uint8))); sc.glow.paste(Image.fromarray(G_.astype(np.uint8)))
+'''
+FAR_WOLVES = '''    for x, kk, d, howl in ((118, 0.8, 1, False), (438, 0.62, 1, True), (520, 0.5, -1, False), (612, 0.55, 1, False),
+                           (668, 0.7, -1, True), (1010, 0.85, -1, False)):       # more of the pack, further back
+        wolf(x, hz - 4 * kk, kk, d, howl)
 '''
 src = src.replace("def slingblade():", PYRAMID + "\ndef slingblade():", 1)
+hl = "    sc.tube([(0, hz), (W, hz)], dim(ORANGE, 0.6), 2, 8)\n"
+i_ = src.index(hl, src.index("def slingblade():")); src = src[:i_ + len(hl)] + "    pyramidReflection(sc, hz)\n" + src[i_ + len(hl):]
+wl = "    for x, kk, d, howl in ((205, 2.3, 1, True)"
+i_ = src.index(wl); src = src[:i_] + FAR_WOLVES + src[i_:]
 
 if MODE == 'tall':
     g = {'__file__': os.path.join(HERE, 'art.py')}
