@@ -27,7 +27,7 @@ CAM, TARGET = (-4.0, 0.0, 1.6), (3.0, 30.0, 1.6)            # level: the walls s
 if MODE == 'tall':
     v = View(g, 1100, 1260, 2, CAM, TARGET, 600, 550, 940)
 else:
-    v = View(g, 2840, 570, 2, CAM, TARGET, 400, 2150, 470, hue0=0.55)
+    v = View(g, 2840, 570, 2, CAM, TARGET, 330, 2150, 400, hue0=0.55)
 S, WS, HS = v.S, v.WS, v.HS
 P, ad, gd, hd = v.proj, v.ad, v.gd, v.hd
 r = random.Random(72)
@@ -58,7 +58,7 @@ for fl in range(2):
     z0 = fl * FL
     for k in range(NDOOR):
         xd = X0 + pitch * (k + 0.22)
-        v.box(3, xd, xd + 0.95, YF - 0.08, YF, z0 + 0.02, z0 + 2.2)  # a door, proud of the wall
+        if not (fl == 0 and k == 2): v.box(3, xd, xd + 0.95, YF - 0.08, YF, z0 + 0.02, z0 + 2.2)  # a door, proud of the wall
         lit = r.random() < 0.5
         v.box(3, xd + 1.35, xd + 2.25, YF - 0.06, YF, z0 + 1.1, z0 + 1.9,
               fill=(150, 60, 40) if lit else None)                     # its window, lit or dark
@@ -85,19 +85,19 @@ for (px_, py_, ph, lean) in PALMS:
         t = i / 12; cur = np.array((px_ + lean * t ** 1.6, py_, ph * t))
         v.cyl(6, prev, cur, 0.28 - 0.12 * t, n=8, caps=False); prev = cur
     TOPS.append(prev)
-# ---- the car: a long boxy coupe, parked side-on ----
-CX0, CX1, CY = -5.2, 0.4, 9.0
-v.box(7, CX0, CX1, CY - 0.9, CY + 0.9, 0.32, 0.86)                    # body
-c0, c1 = CX0 + 1.5, CX1 - 1.6                                          # the cabin, its glass sloped
-cab = lambda x, z, s: (x, CY + s * 0.8, z)
-for s_ in (-1, 1):
-    v.face(7, [cab(c0, 0.86, s_), cab(c1 + 0.4, 0.86, s_), cab(c1, 1.32, s_), cab(c0 + 0.5, 1.32, s_)], (0, s_, 0), fill=(26, 8, 14))
-v.face(7, [cab(c0 + 0.5, 1.32, -1), cab(c1, 1.32, -1), cab(c1, 1.32, 1), cab(c0 + 0.5, 1.32, 1)], (0, 0, 1))
-v.face(7, [cab(c1 + 0.4, 0.86, -1), cab(c1 + 0.4, 0.86, 1), cab(c1, 1.32, 1), cab(c1, 1.32, -1)], (1, 0, 0.4), fill=(30, 10, 18))
-v.face(7, [cab(c0, 0.86, 1), cab(c0, 0.86, -1), cab(c0 + 0.5, 1.32, -1), cab(c0 + 0.5, 1.32, 1)], (-1, 0, 0.6), fill=(30, 10, 18))
-WHEELS = [CX0 + 1.05, CX1 - 1.05]
-for wx in WHEELS:
-    v.cyl(8, (wx, CY - 0.95, 0.34), (wx, CY - 0.75, 0.34), 0.34, n=16)
+# ---- the pool, its diving board and loungers, in front of the motel's left half ----
+PX0, PX1, PY0, PY1 = -9.5, -4.0, 10.6, 14.2
+v.box(4, PX1 - 0.3, PX1 + 1.6, PY1 - 0.9, PY1 - 0.5, 0.0, 0.42)                    # the board's stand
+v.boxAlong(4, (PX1 + 1.4, PY1 - 0.7, 0.45), (PX1 - 1.2, PY1 - 0.7, 0.45), 0.5, 0.08)  # the diving board
+for k in range(3):                                                                   # loungers, backs up
+    lx = -2.6 + k * 1.1
+    v.boxAlong(4, (lx, 12.8, 0.32), (lx, 11.0, 0.32), 0.65, 0.08)
+    v.boxAlong(4, (lx, 12.8, 0.32), (lx, 13.4, 0.95), 0.65, 0.08)
+    v.box(4, lx - 0.3, lx + 0.3, 11.1, 11.2, 0, 0.3); v.box(4, lx - 0.3, lx + 0.3, 12.6, 12.7, 0, 0.3)
+# ---- a vending machine and an ice machine under the stairs ----
+MACH = [(10.55, 11.45, 15.0, 15.7, 1.85, 'COLD'), (10.55, 11.45, 13.9, 14.7, 1.2, 'ICE')]
+for (m0, m1, y0_, y1_, mh, _) in MACH:
+    v.box(4, m0, m1, y0_, y1_, 0, mh)
 mask = v.render_faces(); ad, gd = v.ad, v.gd
 
 # ---- door numbers, the windows' glow, the railing's balusters ----
@@ -138,12 +138,19 @@ SF = (SY - 0.26)
 quad = [P((SX - 2.85, SF, 12.05)), P((SX + 2.85, SF, 12.05)), P((SX + 2.85, SF, 9.55)), P((SX - 2.85, SF, 9.55))]
 face = Image.new('RGB', (1200, 520)); fd = ImageDraw.Draw(face)
 fd.rectangle([14, 14, 1186, 506], outline=mix(ORANGE, RED, 0.45), width=14)
-fd.text((600, 210), 'MOTEL', font=ImageFont.truetype(os.path.join(FONTS, 'Monoton-Regular.ttf'), 250), fill=(255, 225, 220), anchor='mm')
-fd.text((600, 430), 'VACANCY', font=ImageFont.truetype(os.path.join(FONTS, 'Michroma-Regular.ttf'), 92), fill=mix(ORANGE, RED, 0.3), anchor='mm')
+monoF = ImageFont.truetype(os.path.join(FONTS, 'Monoton-Regular.ttf'), 250); micF = ImageFont.truetype(os.path.join(FONTS, 'Michroma-Regular.ttf'), 92)
 faceG = Image.new('RGB', (1200, 520)); fgd = ImageDraw.Draw(faceG)
 fgd.rectangle([14, 14, 1186, 506], outline=dim(mix(ORANGE, RED, 0.5), 0.6), width=30)
-fgd.text((600, 210), 'MOTEL', font=ImageFont.truetype(os.path.join(FONTS, 'Monoton-Regular.ttf'), 250), fill=PINK, anchor='mm')
-fgd.text((600, 430), 'VACANCY', font=ImageFont.truetype(os.path.join(FONTS, 'Michroma-Regular.ttf'), 92), fill=dim(mix(ORANGE, RED, 0.4), 0.6), anchor='mm')
+xw = 600 - monoF.getlength('MOTEL') / 2
+for ch in 'MOTEL':                                         # the T buzzing, half dead
+    lit = 0.22 if ch == 'T' else 1.0
+    fd.text((xw, 210), ch, font=monoF, fill=dim((255, 225, 220), lit), anchor='lm')
+    fgd.text((xw, 210), ch, font=monoF, fill=dim(PINK, lit * (0.3 if ch == 'T' else 1)), anchor='lm')
+    xw += monoF.getlength(ch)
+fd.text((660, 430), 'VACANCY', font=micF, fill=mix(ORANGE, RED, 0.3), anchor='mm')
+fgd.text((660, 430), 'VACANCY', font=micF, fill=dim(mix(ORANGE, RED, 0.4), 0.6), anchor='mm')
+fd.text((205, 430), 'NO', font=micF, fill=dim(PINK, 0.55), anchor='mm')                        # NO, flickering on
+fgd.text((205, 430), 'NO', font=micF, fill=dim(PINK, 0.3), anchor='mm')
 v.art = ImageChops.add(v.art, onQuad(face, quad)); v.glow = ImageChops.add(v.glow, onQuad(faceG, quad))
 v.ad, v.gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
 arrow = [(-2.4, 8.5), (0.6, 8.5), (0.6, 8.85), (1.6, 8.05), (0.6, 7.25), (0.6, 7.6), (-2.4, 7.6)]
@@ -168,23 +175,127 @@ for ti, top in enumerate(TOPS):
                 v.tube([P(p), P(e)], dim(v.neon(P(p)[0]), 0.55), 0.8, 3, dimGlow=0.35)
     v.tube([P(top + np.array((0, 0, -0.1)))], RED, 1, 1)
 
-# ---- the car's lights, chrome line and wheels ----
-cn = v.neon(P((CX1, CY, 0.6))[0])
-v.line3d((CX0, CY - 0.92, 0.62), (CX1, CY - 0.92, 0.62), mix(PINK, WHITE, 0.3), 1.4, 7, steps=20)
-tl = P((CX0 + 0.05, CY - 0.6, 0.7)); tr_ = v.px(0.12, (CX0, CY, 0.7))
-gd.rectangle([tl[0] - tr_ * 2, tl[1] - tr_, tl[0] + tr_ * 2, tl[1] + tr_], fill=(255, 40, 40)); ad.rectangle([tl[0] - tr_, tl[1] - tr_ * 0.4, tl[0] + tr_, tl[1] + tr_ * 0.4], fill=(255, 140, 130))
-hl = P((CX1 - 0.02, CY - 0.6, 0.66)); hr = v.px(0.13, (CX1, CY, 0.66))
-gd.ellipse([hl[0] - hr * 2.5, hl[1] - hr * 1.5, hl[0] + hr * 2.5, hl[1] + hr * 1.5], fill=(220, 120, 90)); ad.ellipse([hl[0] - hr, hl[1] - hr * 0.6, hl[0] + hr, hl[1] + hr * 0.6], fill=(255, 225, 205))
-hd.polygon([hl, P((CX1 + 9, CY - 3, 0)), P((CX1 + 9, CY + 2, 0))], fill=(70, 30, 26))
-for wx in WHEELS:
-    pts = [P((wx + 0.34 * math.cos(a), CY - 0.96, 0.34 + 0.34 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 30)]
-    v.tube(pts, RED, 1.4, 6)
-
 # ---- the lot: parking lines, wet ----
-for k in range(-4, 9):
+for k in range(3, 12):
     xl = X0 + 2.0 * k
     v.line3d((xl, YF - 2.4, 0.01), (xl, YF - 7.0, 0.01), dim(ORANGE, 0.45), 1.0, 4, steps=6, dimGlow=0.4)
-v.line3d((X0 - 8, YF - 2.4, 0.01), (X1 + 8, YF - 2.4, 0.01), dim(ORANGE, 0.3), 0.8, 3, steps=10, dimGlow=0.3)
+v.line3d((-3.6, YF - 2.4, 0.01), (X1 + 8, YF - 2.4, 0.01), dim(ORANGE, 0.3), 0.8, 3, steps=10, dimGlow=0.3)
+# the pool's water, glowing, its edge, its ladder
+pq = [P((PX0, PY0, 0.02)), P((PX1, PY0, 0.02)), P((PX1, PY1, 0.02)), P((PX0, PY1, 0.02))]
+water = Image.new('RGB', (WS, HS)); wd = ImageDraw.Draw(water)
+wd.polygon(pq, fill=(120, 18, 52))
+for k in range(14):                                                        # caustics: wavering bright lines
+    yy = PY0 + 0.25 + k * (PY1 - PY0 - 0.5) / 13
+    pts = [P((x_, yy + 0.08 * math.sin(x_ * 3.1 + k), 0.02)) for x_ in np.linspace(PX0 + 0.2, PX1 - 0.2, 30)]
+    wd.line(pts, fill=(220, 70, 110), width=max(1, S))
+pm = Image.new('L', (WS, HS)); ImageDraw.Draw(pm).polygon(pq, fill=255)
+v.art.paste(water.filter(ImageFilter.GaussianBlur(S)), (0, 0), pm)
+v.glow = ImageChops.add(v.glow, water.point(lambda q: q // 2)); v.ad, v.gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
+hd.polygon(pq, fill=(90, 20, 50))
+v.tube(pq + [pq[0]], mix(PINK, WHITE, 0.2), 1.6, 7)
+for dx in (0.0, 0.45):
+    lx = PX1 - 1.0 + dx
+    v.tube([P((lx, PY0 - 0.05, 0.0)), P((lx, PY0 - 0.05, 0.8)), P((lx, PY0 + 0.3, 0.95)), P((lx, PY0 + 0.4, 0.0))], dim(WHITE, 0.7), 1.0, 4)
+# the open door: red light inside, spilling out across the floor
+xo = X0 + pitch * (2 + 0.22)
+dq = [P((xo, YF, 0.02)), P((xo + 0.95, YF, 0.02)), P((xo + 0.95, YF, 2.2)), P((xo, YF, 2.2))]
+ad.polygon(dq, fill=(200, 34, 40)); gd.polygon(dq, fill=(255, 40, 40))
+ad.polygon([P((xo + 0.1, YF, 0.02)), P((xo + 0.4, YF, 0.02)), P((xo + 0.4, YF, 1.7)), P((xo + 0.1, YF, 1.7))], fill=(110, 12, 20))   # a shape inside
+spill = [P((xo, YF, 0.01)), P((xo + 0.95, YF, 0.01)), P((xo + 2.2, YF - 3.2, 0.01)), P((xo - 1.0, YF - 3.2, 0.01))]
+sp = Image.new('RGB', (WS, HS)); ImageDraw.Draw(sp).polygon(spill, fill=(120, 18, 24))
+v.art = ImageChops.add(v.art, sp.filter(ImageFilter.GaussianBlur(4 * S))); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+hd.polygon(spill, fill=(110, 20, 26))
+# the machines' lit fronts
+for (m0, m1, y0_, y1_, mh, label) in MACH:
+    fq = [P((m0 + 0.08, y0_ - 0.01, 0.35)), P((m1 - 0.08, y0_ - 0.01, 0.35)), P((m1 - 0.08, y0_ - 0.01, mh - 0.1)), P((m0 + 0.08, y0_ - 0.01, mh - 0.1))]
+    col = (230, 70, 90) if label == 'COLD' else (230, 110, 120)
+    ad.polygon(fq, fill=dim(col, 0.75)); gd.polygon(fq, fill=col)
+    if label == 'COLD':
+        for j in range(4):
+            zz = 0.55 + j * 0.3; ad.line([P((m0 + 0.15, y0_ - 0.02, zz)), P((m1 - 0.4, y0_ - 0.02, zz))], fill=(60, 8, 18), width=max(1, S))
+    c_ = P(((m0 + m1) / 2, y0_ - 0.02, mh - 0.3)); ad.text(c_, label, font=fnt(v.px(0.16, (m0, y0_, 1))), fill=(255, 235, 230), anchor='mm')
+    fl_ = P(((m0 + m1) / 2, y0_ - 1.2, 0)); rr = v.px(1.2, (m0, y0_ - 1.2, 0))
+    hd.ellipse([fl_[0] - rr, fl_[1] - rr * 0.3, fl_[0] + rr, fl_[1] + rr * 0.3], fill=(80, 20, 30))
+
+# ---- the man leaning on the car, lighting a cigarette ----
+# traced from a free Pexels photo (9531398, "Man Leaning on Car Lighting Up a Cigarette", Pexels licence: free to
+# change and use; cut out by rembg's u2net_human_seg, kept as bloodwave_9531398.png, the photo's light and its mask):
+# dark, the photo's light as a neon rim, standing behind the car so it hides his legs; our own figure.
+from PIL import ImageOps
+ph = Image.open(os.path.join(HERE, 'bloodwave_9531398.png')); lum0, msk0 = ph.split()
+CCf = np.array((-3.0, 6.0)); dvf = np.array((0.5, -0.87)); dvf /= np.linalg.norm(dvf); evf = np.array((-dvf[1], dvf[0]))
+FIG = np.array((*(CCf + 1.9 * dvf + 1.25 * evf), 1.82)); FIGH = 1.45                               # where his head's top is; the photo's height in metres
+k = v.px(FIGH, FIG) / ph.size[1]
+fw, fh = max(2, int(ph.size[0] * k)), max(2, int(ph.size[1] * k))
+top_ = P(FIG); ox, oy = int(top_[0] - fw * 0.45), int(top_[1])
+lum = np.asarray(lum0.resize((fw, fh), Image.LANCZOS), np.float32) / 255; lum = np.clip(lum / max(1e-3, np.percentile(lum, 99)), 0, 1)
+m = msk0.resize((fw, fh), Image.LANCZOS).point(lambda q: 255 if q > 110 else 0).filter(ImageFilter.GaussianBlur(0.6 * S))
+M = np.asarray(m, np.float32) / 255
+cols = np.array([v.neon(ox + x) for x in range(fw)], np.float32)[None, :, :]
+inner = np.asarray(m.filter(ImageFilter.MinFilter(int(4 * S) | 1)), np.float32) / 255
+rim = np.clip((lum - 0.3) / 0.7, 0, 1) ** 1.6 * (0.5 + 0.5 * (1 - inner))
+body = np.array((6, 1, 4), np.float32) + cols * rim[..., None] * 1.1 + lum[..., None] * np.array((10, 3, 6), np.float32)
+outl = np.clip(np.asarray(m.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(3)), np.float32) / 255 * 3, 0, 1)
+body = body + (cols * 0.6 + 90) * outl[..., None] * 0.8
+figImg = Image.fromarray(np.clip(body, 0, 255).astype(np.uint8))
+v.art.paste(figImg, (ox, oy), m); v.glow.paste(Image.new('RGB', (fw, fh)), (ox, oy), m)
+og = Image.fromarray(np.clip(cols * outl[..., None], 0, 255).astype(np.uint8).repeat(1, 0) if False else np.clip(np.broadcast_to(cols, (fh, fw, 3)) * outl[..., None] * 0.6, 0, 255).astype(np.uint8))
+v.glow = ImageChops.add(v.glow, Image.new('RGB', (WS, HS)))
+v.glow.paste(og, (ox, oy), Image.fromarray((outl * 255).astype(np.uint8)))
+v.ad, v.gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
+FIGMASK = Image.new('L', (WS, HS)); FIGMASK.paste(m, (ox, oy))
+cig = (ox + 251 / ph.size[0] * fw, oy + 280 / ph.size[1] * fh); cr = max(2, fw * 0.02)
+gd.ellipse([cig[0] - cr * 6, cig[1] - cr * 6, cig[0] + cr * 6, cig[1] + cr * 6], fill=(230, 90, 50))
+ad.ellipse([cig[0] - cr, cig[1] - cr, cig[0] + cr, cig[1] + cr], fill=(255, 210, 160))
+smoke = Image.new('RGB', (WS, HS)); smd = ImageDraw.Draw(smoke); rsm = random.Random(4)
+sx_, sy_ = cig
+for i in range(40):
+    t = i / 39; sx_ += rsm.uniform(-2, 3) * S + math.sin(t * 7) * 2 * S; sy_ -= 6 * S
+    rr = (2 + 10 * t) * S; smd.ellipse([sx_ - rr, sy_ - rr, sx_ + rr, sy_ + rr], fill=dim((150, 90, 110), 0.25 * (1 - t)))
+v.art = ImageChops.add(v.art, smoke.filter(ImageFilter.GaussianBlur(4 * S))); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+
+# ---- the car: a long boxy coupe, parked at an angle, its nose towards us ----
+CC = np.array((-3.0, 6.0)); dvec = np.array((0.5, -0.87)); dvec /= np.linalg.norm(dvec); evec = np.array((-dvec[1], dvec[0]))
+def Wc(u, w, z): xy = CC + u * dvec + w * evec; return (xy[0], xy[1], z)
+def boxL(grp, u0, u1, w0, w1, z0, z1, **kk):
+    c = lambda u, w, z: np.array(Wc(u, w, z))
+    D, E = np.array((dvec[0], dvec[1], 0)), np.array((evec[0], evec[1], 0))
+    v.face(grp, [c(u1, w0, z0), c(u1, w1, z0), c(u1, w1, z1), c(u1, w0, z1)], D, **kk)
+    v.face(grp, [c(u0, w1, z0), c(u0, w0, z0), c(u0, w0, z1), c(u0, w1, z1)], -D, **kk)
+    v.face(grp, [c(u0, w0, z0), c(u1, w0, z0), c(u1, w0, z1), c(u0, w0, z1)], -E, **kk)
+    v.face(grp, [c(u1, w1, z0), c(u0, w1, z0), c(u0, w1, z1), c(u1, w1, z1)], E, **kk)
+    v.face(grp, [c(u0, w0, z1), c(u1, w0, z1), c(u1, w1, z1), c(u0, w1, z1)], (0, 0, 1), **kk)
+L2 = 2.8
+boxL(7, -L2, L2, -0.9, 0.9, 0.32, 0.86)                                             # the body
+boxL(7, L2 - 0.02, L2 + 0.05, -0.85, 0.85, 0.36, 0.5)                               # the bumper
+c0, c1 = -L2 + 1.5, L2 - 1.6
+cab = lambda u, z, sg: np.array(Wc(u, sg * 0.8, z))
+for sg in (-1, 1):
+    v.face(7, [cab(c0, 0.86, sg), cab(c1 + 0.4, 0.86, sg), cab(c1, 1.32, sg), cab(c0 + 0.5, 1.32, sg)], (evec[0] * sg, evec[1] * sg, 0), fill=(26, 8, 14))
+v.face(7, [cab(c0 + 0.5, 1.32, -1), cab(c1, 1.32, -1), cab(c1, 1.32, 1), cab(c0 + 0.5, 1.32, 1)], (0, 0, 1))
+v.face(7, [cab(c1 + 0.4, 0.86, -1), cab(c1 + 0.4, 0.86, 1), cab(c1, 1.32, 1), cab(c1, 1.32, -1)], (dvec[0], dvec[1], 0.5), fill=(34, 12, 22))
+v.face(7, [cab(c0, 0.86, 1), cab(c0, 0.86, -1), cab(c0 + 0.5, 1.32, -1), cab(c0 + 0.5, 1.32, 1)], (-dvec[0], -dvec[1], 0.6), fill=(30, 10, 18))
+WHEELS = [-L2 + 1.0, L2 - 1.0]
+for wu in WHEELS:
+    v.cyl(8, Wc(wu, -0.96, 0.34), Wc(wu, -0.74, 0.34), 0.34, n=16)
+carMask = v.render_faces(); ad, gd = v.ad, v.gd
+# its chrome line, the headlights (pop-ups lit), the wheels' rims
+v.line3d(Wc(-L2, -0.92, 0.62), Wc(L2, -0.92, 0.62), mix(PINK, WHITE, 0.3), 1.4, 7, steps=20)
+v.line3d(Wc(L2 + 0.06, -0.86, 0.62), Wc(L2 + 0.06, 0.86, 0.62), mix(PINK, WHITE, 0.3), 1.2, 6, steps=10)
+for sg in (-1, 1):
+    hq = [P(Wc(L2 + 0.06, sg * 0.45, 0.58)), P(Wc(L2 + 0.06, sg * 0.75, 0.58)), P(Wc(L2 + 0.06, sg * 0.75, 0.74)), P(Wc(L2 + 0.06, sg * 0.45, 0.74))]
+    cxh = np.mean([q[0] for q in hq]); cyh = np.mean([q[1] for q in hq]); hr = v.px(0.17, Wc(L2, 0, 0.66))
+    gd.ellipse([cxh - hr * 1.4, cyh - hr * 0.8, cxh + hr * 1.4, cyh + hr * 0.8], fill=(200, 90, 70))
+    ad.polygon(hq, fill=(255, 228, 210))
+    hd.polygon([(cxh, cyh), P(Wc(L2 + 8, sg * 0.6 - 2.5, 0)), P(Wc(L2 + 8, sg * 0.6 + 2.5, 0))], fill=(80, 34, 30))
+mk = P(Wc(-L2 + 0.05, -0.91, 0.66)); mr_ = v.px(0.08, Wc(-L2, 0, 0.6))
+gd.ellipse([mk[0] - mr_ * 3, mk[1] - mr_ * 2, mk[0] + mr_ * 3, mk[1] + mr_ * 2], fill=(255, 40, 40)); ad.ellipse([mk[0] - mr_, mk[1] - mr_ * 0.6, mk[0] + mr_, mk[1] + mr_ * 0.6], fill=(255, 150, 140))
+for wu in WHEELS:
+    pts = [P(Wc(wu + 0.34 * math.cos(a), -0.97, 0.34 + 0.34 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 30)]
+    v.tube(pts, RED, 1.4, 6)
+    pts = [P(Wc(wu + 0.16 * math.cos(a), -0.98, 0.34 + 0.16 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 20)]
+    v.tube(pts, dim(ORANGE, 0.7), 0.8, 3)
+FG = ImageChops.lighter(carMask, FIGMASK)
 out = v.render(halo=90)
 
 # the wet lot mirrors the motel, the sign and the moon, rippling
@@ -198,6 +309,8 @@ for i, rr_ in enumerate(rows):
     refl[rr_] = oa[srcR[i], np.clip(xsI + shift[i], 0, WS - 1)]
 fade = np.clip(1 - dy / (380.0 * S), 0, 1) ** 1.4
 k_ = np.zeros((HS, WS), np.float32); k_[baseY + 1:] = fade[:, None] * 0.28
+k_ *= 1 - np.asarray(FG.filter(ImageFilter.MaxFilter(5)), np.float32) / 255
+refl = refl * (1 - np.asarray(FG, np.float32)[..., None] / 255 * 0)
 oa = oa + refl * k_[..., None]
 # VHS: thin bands where the picture slips, a colour fringe, tracking noise at the foot
 rv = random.Random(72)
@@ -211,6 +324,15 @@ oa[..., 0] = np.maximum(oa[..., 0], np.roll(oa[..., 0], 2 * S, axis=1) * 0.6)
 ny = HS - int(26 * S)
 noise = np.random.default_rng(5).random((int(18 * S), WS)) ** 6 * 140
 oa[ny:ny + noise.shape[0]] += noise[..., None] * np.array((1.0, 0.6, 0.75))
+# rain in the air, catching the neon, and a haze round the lights
+haze = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(40 * S))
+oa = oa + np.asarray(haze, np.float32) * 0.22
+rain = Image.new('L', (WS, HS)); rd2 = ImageDraw.Draw(rain); rr2 = random.Random(19)
+for _ in range(900 if MODE == 'tall' else 1600):
+    x, y = rr2.uniform(0, WS), rr2.uniform(0, HS); L = rr2.uniform(10, 26) * S
+    rd2.line([(x, y), (x - L * 0.18, y + L)], fill=int(rr2.uniform(60, 160)), width=max(1, S // 2))
+light = np.clip(np.asarray(haze.convert('L'), np.float32) / 90, 0.15, 1.0)
+oa = oa + (np.asarray(rain, np.float32) * light)[..., None] / 255 * np.array((150, 90, 110), np.float32)
 out = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
