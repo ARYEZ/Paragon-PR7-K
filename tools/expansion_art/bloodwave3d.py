@@ -372,6 +372,11 @@ light = np.clip(np.asarray(haze.convert('L'), np.float32) / 90, 0.15, 1.0)
 oa = oa + (np.asarray(rain, np.float32) * light)[..., None] / 255 * np.array((150, 90, 110), np.float32)
 out = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
+# CRT scan lines: every few rows darker, a faint bright line between, as an old TV shows it
+sa_ = np.asarray(scene, np.float32); per = 3 if MODE == 'tall' else 4
+ph_ = np.arange(sa_.shape[0]) % per
+rowk = np.where(ph_ == per - 1, 0.55, np.where(ph_ == 0, 1.08, 1.0)).astype(np.float32)
+scene = Image.fromarray(np.clip(sa_ * rowk[:, None, None], 0, 255).astype(np.uint8))
 
 g['W'], g['H'] = 1100, 1260
 s, al, sh = g['title']('Bloodwave', 'KaushanScript-Regular.ttf', 170, 90, 'tube')
