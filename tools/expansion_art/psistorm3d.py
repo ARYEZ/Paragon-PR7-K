@@ -96,7 +96,44 @@ while x < XMAX:
     if r.random() < 0.35:                                   # a setback crown
         v.box(3, x + w * 0.2, x + w * 0.8, y0 + d * 0.2, y0 + d * 0.8, h, h + r.uniform(2, 6))
     x += w + r.uniform(0.4, 2.5)
+tops = sorted([t for t in TOWERS if abs(t[0] + t[1]) < 70], key=lambda t: -t[4] / (t[2] + 20))[:7]
+TOPSET = set(tops)
+# crystals grown on the struck rooftops (MACRO 3's OVERCHARGE: crystal tones)
+rc = random.Random(43); HITS = []
+def shard(base, hgt, wd, lean):
+    b = np.asarray(base, float); tip = b + np.array((lean[0], lean[1], hgt))
+    c = [b + np.array((dx, dy, 0)) for dx, dy in ((-wd, -wd), (wd, -wd), (wd, wd), (-wd, wd))]
+    for i in range(4): v.face(3, [c[i], c[(i + 1) % 4], tip])
+    return tip
+for (x0, x1, y0, y1, h) in tops:
+    cxm, cym = (x0 + x1) / 2, (y0 + y1) / 2; best = None
+    for i in range(rc.randint(4, 6)):
+        base = (cxm + rc.uniform(-1.4, 1.4), cym + rc.uniform(-1.2, 1.2), h)
+        tip = shard(base, rc.uniform(2.2, 5.0) * (1.4 if i == 0 else 1.0), rc.uniform(0.4, 0.75), (rc.uniform(-0.8, 0.8), rc.uniform(-0.4, 0.4)))
+        if best is None or tip[2] > best[2]: best = tip
+    HITS.append(best)
+# debris and cars torn from the streets, lifted towards the orb
+rd_ = random.Random(61); LIFTED = []
+for i in range(26 if MODE == 'tall' else 34):
+    t = rd_.random(); z = 5 + t ** 1.2 * 30
+    pos = np.array((rd_.uniform(-24, 24) * (1 - 0.5 * t), rd_.uniform(32, 48), z))
+    car = i % 4 == 0
+    L = 4.2 if car else rd_.uniform(0.5, 1.6)
+    dirv = np.array((rd_.uniform(-1, 1), rd_.uniform(-1, 1), rd_.uniform(-0.6, 0.6))); dirv /= np.linalg.norm(dirv)
+    up = np.array((rd_.uniform(-1, 1), rd_.uniform(-1, 1), 1.0))
+    a, b = pos - dirv * L / 2, pos + dirv * L / 2
+    v.boxAlong(4, a, b, 1.8 if car else L * rd_.uniform(0.5, 1), 1.3 if car else L * rd_.uniform(0.4, 0.9), up=up)
+    LIFTED.append((pos, a, b, car))
 mask = v.render_faces(); ad, gd = v.ad, v.gd
+for pos, a, b, car in LIFTED:                                   # their trails, rising from the street
+    v.line3d(pos - np.array((0, 0, 1.2)), pos - np.array((0, 0, 5.0)), dim(mix(PINK, RED, 0.4), 0.35), 0.6, 3, steps=6, dimGlow=0.4)
+    if car:
+        for side in (-0.7, 0.7):
+            q = P(a + np.cross(b - a, (0, 0, 1)) / np.linalg.norm(np.cross(b - a, (0, 0, 1))) * side); rr = max(2, v.px(0.18, a))
+            gd.ellipse([q[0] - rr * 2, q[1] - rr * 2, q[0] + rr * 2, q[1] + rr * 2], fill=(255, 40, 40)); ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(255, 150, 140))
+for tip in HITS:                                               # the crystals glowing from inside
+    q = P(tip); rr = v.px(1.6, tip)
+    gd.ellipse([q[0] - rr, q[1] - rr * 0.4, q[0] + rr, q[1] + rr * 1.6], fill=(150, 40, 60))
 # windows on the faces we see
 rw = random.Random(17)
 for (x0, x1, y0, y1, h) in TOWERS:
@@ -107,14 +144,17 @@ for (x0, x1, y0, y1, h) in TOWERS:
         for zz in np.arange(1.5, h - 1.0, 1.6):
             span = (x0, x1) if side == 'front' else (y0, y1)
             for uu in np.arange(span[0] + 0.6, span[1] - 0.6, 1.2):
-                if rw.random() > 0.22: continue
+                struck = (x0, x1, y0, y1, h) in TOPSET and zz > h - 7
+                roll = rw.random()
+                if roll > (0.45 if struck else 0.22): continue
                 if side == 'front': q = [P((uu, at - 0.02, zz)), P((uu + 0.5, at - 0.02, zz)), P((uu + 0.5, at - 0.02, zz + 0.7)), P((uu, at - 0.02, zz + 0.7))]
                 else: q = [P((at, uu, zz)), P((at, uu + 0.5, zz)), P((at, uu + 0.5, zz + 0.7)), P((at, uu, zz + 0.7))]
                 col = dim(v.neon(q[0][0]), rw.uniform(0.35, 0.7))
-                ad.polygon(q, fill=col); gd.polygon(q, fill=dim(col, 0.4))
+                if struck and roll < 0.18: col = (255, 205, 190)                      # blown out white-hot
+                elif struck and roll < 0.3: col = dim(col, 0.25)                    # flickering, nearly out
+                ad.polygon(q, fill=col); gd.polygon(q, fill=dim(col, 0.6 if struck else 0.4))
 
 # ---- lightning from the orb down to the tallest towers ----
-tops = sorted([t for t in TOWERS if abs(t[0] + t[1]) < 70], key=lambda t: -t[4] / (t[2] + 20))[:7]
 rb = random.Random(31)
 def bolt3(a, b, steps, jag):
     pts = [a]
@@ -122,8 +162,16 @@ def bolt3(a, b, steps, jag):
         t = i / steps
         pts.append(a + (b - a) * t + np.array((rb.uniform(-jag, jag), rb.uniform(-jag, jag) * 0.5, rb.uniform(-jag, jag) * 0.4)))
     return pts + [b]
-for (x0, x1, y0, y1, h) in tops:
-    hit = np.array(((x0 + x1) / 2, (y0 + y1) / 2, h + 0.5))
+rsp = random.Random(77)
+for (x0, x1, y0, y1, h), hit in zip(tops, HITS):
+    for _ in range(26):                                        # sparks pouring off the roof's edge
+        ex = rsp.uniform(x0, x1); fall = rsp.uniform(0.5, 9); drift = rsp.uniform(-1.2, 1.2)
+        a_ = P((ex, y0 - 0.1, h)); b_ = P((ex + drift * fall / 9, y0 - 0.3 - fall * 0.05, h - fall))
+        q = P((ex + drift * fall / 9, y0 - 0.3, h - fall))
+        gd.line([a_, q], fill=dim(ORANGE, 0.12), width=S)
+        rr = max(1, v.px(0.12, (ex, y0, h)))
+        gd.ellipse([q[0] - rr * 2, q[1] - rr * 2, q[0] + rr * 2, q[1] + rr * 2], fill=dim(ORANGE, 0.7))
+        ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(255, 215, 170))
     d = hit - ORB; start = ORB + d / np.linalg.norm(d) * ORBR * 1.05
     main = bolt3(start, hit, 12, 4.5)
     q = [P(p) for p in main]
@@ -151,11 +199,35 @@ while yy < 50:
     q = [P((-0.06, yy, 0)), P((0.06, yy, 0)), P((0.06, yy + L, 0)), P((-0.06, yy + L, 0))]
     ad.polygon(q, fill=dim(ORANGE, 0.85)); gd.polygon(q, fill=dim(ORANGE, 0.4))
     yy += L * 2.2
+# a shockwave rolling down the road towards us
+for k, (rad, br) in enumerate(((42, 1.0), (40.6, 0.45), (39.4, 0.22), (38.4, 0.1))):
+    pts = []
+    for a in np.linspace(-1.35, 1.35, 140):
+        p = (rad * math.sin(a) * 1.4, 58 - rad * math.cos(a), 0.02)
+        if p[1] > 2.0: pts.append(P(p))
+    if len(pts) > 1:
+        v.tube(pts, dim(mix(PINK, ORANGE, 0.4), min(1, br * 1.3)), 2.4 if k == 0 else 1.2, 14 if k == 0 else 6)
+wv = [P((x_, 58 - 42 * math.cos(math.asin(max(-1, min(1, x_ / 58.8)))), 0)) for x_ in (-20, 20)]
+c_ = P((0, 16, 0)); rr = v.px(14, (0, 16, 0))
+hd.ellipse([c_[0] - rr * 2, c_[1] - rr * 0.35, c_[0] + rr * 2, c_[1] + rr * 0.35], fill=(80, 20, 28))
 # the horizon's line under the city
 v.line3d((-XMAX * 1.5, 52, 0), (XMAX * 1.5, 52, 0), dim(PINK, 0.7), 1.2, 6, steps=4)
 
 # ---- the city in the wet road: its glow reflected ----
 out = v.render(halo=90)
+# the wet road: the city, the storm and the orb mirrored, rippling, strongest on the road itself
+oa = np.asarray(out, np.float32); hzp = int(v.hz * S); refl = np.zeros_like(oa)
+rows = np.arange(hzp + 1, HS); dy = rows - hzp
+src_rows = np.clip(hzp - dy, 0, HS - 1)
+shift = (np.sin(dy / (3.0 * S) + 0.6 * np.sin(dy / (17.0 * S))) * (1.0 + dy / (40.0 * S)) * S).astype(int)
+xsI = np.arange(WS)
+for i, rrow in enumerate(rows):
+    refl[rrow] = oa[src_rows[i], np.clip(xsI + shift[i], 0, WS - 1)]
+fade = np.clip(1 - dy / (420.0 * S), 0, 1) ** 1.6
+half = dy * 2.4 / 1.7
+road = np.clip(1 - np.abs(xsI[None, :] - v.CX) / np.maximum(half[:, None], 1), 0, 1) ** 0.5
+k_ = np.zeros((HS, WS), np.float32); k_[hzp + 1:] = fade[:, None] * (0.12 + 0.3 * road)
+out = Image.fromarray(np.clip(oa + refl * k_[..., None], 0, 255).astype(np.uint8))
 
 # ---- the figure on the road, a hand raised to the storm (drawn over the glow, dark) ----
 FX, FY = 0.9, 4.6
@@ -174,7 +246,19 @@ hand = Wp(0.52, 2.1); hrr = v.px(0.09, (FX, FY, 2))
 fd.line([body[0], body[1], body[2]], fill=dim(PINK, 0.9), width=5 * S)
 fd.line([body[5], body[4], body[3]] + arm, fill=dim(ORANGE, 0.9), width=5 * S)
 fd.ellipse([hand[0] - hrr * 1.6, hand[1] - hrr * 1.6, hand[0] + hrr * 1.6, hand[1] + hrr * 1.6], fill=(255, 150, 140))
+# a stream of power from the raised hand up to the orb: three strands twisting round each other
+oc2 = P(ORB); st = random.Random(13); strands = []
+for j in range(3):
+    pts = []
+    for t in np.linspace(0, 1, 160):
+        bx = hand[0] + (oc2[0] - hand[0]) * t; by = hand[1] + (oc2[1] - hand[1]) * t - math.sin(math.pi * t) * 60 * S * (v.W / 1100) ** 0.3
+        amp = (5 + 16 * math.sin(math.pi * t)) * S
+        pts.append((bx + amp * math.sin(t * 22 + j * 2.09), by + amp * 0.3 * math.cos(t * 22 + j * 2.09)))
+    strands.append(pts)
+    fd.line(pts, fill=dim([ORANGE, mix(ORANGE, RED, 0.5), ORANGE][j], 1.0), width=12 * S, joint='curve')
 out = ImageChops.add(out, fl.filter(ImageFilter.GaussianBlur(5 * S))); od = ImageDraw.Draw(out)
+for j, pts in enumerate(strands):
+    od.line(pts, fill=mix([ORANGE, mix(ORANGE, RED, 0.5), ORANGE][j], WHITE, 0.5), width=max(2, int(2 * S)), joint='curve')
 od.line([body[0], body[1], body[2]], fill=mix(PINK, WHITE, 0.35), width=max(1, int(1.3 * S)))
 od.line([body[5], body[4], body[3]] + arm, fill=mix(ORANGE, WHITE, 0.35), width=max(1, int(1.3 * S)))
 od.ellipse([hand[0] - hrr, hand[1] - hrr, hand[0] + hrr, hand[1] + hrr], fill=(255, 235, 228))
