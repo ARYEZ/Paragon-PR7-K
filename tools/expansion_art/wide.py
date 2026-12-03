@@ -52,6 +52,7 @@ OPTIONS = {
     'machinesupremacy': dict(lines=['MACHINE', 'SUPREMACY']),             # one line came out small
     'finaldivide': dict(fade=90, y=(330, 1000)),                          # more of the dawn farmland on the left
     'cyberdyne': dict(sky=0.45),                                          # the smoke's bands across the sky
+    'negativespace': dict(smoothSky=True, noShade=True),                 # an even darkness: no band behind the title
 }
 
 DRAWN_TITLES = {'refraction', 'playground', 'highnoon'}
@@ -157,6 +158,8 @@ def generic(fn, code, y0, y1, hzT, withStars):
     blur = np.asarray(crop.resize((WW, HH), Image.LANCZOS).filter(ImageFilter.GaussianBlur(50)), np.float32)
     prof = np.asarray(crop, np.float32)[:, :160].mean(axis=1)           # the scene's own sky, from its left edge
     prof = np.asarray(Image.fromarray(prof[:, None, :].astype(np.uint8)).resize((1, HH), Image.LANCZOS), np.float32)[:, 0]
+    if opt.get('smoothSky'):                                             # the sky as one even darkness
+        prof = prof * 0 + np.median(prof, axis=0)
     if opt.get('rain'):                                                  # a plain rainy night behind the title (the scene's
         yy_ = np.arange(HH)[:, None] / HH                                  # edge, carried across, smeared its lights into lines)
         prof = (np.array([5, 1, 4], np.float32) * (1 - yy_) + np.array([46, 10, 22], np.float32) * yy_) * (0.75 + 0.25 * np.sin(yy_ * math.pi))
@@ -179,7 +182,9 @@ def generic(fn, code, y0, y1, hzT, withStars):
     xs = np.arange(cw); fx = np.clip(np.minimum(xs / opt.get('fade', 220), (cw - 1 - xs) / 70), 0, 1)[None, :, None]
     part = back[:, x0:x0 + cw]
     back[:, x0:x0 + cw] = np.maximum(sharp * fx + part * (1 - fx), part * (1 - fx))
-    finish(back, wideTitle(call, lines=opt.get('lines')), code)
+    S_, A_, SH_ = wideTitle(call, lines=opt.get('lines'))
+    if opt.get('noShade'): SH_ = SH_ * 0                              # no dark strip behind the title
+    finish(back, (S_, A_, SH_), code)
 
 def slingblade():
     # The approved SLINGBLADE scene with its own Mars taken out, cropped tight round the pyramid, blade and wolves on
