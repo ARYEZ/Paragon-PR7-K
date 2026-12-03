@@ -254,47 +254,83 @@ for i in range(40):
     rr = (2 + 10 * t) * S; smd.ellipse([sx_ - rr, sy_ - rr, sx_ + rr, sy_ + rr], fill=dim((150, 90, 110), 0.25 * (1 - t)))
 v.art = ImageChops.add(v.art, smoke.filter(ImageFilter.GaussianBlur(4 * S))); v.ad = ImageDraw.Draw(v.art); ad = v.ad
 
-# ---- the car: a long boxy coupe, parked at an angle, its nose towards us ----
+# ---- the car: a low wedge sports coupe, parked at an angle, its nose towards us (a generic '80s shape) ----
 CC = np.array((-3.0, 6.0)); dvec = np.array((0.5, -0.87)); dvec /= np.linalg.norm(dvec); evec = np.array((-dvec[1], dvec[0]))
 def Wc(u, w, z): xy = CC + u * dvec + w * evec; return (xy[0], xy[1], z)
-def boxL(grp, u0, u1, w0, w1, z0, z1, **kk):
-    c = lambda u, w, z: np.array(Wc(u, w, z))
-    D, E = np.array((dvec[0], dvec[1], 0)), np.array((evec[0], evec[1], 0))
-    v.face(grp, [c(u1, w0, z0), c(u1, w1, z0), c(u1, w1, z1), c(u1, w0, z1)], D, **kk)
-    v.face(grp, [c(u0, w1, z0), c(u0, w0, z0), c(u0, w0, z1), c(u0, w1, z1)], -D, **kk)
-    v.face(grp, [c(u0, w0, z0), c(u1, w0, z0), c(u1, w0, z1), c(u0, w0, z1)], -E, **kk)
-    v.face(grp, [c(u1, w1, z0), c(u0, w1, z0), c(u0, w1, z1), c(u1, w1, z1)], E, **kk)
-    v.face(grp, [c(u0, w0, z1), c(u1, w0, z1), c(u1, w1, z1), c(u0, w1, z1)], (0, 0, 1), **kk)
-L2 = 2.8
-boxL(7, -L2, L2, -0.9, 0.9, 0.32, 0.86)                                             # the body
-boxL(7, L2 - 0.02, L2 + 0.05, -0.85, 0.85, 0.36, 0.5)                               # the bumper
-c0, c1 = -L2 + 1.5, L2 - 1.6
-cab = lambda u, z, sg: np.array(Wc(u, sg * 0.8, z))
+D3, E3 = np.array((dvec[0], dvec[1], 0)), np.array((evec[0], evec[1], 0))
+L2 = 2.75
+# the profile along its length (u, z), nose to tail: a wedge nose, a raked windshield, a fastback
+PROF = [(L2, 0.24), (L2 + 0.05, 0.5), (L2 - 0.15, 0.6), (0.7, 0.8), (-0.35, 1.13), (-1.15, 1.15), (-2.45, 0.9), (-L2, 0.88), (-L2 - 0.02, 0.3), (-L2 + 0.2, 0.22)]
+HW = lambda u: 0.93 if u < 1.6 else 0.93 - 0.12 * (u - 1.6) / (L2 - 1.6)          # narrower at the nose
+GLASS = {3, 5}                                                                      # windshield and rear glass strips
 for sg in (-1, 1):
-    v.face(7, [cab(c0, 0.86, sg), cab(c1 + 0.4, 0.86, sg), cab(c1, 1.32, sg), cab(c0 + 0.5, 1.32, sg)], (evec[0] * sg, evec[1] * sg, 0), fill=(26, 8, 14))
-v.face(7, [cab(c0 + 0.5, 1.32, -1), cab(c1, 1.32, -1), cab(c1, 1.32, 1), cab(c0 + 0.5, 1.32, 1)], (0, 0, 1))
-v.face(7, [cab(c1 + 0.4, 0.86, -1), cab(c1 + 0.4, 0.86, 1), cab(c1, 1.32, 1), cab(c1, 1.32, -1)], (dvec[0], dvec[1], 0.5), fill=(34, 12, 22))
-v.face(7, [cab(c0, 0.86, 1), cab(c0, 0.86, -1), cab(c0 + 0.5, 1.32, -1), cab(c0 + 0.5, 1.32, 1)], (-dvec[0], -dvec[1], 0.6), fill=(30, 10, 18))
-WHEELS = [-L2 + 1.0, L2 - 1.0]
+    pts = [np.array(Wc(u, sg * HW(u), z)) for u, z in PROF]
+    v.face(7, pts if sg < 0 else pts[::-1], E3 * sg)
+for i in range(len(PROF)):
+    (u0, z0), (u1, z1) = PROF[i], PROF[(i + 1) % len(PROF)]
+    q = [np.array(Wc(u0, -HW(u0), z0)), np.array(Wc(u1, -HW(u1), z1)), np.array(Wc(u1, HW(u1), z1)), np.array(Wc(u0, HW(u0), z0))]
+    t = np.array((u1 - u0, z1 - z0)); nrm2 = np.array((t[1], -t[0])); nrm2 /= np.linalg.norm(nrm2) + 1e-9
+    nn = D3 * nrm2[0] + np.array((0, 0, 1.0)) * nrm2[1]
+    v.face(7, q, -nn if (i == len(PROF) - 1 or i >= 7) and False else nn, fill=(30, 10, 20) if i in GLASS else None)
+# side windows, inset
+for sg in (-1, 1):
+    wq = [np.array(Wc(u, sg * (HW(u) - 0.06), z)) for u, z in ((0.55, 0.84), (-0.3, 1.08), (-1.15, 1.1), (-2.2, 0.92))]
+    v.face(7, [p_ + E3 * sg * 0.065 for p_ in wq] if sg < 0 else [p_ + E3 * sg * 0.065 for p_ in wq][::-1], E3 * sg, fill=(28, 9, 18))
+# the rear wing on its struts
+for sg in (-0.6, 0.6):
+    v.box(7, *sorted((Wc(-2.55, sg, 0)[0], Wc(-2.45, sg + 0.06, 0)[0])), *sorted((Wc(-2.55, sg, 0)[1], Wc(-2.45, sg + 0.06, 0)[1])), 0.88, 1.12)
+wq = [np.array(Wc(-2.35, -0.95, 1.12)), np.array(Wc(-2.35, 0.95, 1.12)), np.array(Wc(-2.85, 0.95, 1.17)), np.array(Wc(-2.85, -0.95, 1.17))]
+v.face(7, wq, (0, 0, 1)); v.face(7, wq[::-1], (0, 0, -1))
+v.face(7, [wq[3], wq[2], wq[2] + np.array((0, 0, -0.07)), wq[3] + np.array((0, 0, -0.07))], -D3)
+# pop-up headlights, raised
+POPS = []
+for sg in (-1, 1):
+    w0, w1 = sorted((sg * 0.35, sg * 0.72)); u0, u1 = 1.85, 2.15
+    zb = 0.6 + 0.2 * (L2 - 0.15 - (u0 + u1) / 2) / (L2 - 0.15 - 0.7)
+    boxpts = lambda u, w, z: np.array(Wc(u, w, z))
+    v.face(7, [boxpts(u1, w0, zb), boxpts(u1, w1, zb), boxpts(u1, w1, zb + 0.2), boxpts(u1, w0, zb + 0.2)], D3, fill=(40, 14, 24))
+    v.face(7, [boxpts(u0, w0, zb + 0.2), boxpts(u1, w0, zb + 0.2), boxpts(u1, w1, zb + 0.2), boxpts(u0, w1, zb + 0.2)], (0, 0, 1))
+    v.face(7, [boxpts(u0, w0, zb), boxpts(u1, w0, zb), boxpts(u1, w0, zb + 0.2), boxpts(u0, w0, zb + 0.2)], -E3)
+    POPS.append((u1, w0, w1, zb))
+WHEELS = [-L2 + 0.85, L2 - 0.85]
 for wu in WHEELS:
-    v.cyl(8, Wc(wu, -0.96, 0.34), Wc(wu, -0.74, 0.34), 0.34, n=16)
+    v.cyl(8, Wc(wu, -1.0, 0.33), Wc(wu, -0.7, 0.33), 0.33, n=18)
 carMask = v.render_faces(); ad, gd = v.ad, v.gd
-# its chrome line, the headlights (pop-ups lit), the wheels' rims
-v.line3d(Wc(-L2, -0.92, 0.62), Wc(L2, -0.92, 0.62), mix(PINK, WHITE, 0.3), 1.4, 7, steps=20)
-v.line3d(Wc(L2 + 0.06, -0.86, 0.62), Wc(L2 + 0.06, 0.86, 0.62), mix(PINK, WHITE, 0.3), 1.2, 6, steps=10)
-for sg in (-1, 1):
-    hq = [P(Wc(L2 + 0.06, sg * 0.45, 0.58)), P(Wc(L2 + 0.06, sg * 0.75, 0.58)), P(Wc(L2 + 0.06, sg * 0.75, 0.74)), P(Wc(L2 + 0.06, sg * 0.45, 0.74))]
+# underglow on the wet ground
+ug = Image.new('RGB', (WS, HS)); ugd = ImageDraw.Draw(ug)
+ugd.polygon([P(Wc(u, w, 0.0)) for u, w in ((L2 - 0.3, -1.3), (L2 - 0.3, 1.3), (-L2 + 0.3, 1.3), (-L2 + 0.3, -1.3))], fill=(200, 30, 110))
+ug = ug.filter(ImageFilter.GaussianBlur(14 * S))
+v.art = ImageChops.add(v.art, Image.composite(Image.new('RGB', (WS, HS)), ug, carMask)); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+v.line3d(Wc(L2 - 0.3, -0.98, 0.2), Wc(-L2 + 0.3, -0.98, 0.2), PINK, 1.4, 10, steps=20)
+# a two-tone stripe along the side, strakes, the hood vents
+side = lambda u, z: Wc(u, -HW(u) - 0.01, z)
+v.tube([P(side(u, 0.6)) for u in np.linspace(L2 - 0.1, -L2 + 0.05, 30)], ORANGE, 1.3, 6)
+v.tube([P(side(u, 0.53)) for u in np.linspace(L2 - 0.1, -L2 + 0.05, 30)], PINK, 1.3, 6)
+for j in range(5):
+    zz = 0.36 + j * 0.07
+    v.tube([P(side(-0.3, zz)), P(side(-1.6, zz))], dim(RED, 0.7), 0.8, 3, dimGlow=0.5)
+for j in range(4):
+    uu = 1.0 + j * 0.16; zz = 0.8 - 0.2 * (uu - 0.7) / (L2 - 0.85) + 0.01
+    v.tube([P(Wc(uu, -0.3, zz)), P(Wc(uu, 0.3, zz))], dim(ORANGE, 0.55), 0.8, 3, dimGlow=0.4)
+# the headlights lit, their beams on the lot
+for (u1, w0, w1, zb) in POPS:
+    hq = [P(Wc(u1 + 0.01, w0 + 0.04, zb + 0.04)), P(Wc(u1 + 0.01, w1 - 0.04, zb + 0.04)), P(Wc(u1 + 0.01, w1 - 0.04, zb + 0.16)), P(Wc(u1 + 0.01, w0 + 0.04, zb + 0.16))]
     cxh = np.mean([q[0] for q in hq]); cyh = np.mean([q[1] for q in hq]); hr = v.px(0.17, Wc(L2, 0, 0.66))
-    gd.ellipse([cxh - hr * 1.4, cyh - hr * 0.8, cxh + hr * 1.4, cyh + hr * 0.8], fill=(200, 90, 70))
+    gd.ellipse([cxh - hr * 1.2, cyh - hr * 0.7, cxh + hr * 1.2, cyh + hr * 0.7], fill=(190, 60, 55))
     ad.polygon(hq, fill=(255, 228, 210))
-    hd.polygon([(cxh, cyh), P(Wc(L2 + 8, sg * 0.6 - 2.5, 0)), P(Wc(L2 + 8, sg * 0.6 + 2.5, 0))], fill=(80, 34, 30))
-mk = P(Wc(-L2 + 0.05, -0.91, 0.66)); mr_ = v.px(0.08, Wc(-L2, 0, 0.6))
-gd.ellipse([mk[0] - mr_ * 3, mk[1] - mr_ * 2, mk[0] + mr_ * 3, mk[1] + mr_ * 2], fill=(255, 40, 40)); ad.ellipse([mk[0] - mr_, mk[1] - mr_ * 0.6, mk[0] + mr_, mk[1] + mr_ * 0.6], fill=(255, 150, 140))
+    wm = (w0 + w1) / 2
+    hd.polygon([(cxh, cyh), P(Wc(L2 + 8, wm - 2.5, 0)), P(Wc(L2 + 8, wm + 2.5, 0))], fill=(80, 34, 30))
+# the windshield's glint, the wing's edge
+v.tube([P(Wc(0.65, -0.8, 0.83)), P(Wc(-0.3, -0.75, 1.1))], dim(WHITE, 0.45), 0.8, 3, dimGlow=0.3)
+v.tube([P(Wc(-2.85, -0.95, 1.17)), P(Wc(-2.85, 0.95, 1.17))], mix(PINK, WHITE, 0.3), 1.2, 6)
+# wheels: wide, a spoked rim
 for wu in WHEELS:
-    pts = [P(Wc(wu + 0.34 * math.cos(a), -0.97, 0.34 + 0.34 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 30)]
-    v.tube(pts, RED, 1.4, 6)
-    pts = [P(Wc(wu + 0.16 * math.cos(a), -0.98, 0.34 + 0.16 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 20)]
-    v.tube(pts, dim(ORANGE, 0.7), 0.8, 3)
+    c3 = np.array(Wc(wu, -1.01, 0.33))
+    v.tube([P(Wc(wu + 0.33 * math.cos(a), -1.01, 0.33 + 0.33 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 34)], RED, 1.4, 6)
+    v.tube([P(Wc(wu + 0.22 * math.cos(a), -1.02, 0.33 + 0.22 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 28)], mix(ORANGE, WHITE, 0.2), 1.1, 4)
+    for kk in range(5):
+        a = kk * 2 * math.pi / 5 + 0.3
+        v.tube([P(Wc(wu + 0.04 * math.cos(a), -1.03, 0.33 + 0.04 * math.sin(a))), P(Wc(wu + 0.21 * math.cos(a), -1.03, 0.33 + 0.21 * math.sin(a)))], mix(ORANGE, WHITE, 0.3), 1.0, 3)
 FG = ImageChops.lighter(carMask, FIGMASK)
 out = v.render(halo=90)
 
