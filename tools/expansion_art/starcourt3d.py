@@ -244,7 +244,7 @@ ICONS = {
     'stick': [[(-0.7, -0.6), (0.7, -0.6), (0.7, -0.2), (-0.7, -0.2), (-0.7, -0.6)], [(0, -0.2), (0.15, 0.55)], [(0.05, 0.55), (0.25, 0.75), (0.35, 0.55), (0.15, 0.45), (0.05, 0.55)]],
     'disc': [[(math.cos(a) * 0.75, math.sin(a) * 0.75) for a in np.linspace(0, 2 * math.pi, 24)], [(math.cos(a) * 0.2, math.sin(a) * 0.2) for a in np.linspace(0, 2 * math.pi, 12)]],
 }
-for (x, name, col) in ((-38.0, 'disc', (255, 60, 160)), (-28.5, 'cone', (255, 60, 150)), (-19.0, 'tape', (255, 50, 110)), (38.0, 'stick', (255, 110, 40))):
+for (x, name, col) in ((38.0, 'stick', (255, 110, 40)),):   # (the record, cone and cassette taken out at the owner's word)
     c = P((x, MY - 0.05, 7.2)); sz = v.px(1.5, (x, MY, 7.2))
     for line in ICONS[name]:
         q = [(c[0] + u * sz, c[1] - w * sz) for u, w in line]
