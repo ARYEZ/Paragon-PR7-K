@@ -201,6 +201,24 @@ for _ in range(160):
     v.gd.ellipse([q[0] - rr * 2, q[1] - rr * 2, q[0] + rr * 2, q[1] + rr * 2], fill=dim(c, 0.7)); v.ad.ellipse([q[0] - rr * 0.6, q[1] - rr * 0.6, q[0] + rr * 0.6, q[1] + rr * 0.6], fill=mix(c, WHITE, 0.5))
 
 out = v.render(halo=80)
+# ---- everything seen through the dome wavers, as through warped glass ----
+dm_ = Image.new('L', (WS, HS)); dmd = ImageDraw.Draw(dm_)
+for i in range(30):                                                                    # the dome's outline: its rings filled
+    el = i / 30 * math.pi / 2; rr = DR * math.cos(el); z = DC[2] + DR * math.sin(el)
+    ring = [(DC[0] + rr * math.cos(a), DC[1] + rr * math.sin(a), z) for a in np.linspace(0, 2 * math.pi, 120)]
+    ring = [P(p_) for p_ in ring if v.depth(p_) > 1]
+    if len(ring) > 2: dmd.polygon(ring, fill=255)
+dm_.paste(0, (0, int(v.hz * S) + 2, WS, HS))                                          # above the floor only
+dmk = np.asarray(dm_.filter(ImageFilter.GaussianBlur(14 * S)), np.float32) / 255
+yy_, xx_ = np.mgrid[0:HS, 0:WS].astype(np.float32)
+A_, L1, L2 = 3.2 * S, 23.0 * S, 37.0 * S
+sx = xx_ + dmk * A_ * (np.sin(yy_ / L1 + xx_ / (L2 * 3)) + 0.5 * np.sin(yy_ / (L1 * 0.43) - 1.3))
+sy = yy_ + dmk * A_ * 0.6 * np.sin(xx_ / L2 + yy_ / (L1 * 2.7))
+oa = np.asarray(out, np.float32)
+x0 = np.clip(np.floor(sx).astype(int), 0, WS - 2); y0 = np.clip(np.floor(sy).astype(int), 0, HS - 2)
+fx = (sx - x0)[..., None]; fy = (sy - y0)[..., None]
+wv = (oa[y0, x0] * (1 - fx) + oa[y0, x0 + 1] * fx) * (1 - fy) + (oa[y0 + 1, x0] * (1 - fx) + oa[y0 + 1, x0 + 1] * fx) * fy
+out = Image.fromarray(np.clip(wv, 0, 255).astype(np.uint8))
 # ---- the floor's reflection ----
 hzs = int(v.hz * S)
 refl = out.crop((0, max(0, 2 * hzs - HS), WS, hzs)).transpose(Image.FLIP_TOP_BOTTOM)
