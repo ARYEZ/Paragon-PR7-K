@@ -70,18 +70,20 @@ def windows(seed, bright):
                 if rr.random() > 0.28 * bright: continue
                 u0, u1 = (j + 0.3) / cols, (j + 0.6) / cols
                 w0, w1 = (i + 0.35) / rows, (i + 0.65) / rows
-                q = [view.proj(p0 + (p1 - p0) * u + (p3 - p0) * w) for u, w in ((u0, w0), (u1, w0), (u1, w1), (u0, w1))]
+                q = [view.proj((p0 + (p1 - p0) * u) * (1 - w) + (p3 + (p2 - p3) * u) * w) for u, w in ((u0, w0), (u1, w0), (u1, w1), (u0, w1))]   # bilinear: sloped faces narrow
                 c = mix(ORANGE, (255, 200, 150), rr.random() * 0.5) if rr.random() < 0.7 else mix(nc, WHITE, 0.3)
                 rd.polygon(q, fill=dim(c, 0.35 + 0.5 * rr.random()) + (255,))
     return draw
 
-STACKS = [(-27.0, 27.0, 46.0), (18.0, 45.0, 52.0), (45.0, 18.0, 40.0), (-45.0, 63.0, 50.0)]
+STACKS = [(-36.0, 27.0, 46.0), (36.0, 72.0, 52.0), (45.0, 18.0, 40.0), (-45.0, 72.0, 50.0)]
+PYR = (0.0, 66.0)                                       # the great stepped pyramid at the head of the avenue (our own design)
 towers = []
 for bx in (range(-11, 12) if MODE == 'tall' else range(-9, 14)):
     for by in range(0, 20):
         cx, cy = bx * BLOCK, by * BLOCK
         if abs(cx) < 0.1 and by < 1: continue
         if any(abs(cx - sx) < 5 and abs(cy - sy) < 5 for sx, sy, _ in STACKS): continue
+        if abs(cx - PYR[0]) < 42 and abs(cy - PYR[1]) < 40: continue
         n = r.choice((1, 1, 2, 4))
         for k in range(n):
             if n == 1: x0, x1, y0, y1 = cx - 3.4, cx + 3.4, cy - 3.4, cy + 3.4
@@ -92,7 +94,39 @@ for bx in (range(-11, 12) if MODE == 'tall' else range(-9, 14)):
                 y0, y1 = (cy + qy * 3.6 - 1.6, cy + qy * 3.6 + 1.6) if n == 4 else (cy - 3.4, cy + 3.4)
             near = math.hypot(cx * 0.8, cy - 50)
             h = r.uniform(3, 9) + max(0.0, 40 - near * 0.75) * r.uniform(0.2, 1.0)
+            if abs(cx) < 14 and cy < 20: h = min(h, 6 + cy * 0.4)          # low in front: the avenue looks up at the pyramid
             towers.append((x0, x1, y0, y1, h))
+# ---- the pyramid: tiers of sloped, window-lit faces, a spine of light up its front, wings either side ----
+def spined(inner):
+    """The front face: its windows, then the strip of warm light and the stairway's lamps up its middle."""
+    def draw(view, fc, rd, rgd, nc):
+        inner(view, fc, rd, rgd, nc)
+        p0, p1, p2, p3 = fc['pts']; mb, mt = (p0 + p1) / 2, (p3 + p2) / 2
+        q = [view.proj(mb - [1.8, 0, 0]), view.proj(mb + [1.8, 0, 0]), view.proj(mt + [1.8, 0, 0]), view.proj(mt - [1.8, 0, 0])]
+        rd.polygon(q, fill=(130, 52, 26, 255)); rgd.polygon(q, fill=(110, 40, 16))
+        for k in range(12):
+            t = (k + 0.5) / 12; c = view.proj(mb + (mt - mb) * t); rr_ = max(S, view.px(0.3, mb))
+            rd.ellipse([c[0] - rr_, c[1] - rr_, c[0] + rr_, c[1] + rr_], fill=(255, 200, 150, 255))
+    return draw
+
+def frustum(group, cx, cy, z0, z1, w0, w1, d0=None, d1=None, bright=1.6, seed=0):
+    d0 = w0 if d0 is None else d0; d1 = w1 if d1 is None else d1
+    B = [(cx - w0, cy - d0, z0), (cx + w0, cy - d0, z0), (cx + w0, cy + d0, z0), (cx - w0, cy + d0, z0)]
+    T = [(cx - w1, cy - d1, z1), (cx + w1, cy - d1, z1), (cx + w1, cy + d1, z1), (cx - w1, cy + d1, z1)]
+    h = z1 - z0
+    for i in range(4):
+        j = (i + 1) % 4
+        n = [(0, -h, d0 - d1), (h, 0, w0 - w1), (0, h, d0 - d1), (-h, 0, w0 - w1)][i]
+        det = windows(seed + i * 17, bright)
+        if i == 0 and group == 3 and cx == PYR[0]: det = spined(det)
+        v.face(group, [B[i], B[j], T[j], T[i]], n, detail=det)
+    v.face(group, T, (0, 0, 1))
+px_, py_ = PYR
+TIERS = [(0, 12, 36, 31), (12, 24, 30, 25), (24, 36, 24, 19), (36, 48, 18, 13), (48, 60, 12, 7)]
+for k, (z0, z1, w0, w1) in enumerate(TIERS):
+    frustum(3, px_, py_, z0, z1, w0, w1, bright=2.8, seed=100 + k * 7)
+    if k < 4: v.box(3, px_ - w1, px_ + w1, py_ - w1, py_ + w1, z1, z1 + 0.6)      # a ledge at each step
+v.box(3, px_ - 4, px_ + 4, py_ - 4, py_ + 4, 60, 63)                             # the crown
 for x0, x1, y0, y1, h in towers:
     v.box(3, x0, x1, y0, y1, 0, h, detail=windows(int(x0 * 13 + y0 * 7), 1.0))
     if h > 28:                                            # setbacks and spires on the tall ones
@@ -108,7 +142,7 @@ for sx, sy, sh_ in STACKS:
     v.cyl(4, (sx, sy, sh_), (sx, sy, sh_ + 1.2), 2.3, n=16)
 
 # ---- the hovercars ----
-CARS = [(-8.0, 4.0, 22.0, 1), (10.0, 16.0, 30.0, -1), (-22.0, 40.0, 42.0, 1), (28.0, 6.0, 18.0, -1), (0.0, 30.0, 48.0, 1), (-36.0, 12.0, 26.0, -1)]
+CARS = [(-8.0, 4.0, 22.0, 1), (10.0, 16.0, 30.0, -1), (-22.0, 26.0, 40.0, 1), (28.0, 6.0, 18.0, -1), (6.0, 24.0, 44.0, 1), (-36.0, 12.0, 26.0, -1)]
 for cx, cy, cz, d_ in CARS:
     v.box(5, cx - 1.4, cx + 1.4, cy - 0.7, cy + 0.7, cz, cz + 0.6)
     v.box(5, cx - 0.6, cx + 0.8, cy - 0.55, cy + 0.55, cz + 0.6, cz + 1.0)
@@ -147,6 +181,16 @@ ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
 for i, (sx, sy, sh_) in enumerate(STACKS):                # the fire over its own smoke
     for k in range(3): flame((sx + (k - 1) * 0.6, sy, sh_ + 1.2), 15.0 - 3.5 * k, 2.6 - 0.5 * k, 3 + i * 5 + k)
 v.art = ImageChops.add(v.art, FIRE[0])
+ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
+
+# the glow rising off the pyramid's crown
+crown = Image.new('RGB', (WS, HS)); cd_ = ImageDraw.Draw(crown)
+for j in range(16):
+    t0, t1 = j / 16, (j + 1) / 16
+    a0, a1 = 3 + 40 * t0, 3 + 40 * t1
+    q = [P((px_ - a0, py_, 63 + 90 * t0)), P((px_ + a0, py_, 63 + 90 * t0)), P((px_ + a1, py_, 63 + 90 * t1)), P((px_ - a1, py_, 63 + 90 * t1))]
+    cd_.polygon(q, fill=dim((110, 50, 60), (1 - t0) ** 1.5))
+v.art = ImageChops.add(v.art, crown.filter(ImageFilter.GaussianBlur(14 * S)))
 ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
 
 # searchlights sweeping up from the tallest towers
