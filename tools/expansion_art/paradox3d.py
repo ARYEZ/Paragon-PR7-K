@@ -61,7 +61,6 @@ def build(camz):
         ad.ellipse(band, fill=(14, 3, 8)); gd.ellipse(band, fill=(0, 0, 0))
         ad.arc(band, 10 if sgn > 0 else 190, 170 if sgn > 0 else 350, fill=dim(PINK, 0.6), width=max(1, S))
         gd.arc(band, 10 if sgn > 0 else 190, 170 if sgn > 0 else 350, fill=dim(PINK, 0.35), width=3 * S)
-    v.face(1, [(-XW * 3, SHORE, 0), (XW * 3, SHORE, 0), (XW * 3, 400, 0), (-XW * 3, 400, 0)], (0, 0, 1), seams=False, fill=(5, 1, 3))   # the far shore's land
     # ---- the cooling tower, set back left of the rock, its top behind the title ----
     tx, ty, th = -12.5, 62.0, (28.0 if MODE == 'tall' else 23.0)
     def towerR(t): return 4.6 + 3.4 * ((t - 0.74) / 0.74) ** 2
@@ -82,6 +81,19 @@ def build(camz):
         nn = c_ - np.array((tx, ty, c_[2]))
         v.face(2.5, [c_ - tng - up_, c_ + tng - up_, c_ + tng + up_], nn, seams=False, fill=(255, 176, 120))
         v.face(2.5, [c_ - tng - up_, c_ + tng + up_, c_ - tng + up_], nn, seams=False, fill=(255, 176, 120))
+    v.render_faces(); ad, gd = v.ad, v.gd           # the tower first: its outlines go under the pines in front of it
+    # outlines of the tower and the pines, where their shapes turn away
+    def silhouette(ringsPts, col, width, glowW):
+        lo = [min(r, key=lambda p: P(p)[0]) for r in ringsPts]; hi = [max(r, key=lambda p: P(p)[0]) for r in ringsPts]
+        v.tube([P(p) for p in lo], col, width, glowW); v.tube([P(p) for p in hi], col, width, glowW)
+    silhouette(rings, dim(ORANGE, 0.6), 1.3, 6)
+    top = rings[-1]; v.tube([P(p) for p in top + [top[0]]], dim(ORANGE, 0.55), 1.2, 5)
+    bq = P((tx, ty - towerR(1.0), th)); br = max(2 * S, v.px(0.45, (tx, ty, th)))
+    gd.ellipse([bq[0] - br * 2, bq[1] - br * 2, bq[0] + br * 2, bq[1] + br * 2], fill=(255, 40, 50)); ad.ellipse([bq[0] - br, bq[1] - br, bq[0] + br, bq[1] + br], fill=(255, 120, 120))
+    hd.ellipse([bq[0] - br * 12, bq[1] - br * 12, bq[0] + br * 12, bq[1] + br * 12], fill=(110, 14, 20))
+    for k in (3, 6, 9):                                     # the shell's bands, only their near half
+        near = [p for p in rings[k] if p[1] < ty]
+        near.sort(key=lambda p: P(p)[0]); v.tube([P(p) for p in near], dim(RED, 0.3), 1, 3)
     # ---- the pines, cones in tiers at every distance along the shore ----
     trees = []
     rt = random.Random(21)
@@ -111,19 +123,8 @@ def build(camz):
             tiers.append((base, tip, y, c, j, h))
         for tri in (((-0.12, 0, 0), (0.12, 0, 0), (0.12, 0, h * 0.14)), ((-0.12, 0, 0), (0.12, 0, h * 0.14), (-0.12, 0, h * 0.14))):
             v.face(3, [c + t_ for t_ in tri], (0, -1, 0), seams=False, fill=(4, 0, 2))
-    A = v.render_faces(); ad, gd = v.ad, v.gd
-    # outlines of the tower and the pines, where their shapes turn away
-    def silhouette(ringsPts, col, width, glowW):
-        lo = [min(r, key=lambda p: P(p)[0]) for r in ringsPts]; hi = [max(r, key=lambda p: P(p)[0]) for r in ringsPts]
-        v.tube([P(p) for p in lo], col, width, glowW); v.tube([P(p) for p in hi], col, width, glowW)
-    silhouette(rings, dim(ORANGE, 0.6), 1.3, 6)
-    top = rings[-1]; v.tube([P(p) for p in top + [top[0]]], dim(ORANGE, 0.55), 1.2, 5)
-    bq = P((tx, ty - towerR(1.0), th)); br = max(2 * S, v.px(0.45, (tx, ty, th)))
-    gd.ellipse([bq[0] - br * 2, bq[1] - br * 2, bq[0] + br * 2, bq[1] + br * 2], fill=(255, 40, 50)); ad.ellipse([bq[0] - br, bq[1] - br, bq[0] + br, bq[1] + br], fill=(255, 120, 120))
-    hd.ellipse([bq[0] - br * 12, bq[1] - br * 12, bq[0] + br * 12, bq[1] + br * 12], fill=(110, 14, 20))
-    for k in (3, 6, 9):                                     # the shell's bands, only their near half
-        near = [p for p in rings[k] if p[1] < ty]
-        near.sort(key=lambda p: P(p)[0]); v.tube([P(p) for p in near], dim(RED, 0.3), 1, 3)
+    v.face(1, [(-XW * 3, SHORE, 0), (XW * 3, SHORE, 0), (XW * 3, 400, 0), (-XW * 3, 400, 0)], (0, 0, 1), seams=False, fill=(5, 1, 3))   # the far shore's land
+    A = v.render_faces(); ad, gd = v.ad, v.gd           # the pines over the tower and its outlines
     for base, tip, y, c, j, h in tiers:                     # each tier's branches: drooping arms, their tips flicked up
         lo = min(base, key=lambda p: P(p)[0]); hi = max(base, key=lambda p: P(p)[0])
         col = dim(v.neon(P(tip)[0]), 0.18 + 0.42 * min(1.0, 34.0 / y) ** 1.5)
