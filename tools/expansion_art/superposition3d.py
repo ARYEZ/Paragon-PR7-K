@@ -50,7 +50,7 @@ def draw(camz):
 
     # ---- the corridor: ribs, the walls between them, a door in every bay ----
     AJAR = (1, Y0 + BAY * 0.5)                                # the near right bay's door stands ajar
-    DOORW, DOORH = 1.1, 2.5
+    DOORW, DOORH = 1.7, 2.9
     handles, frames, ajarInfo = [], [], []
     OPEN = {(1, 1): 38, (1, -1): 34, (4, -1): 9}               # doors standing open (degrees): his other selves' doors, and one ajar a crack
     BOARDED, UNDERLIT = (3, -1), (6, 1)                        # one boarded up, one with light under it
@@ -67,8 +67,8 @@ def draw(camz):
             d0, d1 = yc - DOORW / 2, yc + DOORW / 2
             wall = lambda a, b, z0, z1: [(x, a, z0), (x, b, z0), (x, b, z1), (x, a, z1)][::(-side)]
             n = (-side, 0, 0)
-            v.face(4, wall(y + t, d0, 0, HT), n, fill=(10, 3, 6)); v.face(4, wall(d1, y + BAY - t, 0, HT), n, fill=(10, 3, 6))
-            v.face(4, wall(d0, d1, DOORH, HT), n, fill=(10, 3, 6))
+            v.face(4, wall(y + t, d0, 0, HT), n, fill=(10, 3, 6), seams=False); v.face(4, wall(d1, y + BAY - t, 0, HT), n, fill=(10, 3, 6), seams=False)
+            v.face(4, wall(d0, d1, DOORH, HT), n, fill=(10, 3, 6), seams=False)
             plates.append(((x - side * 0.03, yc, DOORH + 0.28), 100 + 2 * k + (side > 0)))
             if (k, side) in OPEN:                                                 # an open door, swung in on its hinge
                 ang = math.radians(OPEN[(k, side)])
@@ -79,15 +79,19 @@ def draw(camz):
             else:
                 if (k, side) == BOARDED: boards.append((x - side * 0.05, d0, d1))
                 if (k, side) == UNDERLIT: under.append((x - side * 0.03, d0, d1))
-                v.face(4, wall(d0, d1, 0, DOORH), n, fill=(16, 4, 9))
+                v.face(4, wall(d0, d1, 0, DOORH), n, fill=(30, 8, 16), seams=False)
                 handles.append((x - side * 0.04, d0 + 0.15 if side < 0 else d1 - 0.15, 1.05))
                 frames.append([(x - side * 0.02, d0, 0), (x - side * 0.02, d0, DOORH), (x - side * 0.02, d1, DOORH), (x - side * 0.02, d1, 0)])
     v.face(2, [(-HW, Y0, HT), (HW, Y0, HT), (HW, YEND, HT), (-HW, YEND, HT)], (0, 0, -1), fill=(8, 2, 5), seams=False)
     A1 = v.render_faces(); ad, gd = v.ad, v.gd
     for k_, fr_ in enumerate(frames):                          # each door's frame as neon, dimmer with distance
         dd = max(1.0, fr_[0][1]); pts = [P(p) for p in fr_]
-        c_ = v.neon(np.mean([q[0] for q in pts])); v.tube(pts, dim(c_, 0.5 + 0.5 * min(1, 6 / dd)), 1.4, 6)
-    for h_ in [h for h in handles if h[1] > 5]:                                         # the handles lit
+        c_ = v.neon(np.mean([q[0] for q in pts])); br = 0.8 + 0.2 * min(1, 6 / dd)       # bright all the way down
+        v.tube(pts, dim(c_, br), 2.0, 8, dimGlow=1.0)
+        xi = fr_[0][0]; a_, b_ = fr_[0][1] + 0.18, fr_[3][1] - 0.18                       # an inset panel on each door
+        inset = [(xi, a_, 0.25), (xi, a_, DOORH - 0.25), (xi, b_, DOORH - 0.25), (xi, b_, 0.25), (xi, a_, 0.25)]
+        v.tube([P(p) for p in inset], dim(c_, br * 0.45), 1.0, 3, dimGlow=0.5)
+    for h_ in [h for h in handles if h[1] > 4]:                                         # the handles lit
         q = P(h_); rr = max(1.0, v.px(0.05, h_))
         gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=dim(ORANGE, 0.8))
         ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=mix(ORANGE, WHITE, 0.5))
