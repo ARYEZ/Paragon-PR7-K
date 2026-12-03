@@ -114,6 +114,44 @@ steps = [(-1.5, -1.5), (-0.5, -1.5), (0.5, -1.5), (1.5, -1.5), (1.5, -0.5), (1.5
 for i, (a_, b_) in enumerate(steps):
     z = SZ + i * 0.55; sz = 2.0
     v.box(3, SC_ + a_ * sz - sz / 2, SC_ + a_ * sz + sz / 2, SY + b_ * sz - sz / 2, SY + b_ * sz + sz / 2, z - 0.9, z, fill=(70, 24, 40))
+# a lone figure partway round the stair
+st = steps[4]; fz = SZ + 4 * 0.55; fx, fy = SC_ + st[0] * 2.0, SY + st[1] * 2.0
+for sx in (-1, 1): v.box(4, fx + sx * 0.14 - 0.08, fx + sx * 0.14 + 0.08, fy - 0.1, fy + 0.1, fz, fz + 0.8)
+v.box(4, fx - 0.26, fx + 0.26, fy - 0.15, fy + 0.15, fz + 0.8, fz + 1.65)
+v.sphere(4, (fx, fy, fz + 1.88), 0.18, n=6)
+
+# its twin, hanging upside down from the city overhead
+IY, IZ = 30.0, 34.0
+for i, (a_, b_) in enumerate(steps):
+    z = IZ - i * 0.55; sz = 1.8
+    v.box(1, a_ * sz - sz / 2, a_ * sz + sz / 2, IY + b_ * sz - sz / 2, IY + b_ * sz + sz / 2, z, z + 0.9, fill=(60, 20, 36))
+
+# debris drifting loose between the two halves: broken blocks and grid tiles
+rd_ = random.Random(77)
+for _ in range(28 if MODE == 'tall' else 40):
+    c = np.array([rd_.uniform(-9, 9), rd_.uniform(8, 44), rd_.uniform(5, 38)])
+    if abs(c[0]) < 3.5 and abs(c[1] - SY) < 5 and c[2] < 16: continue   # keep clear of the stair
+    d = np.array([rd_.uniform(-1, 1), rd_.uniform(-1, 1), rd_.uniform(-1, 1)]); d /= np.linalg.norm(d)
+    L = rd_.uniform(0.4, 1.6); up = np.cross(d, [0.3, 0.2, 1.0])
+    if rd_.random() < 0.5: v.boxAlong(1, tuple(c), tuple(c + d * L), L * 0.8, 0.08, up=tuple(up))   # a tile
+    else: v.boxAlong(1, tuple(c), tuple(c + d * L), L * 0.6, L * 0.6, up=tuple(up))              # a block
+
+# a spinning top on the grid, near us
+TX, TY = (2.6, -3.5) if MODE == 'tall' else (14.0, -12.0)
+TS = 0.5 if MODE == 'tall' else 1.6
+tilt = np.array([0.12, 0.05, 1.0]); tilt /= np.linalg.norm(tilt)
+tip = np.array([TX, TY, 0.0]); mid = tip + tilt * TS * 0.9; top = tip + tilt * TS * 1.3
+e1 = np.cross(tilt, [1, 0, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(tilt, e1)
+ring = lambda c, rad, k, n=16: c + rad * (math.cos(2 * math.pi * k / n) * e1 + math.sin(2 * math.pi * k / n) * e2)
+for k in range(16):
+    nn = math.cos(2 * math.pi * (k + 0.5) / 16) * e1 + math.sin(2 * math.pi * (k + 0.5) / 16) * e2
+    v.face(5, [tip, ring(mid, TS * 0.5, k + 1), ring(mid, TS * 0.5, k)], tuple(nn - tilt * 0.4), seams=False)
+    v.face(5, [ring(mid, TS * 0.5, k), ring(mid, TS * 0.5, k + 1), top], tuple(nn + tilt * 0.8), seams=False)
+v.cyl(5, tuple(top - tilt * 0.05), tuple(top + tilt * TS * 0.35), TS * 0.07, n=8)
+# the seam: a line of light where the street starts to fold (before the towers, so they stand in front of it)
+SW_ = 30 if MODE == 'tall' else 70
+seam = [P(Wp(x, 0.0, 0.03)) for x in np.linspace(-SW_, SW_, 120) if v.depth(Wp(x, 0.0, 0.03)) > 0.6]
+ad.line(seam, fill=(255, 225, 225), width=max(1, 2 * S)); gd.line(seam, fill=(255, 90, 130), width=10 * S)
 mask = v.render_faces()
 ad, gd = v.ad, v.gd
 cc = P((SC_, SY, SZ + 2)); cr = v.px(5.0, (SC_, SY, SZ + 2))
@@ -122,6 +160,20 @@ for i, (a_, b_) in enumerate(steps):                                # each step'
     z = SZ + i * 0.55; sz = 2.0
     e = [P((SC_ + a_ * sz - sz / 2, SY + b_ * sz - sz / 2, z)), P((SC_ + a_ * sz + sz / 2, SY + b_ * sz - sz / 2, z))]
     ad.line(e, fill=(255, 235, 235), width=max(1, S)); gd.line(e, fill=(255, 120, 150), width=6 * S)
+# the top's light: its spin as rings round it, its glow on the grid
+tc = P(tuple(mid)); trd = v.px(TS * 0.75, tuple(mid))
+for k in range(3):
+    rr_ = trd * (1 + 0.25 * k)
+    gd.arc([tc[0] - rr_, tc[1] - rr_ * 0.35, tc[0] + rr_, tc[1] + rr_ * 0.35], 190, 350, fill=dim(PINK, 0.7 - 0.2 * k), width=2 * S)
+    ad.arc([tc[0] - rr_, tc[1] - rr_ * 0.35, tc[0] + rr_, tc[1] + rr_ * 0.35], 200, 340, fill=dim((255, 200, 210), 0.7 - 0.2 * k), width=max(1, S))
+tb = P((TX, TY, 0)); hd.ellipse([tb[0] - trd * 1.5, tb[1] - trd * 0.4, tb[0] + trd * 1.5, tb[1] + trd * 0.4], fill=(120, 40, 70))
+# mist in the gap between the street and the city overhead
+mist = Image.new('RGB', (WS, HS)); md = ImageDraw.Draw(mist); rm = random.Random(9)
+for _ in range(40):
+    p = (rm.uniform(-14, 14), rm.uniform(18, 44), rm.uniform(14, 30)); q = P(p); rr_ = v.px(rm.uniform(3, 7), p)
+    md.ellipse([q[0] - rr_ * 2, q[1] - rr_ * 0.6, q[0] + rr_ * 2, q[1] + rr_ * 0.6], fill=(26, 8, 18))
+mist = mist.filter(ImageFilter.GaussianBlur(14 * S))
+v.art = ImageChops.add(v.art, mist)
 out = v.render(halo=70)
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
