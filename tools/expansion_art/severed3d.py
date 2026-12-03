@@ -135,6 +135,22 @@ scene = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8)).resize((v.W, v.H),
 
 g['W'], g['H'] = 1100, 1260
 s, al, sh = g['title']('SEVERED', 'IBMPlexMono-Regular.ttf', 140, 130, 'terminal', spacing=16)
+# (the owner's ask) the title cut in half: sliced on a slight diagonal through its middle, the top half slid left, the
+# bottom right, a thin gap between, a hot line along the cut where the blade went through
+ys_, xs_ = np.nonzero(al > 0.2); ty0, ty1, tx0, tx1 = ys_.min(), ys_.max(), xs_.min(), xs_.max()
+yy, xx = np.mgrid[0:al.shape[0], 0:al.shape[1]]
+cutY = (ty0 + ty1) / 2 + 3 + (xx - (tx0 + tx1) / 2) * -0.035      # the cut's line, rising gently to the right
+d = yy - cutY
+top, bot, gap, DX = d < -2.5, d > 2.5, 3, 13
+def cut(arr):
+    m = (lambda q: q[..., None]) if arr.ndim == 3 else (lambda q: q)
+    return np.roll(np.where(m(top), arr, 0), -DX, axis=1) + np.roll(np.where(m(bot), arr, 0), DX, axis=1)
+s, al = cut(s), cut(al)
+line = np.exp(-(d / 1.2) ** 2) * np.clip(1 - np.abs(xx - (tx0 + tx1) / 2) / ((tx1 - tx0) * 0.62), 0, 1) ** 0.7
+glowL = np.exp(-(d / 7.0) ** 2) * np.clip(1 - np.abs(xx - (tx0 + tx1) / 2) / ((tx1 - tx0) * 0.6), 0, 1)
+hot = np.array((255, 70, 70), np.float32) * (glowL * 0.7)[..., None] + np.array((255, 215, 200), np.float32) * line[..., None]
+s = 255 - (255 - s) * (255 - np.clip(hot, 0, 255)) / 255
+al = np.maximum(al, np.clip(line + glowL * 0.6, 0, 1))
 if MODE == 'tall':
     flat = np.zeros((1260, 1100, 3), np.float32) + np.array(g['LIST_BG'], np.float32)
     res = g['blend'](flat, scene, s, al, sh * 0.6, 0.62)
