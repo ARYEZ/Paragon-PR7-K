@@ -351,9 +351,10 @@ oa = oa + refl * k_[..., None]
 # VHS: thin bands where the picture slips, a colour fringe, tracking noise at the foot
 rv = random.Random(72)
 signY = (min(p[1] for p in quad) - 10 * S, max(p[1] for p in quad) + 10 * S)
-for k in range(6):
-    y = rv.randint(int(HS * 0.15), HS - 60 * S)
-    while signY[0] < y < signY[1]: y = rv.randint(int(HS * 0.15), HS - 60 * S)
+roofY = int(min(P((X0, YF - 2.0, TOP + 0.4))[1], P((X1, YF - 2.0, TOP + 0.4))[1]))     # the slips stay in the sky
+for k in range(4):
+    y = rv.randint(int(HS * 0.12), roofY - 12 * S)
+    while signY[0] < y < signY[1]: y = rv.randint(int(HS * 0.12), roofY - 12 * S)
     h = rv.randint(3 * S, 10 * S); dx = rv.randint(8 * S, 30 * S)
     oa[y:y + h] = np.roll(oa[y:y + h], dx, axis=1); oa[y:y + max(1, S)] = oa[y:y + max(1, S)] * 0.5 + np.array((60, 25, 45)) * 0.5
 oa[..., 0] = np.maximum(oa[..., 0], np.roll(oa[..., 0], 2 * S, axis=1) * 0.6)
