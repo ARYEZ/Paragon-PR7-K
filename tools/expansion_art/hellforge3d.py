@@ -57,7 +57,7 @@ def ridge(y, base, top, seed, n=40, x0=-260, x1=260):
         x = x0 + (x1 - x0) * i / n; pts.append((x, y, base if i in (0, n) else rr.uniform(base + 0.3 * top, base + top)))
     return pts
 def eclipse():
-    """A black sun in a ring of fire, high behind the gate."""
+    """A black sun in a ring of fire, high behind the gate (the colossus that stood before it taken out at the owner's word)."""
     c = P((0, 330, 238)); R_ = v.px(52, (0, 330, 238))
     ring_ = Image.new('RGB', (WS, HS)); rd_ = ImageDraw.Draw(ring_)
     for k in range(10):
@@ -82,37 +82,8 @@ def lightning(seed):
                 q = [P(p) for p in fp]; ImageDraw.Draw(v.art).line(q, fill=(255, 140, 100), width=max(1, S)); ImageDraw.Draw(v.glow).line(q, fill=(200, 30, 10), width=4 * S)
         q = [P(p) for p in pts]
         ImageDraw.Draw(v.art).line(q, fill=(255, 190, 160), width=max(1, int(1.4 * S))); ImageDraw.Draw(v.glow).line(q, fill=(220, 40, 14), width=6 * S)
-def colossus():
-    """A vast horned shape rising out of the smoke behind the gate: only its outline and burning eyes."""
-    y = 220.0; SC_ = 1.3
-    body = [(-95, 0), (-80, 40), (-58, 68), (-34, 80), (-20, 92), (-17, 108), (-11, 117), (0, 120), (11, 117), (17, 108), (20, 92),
-            (34, 80), (58, 68), (80, 40), (95, 0)]
-    body = [(x * SC_, z * SC_) for x, z in body]
-    q = [P((x, y, z)) for x, z in body]
-    ImageDraw.Draw(v.art).polygon(q, fill=(10, 1, 1)); ImageDraw.Draw(v.glow).line(q, fill=(150, 16, 4), width=6 * S)
-    ImageDraw.Draw(v.art).line(q, fill=(200, 30, 10), width=max(1, int(1.4 * S)))
-    for side in (-1, 1):                                   # its horns, sweeping up and out
-        pts_o, pts_i = [], []
-        for k in range(13):
-            t = k / 12; x = SC_ * side * (14 + 30 * t + 10 * t * t); z = SC_ * (110 + 34 * t - 12 * t ** 3); w_ = SC_ * (6.5 * (1 - t) + 0.4)
-            pts_o.append(P((x + side * w_ * 0.4, y, z + w_ * 0.5))); pts_i.append(P((x - side * w_ * 0.4, y, z - w_ * 0.5)))
-        hq = pts_o + pts_i[::-1]
-        ImageDraw.Draw(v.art).polygon(hq, fill=(10, 1, 1)); ImageDraw.Draw(v.art).line(hq, fill=(200, 30, 10), width=max(1, int(1.4 * S)))
-        ImageDraw.Draw(v.glow).line(hq, fill=(150, 16, 4), width=6 * S)
-    for side in (-1, 1):                                   # its eyes
-        c = P((SC_ * side * 6.5, y - 4, SC_ * 106)); rr_ = v.px(1.8 * SC_, (0, y, 106))
-        ImageDraw.Draw(v.glow).ellipse([c[0] - 4 * rr_, c[1] - 2 * rr_, c[0] + 4 * rr_, c[1] + 2 * rr_], fill=(255, 40, 10))
-        ImageDraw.Draw(v.art).polygon([(c[0] - 2 * rr_, c[1] - 0.5 * rr_), (c[0] + 2 * rr_, c[1] - rr_ * side * 0.6), (c[0] + 1.6 * rr_, c[1] + 0.7 * rr_), (c[0] - 1.6 * rr_, c[1] + 0.7 * rr_)], fill=(255, 96, 44))
-    smoke = Image.new('L', (WS, HS)); sd = ImageDraw.Draw(smoke); rr = random.Random(12)
-    for _ in range(60):                                    # the smoke it rises from
-        x, z = rr.uniform(-200, 200), rr.uniform(0, 70); c = P((x, y - 10, z)); rad = v.px(rr.uniform(14, 30), (x, y, z))
-        sd.ellipse([c[0] - rad, c[1] - rad * 0.6, c[0] + rad, c[1] + rad * 0.6], fill=int(rr.uniform(90, 170)))
-    smoke = smoke.filter(ImageFilter.GaussianBlur(14 * S))
-    v.art = Image.composite(Image.new('RGB', (WS, HS), (70, 10, 6)), v.art, smoke)
 eclipse(); lightning(3)
 for k, (y, top, col) in enumerate(((260, 70, (26, 3, 3)), (180, 46, (14, 1, 1)))):
-    if k == 1:
-        colossus(); ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
     pts = ridge(y, 0, top, 5 + k)
     q = [P(p) for p in pts] + [P((260, y, 0)), P((-260, y, 0))]
     ad.polygon(q, fill=col)
