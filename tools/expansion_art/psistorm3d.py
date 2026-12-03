@@ -210,6 +210,36 @@ for k, (rad, br) in enumerate(((42, 1.0), (40.6, 0.45), (39.4, 0.22), (38.4, 0.1
 wv = [P((x_, 58 - 42 * math.cos(math.asin(max(-1, min(1, x_ / 58.8)))), 0)) for x_ in (-20, 20)]
 c_ = P((0, 16, 0)); rr = v.px(14, (0, 16, 0))
 hd.ellipse([c_[0] - rr * 2, c_[1] - rr * 0.35, c_[0] + rr * 2, c_[1] + rr * 0.35], fill=(80, 20, 28))
+# a pack of motorbikes racing down the road towards us, headlights on, their light trailing back behind them
+rk = random.Random(88); BIKES = []
+for i in range(16 if MODE == 'tall' else 20):
+    Yb = 7 + (i / 15) ** 1.4 * 22 + rk.uniform(-0.8, 0.8)
+    BIKES.append((rk.uniform(-1, 1) * (1.6 + Yb * 0.08) - 0.6, Yb))
+for xb, Yb in sorted(BIKES, key=lambda b: -b[1]):
+    def B(dx, dz, dy=0.0): return P((xb + dx, Yb + dy, dz))
+    for dx in (-0.12, 0.12):                                   # light trails from the headlights, back up the road
+        a_, b_ = B(dx * 0.5, 0.75), B(dx * 3, 0.45, 14 + rk.uniform(0, 10))
+        gd.line([a_, b_], fill=dim(mix(RED, PINK, 0.3), 0.7), width=max(2, int(v.px(0.14, (xb, Yb, 0)))))
+        ad.line([a_, b_], fill=dim(mix(RED, ORANGE, 0.3), 0.8), width=max(1, int(v.px(0.04, (xb, Yb, 0)))))
+    nc = v.neon(B(0, 0)[0]); lw = max(1, int(v.px(0.025, (xb, Yb, 0))))
+    parts = [[B(-0.05, 0.0), B(-0.06, 0.6), B(0.06, 0.6), B(0.05, 0.0)],                                  # the front wheel
+             [B(-0.2, 0.5), B(-0.26, 0.92), B(0.26, 0.92), B(0.2, 0.5)],                                   # fairing
+             [B(-0.44, 0.9), B(-0.44, 0.98), B(0.44, 0.98), B(0.44, 0.9)],                                 # handlebars
+             [B(-0.3, 0.92), B(-0.33, 1.2), B(-0.2, 1.33), B(0.2, 1.33), B(0.33, 1.2), B(0.3, 0.92)]]     # the rider, hunched
+    for q in parts:
+        ad.polygon(q, fill=(8, 1, 5)); gd.polygon(q, fill=(0, 0, 0)); ad.line(q + [q[0]], fill=dim(nc, 0.75), width=lw); gd.line(q + [q[0]], fill=dim(nc, 0.3), width=3 * lw)
+    hc = B(0, 1.43); hr3 = v.px(0.15, (xb, Yb, 1.4))
+    gd.ellipse([hc[0] - hr3, hc[1] - hr3, hc[0] + hr3, hc[1] + hr3], fill=(0, 0, 0))
+    ad.ellipse([hc[0] - hr3, hc[1] - hr3, hc[0] + hr3, hc[1] + hr3], fill=(8, 1, 5), outline=dim(nc, 0.75), width=lw)
+    ad.arc([hc[0] - hr3 * 0.7, hc[1] - hr3 * 0.4, hc[0] + hr3 * 0.7, hc[1] + hr3 * 0.4], 0, 180, fill=dim(mix(nc, WHITE, 0.4), 0.8), width=lw)  # the visor
+    for sx in (-1, 1):                                                                                        # mirrors
+        mq = B(sx * 0.46, 1.06); mr = v.px(0.05, (xb, Yb, 1))
+        ad.ellipse([mq[0] - mr, mq[1] - mr, mq[0] + mr, mq[1] + mr], fill=dim(nc, 0.7))
+    hl = B(0, 0.74, -0.3); rl = v.px(0.1, (xb, Yb, 0.7))
+    gd.ellipse([hl[0] - rl * 2.2, hl[1] - rl * 1.8, hl[0] + rl * 2.2, hl[1] + rl * 1.8], fill=(200, 80, 60))
+    ad.ellipse([hl[0] - rl, hl[1] - rl * 0.8, hl[0] + rl, hl[1] + rl * 0.8], fill=(255, 235, 220))
+    pool = B(0, 0, -2.2); rp = v.px(1.4, (xb, Yb - 2.2, 0))
+    hd.ellipse([pool[0] - rp, pool[1] - rp * 0.25, pool[0] + rp, pool[1] + rp * 0.25], fill=(60, 22, 20))
 # the horizon's line under the city
 v.line3d((-XMAX * 1.5, 52, 0), (XMAX * 1.5, 52, 0), dim(PINK, 0.7), 1.2, 6, steps=4)
 
