@@ -58,21 +58,27 @@ ad.line(gl, fill=(255, 120, 200), width=max(1, S)); gd.line(gl, fill=(220, 40, 1
 # ---- a red storm creeping in at the edges of the sky ----
 storm = Image.new('L', (WS, HS)); std = ImageDraw.Draw(storm); rr = random.Random(9)
 for side in (-1, 1):
-    for _ in range(70):
-        x = side * rr.uniform(60, 280); z = 25 + rr.uniform(0, 90) * (abs(x) / 280) ** 0.8 + rr.uniform(0, 20)
-        c = P((x, 320, z)); rad = v.px(rr.uniform(14, 34), (x, 320, z))
+    for _ in range(140):
+        x = side * rr.uniform(45, 300); z = 20 + rr.uniform(0, 150) * (abs(x) / 300) ** 0.7 + rr.uniform(0, 25)
+        c = P((x, 320, z)); rad = v.px(rr.uniform(16, 40), (x, 320, z))
         std.ellipse([c[0] - rad, c[1] - rad * 0.55, c[0] + rad, c[1] + rad * 0.55], fill=int(rr.uniform(150, 255)))
 storm = storm.filter(ImageFilter.GaussianBlur(10 * S))
+hl = storm.filter(ImageFilter.GaussianBlur(30 * S)).point(lambda q: int(q * 0.55))   # the storm's own red glow, from the lightning inside
+v.art = ImageChops.add(v.art, Image.merge('RGB', (hl, hl.point(lambda q: q // 12), hl.point(lambda q: q // 8))))
 v.art = Image.composite(Image.new('RGB', (WS, HS), (10, 1, 5)), v.art, storm)
 rim = ImageChops.subtract(storm, ImageChops.offset(storm, 0, 6 * S)).filter(ImageFilter.GaussianBlur(2 * S)).point(lambda q: min(255, int(q * 1.6)))   # lit from below at their edges
 v.art = ImageChops.add(v.art, Image.merge('RGB', (rim.point(lambda q: q), rim.point(lambda q: q // 14), rim.point(lambda q: q // 8))))
 ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
-for side, seed in ((-1, 2), (1, 5), (-1, 7)):              # red lightning in the storm
-    rl = random.Random(seed); x, z = side * rl.uniform(110, 200), rl.uniform(95, 120); pts = [(x, 310, z)]
-    for i in range(8):
-        x += rl.uniform(-8, 8); z -= rl.uniform(7, 11); pts.append((x, 310, max(z, 0)))
+for side, seed in ((-1, 2), (1, 5), (-1, 7), (1, 11), (-1, 13), (1, 17)):   # red lightning in the storm, forking
+    rl = random.Random(seed); x, z = side * rl.uniform(80, 220), rl.uniform(120, 170); pts = [(x, 310, z)]
+    for i in range(11):
+        x += rl.uniform(-9, 9); z -= rl.uniform(8, 13); pts.append((x, 310, max(z, 0)))
+        if rl.random() < 0.35:
+            fx, fz = x, z; fp = [(fx, 310, fz)]
+            for j in range(4): fx += side * rl.uniform(2, 9); fz -= rl.uniform(5, 9); fp.append((fx, 310, max(fz, 0)))
+            fq = [P(p) for p in fp]; ad.line(fq, fill=(255, 120, 120), width=max(1, S)); gd.line(fq, fill=(200, 10, 24), width=4 * S)
     q = [P(p) for p in pts]
-    ad.line(q, fill=(255, 150, 150), width=max(1, int(1.3 * S))); gd.line(q, fill=(230, 20, 30), width=6 * S)
+    ad.line(q, fill=(255, 170, 170), width=max(1, int(1.6 * S))); gd.line(q, fill=(240, 20, 34), width=8 * S)
 # ---- grand-opening searchlights sweeping up from behind the mall ----
 beams = Image.new('RGB', (WS, HS)); bd = ImageDraw.Draw(beams)
 for bx, ang in ((-22.0, -0.42), (4.0, 0.12), (24.0, 0.5)):
@@ -154,7 +160,7 @@ for cx, cy, kind in CARS:                                     # boxy 1980s cars,
     for wy in (-1.5, 1.5):
         for wx in (-1, 1): v.cyl(6, (cx + wx * 0.95, cy + wy, 0.33), (cx + wx * 1.05, cy + wy, 0.33), 0.33, n=10)
 
-BIKES = [(-2.0, -9.0, 1), (4.5, -3.0, -1), (-9.5, -1.0, 1)]
+BIKES = [(-2.0, -9.0, 1), (4.5, -3.0, -1)]
 for bx, by, d in BIKES:                                        # kids on BMX bikes crossing the lot
     for wx in (-0.55, 0.55): v.cyl(7, (bx + d * wx, by - 0.04, 0.34), (bx + d * wx, by + 0.04, 0.34), 0.34, n=14)
     v.rod(7, (bx - d * 0.55, by, 0.34), (bx, by, 0.55), 0.035); v.rod(7, (bx, by, 0.55), (bx + d * 0.42, by, 0.85), 0.035)
