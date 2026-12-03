@@ -1,7 +1,7 @@
 # PLAYGROUND's pictures in 3D (1.46.0, the owner's ask: "the same thing" as CHROMEFURY): the same evil playground
 # as before (the caged yard under a blood sky, crows on the barbed wire, the watchtower's searchlight, the leaning
 # swing set with one broken swing and one moving by itself, the cracked slide into a black pit, the tilted
-# merry-go-round, the hopscotch crumbling into the pit, a lone ball, the red light, the glass piggy bank of gold
+# the hopscotch crumbling into the pit, a lone ball, the red light, the glass piggy bank of gold
 # out of reach), now built as solid shapes seen by a low camera (neon3d.py), with fog, a searchlight beam, crows
 # in the air and the red light's glare. Our own design: no show's imagery.
 #
@@ -249,15 +249,6 @@ v.boxAlong(6, top, foot, 0.8, 0.07)
 for s_ in (-0.42, 0.42):                        # its side rails
     side = np.cross(foot - top, [0, 0, 1.0]); side /= np.linalg.norm(side)
     v.rod(6, top + side * s_ + [0, 0, 0.15], foot + side * s_ + [0, 0, 0.15], 0.04)
-
-# ---- the tilted merry-go-round ----
-mc = np.array([-7.0, 8.0, 0.0])
-v.cyl(7, mc + [0, 0, 0.15], mc + [0.09, -0.03, 0.42], 1.6, n=28)
-v.rod(7, mc, mc + [0.05, 0, 0.3], 0.12)
-for k in range(4):
-    t = k * math.pi / 2 + 0.4; base = mc + [1.4 * math.cos(t), 1.4 * math.sin(t), 0.45 + 0.08 * math.cos(t)]
-    v.rod(7, base, base + [0, 0, 0.75], 0.04)
-v.rod(7, mc + [-1.3, 0.3, 1.2], mc + [1.3, -0.3, 1.25], 0.04)
 
 # ---- the traffic light on red, the lamp post, the ball ----
 v.rod(8, (10.4, 11.0, 0), (10.4, 11.0, 5.6), 0.09); v.rod(8, (10.4, 11.0, 5.6), (9.6, 11.0, 5.8), 0.06)
