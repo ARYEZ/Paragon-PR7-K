@@ -65,6 +65,13 @@ def codeFace(view, fc, rd, rgd, nc):
     """Columns of code falling down a rack's face, sized by its distance."""
     p0, p1, p2, p3 = [np.asarray(p, float) for p in fc['pts']]
     rr = random.Random(int(abs(p0[1]) * 37 + abs(p0[0]) * 11))
+    for k in range(9):                                           # a row of status lights near the top, blinking
+        u = 0.08 + 0.84 * k / 8; pos = (p3 + (p2 - p3) * u) * 0.94 + (p0 + (p1 - p0) * u) * 0.06
+        q = view.proj(pos); lr = max(1.0, view.px(0.05, pos))
+        if lr > 2.5 * S: continue
+        if rr.random() < 0.55:
+            c_ = rr.choice(((255, 60, 90), (255, 140, 60), (255, 220, 200)))
+            rd.ellipse([q[0] - lr, q[1] - lr, q[0] + lr, q[1] + lr], fill=c_ + (255,)); rgd.ellipse([q[0] - 3 * lr, q[1] - 3 * lr, q[0] + 3 * lr, q[1] + 3 * lr], fill=dim(c_, 0.5))
     cols = 5
     for c in range(cols):
         u = (c + 0.5) / cols; bot = p0 + (p1 - p0) * u; top = p3 + (p2 - p3) * u
@@ -111,6 +118,18 @@ def coat(group):
     v.face(group, [(FX - 0.46, FY - 0.27, 2.2), (FX + 0.46, FY - 0.27, 2.2), (FX + 0.46, FY + 0.27, 2.2), (FX - 0.46, FY + 0.27, 2.2)], (0, 0, 1))
 dq = [P((-2.2, DY + 0.1, 0)), P((2.2, DY + 0.1, 0)), P((2.2, DY + 0.1, 4.8)), P((-2.2, DY + 0.1, 4.8))]
 ad.polygon(dq, fill=(255, 240, 232)); gd.polygon(dq, fill=(255, 255, 255))
+MY0 = 15.0                                                      # old monitors stacked in a gap on the right
+MON = []
+for k, (z0, z1, dy) in enumerate(((0.0, 1.5, 0.0), (1.5, 2.9, 0.15), (2.9, 4.2, -0.1))):
+    for j in range(2):
+        ya, yb_ = MY0 + j * 1.9 + dy, MY0 + j * 1.9 + 1.75 + dy
+        v.box(4, CW - 1.5, CW - 0.05, ya, yb_, z0, z1 - 0.05)
+        MON.append((ya, yb_, z0, z1 - 0.05))
+for sx in (-1, 1):                                              # cable bundles along the floor at the racks' feet
+    for k, off in enumerate((0.25, 0.55, 0.85)):
+        for ys in np.arange(-6.0 if MODE == 'tall' else 5.0, CL, 4.0):
+            x_ = sx * (CW - off) if not (sx > 0 and MY0 - 1 < ys < MY0 + 4) else sx * (CW - 1.5 - off)
+            v.rod(4, (x_, ys, 0.12 + 0.05 * k), (x_, ys + 4.0, 0.12 + 0.05 * k), 0.1)
 coat(6)
 for sx, st in ((-1, 0.18), (1, -0.18)):                         # legs in stride
     v.boxAlong(6, (FX + sx * 0.18, FY + st, 0.0), (FX + sx * 0.16, FY, 0.6), 0.2, 0.22, up=(0, 1, 0))
@@ -131,6 +150,26 @@ for k in range(40):
 streak = streak.filter(ImageFilter.GaussianBlur(4 * S))
 v.art = ImageChops.add(v.art, streak); v.glow = ImageChops.add(v.glow, streak.point(lambda q: q // 2))
 ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
+
+for ya, yb_, z0, z1 in MON:                                     # the monitors' screens, glowing with code
+    q = [P((CW - 1.52, ya + 0.2, z0 + 0.2)), P((CW - 1.52, yb_ - 0.2, z0 + 0.2)), P((CW - 1.52, yb_ - 0.2, z1 - 0.2)), P((CW - 1.52, ya + 0.2, z1 - 0.2))]
+    c = v.neon(q[0][0]); ad.polygon(q, fill=dim(c, 0.6)); gd.polygon(q, fill=dim(c, 0.7))
+    rm_ = random.Random(int(ya * 10 + z0))
+    for k in range(5):
+        zz = z1 - 0.35 - k * (z1 - z0 - 0.5) / 5; L_ = rm_.uniform(0.3, 1.0)
+        ad.line([P((CW - 1.53, ya + 0.3, zz)), P((CW - 1.53, ya + 0.3 + L_, zz))], fill=mix(c, WHITE, 0.4), width=max(1, S))
+dfx = 0.9; dfp = lambda x, z: P((x, DY - 0.3, z))                  # someone waiting in the door's light, a silhouette
+fig2 = [dfp(dfx - 0.35, 0), dfp(dfx - 0.42, 1.6), dfp(dfx - 0.3, 2.1), dfp(dfx - 0.12, 2.25), dfp(dfx - 0.14, 2.5), dfp(dfx, 2.65), dfp(dfx + 0.14, 2.5),
+        dfp(dfx + 0.12, 2.25), dfp(dfx + 0.3, 2.1), dfp(dfx + 0.42, 1.6), dfp(dfx + 0.35, 0)]
+
+rsp = random.Random(13); sp0 = np.array((1.6, 10.0, CH + 0.1))      # sparks dropping from a broken cable
+for _ in range(45):
+    vx, vy = rsp.uniform(-1.8, 1.8), rsp.uniform(-1.2, 1.2); T = rsp.uniform(0.12, 0.55)
+    pts = [P(tuple(sp0 + np.array((vx * t, vy * t, -0.5 * 9.0 * t * t * 0.9)))) for t in np.linspace(0, T, 8)]
+    c = mix((255, 80, 36), (255, 180, 150), rsp.random())
+    gd.line(pts, fill=dim(c, 0.5), width=3 * S); ad.line(pts[-3:], fill=c, width=max(1, S))
+e = P(tuple(sp0)); gd.ellipse([e[0] - 8 * S, e[1] - 8 * S, e[0] + 8 * S, e[1] + 8 * S], fill=(200, 70, 40))
+ad.ellipse([e[0] - 2 * S, e[1] - 2 * S, e[0] + 2 * S, e[1] + 2 * S], fill=(255, 245, 230))
 
 # ---- cables sagging between the beams ----
 rc = random.Random(7)
@@ -156,6 +195,13 @@ gl = v.glow; v.glow = Image.composite(Image.new('RGB', (WS, HS)), gl, figM.filte
 for rr_ in (rim, rim2):                                            # the rims again, on top
     gd_ = ImageDraw.Draw(v.glow); gd_.line(rr_, fill=(220, 90, 110), width=5 * S)
 out = v.render(halo=90)
+ImageDraw.Draw(out).polygon(fig2, fill=(24, 6, 10))                 # the figure in the doorway, dark against the light
+rgl = random.Random(66); oa = np.asarray(out).copy()               # the signal glitching: a few bands knocked sideways
+for _ in range(6 if MODE == 'tall' else 9):
+    y = rgl.randint(int(HS * 0.35), int(HS * 0.95)); h = rgl.randint(2, 9) * S; sh_ = rgl.randint(-40, 40) * S
+    band = oa[y:y + h].copy(); band = np.roll(band, sh_, axis=1)
+    band[..., 0] = np.minimum(255, band[..., 0].astype(int) + 30); oa[y:y + h] = band
+out = Image.fromarray(oa)
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 # ---- the title, as before: a terminal's, with its cursor ----
