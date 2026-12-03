@@ -44,16 +44,16 @@ mist = Image.new('RGB', (WS, HS)); md = ImageDraw.Draw(mist)
 ys_ = [q[1] for q in gq]; top_, bot_ = min(ys_), max(ys_)
 for y in range(int(top_), int(bot_) + 1):
     t = (y - top_) / max(1, bot_ - top_); md.line([(0, y), (WS, y)], fill=mix((110, 40, 50), (40, 10, 18), t))
-for _ in range(90):                                                # swirls of mist, on the glass's own plane
+for _ in range(170):                                               # swirls of mist, on the glass's own plane
     p = (r.uniform(GX0, GX1), GY + 1, r.uniform(0, GZ)); q = P(p); rr = v.px(r.uniform(2, 6), p)
-    md.ellipse([q[0] - rr, q[1] - rr * 0.55, q[0] + rr, q[1] + rr * 0.55], fill=mix((130, 44, 54), (205, 100, 88), r.random()))
-mist = mist.filter(ImageFilter.GaussianBlur(30 * S))
+    md.ellipse([q[0] - rr, q[1] - rr * 0.55, q[0] + rr, q[1] + rr * 0.55], fill=mix((140, 46, 58), (240, 130, 110), r.random() ** 0.7))
+mist = mist.filter(ImageFilter.GaussianBlur(20 * S))
 shape = Image.new('L', (WS, HS)); sd = ImageDraw.Draw(shape)       # something vast, half seen: no limbs, only a presence
 c0 = P((2.0, GY + 20, 9.0)); rx = v.px(6.5, (2.0, GY + 20, 9)); ry = v.px(8.5, (2.0, GY + 20, 9))
-sd.ellipse([c0[0] - rx, c0[1] - ry, c0[0] + rx, c0[1] + ry], fill=210)
+sd.ellipse([c0[0] - rx, c0[1] - ry, c0[0] + rx, c0[1] + ry], fill=245)
 c1 = P((2.0, GY + 20, 1.5)); rx1 = v.px(4.5, (2.0, GY + 20, 1.5))
-sd.ellipse([c1[0] - rx1, c1[1] - rx1 * 1.6, c1[0] + rx1, c1[1] + rx1 * 0.6], fill=150)
-shape = shape.filter(ImageFilter.GaussianBlur(28 * S))
+sd.ellipse([c1[0] - rx1, c1[1] - rx1 * 1.6, c1[0] + rx1, c1[1] + rx1 * 0.6], fill=200)
+shape = shape.filter(ImageFilter.GaussianBlur(18 * S))
 mist = Image.composite(Image.new('RGB', (WS, HS), (10, 2, 5)), mist, shape)
 gm = Image.new('L', (WS, HS)); ImageDraw.Draw(gm).polygon(gq, fill=255)
 v.art.paste(mist, (0, 0), gm)
@@ -63,7 +63,7 @@ rq = [P((GX0, GY, 0)), P((GX1, GY, 0)), P((GX1, GY, -GZ)), P((GX0, GY, -GZ))]
 refl = mist.transpose(Image.FLIP_TOP_BOTTOM)
 yb = int(bot_); shift = int(2 * yb - HS)
 reflImg = Image.new('RGB', (WS, HS)); reflImg.paste(refl, (0, shift))
-rmask = Image.new('L', (WS, HS)); ImageDraw.Draw(rmask).polygon(rq, fill=130)
+rmask = Image.new('L', (WS, HS)); ImageDraw.Draw(rmask).polygon(rq, fill=200)
 grad = Image.linear_gradient('L').resize((WS, HS)); grad = ImageChops.invert(grad)
 v.art.paste(reflImg, (0, 0), ImageChops.multiply(rmask, Image.eval(grad, lambda q: q)))
 ad = ImageDraw.Draw(v.art)
@@ -96,6 +96,11 @@ v.box(5, FX - 0.24, FX + 0.24, FY - 0.14, FY + 0.14, 0.85, 1.6, fill=(6, 1, 3))
 v.sphere(5, (FX, FY, 1.82), 0.17, n=6)
 v.boxAlong(5, (FX - 0.24, FY, 1.5), (FX - 0.3, FY, 0.85), 0.11, 0.11, up=(0, 1, 0))
 HAND = (FX + 0.5, GY - 0.15, 2.45)
+F2X, F2Y = FX - 3.2, FY - 4.5                                      # a second figure a few steps back, watching
+for sx in (-1, 1): v.box(5, F2X + sx * 0.13 - 0.08, F2X + sx * 0.13 + 0.08, F2Y - 0.09, F2Y + 0.09, 0, 0.85)
+v.box(5, F2X - 0.24, F2X + 0.24, F2Y - 0.14, F2Y + 0.14, 0.85, 1.6, fill=(6, 1, 3))
+v.sphere(5, (F2X, F2Y, 1.82), 0.17, n=6)
+for sx in (-1, 1): v.boxAlong(5, (F2X + sx * 0.24, F2Y, 1.5), (F2X + sx * 0.28, F2Y, 0.85), 0.11, 0.11, up=(0, 1, 0))
 v.boxAlong(5, (FX + 0.22, FY, 1.55), HAND, 0.11, 0.11, up=(0, 0, 1))
 mask = v.render_faces()
 ad, gd = v.ad, v.gd
@@ -107,6 +112,35 @@ ad.ellipse([hp[0] - hr * 0.25, hp[1] - hr * 0.25, hp[0] + hr * 0.25, hp[1] + hr 
 for k in range(3):                                                 # ripples on the glass from the touch
     rr_ = v.px(0.35 + 0.35 * k, HAND)
     ad.ellipse([hp[0] - rr_, hp[1] - rr_, hp[0] + rr_, hp[1] + rr_], outline=dim((255, 200, 200), 0.5 - 0.13 * k), width=max(1, S))
+# faint rings of light answering on the glass beyond the hand: our own geometry, circles and dots like orbits
+def ringOnGlass(cx, cz, rad, k, dots=0, rr=None):
+    pts = [P((cx + rad * math.cos(t), GY + 0.05, cz + rad * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 64)]
+    ad.line(pts, fill=dim((255, 225, 225), k), width=max(1, S)); gd.line(pts, fill=dim(PINK, k * 0.6), width=4 * S)
+    for j in range(dots):
+        t = 2 * math.pi * (j / dots + (rr.random() * 0.1 if rr else 0)); q = P((cx + rad * math.cos(t), GY + 0.05, cz + rad * math.sin(t)))
+        d = v.px(0.12, (cx, GY, cz)); ad.ellipse([q[0] - d, q[1] - d, q[0] + d, q[1] + d], fill=dim((255, 235, 235), k + 0.2))
+rw = random.Random(4)
+for cx, cz, rad in ((2.8, 4.2, 1.6), (5.6, 6.5, 1.0), (1.0, 7.4, 0.7)):
+    ringOnGlass(cx, cz, rad, 0.75, dots=rw.randint(3, 6), rr=rw); ringOnGlass(cx, cz, rad * 0.62, 0.45)
+# light rays from the glass into the dark chamber, dust in them
+rays = Image.new('RGB', (WS, HS)); rd2 = ImageDraw.Draw(rays); rr2 = random.Random(8)
+for k in range(5):
+    x0 = GX0 + (k + 0.5) * (GX1 - GX0) / 5
+    q = [P((x0 - 1.6, GY, GZ * 0.85)), P((x0 + 1.6, GY, GZ * 0.85)), P((x0 * 0.6 + 2.5, CAM[1] + 4, 0)), P((x0 * 0.6 - 2.5, CAM[1] + 4, 0))]
+    rd2.polygon(q, fill=(34, 12, 16))
+rays = rays.filter(ImageFilter.GaussianBlur(16 * S)); v.art = ImageChops.add(v.art, rays); ad = ImageDraw.Draw(v.art)
+for _ in range(260):
+    p = (rr2.uniform(GX0, GX1), rr2.uniform(CAM[1] + 4, GY - 1), rr2.uniform(0, GZ * 0.8))
+    if v.depth(p) < 2: continue
+    q = P(p); ad.point(q, fill=dim((255, 200, 200), rr2.uniform(0.25, 0.7)))
+# the figures' reflections, faint and soft in the glass's reflection on the floor
+fr = Image.new('L', (WS, HS)); frd = ImageDraw.Draw(fr)
+for fx_, fy_ in ((FX, FY), (F2X, F2Y)):
+    frd.polygon([P((fx_ - 0.24, fy_, 0)), P((fx_ + 0.24, fy_, 0)), P((fx_ + 0.24, fy_, -1.6)), P((fx_ - 0.24, fy_, -1.6))], fill=110)
+    hc = P((fx_, fy_, -1.82)); hr2 = v.px(0.17, (fx_, fy_, -1.82))
+    frd.ellipse([hc[0] - hr2, hc[1] - hr2, hc[0] + hr2, hc[1] + hr2], fill=110)
+fr = fr.filter(ImageFilter.GaussianBlur(2 * S))
+v.art = Image.composite(Image.new('RGB', (WS, HS), (12, 3, 6)), v.art, fr)
 out = v.render(halo=100)
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
