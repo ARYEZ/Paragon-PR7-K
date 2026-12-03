@@ -231,9 +231,9 @@ for _ in range(int(2600 * WS * HS / (2200 * 2520))):
 out = ImageChops.add(out, rain.filter(ImageFilter.GaussianBlur(0.6)))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
-# ---- the title, as before: Tilt Neon, the last N half lit ----
+# ---- the title: Tilt Neon, every letter lit (the half-lit N taken out at the owner's word) ----
 g['W'], g['H'] = 1100, 1260
-s, al, sh = g['title']('NEON RAIN', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
+s, al, sh = g['title']('NEON RAIN', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube')
 if MODE == 'tall':
     flat = np.zeros((1260, 1100, 3), np.float32) + np.array(g['LIST_BG'], np.float32)
     res = g['blend'](flat, scene, s, al, sh * 0.5, 0.62)
