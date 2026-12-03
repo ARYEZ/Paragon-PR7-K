@@ -51,7 +51,10 @@ def draw(camz):
     # ---- the corridor: ribs, the walls between them, a door in every bay ----
     AJAR = (1, Y0 + BAY * 0.5)                                # the near right bay's door stands ajar
     DOORW, DOORH = 1.1, 2.5
-    handles, frames, ajarInfo = [], [], None
+    handles, frames, ajarInfo = [], [], []
+    OPEN = {(1, 1): 38, (1, -1): 34, (4, -1): 9}               # doors standing open (degrees): his other selves' doors, and one ajar a crack
+    BOARDED, UNDERLIT = (3, -1), (6, 1)                        # one boarded up, one with light under it
+    plates, boards, under = [], [], []
     for k, y in enumerate(np.arange(Y0, YEND, BAY)):
         t = 0.07
         v.box(3, -HW - 0.2, -HW + 0.1, y - t, y + t, 0, HT)                      # the rib: two posts and a lintel
@@ -66,13 +69,16 @@ def draw(camz):
             n = (-side, 0, 0)
             v.face(4, wall(y + t, d0, 0, HT), n, fill=(10, 3, 6)); v.face(4, wall(d1, y + BAY - t, 0, HT), n, fill=(10, 3, 6))
             v.face(4, wall(d0, d1, DOORH, HT), n, fill=(10, 3, 6))
-            if side == 1 and k == 1:                                             # the ajar door, swung in on its hinge
-                ang = math.radians(38)
+            plates.append(((x - side * 0.03, yc, DOORH + 0.28), 100 + 2 * k + (side > 0)))
+            if (k, side) in OPEN:                                                 # an open door, swung in on its hinge
+                ang = math.radians(OPEN[(k, side)])
                 hx, hy = x, d1                                                    # hinged at the far edge
-                ex, ey = hx - DOORW * math.sin(ang), hy - DOORW * math.cos(ang)
-                v.face(5, [(hx, hy, 0), (ex, ey, 0), (ex, ey, DOORH), (hx, hy, DOORH)], (math.cos(ang), -math.sin(ang), 0))
-                ajarInfo = (x, d0, d1, ex, ey)
+                ex, ey = hx - side * DOORW * math.sin(ang), hy - DOORW * math.cos(ang)
+                v.face(5, [(hx, hy, 0), (ex, ey, 0), (ex, ey, DOORH), (hx, hy, DOORH)], (-side * math.cos(ang), -math.sin(ang), 0))
+                ajarInfo.append((x, d0, d1, ex, ey, side, OPEN[(k, side)]))
             else:
+                if (k, side) == BOARDED: boards.append((x - side * 0.05, d0, d1))
+                if (k, side) == UNDERLIT: under.append((x - side * 0.03, d0, d1))
                 v.face(4, wall(d0, d1, 0, DOORH), n, fill=(16, 4, 9))
                 handles.append((x - side * 0.04, d0 + 0.15 if side < 0 else d1 - 0.15, 1.05))
                 frames.append([(x - side * 0.02, d0, 0), (x - side * 0.02, d0, DOORH), (x - side * 0.02, d1, DOORH), (x - side * 0.02, d1, 0)])
@@ -85,20 +91,47 @@ def draw(camz):
         q = P(h_); rr = max(1.0, v.px(0.05, h_))
         gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=dim(ORANGE, 0.8))
         ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=mix(ORANGE, WHITE, 0.5))
-    # the doorway behind the ajar door, bright, and its light spilling across the floor to the left
-    x, d0, d1, ex, ey = ajarInfo
-    gap = [P((x, d0, 0)), P((x, d1, 0)), P((x, d1, DOORH)), P((x, d0, DOORH))]
-    spill = [P((x, d0, 0.01)), P((x, d1, 0.01)), P((-HW, d1 + 2.2, 0.01)), P((-HW, d0 - 0.4, 0.01))]
-    lit = Image.new('RGB', (WS, HS)); ld = ImageDraw.Draw(lit)
-    ld.polygon(spill, fill=(80, 28, 20)); ld.polygon(gap, fill=(235, 80, 95))
-    door = [P((x, d1, 0)), P((ex, ey, 0)), P((ex, ey, DOORH)), P((x, d1, DOORH))]
+    # the doorways behind the open doors, bright, their light spilling across the floor
+    lit = Image.new('RGB', (WS, HS)); ld = ImageDraw.Draw(lit); dm = Image.new('L', (WS, HS)); dmd = ImageDraw.Draw(dm)
+    doors_ = []
+    for (x, d0, d1, ex, ey, side, ang) in ajarInfo:
+        gap = [P((x, d0, 0)), P((x, d1, 0)), P((x, d1, DOORH)), P((x, d0, DOORH))]
+        reach = 2.2 * ang / 38
+        spill = [P((x, d0, 0.01)), P((x, d1, 0.01)), P((-x, d1 + reach, 0.01)), P((-x, d0 - 0.4 * ang / 38, 0.01))]
+        sp = 1.0 if ang > 20 else 0.6
+        ld.polygon(spill, fill=dim((80, 28, 20), sp)); ld.polygon(gap, fill=(235, 80, 95))
+        door = [P((x, d1, 0)), P((ex, ey, 0)), P((ex, ey, DOORH)), P((x, d1, DOORH))]
+        dmd.polygon(door, fill=255); doors_.append(door)
+        hd.polygon(spill, fill=dim((60, 20, 14), sp))
     lit_ = lit.filter(ImageFilter.GaussianBlur(6 * S))
-    dm = Image.new('L', (WS, HS)); ImageDraw.Draw(dm).polygon(door, fill=255)
     v.art = ImageChops.add(v.art, Image.composite(Image.new('RGB', (WS, HS)), lit_, dm))
     v.glow = ImageChops.add(v.glow, Image.composite(Image.new('RGB', (WS, HS)), lit.point(lambda q: q // 2), dm))
     v.ad = ImageDraw.Draw(v.art); v.gd = ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
-    v.tube(door + [door[0]], ORANGE, 2.0, 8)
-    hd.polygon(spill, fill=(60, 20, 14))
+    for door in doors_: v.tube(door + [door[0]], ORANGE, 2.0, 8)
+    for (x, d0, d1) in boards:                                  # a boarded-up door: planks nailed across it
+        for (z0, z1) in ((0.4, 1.3), (1.4, 0.5), (1.6, 2.3), (2.25, 1.55)):
+            v.line3d((x, d0 - 0.08, z0), (x, d1 + 0.08, z1), dim(RED, 0.85), 2.2, 7)
+    for (x, d0, d1) in under:                                   # light under a closed door
+        a_, b_ = P((x, d0 + 0.05, 0.03)), P((x, d1 - 0.05, 0.03))
+        gd.line([a_, b_], fill=(255, 120, 110), width=4 * S); ad.line([a_, b_], fill=(255, 210, 200), width=max(1, S))
+        sp_ = [P((x, d0, 0.01)), P((x, d1, 0.01)), P((x - np.sign(x) * 0.9, d1 + 0.2, 0.01)), P((x - np.sign(x) * 0.9, d0 - 0.2, 0.01))]
+        gd.polygon(sp_, fill=(70, 22, 18))
+    from PIL import ImageFont
+    for (pp, num) in plates:                                    # each door's number, glowing in a cold type
+        sz = v.px(0.2, pp)
+        if sz < 7 or pp[1] < 3: continue
+        f_ = ImageFont.truetype(os.path.join(FONTS, 'IBMPlexMono-Regular.ttf'), int(sz))
+        q = P(pp); c_ = v.neon(q[0])
+        gd.text(q, str(num), font=f_, fill=dim(c_, 0.8), anchor='mm'); ad.text(q, str(num), font=f_, fill=mix(c_, WHITE, 0.5), anchor='mm')
+    # a light flickering over one bay: a strip on the ceiling broken where it fails, the bay lit beneath it
+    FB = Y0 + BAY * 2
+    for (a0, a1, on) in ((0.4, 1.3, 1), (1.3, 1.6, 0), (1.6, 2.4, 1), (2.4, 2.6, 0.25), (2.6, 3.1, 1)):
+        a_, b_ = P((0, FB + a0, HT - 0.02)), P((0, FB + a1, HT - 0.02))
+        if on:
+            pan = [P((-0.35, FB + a0, HT - 0.02)), P((0.35, FB + a0, HT - 0.02)), P((0.35, FB + a1, HT - 0.02)), P((-0.35, FB + a1, HT - 0.02))]
+            gd.polygon(pan, fill=dim((255, 150, 150), on)); ad.polygon(pan, fill=dim((255, 228, 220), on))
+    bay = [P((-HW, FB, 0)), P((-HW, FB, HT)), P((HW, FB, HT)), P((HW, FB, 0)), P((HW, FB + BAY, 0)), P((-HW, FB + BAY, 0))]
+    hd.polygon([P((-HW, FB, HT)), P((HW, FB, HT)), P((HW, FB + BAY, 0)), P((-HW, FB + BAY, 0))], fill=(90, 30, 34))
 
     # ---- the man, three times over: solid in the middle, his other selves ghosts either side, a little apart ----
     def figure(fx, fy, h=1.8):
@@ -114,34 +147,43 @@ def draw(camz):
         hc = W_(0, 1.67); hr = v.px(0.11, (fx, fy, 1))
         d.ellipse([hc[0] - hr, hc[1] - hr * 1.2, hc[0] + hr, hc[1] + hr * 1.2], fill=255)
         return m
-    FY = 5.2; FX = -0.8
+    FY = 5.0; FX = -0.45
     out = v.render()
     oa = np.asarray(out, np.float32)
-    fig = []
-    for k_, (dx, dy, col, solid) in enumerate(((-0.42, 0.35, PINK, False), (0.42, 0.35, ORANGE, False), (0.0, 0.0, mix(PINK, WHITE, 0.45), True))):
-        m = figure(FX + dx, FY + dy)
+    yy, xx = np.mgrid[0:HS, 0:WS]                                # a haze down the corridor: the far end glowing softly
+    vp = P((0, YEND, 1.4)); rx = v.px(9.0, (0, 18, 0)); ry = v.px(6.0, (0, 18, 0))
+    hz = np.exp(-(((xx - vp[0]) / rx) ** 2 + ((yy - vp[1]) / ry) ** 2))[..., None]
+    oa = oa + np.array((120, 40, 46), np.float32) * hz * (0.55 if camz > 0 else 0.0)
+
+    YC1 = Y0 + BAY * 1.5
+    selves = [((0.9, -1.4, 0.7, -0.8)[i], FY + 3.5 + i * 4.0, hue(0.15 + 0.17 * i), 'echo', 0.55 - 0.1 * i) for i in range(4)]   # echoes down the corridor
+    selves += [(-HW + 0.75, YC1 + 0.1, PINK, 'ghost', 1), (HW - 0.75, YC1 + 0.1, ORANGE, 'ghost', 1)]                   # out of the doors
+    selves += [(FX, FY, mix(PINK, WHITE, 0.45), 'solid', 1)]
+    for k_, (fx_, fy_, col, kind, lev) in enumerate(selves):
+        m = figure(fx_, fy_); solid = kind == 'solid'
         M = np.asarray(m, np.float32)[..., None] / 255
         edge = m.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(3))
         E = np.asarray(edge, np.float32)[..., None] / 255
         Eg = np.asarray(edge.filter(ImageFilter.GaussianBlur(7 * S)), np.float32)[..., None] / 255
         c = np.array(col, np.float32)
         if solid:
+            mainM = M
             oa = oa * (1 - M) + np.array((4, 1, 3), np.float32) * M
             oa = oa + c * E * 1.0 + c * Eg * 2.2
         else:
-            oa = oa * (1 - 0.55 * M) + c * 0.06 * M                  # a ghost: half there, its outline a little dimmer
-            oa = oa + c * E * 0.6 + c * Eg * 1.4
+            oa = oa * (1 - 0.55 * lev * M) + c * 0.06 * lev * M    # a ghost: half there, its outline a little dimmer
+            oa = oa + c * E * 0.6 * lev + c * Eg * 1.4 * lev
 
-    return oa, v
+    return oa, v, mainM
 
-oa, v = draw(1.15)
-ra, _ = draw(-1.15)                                        # the glossy floor: the corridor seen from below it, flipped
+oa, v, mainM = draw(1.15)
+ra, _, _ = draw(-1.15)                                        # the glossy floor: the corridor seen from below it, flipped
 cyS = int(v.CY)
 rows = np.clip(2 * cyS - np.arange(v.HS), 0, v.HS - 1)
 refl = ra[rows]
 fadeR = np.clip((np.arange(v.HS) - cyS) / (v.HS - cyS), 0, 1)[:, None, None]
 k_ = (fadeR > 0) * (0.62 * (1 - fadeR) ** 1.2 + 0.05)
-oa = oa + refl * k_
+oa = oa + refl * k_ * (1 - mainM)
 scene = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8)).resize((v.W, v.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
