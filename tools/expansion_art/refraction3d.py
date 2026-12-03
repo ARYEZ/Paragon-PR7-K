@@ -31,7 +31,7 @@ else:
 S, WS, HS = v.S, v.WS, v.HS
 P = v.proj
 r = random.Random(58)
-DC, DR = (0.0, 50.0, 0.0), 38.0                                                     # the dome
+DC, DR = (0.0, 50.0, 0.0), (38.0 if MODE == 'tall' else 40.0)                                                    # the dome
 
 hz = int(v.hz * S)
 for y in range(HS):
@@ -55,14 +55,17 @@ def shard(grp, c, s_, col=None):
     for (p, q) in ((E, N), (N, W_), (W_, Sx), (Sx, E)):
         v.face(grp, [T, p, q], None); v.face(grp, [B, q, p], None)
 TIPS = []
-def tree(x, y, h, seed, grp=2):
-    rt = random.Random(seed)
-    v.boxAlong(grp, (x, y, 0), (x + rt.uniform(-0.3, 0.3), y, h), 0.35, 0.35, up=(0, 1, 0))
+def tree(x, y, h, seed, grp=2, lean=0.0):
+    rt = random.Random(seed); L_ = lambda p: (p[0] + lean * p[2], p[1], p[2])          # lean: x moves with height
+    _box, _shard = v.boxAlong, shard
+    boxAlong = lambda g_, a, b, *k, **kw: _box(g_, L_(a), L_(b), *k, **kw)
+    shardL = lambda g_, c, s_: _shard(g_, L_(c), s_)
+    boxAlong(grp, (x, y, 0), (x + rt.uniform(-0.3, 0.3), y, h), 0.35, 0.35, up=(0, 1, 0))
     for j in range(6):
         bz = h * (0.35 + j * 0.11); ang = rt.uniform(0, 2 * math.pi); L = rt.uniform(1.2, 2.8) * (1 - j * 0.08)
         tip = (x + L * math.cos(ang), y + L * math.sin(ang) * 0.6, bz + L * 0.7)
-        v.boxAlong(grp, (x, y, bz), tip, 0.14, 0.14, up=(0, 0, 1)); shard(grp, tip, 0.32); TIPS.append(tip)
-    shard(grp, (x, y, h + 0.4), 0.45); TIPS.append((x, y, h + 0.4))
+        boxAlong(grp, (x, y, bz), tip, 0.14, 0.14, up=(0, 0, 1)); shardL(grp, tip, 0.32); TIPS.append(L_(tip))
+    shardL(grp, (x, y, h + 0.4), 0.45); TIPS.append(L_((x, y, h + 0.4)))
 TREES = []
 for k in range(26):
     y = r.uniform(16, 62); x = r.uniform(-24, 24) * (y / 40) ** 0.5; h = r.uniform(7, 13)
@@ -70,6 +73,13 @@ for k in range(26):
     TREES.append((x, y, h, k))
 TREES.sort(key=lambda t: -t[1])
 for (x, y, h, k) in TREES: tree(x, y, h, k)
+DOUBLED = min(TREES, key=lambda t: abs(t[0] - 9) + abs(t[1] - 26))                    # one tree copied in full, leaning away
+tree(DOUBLED[0] + 0.8, DOUBLED[1] + 0.3, DOUBLED[2], DOUBLED[3], lean=0.32)
+# 5: shards hanging in the air above the forest
+AIR = []
+ra = random.Random(77)
+for _ in range(22):
+    c = (ra.uniform(-22, 26), ra.uniform(20, 58), ra.uniform(12, 24)); shard(1, c, ra.uniform(0.3, 0.8)); AIR.append(c)
 prism = (-4.0, 30.0, 13.0)                                                             # the floating crystal
 shard(1, prism, 1.4)
 mask = v.render_faces()
@@ -100,11 +110,33 @@ for k, col in enumerate((PINK, RED, mix(ORANGE, RED, 0.35))):
     v.hd.ellipse([end[0] - 60 * S, end[1] - 20 * S, end[0] + 60 * S, end[1] + 20 * S], fill=dim(col, 0.5))
 v.gd.ellipse([pp[0] - 12 * S, pp[1] - 12 * S, pp[0] + 12 * S, pp[1] + 12 * S], fill=(200, 140, 140))
 
+# the beams' landings: streaks of colour fanning across the floor
+for k, col in enumerate((PINK, RED, mix(ORANGE, RED, 0.35))):
+    ex, ey = 2 + k * 9, 20 + k * 4
+    for j in range(9):
+        a = math.radians(-60 + j * 15); L = 2.5 + (j % 3)
+        v.line3d((ex, ey, 0.02), (ex + L * math.cos(a), ey + L * math.sin(a), 0.02), dim(col, 0.6), 1.0, 4, steps=6, dimGlow=0.5)
+# spiral blooms on the floor, petals in the three colours
+rf_ = random.Random(31)
+for _ in range(11):
+    fx, fy = rf_.uniform(-14, 18), rf_.uniform(7, 30)
+    if v.depth((fx, fy, 0)) < 4: continue
+    for j in range(8):                                                              # petals round a centre, seen from above
+        a = j * math.pi / 4 + fx; px_, py_ = fx + 0.45 * math.cos(a), fy + 0.45 * math.sin(a)
+        c = (PINK, RED, ORANGE)[j % 3]; q = P((px_, py_, 0.02)); pw = max(1, v.px(0.2, (px_, py_, 0)))
+        v.gd.ellipse([q[0] - pw, q[1] - pw * 0.35, q[0] + pw, q[1] + pw * 0.35], fill=dim(c, 0.55)); v.ad.ellipse([q[0] - pw * 0.6, q[1] - pw * 0.2, q[0] + pw * 0.6, q[1] + pw * 0.2], fill=mix(c, WHITE, 0.2))
+    q = P((fx, fy, 0.02)); pw = max(1, v.px(0.12, (fx, fy, 0))); v.ad.ellipse([q[0] - pw, q[1] - pw * 0.4, q[0] + pw, q[1] + pw * 0.4], fill=WHITE)
+for c in AIR:
+    q = P(c); rr = max(1, v.px(0.5, c)); col = hue(min(1, max(0, q[0] / WS)))
+    v.gd.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=dim(col, 0.7))
 # ---- the dome, its skin shimmering in oily bands (added light, see-through) ----
 skin = Image.new('RGB', (WS, HS)); sd = ImageDraw.Draw(skin)
 for i in range(46):                                                                    # bands up the dome
-    el = i / 46 * math.pi / 2; rr = DR * math.cos(el); z = DC[2] + DR * math.sin(el)
-    pts = [P((DC[0] + rr * math.cos(t / 90 * math.pi), DC[1] - rr * math.sin(t / 90 * math.pi), z)) for t in range(91)]
+    pts = []
+    for t in range(91):
+        az = t / 90 * math.pi
+        el = min(math.pi / 2 - 0.02, max(0.0, i / 46 * math.pi / 2 + 0.05 * math.sin(az * 3 + i * 0.5) + 0.025 * math.sin(az * 7 - i)))   # swirling like oil
+        rr = DR * math.cos(el); pts.append(P((DC[0] + rr * math.cos(az), DC[1] - rr * math.sin(az), DC[2] + DR * math.sin(el))))
     pts = [p for p in pts if p[1] > -1000]
     col = hue((i * 0.13 + math.sin(i * 0.7) * 0.2) % 1)
     sd.line(pts, fill=dim(col, 0.18 + 0.12 * math.sin(i * 1.3) ** 2), width=max(2, int(5 * S * (1 - i / 60))))
