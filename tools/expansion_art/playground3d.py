@@ -59,6 +59,10 @@ for z in (3.0, 6.0):
 v.box(1, tx - 1.2, tx + 1.2, ty - 1.2, ty + 1.2, 9.0, 10.8)
 v.box(1, tx - 1.5, tx + 1.5, ty - 1.5, ty + 1.5, 10.8, 11.1)
 lamp = (tx - 1.25, ty - 1.25, 10.2)
+lx, ly = (-3.0 if MODE == 'tall' else -112.0), 90.0                                # the red light, high on its pole far off beyond the fence
+HP = 44.0 if MODE == 'tall' else 26.0             # its height: over the swings, in the empty sky
+v.rod(1, (lx, ly, 0), (lx, ly, HP), 0.45)
+v.box(1, lx - 1.5, lx + 1.5, ly - 1.1, ly + 1.1, HP, HP + 8.6)
 fy = 20.0
 FENCE = (-14, 15) if MODE == 'tall' else (-4, 15)
 for k in range(*FENCE):                       # fence posts, bent out at the top
@@ -187,7 +191,7 @@ def guard(draw, gx_, gy, h, fill, outline=False):
     if outline: draw.ellipse(hb, outline=fill, width=3 * S)
     else: draw.ellipse(hb, fill=fill)   # the hood
     return hc_, hr_
-for gx_, gy, gh in ((-4.4, 1.5, 1.9), (-1.2, 3.5, 1.85), (8.6, 7.5, 1.9)):
+for gx_, gy, gh in ():
     gd_o = [(gx_ + x, gy, z) for x, z in ((0, 0),)]
     guard(gd, gx_, gy, gh, (150, 14, 26), outline=True)     # a rim of red light round each
     hc_, hr_ = guard(ad, gx_, gy, gh, (0, 0, 0))
@@ -221,14 +225,16 @@ for (x, z), sgn in (((-5.6, 4.0), -1), ((0.3, 4.45), 1)):
         v.rod(3, (x + sgn * 0.25, SY + dy, 0), (x, SY, z), 0.09)
 v.rod(3, L0, R0, 0.1)
 def onbar(t): return np.array(L0) + (np.array(R0) - np.array(L0)) * t
-a1, a2 = onbar(0.22), onbar(0.38)
+a1, a2 = onbar(0.36), onbar(0.52)
+chains = [(a1, (a1[0] - 0.1, SY, 0.95)), (a2, (a2[0] + 0.05, SY, 2.9))]
 v.rod(4, a1, (a1[0] - 0.1, SY, 0.95), 0.025, caps=False)          # the chain that held
 v.rod(4, a2, (a2[0] + 0.05, SY, 2.9), 0.025, caps=False)          # the one that snapped, dangling
-v.boxAlong(4, (a1[0] - 0.25, SY, 0.85), (a2[0] + 0.1, SY, 1.55), 0.45, 0.08)
+v.boxAlong(4, (a1[0] - 0.1, SY, 0.95), (a1[0] + 0.45, SY, 0.3), 0.45, 0.08)   # the seat hanging from the one chain left
 b1, b2 = onbar(0.68), onbar(0.84)
 ang = math.radians(32); Lc = 3.0
 e1 = (b1[0], SY - Lc * math.sin(ang), b1[2] - Lc * math.cos(ang)); e2 = (b2[0], SY - Lc * math.sin(ang), b2[2] - Lc * math.cos(ang))
 v.rod(4, b1, e1, 0.025, caps=False); v.rod(4, b2, e2, 0.025, caps=False)
+chains += [(b1, e1), (b2, e2)]
 v.boxAlong(4, e1, e2, 0.45, 0.08)
 
 # ---- the slide, cracked, down into the pit ----
@@ -254,26 +260,23 @@ for k in range(4):
 v.rod(7, mc + [-1.3, 0.3, 1.2], mc + [1.3, -0.3, 1.25], 0.04)
 
 # ---- the traffic light on red, the lamp post, the ball ----
-lx, ly = -6.0, 10.0
-v.rod(8, (lx, ly, 0), (lx, ly, 3.1), 0.09)
-v.box(8, lx - 0.32, lx + 0.32, ly - 0.25, ly + 0.25, 3.1, 4.9)
 v.rod(8, (10.4, 11.0, 0), (10.4, 11.0, 5.6), 0.09); v.rod(8, (10.4, 11.0, 5.6), (9.6, 11.0, 5.8), 0.06)
-v.sphere(8, (1.6, -6.2, 0.24), 0.24, n=8)
 mask = v.render_faces()
 ad, gd = v.ad, v.gd
 # the red lamp, glaring; the other two dead
-for k, zz in enumerate((4.55, 4.0, 3.45)):
-    c = P((lx, ly - 0.26, zz)); rr = v.px(0.2, (lx, ly - 0.26, zz))
+for k, zz in enumerate((HP + 7.2, HP + 4.3, HP + 1.4)):
+    c = P((lx, ly - 1.12, zz)); rr = v.px(1.0, (lx, ly - 1.12, zz))
     if k == 0:
         ad.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], fill=(255, 40, 46))
         ad.ellipse([c[0] - rr * 0.55, c[1] - rr * 0.55, c[0] + rr * 0.55, c[1] + rr * 0.55], fill=(255, 190, 180))
         gd.ellipse([c[0] - 2.2 * rr, c[1] - 2.2 * rr, c[0] + 2.2 * rr, c[1] + 2.2 * rr], fill=(255, 0, 20))
-        R_ = v.px(4.5, (lx, ly, zz)); hd.ellipse([c[0] - R_, c[1] - R_, c[0] + R_, c[1] + R_], fill=(130, 0, 10))
+        R_ = v.px(9.0, (lx, ly, zz)); hd.ellipse([c[0] - R_, c[1] - R_, c[0] + R_, c[1] + R_], fill=(130, 0, 10))
         for kk in range(6):                       # its glare: thin rays
             t = kk * math.pi / 3 + 0.3; L_ = rr * (3.5 if kk % 2 else 6)
             gd.line([c, (c[0] + L_ * math.cos(t), c[1] + L_ * math.sin(t))], fill=(255, 10, 30), width=3 * S)
     else:
         ad.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], outline=dim(WHITE, 0.2), width=max(1, S))
+for c0_, c1_ in chains: v.line3d(c0_, c1_, dim(PINK, 0.8), 1.2, 4)
 lp = P((9.6, 11.0, 5.7)); lr = v.px(0.25, (9.6, 11.0, 5.7))
 gd.ellipse([lp[0] - lr, lp[1] - lr, lp[0] + lr, lp[1] + lr], fill=(200, 120, 90))
 # motion arcs behind the swing that swings by itself
