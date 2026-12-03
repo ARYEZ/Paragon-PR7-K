@@ -51,7 +51,7 @@ for _ in range(16):                            # cracks across it
     ad.line([P(p) for p in pts], fill=(80, 8, 8), width=max(1, int(1.5 * S)))
 
 # ---- far away: the watchtower and its searchlight, the fence with its wire and crows ----
-tx, ty = 10.0, 28.0
+tx, ty = 9.0, 23.5
 for dx, dy in ((-1.1, -1.1), (1.1, -1.1), (1.1, 1.1), (-1.1, 1.1)):
     v.rod(1, (tx + dx, ty + dy, 0), (tx + dx * 0.6, ty + dy * 0.6, 9.0), 0.12)
 for z in (3.0, 6.0):
@@ -92,48 +92,107 @@ def crow(q, s_, flying=False, flap=0.0):
     ad.ellipse([e[0] - 0.08 * s_, e[1] - 0.08 * s_, e[0] + 0.08 * s_, e[1] + 0.08 * s_], fill=(255, 120, 100))
 for x in (-8.8, -7.6, -6.4, -1.0, 1.8, 3.6, 4.4, 8.2, 13.0, 15.5):
     p = (x, fy - 0.58, 4.72 + 0.09 * math.sin(x * 3.1)); crow(P(p), v.px(0.42, p))
-# a guard in the tower's window, watching: a dark figure, a blank white mask
+# figures: a body from joints (head, neck, hips, elbows, hands, knees, feet) drawn as thick limbs, in a vertical plane
+def body(draw, plane, x0, h, pose, fill, lean=0.0, ground=None):
+    """pose: torso lean and limb angles in degrees (0 = straight down, positive = forward/right); plane: the y of a
+    vertical plane, or ground=(y0) to lay the figure flat on the floor, its feet at x0."""
+    def to(x, z):
+        if ground is not None: return P((x0 + z, ground + x, 0.02))
+        return P((x0 + x + lean * z, plane, z))
+    t = math.radians(pose.get('torso', 0))
+    hip = (0.0, 0.53 * h); neck = (hip[0] + 0.3 * h * math.sin(t), hip[1] + 0.3 * h * math.cos(t))
+    head = (neck[0] + 0.07 * h * math.sin(t), neck[1] + 0.07 * h * math.cos(t))
+    def limb(start, a1, a2, l1, l2):
+        a1, a2 = math.radians(a1), math.radians(a2)
+        j = (start[0] + l1 * math.sin(a1), start[1] - l1 * math.cos(a1))
+        e = (j[0] + l2 * math.sin(a2), j[1] - l2 * math.cos(a2))
+        return [start, j, e]
+    ref = (x0, plane if ground is None else ground, 0.5 * h) if ground is None else (x0, ground, 0.0)
+    w = lambda k: max(1, int(v.px(k * h, ref)))
+    for a1, a2 in (pose['armA'], pose['armB']):
+        draw.line([to(*p) for p in limb(neck, a1, a2, 0.17 * h, 0.16 * h)], fill=fill, width=w(0.06), joint='curve')
+    for a1, a2 in (pose['legA'], pose['legB']):
+        draw.line([to(*p) for p in limb(hip, a1, a2, 0.25 * h, 0.25 * h)], fill=fill, width=w(0.085), joint='curve')
+    draw.line([to(*hip), to(*neck)], fill=fill, width=w(0.16))
+    hc = to(*head); hr = v.px(0.065 * h, ref)
+    draw.ellipse([hc[0] - hr, hc[1] - hr * 1.15, hc[0] + hr, hc[1] + hr * 1.15], fill=fill)
+    return hc, hr
+
+def mask(hc, hr, glow=True):
+    """A guard's blank white mask with our own mark: one red slash down it (not the show's shapes)."""
+    ad.ellipse([hc[0] - hr * 0.78, hc[1] - hr, hc[0] + hr * 0.78, hc[1] + hr], fill=(225, 210, 205))
+    for ex in (-0.33, 0.33):
+        e = (hc[0] + ex * hr, hc[1] - 0.12 * hr)
+        ad.ellipse([e[0] - 0.14 * hr, e[1] - 0.09 * hr, e[0] + 0.14 * hr, e[1] + 0.09 * hr], fill=(0, 0, 0))
+    sl = [(hc[0] + 0.12 * hr, hc[1] - 0.85 * hr), (hc[0] - 0.12 * hr, hc[1] + 0.85 * hr)]
+    ad.line(sl, fill=(230, 20, 34), width=max(1, int(0.16 * hr)))
+    if glow:
+        gd.line(sl, fill=(200, 0, 20), width=max(2, int(0.4 * hr)))
+        gd.ellipse([hc[0] - hr, hc[1] - hr * 1.2, hc[0] + hr, hc[1] + hr * 1.2], fill=(60, 40, 40))
+
+# a guard in the tower's window, watching
 wx0, wx1, wz0, wz1 = tx - 0.95, tx + 0.95, 9.25, 10.6
 win = [P((wx0, ty - 1.21, wz0)), P((wx1, ty - 1.21, wz0)), P((wx1, ty - 1.21, wz1)), P((wx0, ty - 1.21, wz1))]
 ad.polygon(win, fill=(120, 26, 18)); gd.polygon(win, fill=(80, 14, 8))
 gx = tx + 0.15
 def W(x, z): return P((x, ty - 1.22, z))
-body = [W(gx - 0.5, wz0), W(gx - 0.42, 9.9), W(gx - 0.15, 10.05), W(gx + 0.15, 10.05), W(gx + 0.42, 9.9), W(gx + 0.5, wz0)]
-ad.polygon(body, fill=(0, 0, 0))
+ad.polygon([W(gx - 0.5, wz0), W(gx - 0.42, 9.9), W(gx - 0.15, 10.05), W(gx + 0.15, 10.05), W(gx + 0.42, 9.9), W(gx + 0.5, wz0)], fill=(0, 0, 0))
 hc = W(gx, 10.27); hr = v.px(0.2, (gx, ty - 1.22, 10.27))
 ad.ellipse([hc[0] - hr, hc[1] - hr * 1.2, hc[0] + hr, hc[1] + hr * 1.2], fill=(0, 0, 0))
-ad.ellipse([hc[0] - hr * 0.72, hc[1] - hr * 0.95, hc[0] + hr * 0.72, hc[1] + hr * 0.95], fill=(225, 210, 205))   # the mask
-for ex in (-0.32, 0.32):
-    e = (hc[0] + ex * hr, hc[1] - 0.15 * hr)
-    ad.ellipse([e[0] - 0.13 * hr, e[1] - 0.09 * hr, e[0] + 0.13 * hr, e[1] + 0.09 * hr], fill=(0, 0, 0))
-gd.ellipse([hc[0] - hr, hc[1] - hr * 1.2, hc[0] + hr, hc[1] + hr * 1.2], fill=(70, 50, 50))
-# the children's shadows thrown huge across the fence by the searchlight, holding hands
-def child(xc, h, lean):
-    pts = []
-    hw = 0.13 * h
-    pts += [(xc - hw * 0.9, 0), (xc - hw * 0.35, 0), (xc - hw * 0.1, 0.42 * h), (xc + hw * 0.1, 0.42 * h), (xc + hw * 0.35, 0),
-            (xc + hw * 0.9, 0), (xc + hw * 0.55, 0.45 * h), (xc + hw * 0.8, 0.72 * h)]
-    pts += [(xc + hw * 3.1, 0.56 * h), (xc + hw * 3.1, 0.52 * h), (xc + hw * 0.65, 0.66 * h), (xc + hw * 0.55, 0.82 * h)]
-    pts += [(xc - hw * 0.55, 0.82 * h), (xc - hw * 0.65, 0.66 * h), (xc - hw * 3.1, 0.52 * h), (xc - hw * 3.1, 0.56 * h),
-            (xc - hw * 0.8, 0.72 * h), (xc - hw * 0.55, 0.45 * h)]
-    return [(x + lean * z, z) for x, z in pts], (xc + lean * 0.9 * h, 0.9 * h, 0.11 * h)
+mask(hc, hr * 0.92)
+
+# the countdown on the tower: how many are left, in red digits
+def digits(text, x0, z0, hgt, plane):
+    segs = {'0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg'}
+    wd = hgt * 0.55
+    for i, ch in enumerate(text):
+        X = x0 + i * wd * 1.35
+        pts = {'a': ((0, 1), (1, 1)), 'b': ((1, 1), (1, 0.5)), 'c': ((1, 0.5), (1, 0)), 'd': ((0, 0), (1, 0)),
+               'e': ((0, 0.5), (0, 0)), 'f': ((0, 1), (0, 0.5)), 'g': ((0, 0.5), (1, 0.5))}
+        for sgm in segs[ch]:
+            (u0, w0), (u1, w1) = pts[sgm]
+            p0, p1 = P((X + u0 * wd, plane, z0 + w0 * hgt)), P((X + u1 * wd, plane, z0 + w1 * hgt))
+            gd.line([p0, p1], fill=(255, 10, 30), width=max(3, int(v.px(0.25, (X, plane, z0)))))
+            ad.line([p0, p1], fill=(255, 170, 160), width=max(2, int(v.px(0.09, (X, plane, z0)))))
+bz = 7.0
+bz = 6.6
+board = [P((tx - 2.1, ty - 1.3, bz)), P((tx + 2.1, ty - 1.3, bz)), P((tx + 2.1, ty - 1.3, bz + 2.2)), P((tx - 2.1, ty - 1.3, bz + 2.2))]
+ad.polygon(board, fill=(6, 0, 2)); v.tube(board + [board[0]], dim(ORANGE, 0.7), 1.0, 4)
+digits('017', tx - 1.6, bz + 0.4, 1.4, ty - 1.31)
+
+# the competitors' shadows thrown huge across the fence by the searchlight: grown men and women frozen mid-run,
+# caught as the light turned red; one stumbling, one with an arm flung out
 shm = Image.new('L', (WS, HS)); sd = ImageDraw.Draw(shm)
-for xc, h, ln in ((-10.5, 4.6, 0.05), (-7.0, 4.0, 0.06), (-3.6, 4.9, 0.05), (-0.2, 4.2, 0.07), (3.0, 3.7, 0.06), (6.2, 4.4, 0.05)):
-    poly, (hx, hz_, hr_) = child(xc, h, ln)
-    sd.polygon([P((x, fy - 0.02, z)) for x, z in poly], fill=255)
-    q = P((hx, fy - 0.02, hz_)); rr = v.px(hr_, (hx, fy, hz_))
-    sd.ellipse([q[0] - rr, q[1] - rr * 1.1, q[0] + rr, q[1] + rr * 1.1], fill=255)
+runners = [(-10.8, 5.2, dict(torso=14, armA=(-40, 10), armB=(50, 100), legA=(-35, -5), legB=(40, -20))),
+           (-7.4, 5.6, dict(torso=8, armA=(-30, 20), armB=(40, 95), legA=(30, -40), legB=(-25, -5))),
+           (-3.8, 5.0, dict(torso=32, armA=(70, 110), armB=(-60, -20), legA=(45, 0), legB=(-30, -60))),     # stumbling
+           (-0.4, 5.8, dict(torso=4, armA=(-120, -150), armB=(35, 80), legA=(-20, 10), legB=(30, -5))),      # an arm flung up
+           (3.1, 5.3, dict(torso=12, armA=(-35, 15), armB=(45, 100), legA=(35, -45), legB=(-30, -10))),
+           (6.6, 5.5, dict(torso=6, armA=(30, 80), armB=(-30, 10), legA=(-30, 5), legB=(25, -30)))]
+for x0, h, pose in runners:
+    body(sd, fy - 0.02, x0, h, pose, 255)
 shm = shm.filter(ImageFilter.GaussianBlur(3 * S))   # laid over the finished picture, behind the yard's things
-# the searchlight: its lamp, a beam sweeping down into the yard
-q = P(lamp); s_ = v.px(0.4, lamp)
-gd.ellipse([q[0] - s_, q[1] - s_, q[0] + s_, q[1] + s_], fill=(255, 220, 200))
-spot = (-3.0, -2.0, 0)
-beam = [P(lamp), P((spot[0] - 2.2, spot[1] - 1.0, 0)), P((spot[0] + 2.4, spot[1] + 1.2, 0))]
-bm = Image.new('L', (WS, HS)); ImageDraw.Draw(bm).polygon(beam, fill=110)
-bm = bm.filter(ImageFilter.GaussianBlur(6 * S))
-v.art = ImageChops.add(v.art, Image.composite(Image.new('RGB', (WS, HS), (150, 60, 50)), Image.new('RGB', (WS, HS)), bm)); ad = v.ad = ImageDraw.Draw(v.art)
-sp = P(spot); sr = v.px(2.4, spot)
-hd.ellipse([sp[0] - sr, sp[1] - sr * 0.35, sp[0] + sr, sp[1] + sr * 0.35], fill=(120, 50, 40))
+
+# guards along the fence, inside it, standing still: black, masked (kept clear of the shadows)
+keep = Image.new('L', (WS, HS)); keep_d = ImageDraw.Draw(keep)
+def guard(draw, gx_, gy, h, fill, outline=False):
+    """A guard standing still: a hooded jumpsuit, square-shouldered, hands clasped, a solid shape."""
+    o = [(-0.13, 0), (-0.03, 0), (-0.02, 0.44), (0.02, 0.44), (0.03, 0), (0.13, 0), (0.15, 0.5), (0.2, 0.55),
+         (0.24, 0.8), (0.17, 0.84), (0.09, 0.86), (-0.09, 0.86), (-0.17, 0.84), (-0.24, 0.8), (-0.2, 0.55), (-0.15, 0.5)]
+    pts_ = [P((gx_ + x * h, gy, z * h)) for x, z in o]
+    if outline: draw.line(pts_ + [pts_[0]], fill=fill, width=3 * S, joint='curve')
+    else: draw.polygon(pts_, fill=fill)
+    hc_ = P((gx_, gy, 0.93 * h)); hr_ = v.px(0.085 * h, (gx_, gy, 0.93 * h))
+    hb = [hc_[0] - hr_ * 1.05, hc_[1] - hr_ * 1.25, hc_[0] + hr_ * 1.05, hc_[1] + hr_ * 1.1]
+    if outline: draw.ellipse(hb, outline=fill, width=3 * S)
+    else: draw.ellipse(hb, fill=fill)   # the hood
+    return hc_, hr_
+for gx_, gy, gh in ((-4.4, 1.5, 1.9), (-1.2, 3.5, 1.85), (8.6, 7.5, 1.9)):
+    gd_o = [(gx_ + x, gy, z) for x, z in ((0, 0),)]
+    guard(gd, gx_, gy, gh, (150, 14, 26), outline=True)     # a rim of red light round each
+    hc_, hr_ = guard(ad, gx_, gy, gh, (0, 0, 0))
+    guard(keep_d, gx_, gy, gh, 255)
+    mask(hc_, hr_ * 0.85)
 
 # ---- the black pit, the hopscotch running into it ----
 pit = (6.0, 2.6)
@@ -198,7 +257,7 @@ v.rod(7, mc + [-1.3, 0.3, 1.2], mc + [1.3, -0.3, 1.25], 0.04)
 lx, ly = -6.0, 10.0
 v.rod(8, (lx, ly, 0), (lx, ly, 3.1), 0.09)
 v.box(8, lx - 0.32, lx + 0.32, ly - 0.25, ly + 0.25, 3.1, 4.9)
-v.rod(8, (8.4, 11.0, 0), (8.4, 11.0, 5.6), 0.09); v.rod(8, (8.4, 11.0, 5.6), (7.6, 11.0, 5.8), 0.06)
+v.rod(8, (10.4, 11.0, 0), (10.4, 11.0, 5.6), 0.09); v.rod(8, (10.4, 11.0, 5.6), (9.6, 11.0, 5.8), 0.06)
 v.sphere(8, (1.6, -6.2, 0.24), 0.24, n=8)
 mask = v.render_faces()
 ad, gd = v.ad, v.gd
@@ -215,7 +274,7 @@ for k, zz in enumerate((4.55, 4.0, 3.45)):
             gd.line([c, (c[0] + L_ * math.cos(t), c[1] + L_ * math.sin(t))], fill=(255, 10, 30), width=3 * S)
     else:
         ad.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], outline=dim(WHITE, 0.2), width=max(1, S))
-lp = P((7.6, 11.0, 5.7)); lr = v.px(0.25, (7.6, 11.0, 5.7))
+lp = P((9.6, 11.0, 5.7)); lr = v.px(0.25, (9.6, 11.0, 5.7))
 gd.ellipse([lp[0] - lr, lp[1] - lr, lp[0] + lr, lp[1] + lr], fill=(200, 120, 90))
 # motion arcs behind the swing that swings by itself
 for k in range(3):
@@ -257,6 +316,14 @@ for lx2 in (-0.58, -0.26, 0.28, 0.6):
 v.tube([(bx - bw * 0.16, by - bh + 2 * S), (bx + bw * 0.16, by - bh + 2 * S)], dim(ORANGE, 0.85), 1.6, 4)
 v.tube([(bx - bw * 0.62 + bw * 0.5 * math.cos(t), by - bh * 0.4 + bh * 0.5 * math.sin(t)) for t in np.linspace(3.6, 4.4, 10)], dim(WHITE, 0.75), 1.0, 4)
 
+# gold notes falling from the piggy bank, drifting down out of reach
+rm = random.Random(17)
+for _ in range(14):
+    p = pg + np.array([rm.uniform(-2.5, 2.5), rm.uniform(-1.5, 1.5), -rm.uniform(1.5, 6.5)])
+    q = P(p); L_ = v.px(0.35, p); T_ = L_ * 0.45; a0 = rm.uniform(0, math.pi); ca, sa = math.cos(a0), math.sin(a0)
+    note = [(q[0] + l * ca - t * sa, q[1] + (l * sa + t * ca) * 0.6) for l, t in ((L_, T_), (L_, -T_), (-L_, -T_), (-L_, T_))]
+    ad.polygon(note, fill=mix((250, 140, 50), (200, 70, 24), rm.random()), outline=(120, 40, 14))
+    gd.polygon(note, fill=(90, 34, 8))
 # ---- the air: crows flying, fog on the ground ----
 for p, flap in (((-2.0, 24, 9.5), 0.9), ((0.5, 28, 11.5), -0.3), ((5.0, 26, 13.0), 0.6), ((-6.5, 30, 12.0), -0.5)):
     crow(P(p), v.px(0.6, p), True, flap)
@@ -268,7 +335,7 @@ fog = fog.filter(ImageFilter.GaussianBlur(10 * S))
 v.art = Image.composite(Image.new('RGB', (WS, HS), (120, 22, 26)), v.art, fog.point(lambda x: int(x * 0.45)))
 
 out = v.render()
-shadow = np.asarray(shm, np.float32) / 255 * 0.85 * (1 - np.asarray(mask, np.float32) / 255)
+shadow = np.asarray(shm, np.float32) / 255 * 0.85 * (1 - np.maximum(np.asarray(mask, np.float32), np.asarray(keep.filter(ImageFilter.MaxFilter(5)), np.float32)) / 255)
 out = Image.fromarray((np.asarray(out, np.float32) * (1 - shadow[..., None]) + np.array([10, 0, 2], np.float32) * shadow[..., None]).astype(np.uint8))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
