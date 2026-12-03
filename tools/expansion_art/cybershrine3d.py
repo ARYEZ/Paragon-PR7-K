@@ -1,13 +1,16 @@
-# CYBERSHRINE's pictures in 3D (the owner's ask: every expansion in the style of CHROMEFURY's chase and PLAYGROUND):
-# the picture as approved (a great machine ring hanging over the city with cables from it, a calm android face of light
-# within it, eyes closed, towers with glyph signs, a lone figure on a rooftop looking up, rain), now built in depth
-# (neon3d.py): the city's towers in perspective round a street, the cables running from the ring down to their roofs,
-# the ring and its face (art.py's own drawing, carried over) hanging in the sky beyond. Our own design: no character.
+# CYBERSHRINE's pictures (the owner's design, mock-up I of a long run: the city-and-ring picture redrawn as a shrine):
+# a woman seated cross-legged facing us, eyes closed, traced from a free Pexels photo (4498220, "Peaceful lady sitting
+# in padmasana pose", Pexels licence: free to change and use; traced by trace.py into shrine_4498220.png, its body's
+# outline cut out by rembg's u2net_human_seg into shrine_4498220_mask.png), made part machine: seams from her temples to
+# her jaw, plates on her neck, a line down her chest, panels and rings on her arms, an open panel at her temple, a
+# forearm's workings, glowing ports where cables plug in. Over her a ring of machinery with ribbed hoses, a halo behind
+# her head, 53 cables (22 into her, bright, with pulses of light on their way in), screens of glyphs on the walls, a
+# reflective grid floor. Our own scene: no character or scene from any film.
 #
 #   python3 -I tools/expansion_art/cybershrine3d.py <fonts folder> <out folder> [tall|wide]
 import sys, os, math, random
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageChops
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS, OUT = sys.argv[1], sys.argv[2]
@@ -17,159 +20,113 @@ src = src[:src.index("for name, fn in BATCH6")]
 g = {'__file__': os.path.join(HERE, 'art.py')}
 sys.argv = ['art.py', FONTS, OUT]
 exec(compile(src, 'art.py', 'exec'), g)
-sys.path.insert(0, HERE)
-from neon3d import View
-mix, dim, hue, WHITE = g['mix'], g['dim'], g['hue'], g['WHITE']
-PINK, RED, ORANGE, GRIDC = g['PINK'], g['RED'], g['ORANGE'], g['GRIDC']
+Scene, mix, dim, hue = g['Scene'], g['mix'], g['dim'], g['hue']
+WHITE, PINK, RED, ORANGE = g['WHITE'], g['PINK'], g['RED'], g['ORANGE']
 
-# ---- the ring and its face, drawn by art.py's own code on black, cut out as a picture ----
-body = src[src.index("def cybershrine():"):]
-body = body[:body.index("    # the city:")]
-body = body.split('\n', 1)[1]
-body = body.replace("    sc.sky(hz, low=(130, 22, 56), high=(4, 0, 4), power=2.4)\n", "")
-start = body.index("    for k in range(12):                                # cables")
-end = body.index("    ring = lambda rad:")
-body = body[:start] + body[end:]                                   # its own flat cables are left out: ours are in 3D
-fn = "def _ringFace():\n" + body + "    return sc.render()\n"
-g['W'], g['H'] = 1100, 1260
-exec(compile(fn, 'ringface', 'exec'), g)
-rf = g['_ringFace']()
-RCX, RCY, RR = 550, 525, 300
-ring = rf.crop((RCX - RR, RCY - RR, RCX + RR, RCY + RR))
-circ = Image.new('L', ring.size); ImageDraw.Draw(circ).ellipse([4, 4, 2 * RR - 4, 2 * RR - 4], fill=255)
-circ = circ.filter(ImageFilter.GaussianBlur(10))
+def shrine(W, cx):
+    # the scene without its title, 1260 tall, W wide, her centre at cx
+    H = 1260
+    g['W'], g['H'] = W, H
+    sc = Scene(); r = random.Random(11)
+    for y in range(H): sc.d.line([(0, y), (W, y)], fill=mix((24, 4, 13), (3, 0, 2), abs(y - 760) / 760))
+    fig = Image.open(os.path.join(HERE, 'shrine_4498220.png')); FW0, FH0 = fig.size
+    fw = 800; k = fw / FW0; fh = int(FH0 * k)
+    fig = fig.resize((fw, fh), Image.LANCZOS); fx0, fy0 = cx - fw // 2, 1110 - fh
+    F = lambda x, y: (fx0 + x * k, fy0 + y * k)                     # a point on the photo's trace, in the picture
+    # the ring of machinery above her
+    ringc, rx, ry = (cx, 345), 300, 62
+    for i in range(3):
+        sc.tube([(ringc[0] + (rx - i * 14) * math.cos(t / 80 * 2 * math.pi), ringc[1] + (ry - i * 4) * math.sin(t / 80 * 2 * math.pi)) for t in range(81)], dim((ORANGE, RED, PINK)[i], 0.85), 2, 8)
+    for i in range(16):
+        a = i / 16 * 2 * math.pi; p = (ringc[0] + rx * math.cos(a), ringc[1] + ry * math.sin(a))
+        sc.d.rectangle([p[0] - 10, p[1] - 6, p[0] + 10, p[1] + 6], fill=(18, 4, 10))
+        sc.tube([(p[0] - 10, p[1] - 6), (p[0] + 10, p[1] - 6), (p[0] + 10, p[1] + 6), (p[0] - 10, p[1] + 6)], dim(hue(i / 15), 0.7), 1, 3, closed=True)
+    for i in range(5): sc.tube([(ringc[0] - 240 + i * 120, 0), (ringc[0] - 240 + i * 120, ringc[1] - ry + 10)], dim(RED, 0.35), 1, 4)
+    def hose(pts, col, w=24):
+        sc.d.line(pts, fill=(12, 2, 7), width=w, joint='curve'); sc.tube(pts, dim(col, 0.5), 1, 4)
+        for i in range(0, len(pts) - 1, 2):
+            (x0, y0), (x1, y1) = pts[i], pts[i + 1]; dx, dy = x1 - x0, y1 - y0; L = math.hypot(dx, dy) + 1e-6
+            nx, ny = -dy / L * w / 2, dx / L * w / 2
+            sc.d.line([(x0 + nx, y0 + ny), (x0 - nx, y0 - ny)], fill=dim(col, 0.7), width=2)
+    for side in (-1, 1):
+        hose([(cx + side * (300 + 9 * t + 40 * math.sin(t / 7)), 360 + t * 24) for t in range(26)], hue(0.5 + side * 0.45))
+    sc.h.ellipse([cx - 380, 420, cx + 380, 1120], fill=(80, 20, 46))
+    # screens of glyphs on the walls either side (in the wide picture, more of them to the left)
+    cols = [cx - 510, cx + 390] + ([cx - 720, cx - 930] if W > 1100 else [])
+    for x0 in cols:
+        if x0 < 0 or x0 + 120 > W: continue
+        col = hue(min(1, max(0, (x0 + 60 - cx + 550) / 1100)))
+        for j in range(3):
+            y0 = 470 + j * 190
+            sc.d.rectangle([x0, y0, x0 + 120, y0 + 150], fill=(14, 3, 8))
+            sc.tube([(x0, y0), (x0 + 120, y0), (x0 + 120, y0 + 150), (x0, y0 + 150)], dim(col, 0.55), 1, 5, closed=True)
+            for row in range(9):
+                for c in range(8):
+                    if r.random() < 0.55:
+                        gx, gy = x0 + 10 + c * 13, y0 + 12 + row * 15; kind = r.randrange(3); gc = dim(col, r.uniform(0.3, 0.8))
+                        if kind == 0: sc.d.rectangle([gx, gy, gx + 7, gy + 2], fill=gc)
+                        elif kind == 1: sc.d.line([(gx + 3, gy - 3), (gx + 3, gy + 5)], fill=gc, width=2)
+                        else: sc.d.rectangle([gx, gy - 3, gx + 6, gy + 4], outline=gc)
+            sc.h.rectangle([x0, y0, x0 + 120, y0 + 150], fill=dim(col, 0.12))
+    # the halo behind her head
+    hc = F(920, 160)
+    for i, rr in enumerate((150, 118)):
+        sc.tube([(hc[0] + rr * math.cos(t / 60 * 2 * math.pi), hc[1] + rr * math.sin(t / 60 * 2 * math.pi)) for t in range(61)], dim(mix(ORANGE, WHITE, 0.2), 0.9 - 0.3 * i), 2, 14)
+    sc.h.ellipse([hc[0] - 200, hc[1] - 200, hc[0] + 200, hc[1] + 200], fill=(150, 60, 70))
+    # the cables: 22 into her ports, bright, with pulses on their way in; the rest hanging to the floor
+    ports = [F(830, 150), F(1010, 150), F(920, 40), F(640, 470), F(1210, 470), F(420, 900), F(1390, 900)]
+    def cable(pts, col):
+        sc.d.line(pts, fill=(8, 1, 5), width=6); sc.tube(pts, col, 1, 4)
+    for i in range(53):
+        a = r.uniform(0.12, 0.88) * math.pi; top = (ringc[0] + rx * math.cos(a) * r.uniform(0.3, 1), ringc[1] + ry * math.sin(a))
+        if i < 22: end = ports[i % len(ports)]; sag = r.uniform(-20, 40)
+        else: end = (top[0] + r.uniform(-260, 260) * 1.3, H + 40); sag = r.uniform(30, 140)
+        pts = [(top[0] + (end[0] - top[0]) * t + sag * 0.4 * math.sin(math.pi * t), top[1] + (end[1] - top[1]) * t + sag * math.sin(math.pi * t)) for t in [j / 26 for j in range(27)]]
+        if i < 22:
+            cable(pts, mix(hue(min(1, max(0, (pts[-1][0] - cx + 550) / 1100))), WHITE, 0.15))
+            for q in (r.uniform(0.2, 0.5), r.uniform(0.55, 0.9)):
+                x, y = pts[int(q * 26)]; sc.g.ellipse([x - 6, y - 6, x + 6, y + 6], fill=WHITE); sc.h.ellipse([x - 16, y - 16, x + 16, y + 16], fill=(160, 80, 70))
+        else: cable(pts, dim(hue(min(1, max(0, (pts[-1][0] - cx + 550) / 1100))), r.uniform(0.18, 0.4)))
+    # her body blocks what's behind it; her trace over it
+    m = Image.open(os.path.join(HERE, 'shrine_4498220_mask.png')).convert('L').resize((fw, fh), Image.LANCZOS).point(lambda v: 255 if v > 100 else 0)
+    full = Image.new('L', (W, H)); full.paste(m, (fx0, fy0))
+    sc.art.paste((12, 2, 7), (0, 0), full); sc.glow.paste((0, 0, 0), (0, 0), full); sc.halo.paste((0, 0, 0), (0, 0), full.filter(ImageFilter.MaxFilter(15)))
+    sc.art.paste(fig.convert('RGB'), (fx0, fy0), fig); sc.glow.paste(fig.convert('RGB').point(lambda v: v // 2), (fx0, fy0), fig)
+    # the machine in her
+    seams = [[F(835, 90), F(845, 190), F(880, 270)], [F(1005, 90), F(995, 190), F(960, 270)],      # temple to jaw
+             [F(870, 300), F(870, 380)], [F(970, 300), F(970, 380)],                               # the neck's plates
+             [F(920, 420), F(920, 900)],                                                           # down the chest
+             [F(560, 560), F(520, 700), F(470, 820)], [F(1290, 560), F(1330, 700), F(1380, 820)]]  # the arms' panels
+    for sm in seams: sc.tube(sm, mix(PINK, WHITE, 0.3), 1, 5)
+    for (x, y) in ((560, 560), (1290, 560), (470, 820), (1380, 820)):
+        p = F(x, y); sc.tube([(p[0] + 14 * math.cos(t / 10 * 2 * math.pi), p[1] + 6 * math.sin(t / 10 * 2 * math.pi)) for t in range(11)], ORANGE, 1, 4)
+    for p in ports: sc.g.ellipse([p[0] - 8, p[1] - 8, p[0] + 8, p[1] + 8], fill=ORANGE); sc.d.ellipse([p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3], fill=WHITE)
+    tp = F(1010, 150)                                                                                  # the open panel
+    pan = [(tp[0] - 4, tp[1] - 22), (tp[0] + 30, tp[1] - 30), (tp[0] + 34, tp[1] + 8), (tp[0] - 2, tp[1] + 14)]
+    sc.d.polygon(pan, fill=(16, 4, 9)); sc.tube(pan, mix(ORANGE, WHITE, 0.3), 1, 5, closed=True)
+    for j in range(3): sc.tube([(tp[0] - 14, tp[1] - 12 + j * 9), (tp[0] - 4, tp[1] - 12 + j * 9), (tp[0] - 2, tp[1] - 8 + j * 9)], ORANGE, 1, 3)
+    a0, a1 = F(1310, 640), F(1375, 800)                                                                # the forearm's workings
+    for off in (-9, 0, 9):
+        sc.tube([(a0[0] + off, a0[1]), ((a0[0] + a1[0]) / 2 + off + 6, (a0[1] + a1[1]) / 2), (a1[0] + off, a1[1])], dim(mix(PINK, WHITE, 0.4), 0.8), 1, 4)
+    for t in (0.25, 0.5, 0.75):
+        x, y = a0[0] + (a1[0] - a0[0]) * t, a0[1] + (a1[1] - a0[1]) * t
+        sc.tube([(x - 14, y + 2), (x + 14, y - 2)], ORANGE, 1, 4); sc.g.ellipse([x - 4, y - 4, x + 4, y + 4], fill=ORANGE)
+    b = F(920, 95); sc.g.ellipse([b[0] - 6, b[1] - 6, b[0] + 6, b[1] + 6], fill=WHITE)              # light on her brow
+    # the floor: a grid, and her reflection in it
+    sc.h.ellipse([cx - 420, 1080, cx + 420, 1140], fill=(120, 40, 70))
+    for i in range(9):
+        y = 1112 + i * i * 2.0; sc.d.line([(0, y), (W, y)], fill=dim(RED, 0.25 - i * 0.02), width=1)
+    for i in range(-30, 31): sc.d.line([(cx + i * 40, 1112), (cx + i * 160, H)], fill=dim(RED, 0.15), width=1)
+    img = sc.render()
+    ref = img.crop((0, 1110 - 300, W, 1110)).transpose(Image.FLIP_TOP_BOTTOM).resize((W, 150))
+    fade = Image.linear_gradient('L').resize((W, 150)).point(lambda v: int((255 - v) * 0.3))
+    img.paste(ref, (0, 1112), fade)
+    return img
 
-if MODE == 'tall':
-    CAM, TARGET = (0.0, -4.0, 17.0), (0.0, 100.0, 34.0)
-    v = View(g, 1100, 1260, 2, CAM, TARGET, 600, 550, 700)
-else:
-    CAM, TARGET = (-16.0, -6.0, 17.0), (4.0, 100.0, 34.0)
-    v = View(g, 2840, 570, 2, CAM, TARGET, 420, 2150, 300, hue0=0.55)
-S, WS, HS = v.S, v.WS, v.HS
-P, ad, gd, hd = v.proj, v.ad, v.gd, v.hd
-r = random.Random(64)
-
-# ---- the sky: deep magenta at the horizon, black above ----
-hzS = int(v.hz * S)
-for y in range(HS):
-    t = min(1, max(0, (hzS - y) / max(1, hzS)))
-    ad.line([(0, y), (WS, y)], fill=mix((120, 20, 52), (4, 0, 4), t ** 0.6) if y < hzS else mix((120, 20, 52), (8, 1, 5), min(1, (y - hzS) / max(1, HS - hzS)) ** 0.5))
-
-# ---- the ring, hung in the sky ----
-RC = (0.0, 125.0, 62.0) if MODE == 'tall' else (14.0, 110.0, 44.0)
-RW = 40.0                                                          # its outer band's radius, in the world
-c = P(RC); scale = v.px(RW, RC) / 262.0
-sz = int(2 * RR * scale)
-ringS = ring.resize((sz, sz), Image.LANCZOS); circS = circ.resize((sz, sz), Image.LANCZOS)
-lay = Image.new('RGB', (WS, HS)); lay.paste(ringS, (int(c[0] - sz / 2), int(c[1] - sz / 2)), circS)
-v.art = ImageChops.add(v.art, lay); ad = ImageDraw.Draw(v.art); v.ad = ad
-hd.ellipse([c[0] - 200 * scale, c[1] - 200 * scale, c[0] + 200 * scale, c[1] + 200 * scale], fill=(70, 16, 40))
-
-# ---- the city's towers, round a street running towards the ring ----
-def windows(view, fc, rd, rgd, nc):
-    q = [view.proj(p) for p in fc['pts']]
-    rr = random.Random(int(abs(sum(q[0])) * 7))
-    cols, rows = fc['grid']
-    for i in range(cols):
-        for j in range(rows):
-            if rr.random() > 0.2: continue
-            u, w = (i + 0.5) / cols, (j + 0.5) / rows
-            a_ = np.add(np.multiply(q[0], 1 - u), np.multiply(q[1], u)); b_ = np.add(np.multiply(q[3], 1 - u), np.multiply(q[2], u))
-            p_ = np.add(np.multiply(a_, 1 - w), np.multiply(b_, w))
-            s_ = min(2.5 * S, max(1.0, 0.25 * math.dist(q[0], q[1]) / cols))
-            rd.rectangle([p_[0] - s_, p_[1] - s_ * 1.4, p_[0] + s_, p_[1] + s_ * 1.4], fill=dim(nc, 0.6) + (255,))
-def glyphs(view, fc, rd, rgd, nc):                                 # a sign of stacked glyphs of our own: hooks and bars
-    q = [view.proj(p) for p in fc['pts']]
-    rr = random.Random(int(abs(sum(q[1])) * 3))
-    col = g['hue'](rr.random()); n = 4
-    for j in range(n):
-        w0, w1 = (j + 0.2) / n, (j + 0.8) / n
-        A = np.add(np.multiply(q[0], 1 - w0), np.multiply(q[3], w0)); B = np.add(np.multiply(q[1], 1 - w0), np.multiply(q[2], w0))
-        C = np.add(np.multiply(q[0], 1 - w1), np.multiply(q[3], w1)); D = np.add(np.multiply(q[1], 1 - w1), np.multiply(q[2], w1))
-        m1 = np.add(np.multiply(A, 0.75), np.multiply(B, 0.25)); m2 = np.add(np.multiply(A, 0.25), np.multiply(B, 0.75))
-        mid = np.add(np.multiply(np.add(A, B), 0.25), np.multiply(np.add(C, D), 0.25))
-        lw = max(1, int(math.dist(q[0], q[1]) / 10))
-        pts = [tuple(m1), tuple(m2), tuple(mid), tuple(np.add(np.multiply(C, 0.5), np.multiply(D, 0.5)))]
-        rd.line(pts, fill=mix(col, WHITE, 0.35) + (255,), width=lw); rgd.line(pts, fill=dim(col, 0.8), width=lw * 4)
-def tower(x0, x1, y0, y1, h, group=1, sign=None):
-    nw, nh, ns = max(1, int((x1 - x0) / 1.4)), max(1, int(h / 1.8)), max(1, int((y1 - y0) / 1.4))
-    def F(pts, n, grid): v.face(group, pts, n, detail=windows); v.faces[-1]['grid'] = grid
-    F([(x1, y0, 0), (x1, y1, 0), (x1, y1, h), (x1, y0, h)], (1, 0, 0), (ns, nh))
-    F([(x0, y1, 0), (x0, y0, 0), (x0, y0, h), (x0, y1, h)], (-1, 0, 0), (ns, nh))
-    F([(x0, y0, 0), (x1, y0, 0), (x1, y0, h), (x0, y0, h)], (0, -1, 0), (nw, nh))
-    F([(x1, y1, 0), (x0, y1, 0), (x0, y1, h), (x1, y1, h)], (0, 1, 0), (nw, nh))
-    v.face(group, [(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)], (0, 0, 1), fill=(14, 3, 8))
-    if sign:                                                       # a glyph sign on the face towards the street
-        side, z0 = sign; xs = x1 if side < 0 else x0; d = 0.5 * -side
-        yA, yB = y0 + 0.6, y0 + 1.8; zt = min(h - 1, z0 + 7)
-        v.face(2, [(xs + d, yA, z0), (xs + d, yB, z0), (xs + d, yB, zt), (xs + d, yA, zt)] if side < 0 else
-                  [(xs + d, yB, z0), (xs + d, yA, z0), (xs + d, yA, zt), (xs + d, yB, zt)], (-side, 0, 0), detail=glyphs, fill=(10, 2, 6))
-rt = random.Random(7); TOPS = []
-STREET = 5.0
-for side in (-1, 1):
-    y = 16.0
-    while y < 160:
-        d = rt.uniform(4, 9); lane = 0
-        x_in = STREET + rt.uniform(0, 1)
-        while lane < 4:
-            w_ = rt.uniform(5, 9)
-            near = lane == 0
-            h = rt.uniform(5, 14) * (1.1 if near else 1.0) * (0.7 + 0.016 * y)
-            if near and abs(y - 34) < 6 and side > 0: h = 9.0           # the rooftop the figure stands on, low
-            xa, xb = (x_in, x_in + w_) if side > 0 else (-x_in - w_, -x_in)
-            if MODE == 'wide' and xa < -40: break
-            tower(xa, xb, y, y + d, h, sign=(side, rt.uniform(3, 8)) if near and rt.random() < 0.45 else None)
-            TOPS.append(((xa + xb) / 2, y + d / 2, h))
-            x_in += w_ + rt.uniform(1, 3); lane += 1
-        y += d + rt.uniform(1.5, 4)
-    if False:                                                      # (the city spreading under the title: too near, taken out)
-        for _ in range(140):
-            xa = rt.uniform(-170, -35); ya = rt.uniform(70, 190); w_ = rt.uniform(5, 10)
-            tower(xa, xa + w_, ya, ya + rt.uniform(5, 10), rt.uniform(8, 24))
-
-# ---- cables from the ring's lower half down to the roofs, behind the towers ----
-rc = random.Random(3)
-cand = sorted(TOPS, key=lambda t: -t[2])[:40]
-for k in range(14):
-    a0 = math.pi * (0.08 + 0.84 * k / 13)
-    sp = np.array([RC[0] + RW * 0.95 * math.cos(a0), RC[1], RC[2] - RW * 0.95 * math.sin(a0)])
-    tx, ty, th = rc.choice(cand); ep = np.array([tx, ty, th])
-    pts = []
-    for t in np.linspace(0, 1, 40):
-        p = sp + (ep - sp) * t; p[2] -= 9 * math.sin(math.pi * t)
-        if v.depth(p) > 1: pts.append(P(tuple(p)))
-    if len(pts) > 1:
-        ad.line(pts, fill=(10, 1, 6), width=int(4 * S)); ad.line(pts, fill=dim(hue(k / 13), 0.7), width=max(1, S))
-        gd.line(pts, fill=dim(hue(k / 13), 0.4), width=5 * S)
-
-# ---- the street: wet, a faint grid ----
-for k in range(-30, 31, 2):
-    ad.line([P((k, CAM[1] + 2, 0)), P((k, 160, 0))], fill=dim(GRIDC, 0.35), width=max(1, S))
-for yy in range(int(CAM[1]) + 3, 160, 3):
-    ad.line([P((-30, yy, 0)), P((30, yy, 0))], fill=dim(GRIDC, 0.3), width=max(1, S))
-
-# ---- the lone figure on the low rooftop, looking up at the ring ----
-FX, FY, FZ = STREET + 2.5, 34.0, 9.0
-for sx in (-1, 1): v.box(4, FX + sx * 0.14 - 0.08, FX + sx * 0.14 + 0.08, FY - 0.1, FY + 0.1, FZ, FZ + 0.85)
-v.box(4, FX - 0.26, FX + 0.26, FY - 0.15, FY + 0.15, FZ + 0.85, FZ + 1.65, fill=(4, 0, 2))
-v.sphere(4, (FX, FY + 0.05, FZ + 1.88), 0.18, n=6)
-mask = v.render_faces()
-ad, gd = v.ad, v.gd
-fp = P((FX, FY, FZ + 0.9)); fr = v.px(2.5, (FX, FY, FZ))
-hd.ellipse([fp[0] - fr, fp[1] - fr * 0.4, fp[0] + fr, fp[1] + fr * 0.4], fill=(90, 24, 40))
-
-# ---- rain ----
-rr_ = random.Random(12)
-for _ in range(700 if MODE == 'tall' else 1500):
-    x, y = rr_.uniform(-50, WS), rr_.uniform(-50, HS); L = rr_.uniform(16, 50) * S
-    ad.line([(x, y), (x - L * 0.18, y + L)], fill=dim((255, 120, 150), rr_.uniform(0.12, 0.35)), width=max(1, S // 2 + 1))
-out = v.render(halo=90)
-scene = out.resize((v.W, v.H), Image.LANCZOS)
-
-# ---- the title, as before ----
 g['W'], g['H'] = 1100, 1260
 s, al, sh = g['title']('CYBERSHRINE', 'ZenDots-Regular.ttf', 104, 130, 'tube', spacing=4)
 if MODE == 'tall':
+    scene = shrine(1100, 550)
     flat = np.zeros((1260, 1100, 3), np.float32) + np.array(g['LIST_BG'], np.float32)
     res = g['blend'](flat, scene, s, al, sh * 0.6, 0.62)
     Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/art_CS.jpg', quality=86, optimize=True, progressive=True)
@@ -179,5 +136,13 @@ else:
     w = {'__file__': WIDE}
     sys.argv = ['wide.py', FONTS, OUT]
     exec(compile(wsrc, 'wide.py', 'exec'), w)
+    WW, HH = w['WW'], w['HH']
+    Y0, Y1 = 262, 1190; k = HH / (Y1 - Y0); SW = int((WW - 60) / k)        # the scene as wide as the strip, her on the right
+    scene = shrine(SW, int((2150 - 60) / k))
+    back = np.asarray(scene.crop((0, Y0, SW, Y1)).resize((WW - 60, HH), Image.LANCZOS), np.float32)
+    full = np.zeros((HH, WW, 3), np.float32); full[:, :] = back[:, :1].mean(axis=1, keepdims=True)
+    full[:, 60:] = back
+    xs = np.arange(WW)[None, :, None]; fade = np.clip((xs - 300) / 900, 0, 1)   # the left, under the title, dimmed
+    full = full * (0.45 + 0.55 * fade)
     S_, A_, SH_ = w['wideTitle'](('drawn', (s, al), {}))
-    w['finish'](np.asarray(scene, np.float32), (S_, A_, SH_ * 0), 'CS')
+    w['finish'](full, (S_, A_, SH_ * 0), 'CS')
