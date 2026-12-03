@@ -2,6 +2,13 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.44.0
+
+**NEGATIVE SPACE: your keepers.**
+
+- **NEGATIVE SPACE** (45 presets): the 7 of its own presets you starred (Hollow Signal, Low Hum, Cold Room, Broken Signal, Soft Felt Piano, Ghost Piano, Hypnotic Motion), then the 38 Model 1978 patches you starred, renumbered NS01-NS45. Each sounds exactly as before. The other 36 are gone.
+- Pittsburgh Raw won't be added (your word: the bank has plenty).
+
 ## 1.43.0
 
 **NEGATIVE SPACE and CYBERDYNE grow with Zampler packs.**

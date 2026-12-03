@@ -258,8 +258,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 8)
         {
-            // NEGATIVE SPACE (1.43.0): its 18 presets as approved, then all of Model 1978 (less its copy of LIGHTCYCLE's Niceguy).
-            REQUIRE (rigs.size() == 18 + 63);
+            // NEGATIVE SPACE (1.44.0): the 7 presets the owner kept, then the 38 of Model 1978 the owner kept.
+            REQUIRE (rigs.size() == 7 + 38);
             int model = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -270,9 +270,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 if (rigs[i].sampled != nullptr)
                     CHECK (rigs[i].sampled->number == rigs[i].number);
                 model += rigs[i].tags.contains ("Model 1978") ? 1 : 0;
-                CHECK ((i < 18) == ! rigs[i].tags.contains ("Model 1978"));
+                CHECK ((i < 7) == ! rigs[i].tags.contains ("Model 1978"));
             }
-            CHECK (model == 63);
+            CHECK (model == 38);
             continue;
         }
         if (x == 6)
@@ -928,8 +928,8 @@ TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at 
         ++count;
         INFO (rig.name);
         CHECK (rig.modulation.macroNames[2] == "CLOSER");
-        // (1.43.0) the 18 kept presets keep their old MACRO 3 job alongside; Model 1978's patches have CLOSER alone
-        if (rig.number <= 18)
+        // (1.43.0) the kept presets keep their old MACRO 3 job alongside; Model 1978's patches have CLOSER alone
+        if (rig.number <= 7)
             CHECK (rig.notes.contains ("CLOSER (the sound of playing, up close, plus "));
         else
             CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Model 1978}/"));
@@ -942,7 +942,7 @@ TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at 
             CHECK (routed);
         }
     }
-    CHECK (count == 18 + 63);   // (1.43.0) the 18 as approved, then Model 1978 less its copy of LIGHTCYCLE's Niceguy
+    CHECK (count == 7 + 38);   // (1.44.0) the 7 the owner kept, then the 38 of Model 1978 the owner kept
 }
 
 TEST_CASE ("NIGHTDRIVE: MACRO 3 is HAZE on every preset, no movement at its left", "[rigs][expansions][haze]")
