@@ -27,7 +27,7 @@ F = 560.0                                                                       
 if MODE == 'tall':                                                                      # from here: px across and up
     v = View(g, 1100, 1260, 2, CAM, TARGET, F, 550, 900)                                # from the horizon, at the tall
 else:                                                                                   # picture's scale
-    v = View(g, 2840, 570, 2, CAM, TARGET, F * 0.8, 2150, 470, hue0=0.55)
+    v = View(g, 2840, 570, 2, CAM, TARGET, F * 0.8, 2150, 370, hue0=0.55)
 Q = lambda xp, Y, zp: (xp * Y / F, Y, CAM[2] + zp * Y / F)
 S, WS, HS = v.S, v.WS, v.HS
 P = v.proj
@@ -123,20 +123,33 @@ spires(330, 300, 35, 150, 9, 480)                                               
 ridge(150, -100, 90, 7, (20, 4, 12), RED, ((-320, 130, 220), (330, 150, 200), (-1400, 120, 300), (1300, 150, 300)))
 yh = P(Q(0, 150, -100))[1]; v.hd.rectangle([0, yh - 10 * S, WS, yh + 70 * S], fill=(26, 8, 14))
 spires(-320, 150, 24, 320, 17, 0)                                                      # the near pair, left, on its peak
-ridge(70, -250, 50, 11, (10, 2, 6), ORANGE, ())
-yh = P(Q(0, 70, -250))[1]; v.hd.rectangle([0, yh - 190 * S, WS, yh + 20 * S], fill=(70, 20, 32))
+ZG = -1.1                                                                               # the floor, a little below us
+zpAt = lambda Y: (ZG - CAM[2]) * F / Y                                                  # how high it looks at Y
+ridge(70, zpAt(70) + 30, 22, 11, (10, 2, 6), ORANGE, ())                                # foothills, where the floor ends
+yh = P(Q(0, 70, zpAt(70)))[1]; v.hd.rectangle([0, yh - 160 * S, WS, yh + 10 * S], fill=(70, 20, 32))
+# ---- the grid floor, from our feet to the foothills ----
+GC = g['GRIDC']; XG = XMAX * 0.11
+for k in range(-int(XG / 2.0), int(XG / 2.0) + 1):
+    x = k * 2.0
+    for Y0, Y1 in ((4, 20), (20, 40), (40, 69)):
+        f = 1 - Y0 / 75
+        v.line3d((x, Y0, ZG), (x, Y1, ZG), dim(GC, 0.25 + 0.55 * f), 1.0, 4, steps=10, dimGlow=0.45 * f)
+Yk = 4.0
+while Yk < 69:
+    f = 1 - Yk / 75
+    v.line3d((-XG, Yk, ZG), (XG, Yk, ZG), dim(GC, 0.25 + 0.55 * f), 1.0, 4, steps=4, dimGlow=0.45 * f); Yk += 2.0 + Yk * 0.06
 
 out = v.render(halo=80)
 # ---- the pines in front, dark against the haze ----
 TREES = []; rt = random.Random(5); xp = -XMAX - 20
 while xp < XMAX + 20:
-    hp = rt.uniform(170, 330); base = P(Q(xp, 30, (-360 if MODE == 'tall' else -230) + rt.uniform(-10, 10))); hp *= v.FOC / S / F; w = hp * S * 0.3; hpS = hp * S
+    Yt = rt.uniform(46, 62); hp = rt.uniform(110, 210) * (1 if MODE == 'tall' else 0.7); base = P(Q(xp, Yt, zpAt(Yt))); hp *= v.FOC / S / F; w = hp * S * 0.3; hpS = hp * S
     pts = [(base[0] - w * 0.06, base[1])]
     for k in range(7, 0, -1):
         yk = base[1] - hpS * (7 - k) / 7.5 - hpS * 0.08; wk = w * 0.5 * (k / 7) ** 0.9
         pts += [(base[0] - wk, yk), (base[0] - wk * 0.35, yk - hpS * 0.1)]
     tip = (base[0], base[1] - hpS); right = [(2 * base[0] - p[0], p[1]) for p in reversed(pts)]
-    TREES.append((pts + [tip] + right, base[0])); xp += rt.uniform(22, 55)
+    TREES.append((pts + [tip] + right, base[0])); xp += rt.uniform(18, 46) * (1 if abs(xp) > 260 else 2.2) * (1 if MODE == 'tall' else 1.8)               # fewer in the middle
 tm = Image.new('L', (WS, HS)); tmd = ImageDraw.Draw(tm)
 for poly, x0 in TREES: tmd.polygon(poly, fill=255)
 out = Image.composite(Image.new('RGB', (WS, HS), (6, 1, 4)), out, tm); od = ImageDraw.Draw(out)
