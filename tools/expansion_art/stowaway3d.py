@@ -35,7 +35,7 @@ DOOR = 31.0
 for y in range(HS): ad.line([(0, y), (WS, y)], fill=(4, 0, 2))
 # ---- beyond the door: red light, steam, and something in it ----
 glowc = P((0, DOOR + 6, 2.6))
-hd.ellipse([glowc[0] - v.px(9, (0, DOOR, 2)), glowc[1] - v.px(6, (0, DOOR, 2)), glowc[0] + v.px(9, (0, DOOR, 2)), glowc[1] + v.px(6, (0, DOOR, 2))], fill=(150, 30, 30))
+hd.ellipse([glowc[0] - v.px(9, (0, DOOR, 2)), glowc[1] - v.px(6, (0, DOOR, 2)), glowc[0] + v.px(9, (0, DOOR, 2)), glowc[1] + v.px(6, (0, DOOR, 2))], fill=(90, 18, 18))
 back = Image.new('RGB', (WS, HS)); bd = ImageDraw.Draw(back)
 dq = [P((-1.6, DOOR, 0)), P((1.6, DOOR, 0)), P((1.6, DOOR, 4.6)), P((-1.6, DOOR, 4.6))]
 bd.polygon(dq, fill=(150, 34, 36))
@@ -44,12 +44,12 @@ for _ in range(40):
     bd.ellipse([q[0] - rr, q[1] - rr * 0.6, q[0] + rr, q[1] + rr * 0.6], fill=mix((160, 40, 40), (255, 150, 130), r.random()))
 back = back.filter(ImageFilter.GaussianBlur(4 * S))
 shape = Image.new('L', (WS, HS)); sd = ImageDraw.Draw(shape)                 # a presence, tall, leaning: no limbs
-c0 = P((0.35, DOOR + 3, 2.4)); rx, ry = v.px(0.7, (0, DOOR + 3, 2)), v.px(2.1, (0, DOOR + 3, 2))
+c0 = P((0.35, DOOR + 3, 2.4)); rx, ry = v.px(0.85, (0, DOOR + 3, 2)), v.px(2.2, (0, DOOR + 3, 2))
 sd.ellipse([c0[0] - rx, c0[1] - ry, c0[0] + rx, c0[1] + ry], fill=235)
 c1 = P((0.55, DOOR + 3, 4.1)); r1 = v.px(0.75, (0, DOOR + 3, 4))
 sd.ellipse([c1[0] - r1 * 1.4, c1[1] - r1 * 0.7, c1[0] + r1 * 0.6, c1[1] + r1 * 0.7], fill=235)
 shape = shape.filter(ImageFilter.GaussianBlur(3 * S))
-back = Image.composite(Image.new('RGB', (WS, HS), (14, 2, 4)), back, shape)
+back = Image.composite(Image.new('RGB', (WS, HS), (6, 1, 2)), back, shape)
 dm = Image.new('L', (WS, HS)); ImageDraw.Draw(dm).polygon(dq, fill=255)
 v.art.paste(back, (0, 0), dm); ad = ImageDraw.Draw(v.art)
 
@@ -79,21 +79,59 @@ ad, gd = v.ad, v.gd
 
 for (x, z, rad) in PIPES:                                                  # pipes along the walls, between the ribs
     v.line3d((x * 0.98, 4.5, z), (x * 0.98, DOOR - 0.6, z), dim(mix(RED, ORANGE, 0.5 + 0.5 * math.copysign(1, x) * 0.4), 0.55), 1.2, 4, steps=60, dimGlow=0.5)
+WET = []
 # lamps along the ceiling, some dead; a warning light by the door
 for i, yy in enumerate(lamps):
     if i in (2, 5): continue
     a, b = P((-1.0, yy, 6.1)), P((1.0, yy, 6.1))
+    if i == 3:                                                             # flickering: half lit, broken, ghosted
+        for (u0, u1, d) in ((-1.0, -0.35, 1.0), (-0.2, 0.1, 0.45), (0.3, 0.55, 0.25)):
+            a2, b2 = P((u0, yy, 6.1)), P((u1, yy, 6.1))
+            gd.line([a2, b2], fill=dim((255, 140, 120), d), width=max(2, int(v.px(0.18, (0, yy, 6)))))
+            ad.line([a2, b2], fill=dim((255, 230, 220), d), width=max(1, int(v.px(0.06, (0, yy, 6)))))
+            ad.line([(a2[0] + 6 * S, a2[1] + 3 * S), (b2[0] + 6 * S, b2[1] + 3 * S)], fill=dim((255, 120, 140), d * 0.4), width=max(1, S))
+        continue
     gd.line([a, b], fill=(255, 140, 120), width=max(2, int(v.px(0.18, (0, yy, 6)))))
     ad.line([a, b], fill=(255, 230, 220), width=max(1, int(v.px(0.06, (0, yy, 6)))))
     c = P((0, yy, 0)); rr = v.px(1.6, (0, yy, 0))
     hd.ellipse([c[0] - rr * 1.6, c[1] - rr * 0.4, c[0] + rr * 1.6, c[1] + rr * 0.4], fill=(70, 20, 24))
+    WET.append((yy, (255, 200, 190)))
 wl = P((2.0, DOOR - 0.7, 5.0)); wr = v.px(0.25, (2, DOOR, 5))
 gd.ellipse([wl[0] - wr * 2, wl[1] - wr * 2, wl[0] + wr * 2, wl[1] + wr * 2], fill=(255, 60, 50)); ad.ellipse([wl[0] - wr, wl[1] - wr, wl[0] + wr, wl[1] + wr], fill=(255, 200, 190))
 hd.polygon([wl, P((-4, DOOR - 8, 6)), P((-4, DOOR - 14, 3))], fill=(160, 24, 26))          # its beam across the corridor
 
+# hazard stripes on the bulkhead's posts and the ribs' feet (their faces towards us)
+def stripes(x0, x1, y, z0, z1, n):
+    for k in range(n):
+        u0 = x0 + (x1 - x0) * k / n; u1 = x0 + (x1 - x0) * (k + 0.5) / n; h = (z1 - z0)
+        q = [P((u0, y, z0)), P((u1, y, z0)), P((u1 - (x1 - x0) * 0.25, y, z1)), P((u0 - (x1 - x0) * 0.25, y, z1))]
+        ad.polygon(q, fill=dim(ORANGE, 0.55)); gd.polygon(q, fill=dim(ORANGE, 0.25))
+for yy in np.arange(4.5, DOOR, 3.0):
+    if v.depth((0, yy - 0.3, 0)) > 3:
+        stripes(-4.0, -3.4, yy - 0.31, 0.02, 0.38, 3); stripes(3.4, 4.0, yy - 0.31, 0.02, 0.38, 3)
+stripes(-2.4, -1.6, DOOR - 0.61, 0.0, 1.4, 3); stripes(1.6, 2.4, DOOR - 0.61, 0.0, 1.4, 3)
+# the wet floor: the lamps and the door's red light shine in it
+wet = Image.new('RGB', (WS, HS)); wd = ImageDraw.Draw(wet)
+for yy, col in WET + [(DOOR - 1.0, (255, 70, 60))]:
+    for k in range(10):
+        t = k / 9; y2 = yy - 0.6 - t * (3.5 if col[1] > 100 else 9)
+        if v.depth((0, y2, 0)) < 7: continue
+        q = P((0, y2, 0)); hw = v.px(0.22 * (1 - 0.5 * t), (0, y2, 0)); hh = v.px(0.5, (0, y2, 0)) * 0.35
+        wd.ellipse([q[0] - hw, q[1] - hh, q[0] + hw, q[1] + hh], fill=dim(col, 0.35 * (1 - t) ** 1.2))
+v.art = ImageChops.add(v.art, wet.filter(ImageFilter.GaussianBlur(3 * S))); ad = ImageDraw.Draw(v.art)
+# a flashlight from where we stand, down the corridor
+beam = Image.new('RGB', (WS, HS)); bd2 = ImageDraw.Draw(beam)
+src_ = P((0.9, 1.2, 1.1)); tip = [P((-2.6, DOOR - 12, 3.2)), P((0.6, DOOR - 12, 3.2)), P((0.8, DOOR - 12, 0.0)), P((-2.4, DOOR - 12, 0.0))]
+for k in range(6):
+    sh_ = 1 - k * 0.15; cen = np.mean(tip, axis=0)
+    q = [src_] + [(cen[0] + (p_[0] - cen[0]) * sh_, cen[1] + (p_[1] - cen[1]) * sh_) for p_ in tip]
+    bd2.polygon([src_, q[1], q[2], q[3], q[4]], fill=(48, 34, 32))
+spot = P((-0.9, DOOR - 12, 0.4)); sr = v.px(1.8, (0, DOOR - 12, 0.4))
+bd2.ellipse([spot[0] - sr, spot[1] - sr * 0.8, spot[0] + sr, spot[1] + sr * 0.8], fill=(60, 44, 42))
+beam = beam.filter(ImageFilter.GaussianBlur(7 * S)); v.art = ImageChops.add(v.art, beam); ad = ImageDraw.Draw(v.art)
 # ---- steam: from vents in the floor and the walls, drifting ----
 steam = Image.new('RGB', (WS, HS)); stm = ImageDraw.Draw(steam); rs = random.Random(9)
-for vy in (8.5, 14.0, 20.0, 26.5, 30.0):
+for vy in (8.5, 14.0, 20.0, 25.0):
     for _ in range(40):
         p = (rs.uniform(-3.5, 3.5), vy + rs.uniform(-1.5, 1.5), rs.uniform(0, 2.2) ** 1.4)
         if v.depth(p) < 2: continue
@@ -102,7 +140,7 @@ for vy in (8.5, 14.0, 20.0, 26.5, 30.0):
 for _ in range(18):
     p = (rs.choice((-3.8, 3.8)), rs.uniform(6, 38), rs.uniform(3, 5.5)); q = P(p); rr = v.px(rs.uniform(0.4, 1), p)
     stm.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(70, 30, 34))
-steam = steam.filter(ImageFilter.GaussianBlur(10 * S)); v.art = ImageChops.add(v.art, steam); ad = ImageDraw.Draw(v.art)
+steam = ImageChops.add(steam, ImageChops.multiply(steam, beam.point(lambda q: min(255, q * 3)))).filter(ImageFilter.GaussianBlur(10 * S)); v.art = ImageChops.add(v.art, steam); ad = ImageDraw.Draw(v.art)
 for _ in range(220):                                                                     # drips catching the light
     p = (rs.uniform(-4, 4), rs.uniform(4, DOOR - 2), rs.uniform(0.3, 6)); q = P(p); L = v.px(0.12, p)
     ad.line([q, (q[0], q[1] + L)], fill=dim((255, 180, 170), rs.uniform(0.2, 0.6)), width=max(1, S // 2))
@@ -132,7 +170,23 @@ for i, (bx2, by2) in enumerate(((cx - R * 0.35, cy - R * 0.55), (cx + R * 0.5, c
 for i in range(5):                                                                         # its range ticks
     x = cx - R * 0.9 + i * R * 0.45; ad.rectangle([x - 2 * S, cy + R * 0.12, x + 2 * S, cy + R * 0.2], fill=dim(ORANGE, 0.8))
 
+from PIL import ImageFont
+fnt = ImageFont.truetype(os.path.join(FONTS, 'Michroma-Regular.ttf'), int(R * 0.16))
+ad.text((cx + R * 0.62, cy - R * 0.02), '04 M', font=fnt, fill=(255, 210, 200), anchor='mb')
+gd.text((cx + R * 0.62, cy - R * 0.02), '04 M', font=fnt, fill=dim(RED, 0.8), anchor='mb')
+ad.text((cx - R * 0.62, cy - R * 0.02), 'CLOSING', font=ImageFont.truetype(os.path.join(FONTS, 'Michroma-Regular.ttf'), int(R * 0.09)), fill=dim(ORANGE, 0.85), anchor='mb')
 out = v.render(halo=90)
+# the presence stays dark against the glow, its two points of light on top
+sm = ImageChops.multiply(shape, dm).filter(ImageFilter.GaussianBlur(2 * S)).point(lambda q: int(q * 0.72))
+out = Image.composite(Image.new('RGB', (WS, HS), (8, 1, 3)), out, sm)
+gl2 = Image.new('RGB', (WS, HS)); g2d = ImageDraw.Draw(gl2)
+for dx in (-0.12, 0.12):
+    e = P((0.62 + dx, DOOR + 3, 4.15)); er = max(2, v.px(0.1, (0, DOOR + 3, 4)))
+    g2d.ellipse([e[0] - er * 4, e[1] - er * 3, e[0] + er * 4, e[1] + er * 3], fill=(200, 40, 34))
+out = ImageChops.add(out, gl2.filter(ImageFilter.GaussianBlur(3 * S))); od = ImageDraw.Draw(out)
+for dx in (-0.12, 0.12):
+    e = P((0.62 + dx, DOOR + 3, 4.15)); er = max(2, v.px(0.1, (0, DOOR + 3, 4)))
+    od.ellipse([e[0] - er, e[1] - er * 0.55, e[0] + er, e[1] + er * 0.55], fill=(255, 225, 215))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
