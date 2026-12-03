@@ -112,16 +112,6 @@ ad.ellipse([hp[0] - hr * 0.25, hp[1] - hr * 0.25, hp[0] + hr * 0.25, hp[1] + hr 
 for k in range(3):                                                 # ripples on the glass from the touch
     rr_ = v.px(0.35 + 0.35 * k, HAND)
     ad.ellipse([hp[0] - rr_, hp[1] - rr_, hp[0] + rr_, hp[1] + rr_], outline=dim((255, 200, 200), 0.5 - 0.13 * k), width=max(1, S))
-# faint rings of light answering on the glass beyond the hand: our own geometry, circles and dots like orbits
-def ringOnGlass(cx, cz, rad, k, dots=0, rr=None):
-    pts = [P((cx + rad * math.cos(t), GY + 0.05, cz + rad * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 64)]
-    ad.line(pts, fill=dim((255, 225, 225), k), width=max(1, S)); gd.line(pts, fill=dim(PINK, k * 0.6), width=4 * S)
-    for j in range(dots):
-        t = 2 * math.pi * (j / dots + (rr.random() * 0.1 if rr else 0)); q = P((cx + rad * math.cos(t), GY + 0.05, cz + rad * math.sin(t)))
-        d = v.px(0.12, (cx, GY, cz)); ad.ellipse([q[0] - d, q[1] - d, q[0] + d, q[1] + d], fill=dim((255, 235, 235), k + 0.2))
-rw = random.Random(4)
-for cx, cz, rad in ((2.8, 4.2, 1.6), (5.6, 6.5, 1.0), (1.0, 7.4, 0.7)):
-    ringOnGlass(cx, cz, rad, 0.75, dots=rw.randint(3, 6), rr=rw); ringOnGlass(cx, cz, rad * 0.62, 0.45)
 # light rays from the glass into the dark chamber, dust in them
 rays = Image.new('RGB', (WS, HS)); rd2 = ImageDraw.Draw(rays); rr2 = random.Random(8)
 for k in range(5):
