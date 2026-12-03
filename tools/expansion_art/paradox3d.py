@@ -44,6 +44,23 @@ def build(camz):
         x, y = rs.uniform(0, WS), rs.uniform(0, hzr * 0.8); b = rs.random() ** 2
         ad.point((x, y), fill=dim(mix(WHITE, hue(x / WS), 0.4), 0.3 + 0.6 * b))
 
+    # a pale moon behind thin bands of cloud, placed in the world so the mirror sees it too
+    mx_, my_ = (960, 78) if MODE == 'tall' else (2660, 80)
+    FOCu = (1400 if MODE == 'tall' else 900); CXu = (550 if MODE == 'tall' else 2240); CYu = (800 if MODE == 'tall' else 380)
+    MY = 900.0; moonW = np.array(((mx_ - CXu) / FOCu * MY, MY, CAMH + (CYu - my_) / FOCu * MY))
+    mq = P(moonW); mr = 34 * S
+    hd.ellipse([mq[0] - mr * 4, mq[1] - mr * 4, mq[0] + mr * 4, mq[1] + mr * 4], fill=(70, 30, 34))
+    gd.ellipse([mq[0] - mr * 1.15, mq[1] - mr * 1.15, mq[0] + mr * 1.15, mq[1] + mr * 1.15], fill=(120, 60, 60))
+    ad.ellipse([mq[0] - mr, mq[1] - mr, mq[0] + mr, mq[1] + mr], fill=(250, 214, 200))
+    ad.ellipse([mq[0] - mr * 0.55, mq[1] - mr * 0.3, mq[0] - mr * 0.1, mq[1] + mr * 0.05], fill=(228, 186, 172))
+    ad.ellipse([mq[0] + mr * 0.1, mq[1] + mr * 0.2, mq[0] + mr * 0.5, mq[1] + mr * 0.55], fill=(232, 192, 178))
+    sgn = 1 if camz > 0 else -1                            # (the mirror camera sees the sky upside down)
+    for (ox, oy, w_, h_) in ((-2.6, 0.35, 3.4, 0.14), (1.2, -0.42, 2.6, 0.1)):
+        cx_, cy_ = mq[0] + ox * mr, mq[1] + sgn * oy * mr
+        band = [cx_ - w_ * mr, cy_ - h_ * mr, cx_ + w_ * mr, cy_ + h_ * mr]
+        ad.ellipse(band, fill=(14, 3, 8)); gd.ellipse(band, fill=(0, 0, 0))
+        ad.arc(band, 10 if sgn > 0 else 190, 170 if sgn > 0 else 350, fill=dim(PINK, 0.6), width=max(1, S))
+        gd.arc(band, 10 if sgn > 0 else 190, 170 if sgn > 0 else 350, fill=dim(PINK, 0.35), width=3 * S)
     v.face(1, [(-XW * 3, SHORE, 0), (XW * 3, SHORE, 0), (XW * 3, 400, 0), (-XW * 3, 400, 0)], (0, 0, 1), seams=False, fill=(5, 1, 3))   # the far shore's land
     # ---- the cooling tower, set back left of the rock, its top behind the title ----
     tx, ty, th = -12.5, 62.0, (28.0 if MODE == 'tall' else 23.0)
@@ -57,6 +74,14 @@ def build(camz):
             a0, a1, b0, b1 = rings[k][i], rings[k][(i + 1) % n], rings[k + 1][i], rings[k + 1][(i + 1) % n]
             nn = (a0 + a1) / 2 - np.array((tx, ty, (a0[2] + b0[2]) / 2))
             v.face(2, [a0, a1, b1], nn, seams=False, fill=(12, 2, 6)); v.face(2, [a0, b1, b0], nn, seams=False, fill=(12, 2, 6))
+    rw = random.Random(4)                                   # a few lit windows high on its near side (behind the trees)
+    for _ in range(7):
+        k = rw.uniform(6.5, 11.2); ang = rw.uniform(math.pi * 1.25, math.pi * 1.75)
+        r_ = towerR(k / 12) * 1.02; c_ = np.array((tx + r_ * math.cos(ang), ty + r_ * math.sin(ang), th * k / 12))
+        tng = np.array((-math.sin(ang), math.cos(ang), 0)) * 0.22; up_ = np.array((0, 0, 0.16))
+        nn = c_ - np.array((tx, ty, c_[2]))
+        v.face(2.5, [c_ - tng - up_, c_ + tng - up_, c_ + tng + up_], nn, seams=False, fill=(255, 176, 120))
+        v.face(2.5, [c_ - tng - up_, c_ + tng + up_, c_ - tng + up_], nn, seams=False, fill=(255, 176, 120))
     # ---- the pines, cones in tiers at every distance along the shore ----
     trees = []
     rt = random.Random(21)
@@ -93,6 +118,9 @@ def build(camz):
         v.tube([P(p) for p in lo], col, width, glowW); v.tube([P(p) for p in hi], col, width, glowW)
     silhouette(rings, dim(ORANGE, 0.6), 1.3, 6)
     top = rings[-1]; v.tube([P(p) for p in top + [top[0]]], dim(ORANGE, 0.55), 1.2, 5)
+    bq = P((tx, ty - towerR(1.0), th)); br = max(2 * S, v.px(0.45, (tx, ty, th)))
+    gd.ellipse([bq[0] - br * 2, bq[1] - br * 2, bq[0] + br * 2, bq[1] + br * 2], fill=(255, 40, 50)); ad.ellipse([bq[0] - br, bq[1] - br, bq[0] + br, bq[1] + br], fill=(255, 120, 120))
+    hd.ellipse([bq[0] - br * 12, bq[1] - br * 12, bq[0] + br * 12, bq[1] + br * 12], fill=(110, 14, 20))
     for k in (3, 6, 9):                                     # the shell's bands, only their near half
         near = [p for p in rings[k] if p[1] < ty]
         near.sort(key=lambda p: P(p)[0]); v.tube([P(p) for p in near], dim(RED, 0.3), 1, 3)
@@ -150,6 +178,12 @@ def build(camz):
     q = P(rc); rr = v.px(0.35, rc)
     gd.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=WHITE); ad.ellipse([q[0] - rr * 0.6, q[1] - rr * 0.6, q[0] + rr * 0.6, q[1] + rr * 0.6], fill=WHITE)
     hd.ellipse([q[0] - rr * 9, q[1] - rr * 9, q[0] + rr * 9, q[1] + rr * 9], fill=(150, 56, 50))
+    fp = np.array((0.3, cyF + 0.6, 0.0)); fh = v.px(1.8, fp); fb = P(fp)
+    U = lambda dx, dy: (fb[0] + dx * fh, fb[1] - dy * fh)
+    body = [U(-0.09, 0), U(-0.12, 0.5), U(-0.1, 0.78), U(-0.05, 0.84), U(-0.055, 0.9), U(0, 0.97), U(0.055, 0.9),
+            U(0.05, 0.84), U(0.1, 0.78), U(0.12, 0.5), U(0.09, 0)]
+    ad.polygon(body, fill=(0, 0, 0)); gd.polygon(body, fill=(0, 0, 0))
+    ad.line(body, fill=(255, 200, 170), width=max(1, S)); gd.line(body, fill=(200, 90, 70), width=3 * S)
     # the shore line
     v.line3d((-XW * 2, SHORE + 0.2, 0), (XW * 2, SHORE + 0.2, 0), dim(PINK, 0.5), 1.0, 4, steps=60)
     return v
@@ -175,12 +209,33 @@ for i, r in enumerate(rows):
     lake[i] = np.roll(mir[i], shift, axis=0)
 fade = (0.62 - 0.32 * ((rows - shoreRow) / max(1, HS - shoreRow)))[:, None, None]
 out[shoreRow:] = up[shoreRow:] * 0.4 + lake * fade
+# ---- on the water: the cave's light spilling out across it, rings spreading from in front of the cave, mist ----
+P_ = vu.proj
+cyF_ = SHORE - 1.2
+layer = Image.new('RGB', (WS, HS)); ld = ImageDraw.Draw(layer)
+beam = [P_((-1.6, cyF_, 0)), P_((2.2, cyF_, 0)), P_((7.5, 5.0, 0)), P_((-6.9, 5.0, 0))]
+ld.polygon(beam, fill=(95, 36, 28))
+ld.polygon([P_((-0.6, cyF_, 0)), P_((1.2, cyF_, 0)), P_((3.4, 5.0, 0)), P_((-2.8, 5.0, 0))], fill=(120, 52, 36))
+out += np.asarray(layer.filter(ImageFilter.GaussianBlur(14 * S)), np.float32)
+rings_ = Image.new('RGB', (WS, HS)); rd_ = ImageDraw.Draw(rings_)
+for k, rad in enumerate((1.2, 2.6, 4.2, 6.0, 8.0)):     # rings on the water, as the rings of light
+    pts = [P_((0.3 + rad * math.cos(a), 15.0 + rad * 0.8 * math.sin(a), 0)) for a in np.linspace(0, 2 * math.pi, 120)]
+    b_ = 0.95 - 0.13 * k
+    rd_.line(pts + [pts[0]], fill=dim(hue(k / 4), b_), width=max(2, int(2.2 * S)))
+ra = np.asarray(rings_, np.float32)
+out += ra * 1.2 + np.asarray(rings_.filter(ImageFilter.GaussianBlur(6 * S)), np.float32) * 2.4
+rm_ = random.Random(17)                                  # mist along the shore, brightest where the cave's light is
+yy = np.arange(HS)[:, None]; xx = np.arange(WS)[None, :]
+cave_x = P_((0.3, cyF_, 0))[0]
+mn = np.zeros(WS, np.float32)
+for _ in range(7):
+    mn += np.sin(xx[0] / (rm_.uniform(40, 160) * S) + rm_.uniform(0, 6)) * rm_.uniform(0.3, 1.0)
+mn = 0.55 + 0.45 * np.tanh(mn / 2)
+band = np.exp(-((yy - shoreRow + 4 * S) / (26.0 * S)) ** 2) * mn[None, :]
+lit = np.exp(-((xx - cave_x) / (180.0 * S)) ** 2)
+out += 1.5 * band[..., None] * (np.array((70, 18, 30), np.float32) + lit[..., None] * np.array((150, 64, 50), np.float32))
 img = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 dl = ImageDraw.Draw(img)
-for k in range(int(16 * WS / 2200)):                        # ripples catching the light
-    y = shoreRow + 8 * S + (HS - shoreRow) * (rp.random() ** 1.6)
-    x0 = rp.uniform(-200, WS); l = rp.uniform(120, 500) * S * (0.4 + (y - shoreRow) / (HS - shoreRow))
-    dl.line([(x0, y), (x0 + l, y)], fill=dim(vu.neon(x0), 0.18), width=S)
 scene = img.resize((vu.W, vu.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
