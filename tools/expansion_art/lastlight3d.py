@@ -104,6 +104,7 @@ for k in range(-2, 120):
 
 # ---- the lake: still, shallow, mirroring the sky ----
 LAKE = [(-400, 60), (-80, 26), (-30, 12), (-17, 13.5), (-6, 7.5), (6, 6.2), (16, 7.5), (40, 14), (120, 30), (400, 70), (400, 1300), (-400, 1300)]
+LAKE = [(-x, y) for x, y in LAKE]                              # the camp's side of the shore on the right (the owner's word)
 lq = [P((x, y, 0)) for x, y in LAKE]
 lm = Image.new('L', (WS, HS)); ImageDraw.Draw(lm).polygon(lq, fill=255)
 bhMask = ImageChops.lighter(bh.convert('L').point(lambda q: 255 if q > 6 else 0), mask_).filter(ImageFilter.MaxFilter(9))
@@ -133,7 +134,7 @@ for _ in range(26):
 mist = mist.filter(ImageFilter.GaussianBlur(10 * S))
 v.art = ImageChops.add(v.art, mist)
 ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
-shore = lq[:10] if MODE == 'tall' else lq[2:10]
+shore = lq[:10] if MODE == 'tall' else lq[:8]
 ad, gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); v.ad, v.gd = ad, gd
 for a_, b_ in zip(shore, shore[1:]):
     c = v.neon(a_[0]); ad.line([a_, b_], fill=mix(c, WHITE, 0.3), width=max(1, int(1.2 * S))); gd.line([a_, b_], fill=dim(c, 0.5), width=6 * S)
@@ -150,11 +151,11 @@ def slab(x, y, w, d, h, seed):
 for i, (x, y, w, d, h) in enumerate(((10, 3.5, 2.0, 1.5, 1.3), (15, 6, 2.8, 2.0, 2.2), (-3.5, 2.0, 0.9, 0.7, 0.5), (7, 1.5, 0.8, 0.6, 0.5),
                                      (22, 24, 2.6, 1.8, 1.6), (-30, 40, 3.5, 2.5, 2.5), (-21, 6, 2.0, 1.6, 1.4), (4, 0.6, 0.5, 0.4, 0.3),
                                      (30, 60, 4, 3, 3), (-60, 90, 6, 4, 5), (60, 100, 7, 4, 4.0), (19, 2.0, 1.4, 1.1, 0.9))):
-    if x > 0: continue                                         # the right side left as bare ground (the owner's word)
-    slab(x, y, w, d, h, i)
+    if x > 0: continue                                         # only the camp's side keeps its rocks (the owner's word)
+    slab(-x, y, w, d, h, i)                                    # mirrored: the camp is on the right
 
 # ---- the lander: a small craft of our own, on four legs, its ramp down ----
-LX, LY = (-12.0, 9.0) if MODE == 'tall' else (-12.0, 9.0)
+LX, LY = (12.0, 9.0) if MODE == 'tall' else (12.0, 9.0)
 v.box(4, LX - 2.4, LX + 2.4, LY - 1.8, LY + 1.8, 1.6, 3.4)                    # the hull
 v.box(4, LX - 1.6, LX + 1.6, LY - 1.2, LY + 1.2, 3.4, 4.4)                    # the cabin
 v.box(4, LX - 0.5, LX + 0.5, LY - 0.4, LY + 0.4, 4.4, 5.4)                    # the mast
@@ -162,7 +163,7 @@ for sx in (-1, 1):
     for sy in (-1, 1):
         v.rod(4, (LX + sx * 2.0, LY + sy * 1.4, 1.8), (LX + sx * 3.1, LY + sy * 2.2, 0.15), 0.12)
         v.box(4, LX + sx * 3.1 - 0.35, LX + sx * 3.1 + 0.35, LY + sy * 2.2 - 0.35, LY + sy * 2.2 + 0.35, 0, 0.12)
-v.boxAlong(4, (LX + 2.4, LY - 0.3, 1.7), (LX + 4.6, LY - 0.3, 0.05), 1.3, 0.12)   # the ramp
+v.boxAlong(4, (LX - 2.4, LY - 0.3, 1.7), (LX - 4.6, LY - 0.3, 0.05), 1.3, 0.12)   # the ramp
 
 # ---- the astronaut at the water's edge, looking up ----
 AX, AY = 0.5, 4.6
@@ -180,17 +181,17 @@ for k in range(3):
     ad.polygon(q, fill=(255, 150, 110)); gd.polygon(q, fill=(200, 60, 30))
 b = P((LX, LY, 5.6)); br = v.px(0.1, (LX, LY, 5.6))
 gd.ellipse([b[0] - 6 * br, b[1] - 6 * br, b[0] + 6 * br, b[1] + 6 * br], fill=(200, 30, 50)); ad.ellipse([b[0] - br, b[1] - br, b[0] + br, b[1] + br], fill=(255, 190, 190))
-ram = [P((LX + 2.4, LY - 0.3, 1.7)), P((LX + 4.6, LY - 0.3, 0.05))]               # light spilling down the ramp
+ram = [P((LX - 2.4, LY - 0.3, 1.7)), P((LX - 4.6, LY - 0.3, 0.05))]               # light spilling down the ramp
 gd.line(ram, fill=(160, 50, 30), width=10 * S)
 h_ = P((AX + 0.12, AY - 0.43, 1.42)); hr = v.px(0.04, (AX, AY, 1.4))             # a small light on the pack
 gd.ellipse([h_[0] - 5 * hr, h_[1] - 5 * hr, h_[0] + 5 * hr, h_[1] + 5 * hr], fill=(200, 60, 40)); ad.ellipse([h_[0] - hr, h_[1] - hr, h_[0] + hr, h_[1] + hr], fill=(255, 200, 180))
-FX_, FY_ = -4.5, 6.2                                              # a marker planted on the shore, its flag hanging
+FX_, FY_ = 4.5, 6.2                                              # a marker planted on the shore, its flag hanging
 v_pole = [P((FX_, FY_, 0)), P((FX_, FY_, 2.2))]
 ad.line(v_pole, fill=(255, 170, 160), width=max(1, S)); gd.line(v_pole, fill=(160, 40, 50), width=4 * S)
 flag = [P((FX_, FY_, 2.2)), P((FX_ + 0.9, FY_, 2.1)), P((FX_ + 0.85, FY_, 1.55)), P((FX_, FY_, 1.65))]
 ad.polygon(flag, fill=(40, 6, 14), outline=(255, 80, 110)); gd.line(flag + flag[:1], fill=(180, 30, 60), width=4 * S)
 for k in range(12):                                                 # a second trail of prints, smaller, wandering to the rocks
-    t = k / 11; x = AX + 0.2 + (13.0 - AX) * t + 0.5 * math.sin(t * 5); y = AY - 0.8 + (2.8 - (AY - 0.8)) * t + (0.15 if k % 2 else -0.15)
+    t = k / 11; x = AX - 0.2 + (-13.0 - AX) * t + 0.5 * math.sin(t * 5); y = AY - 0.8 + (2.8 - (AY - 0.8)) * t + (0.15 if k % 2 else -0.15)
     c = P((x, y, 0.01)); fr = v.px(0.1, (x, y, 0))
     ad.ellipse([c[0] - fr, c[1] - fr * 0.4, c[0] + fr, c[1] + fr * 0.4], fill=(90, 34, 34))
 hc = P((AX, AY + 0.05, 1.76)); hrr = v.px(0.24, (AX, AY, 1.76))     # the helmet's rim catching the disc's glow
@@ -198,7 +199,7 @@ ad.arc([hc[0] - hrr, hc[1] - hrr, hc[0] + hrr, hc[1] + hrr], 200, 340, fill=(255
 gd.arc([hc[0] - 1.6 * hrr, hc[1] - 1.6 * hrr, hc[0] + 1.6 * hrr, hc[1] + 1.6 * hrr], 190, 350, fill=(220, 90, 70), width=4 * S)
 fp = random.Random(2)                                              # footprints from the lander to the edge
 for k in range(9):
-    t = k / 8; x = LX + 4.6 + (AX - (LX + 4.6)) * t; y = LY - 0.3 + (AY - 0.6 - (LY - 0.3)) * t + (0.2 if k % 2 else -0.2)
+    t = k / 8; x = LX - 4.6 + (AX - (LX - 4.6)) * t; y = LY - 0.3 + (AY - 0.6 - (LY - 0.3)) * t + (0.2 if k % 2 else -0.2)
     c = P((x, y, 0.01)); fr = v.px(0.14, (x, y, 0))
     ad.ellipse([c[0] - fr, c[1] - fr * 0.4, c[0] + fr, c[1] + fr * 0.4], fill=(110, 40, 40))
 out = v.render(halo=110)
