@@ -2,6 +2,15 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.43.0
+
+**NEGATIVE SPACE and CYBERDYNE grow with Zampler packs.**
+
+- **NEGATIVE SPACE** (81 presets): its 18 presets, all kept for now (star the ones you want to keep and the rest can go), then all of Zampler's **Model 1978** (63), each exactly as sampled. Its SY Niceguy is left out: it's the very same recording as LIGHTCYCLE's Niceguy. MACRO 3 CLOSER on every one (the sound of playing up close: nothing at the macro's left). Renamed on the plugin (trademarks, or names another bank already has): Battery Bass, Axe Hero, Brute Lead, Chomper On Acid, Fairy Bell, Droid Chatter, Acid Aunt, Bouncer Lead, Direct Out Lead, Sober Lead, Pianesque Keys. You can rename any of them.
+- **CYBERDYNE** (69 presets): its 18 presets, then all 51 of Zampler's **Brute Matrix** (16 leads, 7 pads, 5 effects, 15 basses, 8 keys), each exactly as sampled, with MACRO 3 RELENTLESS (nothing at the macro's left; leads and keys march in 1/16, basses in 1/8, pads and effects on the HEARTBEAT). Renamed: Beasty Bass, Swine In Space, Energy Burst, Ladderheimer, Class Of A11.
+- **Analog Titans adds nothing:** every one of its 102 patches is the very same recording as Analog Warrior's, which HARDWIRED already has. Drumz wasn't in either upload.
+- They need your own copies in PR7-K's Libraries folder: "Zampler Model 1978" and "Zampler Brute Matrix".
+
 ## 1.42.0
 
 **CYBERDYNE, a new expansion, with its own signature effect RELENTLESS; expansions listed A-Z.**
