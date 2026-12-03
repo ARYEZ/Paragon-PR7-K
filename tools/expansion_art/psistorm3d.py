@@ -229,39 +229,64 @@ road = np.clip(1 - np.abs(xsI[None, :] - v.CX) / np.maximum(half[:, None], 1), 0
 k_ = np.zeros((HS, WS), np.float32); k_[hzp + 1:] = fade[:, None] * (0.12 + 0.3 * road)
 out = Image.fromarray(np.clip(oa + refl * k_[..., None], 0, 255).astype(np.uint8))
 
-# ---- the figure on the road, a hand raised to the storm (drawn over the glow, dark) ----
-FX, FY = 0.9, 4.6
-k = v.px(1.0, (FX, FY, 0))
-def Wp(dx, dz): return P((FX + dx, FY, dz))
-od = ImageDraw.Draw(out)
-body = [Wp(-0.13, 0), Wp(-0.17, 0.85), Wp(-0.13, 1.4), Wp(0.13, 1.4), Wp(0.17, 0.85), Wp(0.13, 0)]
-head = Wp(0, 1.56); hr_ = v.px(0.11, (FX, FY, 1.55))
-arm = [Wp(0.15, 1.32), Wp(0.42, 1.68), Wp(0.52, 2.05)]
-sil = Image.new('L', (WS, HS)); sd = ImageDraw.Draw(sil)
-sd.polygon(body, fill=255); sd.ellipse([head[0] - hr_, head[1] - hr_ * 1.1, head[0] + hr_, head[1] + hr_ * 1.1], fill=255)
-sd.line(arm, fill=255, width=int(v.px(0.08, (FX, FY, 1)))); sd.line([Wp(0, 0.05), Wp(0, 0.9)], fill=0, width=max(1, int(v.px(0.03, (FX, FY, 0)))))
-out = Image.composite(Image.new('RGB', (WS, HS), (3, 0, 2)), out, sil)
+# ---- the figure, close in the foreground, his back to us, a fist raised to the storm ----
+# traced from a free Pexels photo (13169913, "Man Raising His Hand", Pexels licence: free to change and use; its body
+# cut out by rembg's u2net_human_seg; kept as psistorm_13169913.png, the photo's light and the mask), mirrored so the
+# fist reaches up towards the orb: a dark figure, the photo's backlight turned into a neon rim, his outline lit.
+from PIL import ImageOps
+ph = Image.open(os.path.join(HERE, 'psistorm_13169913.png')); lum0, msk0 = ph.split()
+lum0, msk0 = ImageOps.mirror(lum0), ImageOps.mirror(msk0)
+mb = msk0.point(lambda q: 255 if q > 100 else 0); top = mb.getbbox()[1]
+row = np.asarray(mb)[top + 6]; fistX = float(np.mean(np.nonzero(row)[0]))
+if MODE == 'tall': FX_, FY_, BOT = 700, 590, 1300
+else: FX_, FY_, BOT = 2170, 185, 610
+k = (BOT - FY_) * S / (ph.size[1] - top)
+fw, fh = int(ph.size[0] * k), int(ph.size[1] * k)
+ox, oy = int(FX_ * S - fistX * k), int(FY_ * S - top * k)
+lum = np.asarray(lum0.resize((fw, fh), Image.LANCZOS), np.float32) / 255
+m = msk0.resize((fw, fh), Image.LANCZOS).point(lambda q: 255 if q > 110 else 0).filter(ImageFilter.GaussianBlur(0.8 * S))
+M = np.asarray(m, np.float32) / 255
+cols = np.array([v.neon(ox + x) for x in range(fw)], np.float32)[None, :, :]          # neon by place across the picture
+inner = np.asarray(m.filter(ImageFilter.MinFilter(int(6 * S) | 1)), np.float32) / 255
+rim = np.clip((lum - 0.35) / 0.65, 0, 1) ** 1.8 * (0.35 + 0.65 * (1 - inner))           # the backlight round his edges
+g_ = ImageFilter.GaussianBlur(fw / 500)
+la = np.asarray(Image.fromarray((lum * 255).astype(np.uint8)).filter(g_), np.float32)
+gx = np.zeros_like(la); gy = np.zeros_like(la); gx[:, 1:-1] = la[:, 2:] - la[:, :-2]; gy[1:-1, :] = la[2:, :] - la[:-2, :]
+edge = np.hypot(gx, gy) * inner; edge = np.clip((edge / max(1e-6, np.percentile(edge[inner > 0.5], 98)) - 0.25) / 0.75, 0, 1)
+body = np.array((6, 1, 4), np.float32) + cols * (rim[..., None] * 1.3 + edge[..., None] * 0.3) + lum[..., None] * np.array((6, 2, 4), np.float32)
+outl = np.clip(np.asarray(m.filter(ImageFilter.FIND_EDGES).filter(ImageFilter.MaxFilter(int(2 * S) | 1)), np.float32) / 255 * 3, 0, 1)
+fig = Image.fromarray(np.clip(body, 0, 255).astype(np.uint8))
+oa = np.asarray(out, np.float32)
+y0, y1 = max(0, oy), min(HS, oy + fh); x0, x1 = max(0, ox), min(WS, ox + fw)
+sub = (slice(y0 - oy, y1 - oy), slice(x0 - ox, x1 - ox))
+glowF = np.zeros_like(oa)
+glowF[y0:y1, x0:x1] = cols[:, sub[1]] * outl[sub][..., None]
+gI = Image.fromarray(np.clip(glowF, 0, 255).astype(np.uint8))
+glowF = np.asarray(gI.filter(ImageFilter.GaussianBlur(10 * S)), np.float32) * 2.2 + np.asarray(gI.filter(ImageFilter.GaussianBlur(3 * S)), np.float32) * 0.8
+reg = oa[y0:y1, x0:x1]
+mm = M[sub][..., None]
+oa[y0:y1, x0:x1] = reg * (1 - mm) + np.asarray(fig, np.float32)[sub] * mm
+oa[y0:y1, x0:x1] += (cols[:, sub[1]] * 0.6 + 100) * outl[sub][..., None]
+oa = oa + glowF
+out = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8))
+# the fist alight, and a stream of power from it up to the orb: three strands twisting round each other
+hand = (FX_ * S, FY_ * S + 0.012 * fh)
 fl = Image.new('RGB', (WS, HS)); fd = ImageDraw.Draw(fl)
-hand = Wp(0.52, 2.1); hrr = v.px(0.09, (FX, FY, 2))
-fd.line([body[0], body[1], body[2]], fill=dim(PINK, 0.9), width=5 * S)
-fd.line([body[5], body[4], body[3]] + arm, fill=dim(ORANGE, 0.9), width=5 * S)
-fd.ellipse([hand[0] - hrr * 1.6, hand[1] - hrr * 1.6, hand[0] + hrr * 1.6, hand[1] + hrr * 1.6], fill=(255, 150, 140))
-# a stream of power from the raised hand up to the orb: three strands twisting round each other
-oc2 = P(ORB); st = random.Random(13); strands = []
+hr2 = 0.05 * fw
+fd.ellipse([hand[0] - hr2 * 1.6, hand[1] - hr2 * 1.6, hand[0] + hr2 * 1.6, hand[1] + hr2 * 1.6], fill=(220, 70, 60))
+oc2 = P(ORB); strands = []
 for j in range(3):
     pts = []
     for t in np.linspace(0, 1, 160):
-        bx = hand[0] + (oc2[0] - hand[0]) * t; by = hand[1] + (oc2[1] - hand[1]) * t - math.sin(math.pi * t) * 60 * S * (v.W / 1100) ** 0.3
+        bx = hand[0] + (oc2[0] - hand[0]) * t; by = hand[1] + (oc2[1] - hand[1]) * t - math.sin(math.pi * t) * 30 * S
         amp = (5 + 16 * math.sin(math.pi * t)) * S
-        pts.append((bx + amp * math.sin(t * 22 + j * 2.09), by + amp * 0.3 * math.cos(t * 22 + j * 2.09)))
+        pts.append((bx + amp * math.sin(t * 18 + j * 2.09), by + amp * 0.3 * math.cos(t * 18 + j * 2.09)))
     strands.append(pts)
     fd.line(pts, fill=dim([ORANGE, mix(ORANGE, RED, 0.5), ORANGE][j], 1.0), width=12 * S, joint='curve')
-out = ImageChops.add(out, fl.filter(ImageFilter.GaussianBlur(5 * S))); od = ImageDraw.Draw(out)
+out = ImageChops.add(out, fl.filter(ImageFilter.GaussianBlur(6 * S))); od = ImageDraw.Draw(out)
 for j, pts in enumerate(strands):
     od.line(pts, fill=mix([ORANGE, mix(ORANGE, RED, 0.5), ORANGE][j], WHITE, 0.5), width=max(2, int(2 * S)), joint='curve')
-od.line([body[0], body[1], body[2]], fill=mix(PINK, WHITE, 0.35), width=max(1, int(1.3 * S)))
-od.line([body[5], body[4], body[3]] + arm, fill=mix(ORANGE, WHITE, 0.35), width=max(1, int(1.3 * S)))
-od.ellipse([hand[0] - hrr, hand[1] - hrr, hand[0] + hrr, hand[1] + hrr], fill=(255, 235, 228))
+od.ellipse([hand[0] - hr2 * 0.25, hand[1] - hr2 * 0.25, hand[0] + hr2 * 0.25, hand[1] + hr2 * 0.25], fill=(255, 225, 210))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
