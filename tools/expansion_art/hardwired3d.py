@@ -117,7 +117,7 @@ for k in range(120):
     t0, t1 = k / 120, (k + 1) / 120
     a, b = pathAt(t0), pathAt(t1)
     near = max(0.0, 1 - a[1] / 30)
-    cc = dim((255, 150, 160), 0.85)
+    cc = dim((255, 150, 160), 0.425)
     ad.line([P(a), P(b)], fill=cc, width=max(1, int(S * (1 + 3 * near)))); gd.line([P(a), P(b)], fill=dim(cc, 0.55), width=int(S * (3 + 12 * near)))
 
 # ---- cyberspace: code falling all around, column by column, far to near ----
