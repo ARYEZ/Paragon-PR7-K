@@ -150,6 +150,7 @@ def slab(x, y, w, d, h, seed):
 for i, (x, y, w, d, h) in enumerate(((10, 3.5, 2.0, 1.5, 1.3), (15, 6, 2.8, 2.0, 2.2), (-3.5, 2.0, 0.9, 0.7, 0.5), (7, 1.5, 0.8, 0.6, 0.5),
                                      (22, 24, 2.6, 1.8, 1.6), (-30, 40, 3.5, 2.5, 2.5), (-21, 6, 2.0, 1.6, 1.4), (4, 0.6, 0.5, 0.4, 0.3),
                                      (30, 60, 4, 3, 3), (-60, 90, 6, 4, 5), (60, 100, 7, 4, 4.0), (19, 2.0, 1.4, 1.1, 0.9))):
+    if x > 0: continue                                         # the right side left as bare ground (the owner's word)
     slab(x, y, w, d, h, i)
 
 # ---- the lander: a small craft of our own, on four legs, its ramp down ----
