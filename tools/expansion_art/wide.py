@@ -341,6 +341,9 @@ for fn, code, y0, y1, hzT, withStars in SPEC:
     if fn == 'chromefury':                                               # (1.46.0) drawn by chase_wide.py
         import subprocess
         subprocess.run([sys.executable, '-I', os.path.join(HERE, 'chase_wide.py'), FONTS, OUT], check=True)
+    elif os.path.exists(os.path.join(HERE, fn + '3d.py')):              # (1.47.0) a bank redrawn in 3D: its own script
+        import subprocess
+        subprocess.run([sys.executable, '-I', os.path.join(HERE, fn + '3d.py'), FONTS, OUT, 'wide'], check=True)
     else:
         slingblade() if fn == 'slingblade' else generic(fn, code, y0, y1, hzT, withStars)
     print('done', fn)

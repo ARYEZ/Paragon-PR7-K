@@ -3059,4 +3059,10 @@ for name, fn in BATCH6 + BATCH7 + BATCH5 + BATCH4 + BATCH3 + BATCH2 + [('neonrai
                  ('lastlight', lastlight), ('hardwired', hardwired), ('dreamstate', dreamstate)]:
     if only is None or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2)
             or ('batch3' in only and (name, fn) in BATCH3) or ('batch4' in only and (name, fn) in BATCH4) or ('batch5' in only and (name, fn) in BATCH5) or ('batch6' in only and (name, fn) in BATCH6) or ('batch7' in only and (name, fn) in BATCH7))):
-        fn(); print('done', name)
+        three = _os.path.join(HERE, name + '3d.py')                # a bank redrawn in 3D (1.47.0) is drawn by its own script
+        if _os.path.exists(three):
+            import subprocess
+            subprocess.run([sys.executable, '-I', three, FONTS, OUT, 'tall'], check=True)
+        else:
+            fn()
+        print('done', name)

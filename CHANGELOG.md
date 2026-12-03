@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.47.0
+
+**Sixteen expansions have new artwork**, both the picture behind the preset list and the one on the front panel, now drawn in 3D in the style of CHROMEFURY's chase: black gloss shapes with glowing neon edges, true perspective and depth.
+
+- **NEON RAIN, HELLFORGE, STARCOURT, SANDSEA, LIGHTCYCLE, LAST LIGHT, HARDWIRED, DREAMSTATE, UNSPOKEN, CYBERSHRINE, STOWAWAY, ASCENSION, REFRACTION, PSI STORM, BLOODWAVE and PLAYGROUND** are redrawn, each as approved one by one.
+- **PSI STORM**: a figure close in the foreground with his fist raised to a psychic storm over the city, a pack of motorbikes racing down the highway.
+- **BLOODWAVE**: a neon motel at night, a wedge sports car with underglow angled towards you, a man lighting a cigarette, a glowing pool, rain, and old-TV scan lines.
+- **NEGATIVE SPACE**'s front-panel picture no longer has a band behind its title.
+- Only the pictures change: no sound, preset or setting is different.
+
 ## 1.46.0
 
 - **CHROMEFURY has new artwork**, both the picture behind its preset list and its picture on the front panel. The truck is drawn in 3D from a low camera, so its perspective is true: black gloss bodywork with glowing neon edges (pink at the tanker, through red, to orange at the plough), a spiked plough, fire roaring back from its stacks and engine, sand thrown off its wheels and plough, and sparks.
