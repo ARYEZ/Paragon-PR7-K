@@ -2,6 +2,21 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.49.0
+
+**Every expansion now has its new artwork.** The last twenty-four are redrawn, both the picture behind the preset list and the one on the front panel, in 3D like 1.47.0's and 1.48.0's: black gloss shapes with glowing neon edges, true perspective and depth.
+
+- **ATOMIC AGE, HYPERDRIVE, EPIC 88, MAESTRO, HEXTECH, STOLEN SKY, DROWNED DECO, NEW EDEN, GUNSLINGER, MACHINE SUPREMACY, LAST DAY, FINAL DIVIDE, DARK DESCENT, HIGHNOON, ORIGIN, OFFWORLD** are redrawn, each as approved one by one.
+- **STEEL TITANS**: two giant machines squaring off in the city, helicopters and searchlights overhead.
+- **WICKED GAME**: the maze from above, its walls running to the horizon, a wall sliding shut across the corridor, the clearing's doors glowing.
+- **RONIN**: a bay at sunset, a village and an arched bridge on the shore, boats with lanterns, the ship, a castle keep on the hill in front.
+- **NIGHT REIGN**: a castle on a cliff under a huge moon, a graveyard of candlelit headstones and a coffin behind iron railings, dead trees and bats.
+- **SUNTHRONE**: a woven throne on a stepped dais under a great woven sun, towers with banners, a lane of fire bowls, acacias, a far city and a maglev track.
+- **GAME OVER**: a pixel world in blocks: an amp stack and a guitar, a lit path to an open chest of coins, question blocks, a warp pipe, hearts, hills and a castle.
+- **SANCTUM**: a candlelit nave of pointed arches down to a stained-glass window with a rose, a pipe organ, pews with candles, a chandelier and banners.
+- **CYBERDYNE**: ranks of machines marching at you down a scorched road, a reticle on the nearest, a tracked war machine, gunships, searchlights and a burning skyline.
+- Only the pictures change: no sound, preset or setting is different.
+
 ## 1.48.0
 
 **Six more expansions have new artwork**, both the picture behind the preset list and the one on the front panel, drawn in 3D like 1.47.0's: black gloss shapes with glowing neon edges, true perspective and depth.
