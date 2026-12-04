@@ -215,8 +215,10 @@ for x in range(0, WS, 4): cd_.line([(x, 0), (x, HS)], fill=mix(v.neon(x), WHITE,
 eg = Image.composite(cols, Image.new('RGB', (WS, HS)), edge)
 eg = ImageChops.add(eg, Image.composite(Image.new('RGB', (WS, HS), (255, 225, 215)), Image.new('RGB', (WS, HS)), core))
 energy = ImageChops.add(ImageChops.add(eg, eg.filter(ImageFilter.GaussianBlur(5 * S))), ImageChops.add(eg.filter(ImageFilter.GaussianBlur(16 * S)), eg.filter(ImageFilter.GaussianBlur(16 * S))))
+lineArt = np.asarray(v.art, np.float32)
 holo = np.asarray(v.render(), np.float32)
-out = np.asarray(bg, np.float32) * (1 - 0.95 * inside) + holo * (1 - 0.72 * inside) + np.asarray(energy, np.float32) * 1.3   # dark inside, a bright energy edge round it
+holoIn = np.minimum(255, lineArt * 1.7 + (holo - lineArt) * 0.25)   # inside: the lines bright and sharp, their haze kept low
+out = np.asarray(bg, np.float32) * (1 - 0.95 * inside) + holo * (1 - inside) + holoIn * inside + np.asarray(energy, np.float32) * 1.3   # dark inside, a bright energy edge round it
 out = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 ys0 = int(P(M(0, 1, 2.6))[1]); ys1 = int(P((TX, TY - TR, TZ))[1]); xs0 = int(P(M(-1.05, -1, 0))[0]); xs1 = int(P(M(1.05, -1, 0))[0])
 arr = np.asarray(out, np.float32).copy()
