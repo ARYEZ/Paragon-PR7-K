@@ -48,6 +48,8 @@ def tower(x, y, w, h):
         z += hh; ww *= 0.72
     v.rod(0, (x, y, z), (x, y, z + h * 0.18), 0.12, fill=(12, 3, 9))
     return z
+TUN = [(7.0, 42.0, 2.6, 42.0), (21.0, 42.0, 2.6, 44.0)]   # the two towers the glass tunnel joins
+TOW = [t for t in TOW if min(math.hypot(t[0] - a, t[1] - b) for a, b, _, _ in TUN) > 7.0] + TUN
 TOPS = []
 for x, y, w, h in sorted(TOW, key=lambda t: -t[1]):
     TOPS.append((x, y, w, h, tower(x, y, w, h)))
@@ -67,6 +69,41 @@ hz_ = np.asarray(v.art, np.float32)
 murk = np.array((40, 10, 30), np.float32)
 ys_ = np.arange(HS)[:, None, None]
 v.art = Image.fromarray(np.clip(hz_ * 0.72 + murk * 0.28 * (1 - ys_ / HS * 0.6), 0, 255).astype(np.uint8)); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+
+# the glass tunnel between two towers, a crack in it pouring out air
+A_, B_ = np.array((7.0 + 1.9, 42.0, 30.0)), np.array((21.0 - 1.9, 42.0, 30.5))
+ax_ = (B_ - A_) / np.linalg.norm(B_ - A_); e1 = np.cross(ax_, (0, 0, 1.0)); e1 /= np.linalg.norm(e1); e2 = np.cross(ax_, e1); TR = 1.8
+body = [P(A_ + TR * (math.cos(t) * e1 + math.sin(t) * e2)) for t in np.linspace(0, 2 * math.pi, 30)] + [P(B_ + TR * (math.cos(t) * e1 + math.sin(t) * e2)) for t in np.linspace(0, 2 * math.pi, 30)]
+from PIL import ImageDraw as _ID
+hull = Image.new('L', (WS, HS)); hdw = _ID.Draw(hull)
+for k in range(29):
+    hdw.polygon([body[k], body[k + 1], body[30 + k + 1], body[30 + k]], fill=36)
+v.art = ImageChops.add(v.art, Image.merge('RGB', [hull.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.55, 0.7)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+for t in np.linspace(0, 1, 9):                             # its ribs
+    c3 = A_ + (B_ - A_) * t
+    v.tube([P(c3 + TR * (math.cos(a) * e1 + math.sin(a) * e2)) for a in np.linspace(0, 2 * math.pi, 30)], dim(mix(PINK, WHITE, 0.3), 0.55), 1.0, 4)
+for a in (0.3, 1.7, 3.2, 4.6):
+    v.tube([P(A_ + TR * (math.cos(a) * e1 + math.sin(a) * e2)), P(B_ + TR * (math.cos(a) * e1 + math.sin(a) * e2))], dim(mix(PINK, WHITE, 0.3), 0.45), 1.0, 3)
+CR = A_ + (B_ - A_) * 0.55 + TR * e2 * 0.9                 # the crack, air streaming up from it
+cq_ = P(CR); ad.line(g['bolt'](random.Random(2), cq_[0] - 14 * S, cq_[1] + 4 * S, cq_[0] + 14 * S, cq_[1] - 4 * S, 5, 4 * S), fill=WHITE, width=max(1, int(S)))
+rbc = random.Random(23)
+for k in range(46):
+    z = rbc.uniform(0.3, 16); q = P(CR + (rbc.uniform(-0.4, 0.4) + 0.12 * z, 0, z)); r_ = max(1.2 * S, v.px(0.12 + 0.012 * z, CR + (0, 0, z)))
+    ad.ellipse([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], outline=dim(mix(PINK, WHITE, 0.5), 0.85), width=max(1, int(S)))
+
+# a whale passing high overhead, dark against the light
+WC = np.array((-6.0, 40.0, 40.0)) if MODE == 'tall' else np.array((-25.0, 50.0, 45.0)); WL = 24.0 if MODE == 'tall' else 27.0
+def wpt(u, w): return P(WC + (u * WL, 0, w * WL))
+top_ = [(-0.5, -0.02), (-0.47, 0.06), (-0.38, 0.1), (-0.2, 0.12), (0.05, 0.11), (0.25, 0.075), (0.4, 0.04), (0.48, 0.03), (0.53, 0.05), (0.62, 0.1), (0.66, 0.09), (0.6, 0.03)]
+bot_ = [(0.6, -0.01), (0.66, -0.07), (0.62, -0.08), (0.53, -0.03), (0.47, -0.02), (0.38, -0.035), (0.2, -0.07), (-0.05, -0.1), (-0.3, -0.105), (-0.45, -0.075), (-0.51, -0.04)]
+wh = [wpt(u, w) for u, w in top_ + bot_]
+ad.polygon(wh, fill=(10, 2, 7)); gd.polygon(wh, fill=(0, 0, 0))
+v.tube(wh + [wh[0]], dim(PINK, 0.55), 1.4, 6)
+fl = [wpt(-0.15, -0.1), wpt(-0.02, -0.25), wpt(0.06, -0.24), wpt(-0.02, -0.1)]
+ad.polygon(fl, fill=(10, 2, 7)); v.tube(fl, dim(PINK, 0.45), 1.2, 4)
+for k in range(5):                                         # its throat grooves
+    v.tube([wpt(-0.42 + 0.02 * k, -0.04 - 0.012 * k), wpt(-0.12, -0.1 - 0.008 * k)], dim(PINK, 0.25), 0.9, 2)
+eq = wpt(-0.38, 0.01); ad.ellipse([eq[0] - 2 * S, eq[1] - 2 * S, eq[0] + 2 * S, eq[1] + 2 * S], fill=dim(ORANGE, 0.8))
 
 # ---- the sea floor ----
 for xg in np.arange(-40.0, 40.01, 3.0):
@@ -95,7 +132,24 @@ arch = [(AR * math.cos(math.pi * i / NA), GZ + AR * math.sin(math.pi * i / NA)) 
 for i in range(NA):
     (x0, z0), (x1, z1) = arch[i], arch[i + 1]
     v.boxAlong(1, (x0, GY, z0), (x1, GY, z1), 2.0, 1.1, up=(0, 1, 0), fill=(15, 4, 10))
+v.cyl(1, (-9.5, 6.0, 0.75), (-4.8, 3.2, 0.75), 0.75, n=14, fill=(14, 4, 9))       # a fallen column, broken in two
+v.cyl(1, (-4.2, 2.6, 0.7), (-2.6, 1.2, 0.7), 0.72, n=14, fill=(14, 4, 9))
+v.box(1, 6.0, 7.6, 2.0, 3.6, 0, 1.2, fill=(15, 4, 10)); v.box(1, 6.3, 7.3, 2.3, 3.3, 1.2, 1.7, fill=(15, 4, 10))   # a toppled statue's plinth
+SG = [np.array(p) for p in ((1.0, -2.0, 0.05), (4.4, -1.4, 0.05), (4.1, -1.0, 1.7), (0.8, -1.6, 1.4))]   # a deco sign half sunk in the silt
+v.face(1, SG, (-0.15, -1, 0.3), fill=(16, 5, 10))
 v.render_faces(); ad, gd = v.ad, v.gd
+sq = [P(p + (0, -0.03, 0)) for p in SG]                    # the sign's sunburst and zigzag, cracked across
+sc3 = (SG[0] + SG[1]) / 2 + (SG[3] - SG[0]) * 0.1
+for k in range(7):
+    a = math.pi * k / 6; d3 = (SG[1] - SG[0]) / np.linalg.norm(SG[1] - SG[0]); u3 = (SG[3] - SG[0]) / np.linalg.norm(SG[3] - SG[0])
+    v.tube([P(sc3 + 0.2 * (math.cos(a) * d3 + math.sin(a) * u3)), P(sc3 + 1.1 * (math.cos(a) * d3 + math.sin(a) * u3))], dim(ORANGE, 0.75), 1.1, 4)
+zz_ = [P(SG[3] + (SG[2] - SG[3]) * (k / 8) + (SG[0] - SG[3]) * (0.2 if k % 2 else 0.35)) for k in range(9)]
+v.tube(zz_, dim(PINK, 0.8), 1.1, 4)
+crk = g['bolt'](random.Random(8), sq[0][0] + (sq[1][0] - sq[0][0]) * 0.6, sq[0][1], sq[3][0] + (sq[2][0] - sq[3][0]) * 0.4, sq[3][1], 4, 3 * S)
+ad.line(crk, fill=(4, 0, 2), width=2 * S)
+for x0, y0, x1, y1 in ((-9.5, 3.0, -4.8, 0.2), (-4.2, -0.4, -2.6, -1.8)):
+    for t in (0.2, 0.5, 0.8):
+        pass
 for rr, col, w in ((AR + 0.56, ORANGE, 2.2), (AR - 0.56, mix(PINK, ORANGE, 0.5), 1.8)):     # the arch's lit edges
     v.tube([P((rr * math.cos(math.pi * i / 60), GY - 1.02, GZ + rr * math.sin(math.pi * i / 60))) for i in range(61)], col, w, 9)
 for side in (-1, 1):
@@ -105,6 +159,16 @@ for side in (-1, 1):
         pass
     for xo in (-0.5, 0.0, 0.5):
         v.line3d((side * GX + xo, GY - 1.03, 1.8), (side * GX + xo, GY - 1.03, GZ - 1.4), dim(PINK, 0.5), 1.0, 3, steps=6)
+rk = random.Random(31)                                     # kelp swaying from the gateway's base and along the floor
+KELP = [(sd * GX + rk.uniform(-1.6, 1.6), GY - 1.6, 0.0) for sd in (-1, 1) for _ in range(2)] + [(rk.uniform(-14, 14), rk.uniform(4, 22), 0.0) for _ in range(6)]
+for x0, y0, z0 in KELP:
+    hgt = rk.uniform(2.5, 6.5); ph = rk.uniform(0, 6.28); pts = []
+    for t in np.linspace(0, 1, 14):
+        pts.append(P((x0 + 0.5 * math.sin(ph + t * 4.0) * t, y0, z0 + hgt * t)))
+    v.tube(pts, dim(mix(RED, ORANGE, rk.random()), 0.7), 1.8, 5)
+    for t in np.linspace(0.3, 0.9, 3):                    # its fronds
+        b3 = np.array((x0 + 0.5 * math.sin(ph + t * 4.0) * t, y0, z0 + hgt * t)); sgn = 1 if rk.random() < 0.5 else -1
+        v.tube([P(b3), P(b3 + (sgn * 0.6, 0, 0.4)), P(b3 + (sgn * 0.9, 0, 0.9))], dim(mix(RED, ORANGE, 0.5), 0.45), 1.0, 3)
 SC_ = np.array((0.0, GY - 0.2, GZ))                         # the sunburst inside the arch: rays fanned, its hub glowing
 for k in range(15):
     a = math.pi * k / 14
@@ -123,6 +187,20 @@ for k in range(9 if MODE == 'tall' else 16):
     shd.polygon([(x - w, 0), (x + w, 0), (x + w * 5 + lean, HS), (x - w * 2 + lean, HS)], fill=rl.randint(30, 55))
 shafts = shafts.filter(ImageFilter.GaussianBlur(14 * S))
 v.art = ImageChops.add(v.art, Image.merge('RGB', [shafts.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.5, 0.62)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+rf = random.Random(41)                                     # a school of fish streaming through the arch
+for k in range(34):
+    t = rf.random(); fx = -6 + 12 * t + rf.uniform(-0.6, 0.6); fz = 3.0 + 7.0 * t + 1.6 * math.sin(t * 7) + rf.uniform(-1.2, 1.2); fy = GY + rf.uniform(-0.5, 3.0)
+    c3 = np.array((fx, fy, fz)); L = v.px(0.42, c3); q = P(c3); d_ = 1
+    body_ = [(q[0] + L * d_, q[1]), (q[0] + L * 0.2 * d_, q[1] - L * 0.32), (q[0] - L * 0.6 * d_, q[1] - L * 0.05), (q[0] - L * d_, q[1] - L * 0.35), (q[0] - L * 0.9 * d_, q[1]), (q[0] - L * d_, q[1] + L * 0.35), (q[0] - L * 0.6 * d_, q[1] + L * 0.05), (q[0] + L * 0.2 * d_, q[1] + L * 0.3)]
+    ad.polygon(body_, fill=(12, 3, 8)); gd.polygon(body_, fill=(0, 0, 0))
+    ad.line(body_ + [body_[0]], fill=dim(mix(v.neon(q[0]), WHITE, 0.3), 0.85), width=max(1, int(S)))
+    gd.line(body_ + [body_[0]], fill=dim(v.neon(q[0]), 0.5), width=2 * S)
+LP = np.array((6.6, -2.0, 4.0)) if MODE == 'tall' else np.array((26.0, 6.0, 6.0))   # a diver's lamp off to the side, its beam sweeping in
+lq_ = P(LP); tgt = [P(np.array((-2.0, 6.0, 1.5))), P(np.array((1.0, 10.0, 7.0)))]
+bm = Image.new('L', (WS, HS)); ImageDraw.Draw(bm).polygon([(lq_[0], lq_[1] - 6 * S), (lq_[0], lq_[1] + 6 * S), tgt[0], tgt[1]], fill=110)
+bm = bm.filter(ImageFilter.GaussianBlur(12 * S))
+v.art = ImageChops.add(v.art, Image.merge('RGB', [bm.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.6, 0.5)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+v.gd.ellipse([lq_[0] - 30 * S, lq_[1] - 30 * S, lq_[0] + 30 * S, lq_[1] + 30 * S], fill=(200, 90, 50)); ad.ellipse([lq_[0] - 6 * S, lq_[1] - 6 * S, lq_[0] + 6 * S, lq_[1] + 6 * S], fill=(255, 170, 120)); gd = v.gd
 rb = random.Random(19)
 for _ in range(220 if MODE == 'tall' else 320):            # bubbles: rings, smaller further off
     x, y, z = rb.uniform(-14, 14), rb.uniform(0, 40), rb.uniform(0.5, 26)
