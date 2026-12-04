@@ -45,6 +45,15 @@ for k in range(-60, 61):
 z_ = -30.0
 while z_ < 700: v.line3d((-400, z_, 0), (400, z_, 0), dim(GRIDC, 0.5), 1, 3, steps=6, dimGlow=0.35); z_ += 3 * (1 + max(0, z_ + 30) / 40)
 
+# ---- a scorched road up the middle of the march ----
+q = [P((-7, -40, 0.02)), P((7, -40, 0.02)), P((7, 290, 0.02)), P((-7, 290, 0.02))]
+ad.polygon(q, fill=(22, 5, 7)); gd.polygon(q, fill=(0, 0, 0))
+for sx in (-7, 7): v.line3d((sx, -40, 0.03), (sx, 290, 0.03), dim(ORANGE, 0.5), 1.2, 4, steps=60, dimGlow=0.5)
+rk = random.Random(17)
+for _ in range(40):                                                    # its cracks, still glowing
+    x = rk.uniform(-6, 6); y = rk.uniform(-35, 150); pts = [(x, y, 0.04)]
+    for _ in range(rk.randint(2, 4)): x += rk.uniform(-1.6, 1.6); y += rk.uniform(0.8, 3.0); pts.append((max(-6.5, min(6.5, x)), y, 0.04))
+    v.tube([P(p_) for p_ in pts], dim((255, 80, 40), 0.55), 1, 4, 0.6)
 # ---- the ruined skyline, burning ----
 def windows(view, fc, rd, rgd, nc):
     pts = fc['pts']
@@ -78,6 +87,11 @@ GX, GY, GZ, GS = 26.0, 110.0, 66.0, 2.0
 G = lambda a, b, c: (GX + a * GS, GY + b * GS, GZ + c * GS)
 v.face(1, [G(-14, 0, 0), G(-4, -1, 3.5), G(8, -1, 3.6), G(15, 0, 1), G(8, -1, -2), G(-6, -1, -2)], (0, -1, 0), fill=(10, 2, 5))
 for px_ in (-8, 8): v.box(1, GX + (px_ - 4) * GS, GX + (px_ + 4) * GS, GY - 2 * GS, GY + 2 * GS, GZ - 4.5 * GS, GZ - 0.5 * GS, fill=(14, 3, 6))
+SHIPS = [(-48.0, 190.0, 92.0, 1.4), (70.0, 230.0, 82.0, 1.2)]
+for sx_, sy_, sz_, ss_ in SHIPS:
+    H_ = lambda a, b, c: (sx_ + a * ss_, sy_ + b * ss_, sz_ + c * ss_)
+    v.face(1, [H_(-14, 0, 0), H_(-4, -1, 3.5), H_(8, -1, 3.6), H_(15, 0, 1), H_(8, -1, -2), H_(-6, -1, -2)], (0, -1, 0), fill=(10, 2, 5))
+    for px_ in (-8, 8): v.box(1, sx_ + (px_ - 4) * ss_, sx_ + (px_ + 4) * ss_, sy_ - 2 * ss_, sy_ + 2 * ss_, sz_ - 4.5 * ss_, sz_ - 0.5 * ss_, fill=(14, 3, 6))
 
 # ---- the march: ranks of machines coming on ----
 def bot(x, y, k, stride):
@@ -95,6 +109,8 @@ def bot(x, y, k, stride):
     B(-0.2, 0.2, 5.95, 6.2); B(-0.5, 0.5, 6.2, 7.35, -0.5, 0.45)                                                # neck, head
     B(-0.56, 0.56, 6.85, 7.0, -0.56, 0.5)                                                                       # its brow
     EYES.append((x, y - 0.52 * k, 6.62 * k, k))
+    v.boxAlong(3, (x + 0.9 * k, y - 0.2 * k, 4.4 * k), (x + 0.35 * k, y - 3.0 * k, 4.9 * k), 0.28 * k, 0.32 * k, fill=(10, 2, 5))   # a rifle held forward
+    GUNS.append((x + 0.35 * k, y - 3.05 * k, 4.9 * k, k))
 def frustum(x, y, k, wb, wt, y0, y1, z0, z1):
     c = lambda sx, sy, zt: (x + sx * (wt if zt else wb) * k, y + (y1 if sy else y0) * k, (z1 if zt else z0) * k)
     v.face(3, [c(-1, 0, 0), c(1, 0, 0), c(1, 0, 1), c(-1, 0, 1)], (0, -1, 0), fill=(8, 2, 4), detail=ribs)
@@ -107,7 +123,7 @@ def ribs(view, fc, rd, rgd, nc):
     for kk in range(3):
         f = 0.7 - kk * 0.18; z = pts[0][2] + (pts[2][2] - pts[0][2]) * f; xa = pts[0][0] + (pts[1][0] - pts[0][0]) * (0.12 + kk * 0.06); xb = pts[1][0] - (pts[1][0] - pts[0][0]) * (0.12 + kk * 0.06)
         rd.line([view.proj((xa, pts[0][1] - 0.02, z)), view.proj((xb, pts[0][1] - 0.02, z))], fill=dim(nc, 0.7) + (255,), width=S)
-EYES = []
+EYES = []; GUNS = []
 RANKS = [(56.0, 1.7, 9, 100), (30.0, 1.7, 8, 80), (8.0, 1.7, 6, 60), (-12.0, 1.7, 5, 44)]
 NEAREST = None
 for row, (y, k, n, span) in enumerate(RANKS):
@@ -115,6 +131,17 @@ for row, (y, k, n, span) in enumerate(RANKS):
         x = -span / 2 + span * (i + 0.5) / n + r.uniform(-0.5, 0.5) + (row % 2) * 0.8
         bot(x, y, k, 0.6 if (i + row) % 2 else -0.6)
         if row == len(RANKS) - 1 and i == n // 2: NEAREST = len(EYES) - 1
+def wreck(x, y, k, ang):                                               # a fallen machine lying in the rubble
+    ca, sa_ = math.cos(ang), math.sin(ang)
+    W_ = lambda u, w_, z: (x + (u * ca - w_ * sa_) * k, y + (u * sa_ + w_ * ca) * k, z * k)
+    v.boxAlong(3, W_(-3.5, 0, 0.7), W_(1.6, 0, 0.7), 2.6 * k, 1.4 * k, fill=(8, 2, 4))          # its chest and hips
+    v.boxAlong(3, W_(1.8, 0, 0.55), W_(3.0, 0, 0.55), 1.0 * k, 1.1 * k, fill=(8, 2, 4))        # its head
+    for w_ in (-0.7, 0.7): v.boxAlong(3, W_(-3.6, w_, 0.35), W_(-7.2, w_ * 2.2, 0.35), 0.55 * k, 0.55 * k, fill=(8, 2, 4))   # legs
+    v.boxAlong(3, W_(0.8, 1.5, 0.3), W_(-1.5, 3.8, 0.3), 0.45 * k, 0.45 * k, fill=(8, 2, 4))     # an arm thrown out
+    WRECKS.append(W_(2.4, -0.4, 0.75))
+WRECKS = []
+wreck(18.0, -15.0, 1.7, 0.35) if MODE == 'tall' else wreck(26.0, -14.0, 1.7, 0.35)
+wreck(-20.0, -14.0, 1.7, 2.6) if MODE == 'tall' else wreck(-28.0, -13.0, 1.7, 2.6)
 rb = random.Random(3)                                                  # rubble on the grid
 for _ in range(40):
     x = rb.uniform(-90, 90); y = rb.uniform(-25, 120); s_ = rb.uniform(0.8, 3.0)
@@ -138,12 +165,37 @@ for px_ in (-8, 8):
 for a_, b_, col in (((120, 240, 130), (10, 120, 60), PINK), ((140, 200, 110), (20, 110, 52), RED), ((-140, 260, 120), (-30, 140, 62), PINK), ((90, 320, 160), (0, 200, 100), RED)):
     v.line3d(a_, b_, col, 2, 7, steps=30)
     q = P(b_); rr = v.px(2.0, b_); gd.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=mix(col, WHITE, 0.4))
+for x, y, z, k in GUNS:                                                 # the rifles' muzzles
+    q = P((x, y, z)); rr = max(1.0, v.px(0.16 * k, (x, y, z)))
+    ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(255, 120, 90)); gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=(200, 30, 30))
+for p_ in WRECKS:                                                      # the fallen ones' eyes, dimming
+    q = P(p_); rr = max(1.0, v.px(0.2, p_))
+    ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(140, 20, 24)); gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=(90, 8, 12))
+for sx_, sy_, sz_, ss_ in SHIPS:
+    for px_ in (-8, 8):
+        q = P((sx_ + px_ * ss_, sy_ - 2.1 * ss_, sz_ - 4.5 * ss_)); rr = v.px(3.0 * ss_, (sx_, sy_, sz_))
+        gd.ellipse([q[0] - rr, q[1] - rr * 0.35, q[0] + rr, q[1] + rr * 0.45], fill=(255, 70, 40))
+rx = random.Random(77)
+for ex, ez, sz in ((-60, 30, 1.0), (20, 50, 1.3), (95, 20, 0.9), (-130, 15, 0.8)):   # explosions in the city
+    c_ = (ex, 296, ez); q = P(c_); R = v.px(14 * sz, c_)
+    hd.ellipse([q[0] - R * 3, q[1] - R * 3, q[0] + R * 3, q[1] + R * 3], fill=(150, 30, 20))
+    ball = [(q[0] + R * (0.75 + 0.35 * rx.random()) * math.cos(t), q[1] + R * (0.75 + 0.35 * rx.random()) * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 18)]
+    gd.polygon(ball, fill=(190, 34, 22)); ad.polygon(ball, fill=(200, 36, 28))
+    core = [(q[0] + R * 0.45 * math.cos(t), q[1] + R * 0.45 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 18)]
+    ad.polygon(core, fill=(255, 110, 90)); gd.polygon(core, fill=(220, 60, 40))
+    for _ in range(9):                                                 # debris thrown out
+        t = rx.uniform(math.pi * 1.05, math.pi * 1.95); L = R * rx.uniform(1.3, 2.4)
+        v.tube([(q[0] + R * 0.8 * math.cos(t), q[1] + R * 0.8 * math.sin(t)), (q[0] + L * math.cos(t), q[1] + L * math.sin(t))], (255, 60, 50), 1.2, 4, 0.6)
 beams = Image.new('RGB', (WS, HS)); bd = ImageDraw.Draw(beams)
 q = [P(G(-0.6, -1, -1)), P(G(0.6, -1, -1)), P((GX + 26, GY - 60, 0)), P((GX - 14, GY - 60, 0))]
 bd.polygon(q, fill=(90, 34, 30))
 gq = P(G(0, -1.1, -1.5)); rr = v.px(0.9 * GS, G(0, 0, 0)); gd.ellipse([gq[0] - rr, gq[1] - rr, gq[0] + rr, gq[1] + rr], fill=WHITE)
 q = [P(T(12, -4, 4)), P(T(12, -4, 6)), P((TX + 70, TY - 60, 0)), P((TX + 40, TY - 60, 0))]
 bd.polygon(q, fill=(70, 26, 26))
+for sx_, ang in ((-190, 0.42), (-95, 0.12), (-10, -0.3), (70, 0.05), (165, -0.22)):   # searchlights sweeping up from the city
+    b0 = P((sx_, 300, 4)); b1 = P((sx_ + math.tan(ang) * 260, 300, 260))
+    w0, w1 = 1.5 * S, v.px(7, (sx_, 300, 0))
+    bd.polygon([(b0[0] - w0, b0[1]), (b0[0] + w0, b0[1]), (b1[0] + w1, b1[1]), (b1[0] - w1, b1[1])], fill=(70, 18, 24))
 out = v.render(halo=60)
 out = ImageChops.add(out, beams.filter(ImageFilter.GaussianBlur(14 * S)))
 od = ImageDraw.Draw(out); rg = Image.new('RGB', out.size); rgd_ = ImageDraw.Draw(rg)
