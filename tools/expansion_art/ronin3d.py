@@ -164,7 +164,7 @@ for i in range(0, 13, 3):
         for side in (-1.05, 1.05):
             a, b = deck[i], deck[i + 3]; v.rod(1, (a[0], a[1] + side, a[2] + 1.0), (b[0], b[1] + side, b[2] + 1.0), 0.07)
 for x in (BR0 + 3.5, BR1 - 3.5): v.rod(1, (x, BRY, 0), (x, BRY, 0.6 + 2.6 * math.sin(math.pi * (x - BR0) / (BR1 - BR0))), 0.18)
-BOATS = ((-4.0, 34.0, 0.5), (2.0, 82.0, -0.4), (24.0, 150.0, 0.3), (-12.0, 140.0, -0.7))
+BOATS = ((-4.0, 34.0, 0.5), (2.0, 82.0, -0.4), (24.0, 150.0, 0.3), (-12.0, 140.0, -0.7), (26.0, 24.0, 2.6), (48.0, 46.0, 0.25))
 for bx, by, a_ in BOATS:                                               # fishing boats, each with a lantern at its bow
     ca, sa = math.cos(a_), math.sin(a_); L, Wd = 4.6, 1.3
     pts = [(bx + ca * x - sa * y, by + sa * x + ca * y) for x, y in ((-L, 0), (-L * 0.6, Wd), (L * 0.7, Wd), (L, 0), (L * 0.7, -Wd), (-L * 0.6, -Wd))]
@@ -173,6 +173,10 @@ for bx, by, a_ in BOATS:                                               # fishing
         j = (i + 1) % 6; (x0, y0), (x1, y1) = pts[i], pts[j]; n_ = (y1 - y0, -(x1 - x0), 0)
         v.face(1, [(x0, y0, 0), (x1, y1, 0), (x1, y1, 0.7), (x0, y0, 0.7)], n_)
     v.rod(1, (bx + ca * L * 0.8, by + sa * L * 0.8, 0.7), (bx + ca * L * 1.1, by + sa * L * 1.1, 2.0), 0.06)
+    v.rod(1, (bx - ca * 0.6, by - sa * 0.6, 0.7), (bx - ca * 0.6, by - sa * 0.6, 6.0), 0.08)   # a mast and a small square sail
+    c0 = np.array((bx - ca * 0.6, by - sa * 0.6, 0.0)); u_ = np.array((-sa, ca, 0.0)) * 0.0 + np.array((ca, sa, 0.0)) * 0.0
+    sw_ = np.array((-sa, ca, 0.0)) if abs(sa) > 0.95 else np.array((1.0, 0.0, 0.0))
+    v.face(1, [c0 + sw_ * -1.6 + (0, 0, 5.6), c0 + sw_ * 1.6 + (0, 0, 5.6), c0 + sw_ * 1.8 + (0, 0, 1.6), c0 + sw_ * -1.8 + (0, 0, 1.6)], (0, -1, 0), fill=(34, 10, 12))
 FACES = v.render_faces().filter(ImageFilter.MaxFilter(4 * S + 1)); ad, gd = v.ad, v.gd
 
 for hx, hy, w, d in houses:                                            # lanterns and lit doors in the village
