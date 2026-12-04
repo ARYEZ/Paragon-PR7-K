@@ -207,28 +207,31 @@ hill = [(4.5, -18, 0), (6.5, -8, 1.8), (9.5, -6, 2.6), (14, -5, 3.1), (19, -2, 2
 hq = [P(p) for p in hill] + [P((90, -14, 0))]
 ad.polygon(hq + [(WS, HS), (hq[0][0], HS)], fill=(5, 1, 3)); gd.polygon(hq + [(WS, HS), (hq[0][0], HS)], fill=(0, 0, 0)); hd.polygon(hq + [(WS, HS), (hq[0][0], HS)], fill=(0, 0, 0))
 v.tube([P(p) for p in hill[1:-1]], dim(RED, 0.7), 1.2, 5)
-LX, LY, LZ = 13.5, -4.5, 3.0
-v.box(2, LX - 1.6, LX + 1.6, LY - 1.6, LY + 1.6, LZ, LZ + 0.6)
-v.cyl(2, (LX, LY, LZ + 0.6), (LX, LY, LZ + 3.6), 0.5, n=8)
-v.box(2, LX - 1.2, LX + 1.2, LY - 1.2, LY + 1.2, LZ + 3.6, LZ + 5.8)
-roofTier(2, LX, LY, 1.2, 1.2, LZ + 5.8, 1.4, 0.9)
-PB = [(20.5, -1, 2.8), (20, -1, 6.5), (18.5, -1, 10), (16, -1, 12), (13, -1, 13.1)]   # the windswept pine on the near shore, leaning over the bay
-for i in range(4): v.cyl(2, PB[i], PB[i + 1], 0.7 - i * 0.12, n=8)
-v.cyl(2, PB[2], (21.5, -1, 11), 0.22, n=6)
-for px_, pz_, w in ((12.5, 13.6, 2.4), (15.5, 12.7, 2.0), (18.5, 10.7, 1.7), (21.9, 11.4, 1.4), (10.3, 12.9, 1.4)):
-    v.sphere(2, (px_, -1, pz_), 1, n=7, scale=(w, 1.3, 0.45))
-BAN = ((8.3, -6.0, RED), (10.4, -5.4, PINK))
-for bx, by, col in BAN:                                                # plain war banners
-    v.rod(2, (bx, by, 1.8), (bx, by, 11), 0.1); v.rod(2, (bx, by, 10.7), (bx + 1.6, by, 10.7), 0.07)
+HILL_THINGS = False                                                    # the stone lantern, pine and banners (the owner took them out)
+if HILL_THINGS:
+    LX, LY, LZ = 13.5, -4.5, 3.0
+    v.box(2, LX - 1.6, LX + 1.6, LY - 1.6, LY + 1.6, LZ, LZ + 0.6)
+    v.cyl(2, (LX, LY, LZ + 0.6), (LX, LY, LZ + 3.6), 0.5, n=8)
+    v.box(2, LX - 1.2, LX + 1.2, LY - 1.2, LY + 1.2, LZ + 3.6, LZ + 5.8)
+    roofTier(2, LX, LY, 1.2, 1.2, LZ + 5.8, 1.4, 0.9)
+    PB = [(20.5, -1, 2.8), (20, -1, 6.5), (18.5, -1, 10), (16, -1, 12), (13, -1, 13.1)]   # the windswept pine on the near shore, leaning over the bay
+    for i in range(4): v.cyl(2, PB[i], PB[i + 1], 0.7 - i * 0.12, n=8)
+    v.cyl(2, PB[2], (21.5, -1, 11), 0.22, n=6)
+    for px_, pz_, w in ((12.5, 13.6, 2.4), (15.5, 12.7, 2.0), (18.5, 10.7, 1.7), (21.9, 11.4, 1.4), (10.3, 12.9, 1.4)):
+        v.sphere(2, (px_, -1, pz_), 1, n=7, scale=(w, 1.3, 0.45))
+    BAN = ((8.3, -6.0, RED), (10.4, -5.4, PINK))
+    for bx, by, col in BAN:                                                # plain war banners
+        v.rod(2, (bx, by, 1.8), (bx, by, 11), 0.1); v.rod(2, (bx, by, 10.7), (bx + 1.6, by, 10.7), 0.07)
 v.render_faces(); ad, gd = v.ad, v.gd
-for bx, by, col in BAN:
-    fl = [P((bx + 0.1, by - 0.1, 10.5)), P((bx + 1.6, by - 0.1, 10.5)), P((bx + 1.5, by - 0.1, 4.0)), P((bx + 0.1, by - 0.1, 4.2))]
-    ad.polygon(fl, fill=dim(col, 0.38)); v.tube(fl + [fl[0]], dim(col, 0.9), 1, 6)
-    for k in range(3):
-        zz = 9.0 - k * 1.8; v.tube([P((bx + 0.25, by - 0.12, zz)), P((bx + 1.45, by - 0.12, zz))], dim(col, 0.75), 1, 3)
-lq = P((LX, LY - 1.25, LZ + 4.7)); lr = v.px(0.8, (LX, LY, LZ))         # the lantern's light
-ad.rectangle([lq[0] - lr, lq[1] - lr, lq[0] + lr, lq[1] + lr], fill=(240, 70, 40)); gd.rectangle([lq[0] - lr * 1.3, lq[1] - lr * 1.3, lq[0] + lr * 1.3, lq[1] + lr * 1.3], fill=(130, 22, 10))
-hd.ellipse([lq[0] - lr * 9, lq[1] - lr * 7, lq[0] + lr * 9, lq[1] + lr * 7], fill=(110, 36, 10))
+if HILL_THINGS:
+    for bx, by, col in BAN:
+        fl = [P((bx + 0.1, by - 0.1, 10.5)), P((bx + 1.6, by - 0.1, 10.5)), P((bx + 1.5, by - 0.1, 4.0)), P((bx + 0.1, by - 0.1, 4.2))]
+        ad.polygon(fl, fill=dim(col, 0.38)); v.tube(fl + [fl[0]], dim(col, 0.9), 1, 6)
+        for k in range(3):
+            zz = 9.0 - k * 1.8; v.tube([P((bx + 0.25, by - 0.12, zz)), P((bx + 1.45, by - 0.12, zz))], dim(col, 0.75), 1, 3)
+    lq = P((LX, LY - 1.25, LZ + 4.7)); lr = v.px(0.8, (LX, LY, LZ))         # the lantern's light
+    ad.rectangle([lq[0] - lr, lq[1] - lr, lq[0] + lr, lq[1] + lr], fill=(240, 70, 40)); gd.rectangle([lq[0] - lr * 1.3, lq[1] - lr * 1.3, lq[0] + lr * 1.3, lq[1] + lr * 1.3], fill=(130, 22, 10))
+    hd.ellipse([lq[0] - lr * 9, lq[1] - lr * 7, lq[0] + lr * 9, lq[1] + lr * 7], fill=(110, 36, 10))
 
 # ---- the cherry branch and its petals ----
 bp = [(-0.03, 0.17), (0.07, 0.2), (0.16, 0.21), (0.24, 0.25), (0.3, 0.26)]
@@ -243,7 +246,7 @@ for _ in range(60):
     ad.polygon([(x - 4 * S * math.cos(a_), y - 2 * S * math.sin(a_)), (x, y - 2 * S), (x + 4 * S * math.cos(a_), y + 2 * S * math.sin(a_)), (x, y + 2 * S)], fill=dim(PINK, r.uniform(0.5, 0.85)))
 rf = random.Random(55)
 for _ in range(70):                                                    # fireflies drifting over the hill and the water
-    p = (rf.uniform(-8, 40), rf.uniform(-12, 40), rf.uniform(1, 9)); q = P(p); rr = min(2.2 * S, max(1.0, v.px(0.06, p)))
+    p = (rf.uniform(-14, 6), rf.uniform(-5, 40), rf.uniform(1, 7)); q = P(p); rr = min(2.2 * S, max(1.0, v.px(0.06, p)))
     c = mix(ORANGE, PINK, rf.random() * 0.6)
     ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=mix(c, WHITE, 0.3)); gd.ellipse([q[0] - rr * 4, q[1] - rr * 4, q[0] + rr * 4, q[1] + rr * 4], fill=dim(c, 0.6))
 out = v.render(halo=60)
