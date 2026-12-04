@@ -127,20 +127,6 @@ for k in range(46):
     z = rbc.uniform(0.3, 16); q = P(CR + (rbc.uniform(-0.4, 0.4) + 0.12 * z, 0, z)); r_ = max(1.2 * S, v.px(0.12 + 0.012 * z, CR + (0, 0, z)))
     ad.ellipse([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], outline=dim(mix(PINK, WHITE, 0.5), 0.85), width=max(1, int(S)))
 
-# a whale passing high overhead, dark against the light
-WC = np.array((-21.0, 40.0, 41.0)) if MODE == 'tall' else np.array((-25.0, 50.0, 45.0)); WL = 20.0 if MODE == 'tall' else 27.0
-def wpt(u, w): return P(WC + (u * WL, 0, w * WL))
-top_ = [(-0.5, -0.02), (-0.47, 0.06), (-0.38, 0.1), (-0.2, 0.12), (0.05, 0.11), (0.25, 0.075), (0.4, 0.04), (0.48, 0.03), (0.53, 0.05), (0.62, 0.1), (0.66, 0.09), (0.6, 0.03)]
-bot_ = [(0.6, -0.01), (0.66, -0.07), (0.62, -0.08), (0.53, -0.03), (0.47, -0.02), (0.38, -0.035), (0.2, -0.07), (-0.05, -0.1), (-0.3, -0.105), (-0.45, -0.075), (-0.51, -0.04)]
-wh = [wpt(u, w) for u, w in top_ + bot_]
-ad.polygon(wh, fill=(10, 2, 7)); gd.polygon(wh, fill=(0, 0, 0))
-v.tube(wh + [wh[0]], dim(PINK, 0.55), 1.4, 6)
-fl = [wpt(-0.15, -0.1), wpt(-0.02, -0.25), wpt(0.06, -0.24), wpt(-0.02, -0.1)]
-ad.polygon(fl, fill=(10, 2, 7)); v.tube(fl, dim(PINK, 0.45), 1.2, 4)
-for k in range(5):                                         # its throat grooves
-    v.tube([wpt(-0.42 + 0.02 * k, -0.04 - 0.012 * k), wpt(-0.12, -0.1 - 0.008 * k)], dim(PINK, 0.25), 0.9, 2)
-eq = wpt(-0.38, 0.01); ad.ellipse([eq[0] - 2 * S, eq[1] - 2 * S, eq[0] + 2 * S, eq[1] + 2 * S], fill=dim(ORANGE, 0.8))
-
 # ---- the sea floor ----
 for xg in np.arange(-40.0, 40.01, 3.0):
     v.line3d((xg, -8.0, 0), (xg, 80.0, 0), dim(GRIDC, 0.4), 1.0, 3, steps=30, dimGlow=0.35)
