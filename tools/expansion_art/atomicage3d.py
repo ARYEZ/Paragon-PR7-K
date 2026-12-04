@@ -141,7 +141,7 @@ if MODE == 'tall':
 else:
     BLD = [('pod', -55, 170, 44, 10), ('tower', 75, 220, 20, 34, 7), ('stack', 52, 160, [24, 34, 44], 6),
            ('crown', 110, 250, 40, 11), ('pod', 30, 270, 56, 12), ('stack', -80, 230, [28, 40], 7), ('ring', 95, 140, 32, 8),
-           ('pod', -15, 320, 62, 13), ('pod', 140, 290, 48, 11), ('stack', 165, 190, [26, 36, 46], 6), ('pod', -110, 280, 50, 11),
+           ('pod', -15, 320, 62, 13), ('pod', 140, 290, 48, 11), ('pod', -110, 280, 50, 11),
            ('tower', -40, 260, 18, 30, 6)]
 for b in BLD:
     if b[0] == 'pod': pod(b[1], b[2], b[3], b[4])
@@ -311,27 +311,8 @@ for xa, xb in CARS:
         gd.ellipse([tq[0] - r_ * 1.8, tq[1] - r_ * 1.8, tq[0] + r_ * 1.8, tq[1] + r_ * 1.8], fill=dim(RED, 0.7)); ad.ellipse([tq[0] - r_, tq[1] - r_, tq[0] + r_, tq[1] + r_], fill=mix(RED, WHITE, 0.3))
     hd.polygon([P((xa - 0.1, CY0 + 0.3, 0.2)), P((xa - 0.1, CY1 - 0.3, 0.2)), P((xa - 6, CY1 + 1, 0)), P((xa - 6, CY0 - 1, 0))], fill=(60, 24, 20))
 
-# ---- the drive-in's arrow sign: a bent arrow full of chasing bulbs, pointing in ----
-AX, AY = (12.0, 14.0) if MODE == 'tall' else (27.0, 24.0)
-arrow = [(0.0, 11.0), (2.2, 11.0), (2.2, 5.2), (0.6, 3.6), (1.6, 3.6), (-1.6, 0.6), (-2.6, 4.8), (-1.6, 4.0), (0.0, 5.6)]   # x, z in its own plane
-A3 = [(AX + x, AY, z) for x, z in arrow]
-v.rod(7, (AX + 1.1, AY + 0.2, 0), (AX + 1.1, AY + 0.2, 4.0), 0.12, fill=(12, 2, 6))
-v.face(7, A3, (0, -1, 0), fill=(16, 3, 10))
-v.render_faces(); ad, gd = v.ad, v.gd
-v.tube([P(p) for p in A3 + [A3[0]]], RED, 2.0, 9)
-rb = random.Random(5)
-per = 0.0
-for a_, b_ in zip(A3, A3[1:] + [A3[0]]):                   # bulbs every half unit round its edge, inset a little
-    a_, b_ = np.array(a_), np.array(b_); n = max(1, int(np.linalg.norm(b_ - a_) / 0.5))
-    for i in range(n):
-        p_ = a_ + (b_ - a_) * (i / n); p_ = p_ + (np.array((AX - 0.2, AY - 0.02, 5.5)) - p_) * 0.09
-        q = P(p_); r_ = v.px(0.11, p_); on = (int(per / 0.5) % 3) != 0; per += 0.5
-        c = mix(ORANGE, (255, 230, 190), 0.5) if on else dim(ORANGE, 0.35)
-        ad.ellipse([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], fill=c)
-        if on: gd.ellipse([q[0] - r_ * 2.5, q[1] - r_ * 2.5, q[0] + r_ * 2.5, q[1] + r_ * 2.5], fill=dim(ORANGE, 0.8))
-
 # ---- the flying saucer gliding over, a lens with a dome, lights round its rim ----
-UC = np.array((2.0, 62.0, 33.0)) if MODE == 'tall' else np.array((-26.0, 70.0, 22.0)); UR = 8.0
+UC = np.array((44.0, 62.0, 33.0)) if MODE == 'tall' else np.array((66.0, 76.0, 36.0)); UR = 8.0
 ringU = [UC + (UR * math.cos(a), UR * math.sin(a), 0) for a in np.linspace(0, 2 * math.pi, 33)[:-1]]
 for i in range(32):                                       # the lens: two shallow cones, smooth (no seams)
     a_, b_ = ringU[i], ringU[(i + 1) % 32]
