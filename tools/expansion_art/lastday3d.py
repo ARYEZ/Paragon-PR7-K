@@ -1,7 +1,7 @@
 # LAST DAY's pictures in 3D (the owner's ask: every expansion in the style of CHROMEFURY's chase and PLAYGROUND):
 # the picture as approved (a sealed city of the 1970s future: domes linked by tubes and a monorail, a glowing
-# sun-disc over a pyramid at its heart, overgrown ruins outside), now built in depth (neon3d.py): the domes as
-# lattices of glass panes, the pyramid solid, the monorail on its pylons with a capsule train, broken columns and
+# sun-disc over its heart, overgrown ruins outside), now built in depth (neon3d.py): the domes as
+# lattices of glass panes (the pyramid taken out at the owner's word), the monorail on its pylons with a capsule train, broken columns and
 # vines on the plain in front. Our own city: no film's city, set or shot copied.
 #
 #   python3 -I tools/expansion_art/lastday3d.py <fonts folder> <out folder> [tall|wide]
@@ -80,18 +80,8 @@ for cx, cy, r in DOMES:                                             # life insid
     for k in range(6):                                              # garden canopies
         x = cx + ri.uniform(-0.55, 0.55) * r; y = cy - r * 0.3; q = P((x, y, r * 0.08)); rr_ = v.px(r * 0.07, (x, y, 0))
         ad.ellipse([q[0] - rr_, q[1] - rr_ * 0.7, q[0] + rr_, q[1] + rr_ * 0.7], outline=dim(PINK, 0.45), width=max(1, S))
-# ---- the pyramid at the heart, the sun-disc over it ----
-PY, PB, PH = 55.0, 12.0, 26.0
-apex = (0, PY, PH)
-for a, b in (((-PB, PY - PB), (PB, PY - PB)), ((PB, PY - PB), (PB, PY + PB)), ((PB, PY + PB), (-PB, PY + PB)), ((-PB, PY + PB), (-PB, PY - PB))):
-    pts = [(a[0], a[1], 0), (b[0], b[1], 0), apex]; n = np.cross(np.subtract(pts[1], pts[0]), np.subtract(pts[2], pts[0]))
-    if n @ np.subtract((0, PY, PH / 3), pts[0]) > 0: n = -n
-    v.face(3, pts, n, fill=(18, 5, 9))
-v.render_faces(); ad, gd = v.ad, v.gd
-for k in range(1, 6):                                               # its courses, lit
-    t = k / 6; h = PH * t; w = PB * (1 - t)
-    v.tube([P((-w, PY - w, h)), P((w, PY - w, h))], dim(ORANGE, 0.35), 1.0, 3)
-v.tube([P((-PB, PY - PB, 0)), P(apex), P((PB, PY - PB, 0))], mix(ORANGE, WHITE, 0.3), 2.0, 8)
+# ---- the sun-disc over the city ----
+PY, PB = 68.0, 0.0                                                  # where the walkway reaches the big dome
 ring = [(sq[0] + sr * math.cos(t), sq[1] + sr * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 60)]
 ad.ellipse([sq[0] - sr, sq[1] - sr, sq[0] + sr, sq[1] + sr], fill=(70, 22, 16))
 ad.ellipse([sq[0] - sr * 0.8, sq[1] - sr * 0.8, sq[0] + sr * 0.8, sq[1] + sr * 0.8], fill=(110, 38, 24))
@@ -119,7 +109,7 @@ for xg in np.arange(-120.0, 120.01, 6.0):
     v.line3d((xg, -12, 0), (xg, 200, 0), dim(GRIDC, 0.38), 1.0, 3, steps=30, dimGlow=0.3)
 for yg in np.arange(-12.0, 200, 6.0):
     v.line3d((-120, yg, 0), (120, yg, 0), dim(GRIDC, 0.3), 1.0, 2, steps=24, dimGlow=0.25)
-for x in (-3.2, 3.2):                                               # a walkway to the pyramid's base
+for x in (-3.2, 3.2):                                               # a walkway to the big dome
     v.line3d((x, -12, 0.03), (x * 0.9, PY - PB, 0.03), dim(ORANGE, 0.6), 1.3, 5, steps=40)
 for y in np.arange(-8, PY - PB, 3.0): v.line3d((-3.1, y, 0.03), (3.1, y, 0.03), dim(ORANGE, 0.28), 1.0, 2, steps=6)
 v.box(6, 7.0, 7.8, 5.0, 5.8, 0, 4.2, fill=(16, 4, 7))                      # a fallen arch: one post standing, its top on the ground
