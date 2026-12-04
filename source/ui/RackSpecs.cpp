@@ -635,19 +635,19 @@ namespace
 
 const juce::StringArray& signatureNames()
 {
-    static const juce::StringArray names { "ECHOES", "CRACKLE", "DOWNPOUR", "SIROCCO", "INFERNAL", "AFTERGLOW", "LIGHTTRAIL", "BLACKHOLE", "DILATION", "REMNANT", "PROXIMITY", "HAZE", "SPECTRE", "LEVIATHAN", "NUCLEARSPRING", "BLOOM", "LEGION", "OVERCHARGE", "AFTERMATH", "SUBMERGE", "LOCKSTEP", "COLOSSUS", "CANYON", "JACK-IN", "SWEEP", "REDLINE", "FREEZE TAG", "CROSSROADS", "GEARWORKS", "RAGTIME", "SORT", "WOBBLE", "RUNNER", "PRESS", "POLYMETER", "ORNAMENT", "TRANCE GATE", "TALKBACK", "CARTRIDGE", "SCRATCH", "FLIP", "RELENTLESS" };   // never reorder (0.86.0: HYPERJUMP took LIGHTSPEED's place; 1.16.0: HYPERJUMP and NAVICOMPUTER removed; none of this is saved)
+    static const juce::StringArray names { "ECHOES", "CRACKLE", "DOWNPOUR", "SIROCCO", "INFERNAL", "AFTERGLOW", "LIGHTTRAIL", "BLACKHOLE", "DILATION", "REMNANT", "PROXIMITY", "HAZE", "SPECTRE", "LEVIATHAN", "NUCLEARSPRING", "BLOOM", "LEGION", "OVERCHARGE", "AFTERMATH", "SUBMERGE", "LOCKSTEP", "COLOSSUS", "CANYON", "JACK-IN", "SWEEP", "REDLINE", "FREEZE TAG", "CROSSROADS", "GEARWORKS", "RAGTIME", "SORT", "WOBBLE", "RUNNER", "PRESS", "POLYMETER", "ORNAMENT", "TRANCE GATE", "TALKBACK", "CARTRIDGE", "SCRATCH", "FLIP", "RELENTLESS", "CLOSING IN" };   // never reorder (0.86.0: HYPERJUMP took LIGHTSPEED's place; 1.16.0: HYPERJUMP and NAVICOMPUTER removed; none of this is saved)
     return names;
 }
 
 bool signatureOn (ParagonX1AudioProcessor& p, int signature)
 {
-    const char* ids[] = { ParamIDs::echoOn, ParamIDs::crackleOn, ParamIDs::downpourOn, ParamIDs::siroccoOn, ParamIDs::infernalOn, ParamIDs::afterglowOn, ParamIDs::trailOn, ParamIDs::blackholeOn, ParamIDs::dilationOn, ParamIDs::remnantOn, ParamIDs::proximityOn, ParamIDs::hazeOn, ParamIDs::spectreOn, ParamIDs::leviathanOn, ParamIDs::springOn, ParamIDs::bloomOn, ParamIDs::legionOn, ParamIDs::overchargeOn, ParamIDs::aftermathOn, ParamIDs::submergeOn, ParamIDs::lockstepOn, ParamIDs::colossusOn, ParamIDs::canyonOn, ParamIDs::jackinOn, ParamIDs::sweepOn, ParamIDs::redlineOn, ParamIDs::freezeOn, ParamIDs::crossOn, ParamIDs::gearOn, ParamIDs::ragtimeOn, ParamIDs::sortOn, ParamIDs::wobbleOn, ParamIDs::runnerOn, ParamIDs::pressOn, ParamIDs::polyOn, ParamIDs::ornOn, ParamIDs::tgOn, ParamIDs::talkOn, ParamIDs::cartOn, ParamIDs::scratchOn, ParamIDs::flipOn, ParamIDs::relentlessOn };
+    const char* ids[] = { ParamIDs::echoOn, ParamIDs::crackleOn, ParamIDs::downpourOn, ParamIDs::siroccoOn, ParamIDs::infernalOn, ParamIDs::afterglowOn, ParamIDs::trailOn, ParamIDs::blackholeOn, ParamIDs::dilationOn, ParamIDs::remnantOn, ParamIDs::proximityOn, ParamIDs::hazeOn, ParamIDs::spectreOn, ParamIDs::leviathanOn, ParamIDs::springOn, ParamIDs::bloomOn, ParamIDs::legionOn, ParamIDs::overchargeOn, ParamIDs::aftermathOn, ParamIDs::submergeOn, ParamIDs::lockstepOn, ParamIDs::colossusOn, ParamIDs::canyonOn, ParamIDs::jackinOn, ParamIDs::sweepOn, ParamIDs::redlineOn, ParamIDs::freezeOn, ParamIDs::crossOn, ParamIDs::gearOn, ParamIDs::ragtimeOn, ParamIDs::sortOn, ParamIDs::wobbleOn, ParamIDs::runnerOn, ParamIDs::pressOn, ParamIDs::polyOn, ParamIDs::ornOn, ParamIDs::tgOn, ParamIDs::talkOn, ParamIDs::cartOn, ParamIDs::scratchOn, ParamIDs::flipOn, ParamIDs::relentlessOn, ParamIDs::closeOn };
     return signature >= 0 && signature < (int) std::size (ids) && valueOf (p, ids[signature]) > 0.5f;
 }
 
-std::array<RackUnit::Spec, 45> makeModFxSpecs (ParagonX1AudioProcessor& p, std::function<void (int)> openPage, std::function<void()> chooseSignature)
+std::array<RackUnit::Spec, 46> makeModFxSpecs (ParagonX1AudioProcessor& p, std::function<void (int)> openPage, std::function<void()> chooseSignature)
 {
-    std::array<RackUnit::Spec, 45> specs;
+    std::array<RackUnit::Spec, 46> specs;
     for (int which = 0; which < 2; ++which)
         specs[(size_t) which] = makeModSpec (p, which == 0 ? ParamIDs::modIds : ParamIDs::mod2Ids, which + 1, which == 0 ? "MOD" : "MOD 2",
                                              "PR7-K SERIES  INSERT " + juce::String (which + 1),
@@ -2590,6 +2590,53 @@ std::array<RackUnit::Spec, 45> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                     content.getHeight() * 0.16f);
         };
         s.onEdit = [openPage] { openPage (44); };
+    }
+    // CLOSING IN (1.51.0): how near the hunter is in big digits, its settings; the keys set AMOUNT: STALK, HUNT, KILL;
+    // the ladder how near it is now.
+    {
+        auto& s = specs[45];
+        s.name = "CLOSING IN";
+        s.kind = "THE HUNTER  APPROACH";
+        s.onParameterIds = { ParamIDs::closeOn };
+        s.powerTooltip = "CLOSING IN on or off: a hunter's copy of your sound creeping nearer through each cycle, striking on the bar line. Click POWER (the word) or EDIT for its page";
+        struct Stage { const char* name; float amount; const char* tip; };
+        static constexpr Stage stages[] = { { "STALK", 0.35f, "The hunter far off: a muffled shadow behind you" },
+                                            { "HUNT", 0.7f, "The hunter close: it takes the space as it comes" },
+                                            { "KILL", 1.0f, "The hunter upon you, striking hard on the bar line" } };
+        for (int k = 0; k < 3; ++k)
+        {
+            const auto& t = stages[k];
+            s.keys[(size_t) k] = RackUnit::Key { t.name, t.tip,
+                                                 [&p, t] { return std::abs (valueOf (p, ParamIDs::closeAmount) - t.amount) < 0.01f; },
+                                                 [&p, t] { setValue (p, ParamIDs::closeAmount, t.amount); } };
+        }
+        s.knobs = { RackUnit::Knob { ParamIDs::closeAmount, "AMOUNT" }, RackUnit::Knob { ParamIDs::closeGrowl, "GROWL" } };
+        s.ladderTitle = "NEAR";
+        s.ladderMarks = { 1.0f, 0.5f, 0.0f };
+        s.ladderLabels = { "UPON", "HALF", "FAR" };
+        s.ladderReading = [&p]
+        {
+            const auto& c = p.getClosingIn();
+            return p.getClosingInSettings().on ? c.getAmount() * c.getNearness() : 0.0f;
+        };
+        s.paintReadout = [&p] (juce::Graphics& g, juce::Rectangle<float> glass)
+        {
+            auto content = glass.reduced (glass.getWidth() * 0.045f, glass.getHeight() * 0.14f);
+            auto left = content.removeFromLeft (content.getWidth() * 0.5f);
+            const auto h = left.getHeight() * 0.56f;
+            const auto& c = p.getClosingIn();
+            const auto on = p.getClosingInSettings().on;
+            const auto nearPct = on ? juce::roundToInt (100.0f * c.getAmount() * c.getNearness()) : -1;
+            const auto end = drawNumber (g, nearPct >= 0 ? juce::String (nearPct) : juce::String ("--"), left.getTopLeft(), h);
+            line (g, "%", { end + 6.0f, left.getY(), left.getRight() - end, h * 0.5f }, h * 0.24f);
+            line (g, ! on ? juce::String ("OFF") : c.getAmount() < 0.001f ? juce::String ("IN THE WINGS")
+                                                 : c.getSide() < 0 ? juce::String ("FROM THE LEFT") : juce::String ("FROM THE RIGHT"),
+                  left.withTop (left.getY() + h * 1.1f).withHeight (h * 0.4f), h * 0.22f);
+            column (g, content, { "AMOUNT " + textOf (p, ParamIDs::closeAmount), "LENGTH " + textOf (p, ParamIDs::closeLength),
+                                  "GROWL " + textOf (p, ParamIDs::closeGrowl), "STRIKE " + textOf (p, ParamIDs::closeStrike) },
+                    content.getHeight() * 0.16f);
+        };
+        s.onEdit = [openPage] { openPage (45); };
     }
 
     // The SIGNATURE slot (0.58.0, the owner's design): ECHOES, CRACKLE, DOWNPOUR and SIROCCO take turns in the fourth

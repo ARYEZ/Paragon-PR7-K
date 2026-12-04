@@ -709,5 +709,6 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
     addTalkBackParameters (layout);        // TALKBACK (1.9.0, version hint 70): RackParameters.cpp
     addScratchParameters (layout);         // SCRATCH (version hint 72): RackParameters.cpp
     addFlipParameters (layout);            // FLIP (version hint 73): RackParameters.cpp
+    addClosingInParameters (layout);       // CLOSING IN (version hint 75): RackParameters.cpp
     return layout;
 }

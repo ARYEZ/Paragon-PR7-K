@@ -44,6 +44,7 @@
 #include "dsp/effects/TalkBack.h"
 #include "dsp/effects/Scratch.h"
 #include "dsp/effects/Flip.h"
+#include "dsp/effects/ClosingIn.h"
 #include "dsp/effects/Modulation.h"
 #include "dsp/effects/MasterLimiter.h"
 #include "dsp/effects/Reverb.h"
@@ -1174,4 +1175,19 @@ void addFlipParameters (juce::AudioProcessorValueTreeState::ParameterLayout& lay
     layout.add (makeFloat (ParamIDs::flipCrunch, "Flip Crunch", { 0.0f, 1.0f, 0.01f }, d.crunch, v, asPercent));
     layout.add (makeFloat (ParamIDs::flipPump, "Flip Pump", { 0.0f, 1.0f, 0.01f }, d.pump, v, asPercent));
     layout.add (makeFloat (ParamIDs::flipMix, "Flip Mix", { 0.0f, 1.0f, 0.01f }, d.mix, v, asPercent));
+}
+
+void addClosingInParameters (juce::AudioProcessorValueTreeState::ParameterLayout& layout)
+{
+    // CLOSING IN (1.51.0, PRIME TIME, our own design): off by default, AMOUNT 0.
+    constexpr int v = 75;
+    using C = effects::ClosingIn;
+    const C::Settings d;
+    layout.add (makeSwitch (ParamIDs::closeOn, "Closing In On", v, false));
+    layout.add (makeFloat (ParamIDs::closeAmount, "Closing In Amount", { 0.0f, 1.0f, 0.01f }, d.amount, v, asPercent));
+    layout.add (makeChoice (ParamIDs::closeLength, "Closing In Length", v, C::lengthNames, d.length));
+    layout.add (makeFloat (ParamIDs::closeTone, "Closing In Tone", { 0.0f, 1.0f, 0.01f }, d.tone, v, asPercent));
+    layout.add (makeFloat (ParamIDs::closeGrowl, "Closing In Growl", { 0.0f, 1.0f, 0.01f }, d.growl, v, asPercent));
+    layout.add (makeFloat (ParamIDs::closeStrike, "Closing In Strike", { 0.0f, 1.0f, 0.01f }, d.strike, v, asPercent));
+    layout.add (makeFloat (ParamIDs::closeWidth, "Closing In Width", { 0.0f, 1.0f, 0.01f }, d.width, v, asPercent));
 }

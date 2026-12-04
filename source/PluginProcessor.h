@@ -342,6 +342,7 @@ public:
         rack->talkBack.seedRandom ((std::uint32_t) seed);
         rack->cartridge.seedRandom ((std::uint32_t) seed);
         rack->scratch.seedRandom ((std::uint32_t) seed);
+        rack->closingIn.seedRandom ((std::uint32_t) seed);
         for (auto& bus : rack->buses)
             bus.loFi.seedRandom (seed);
     }
@@ -508,6 +509,8 @@ public:
     const effects::Scratch& getScratch() const noexcept { return rack->scratch; }
     effects::Flip::Settings getFlipSettings() const noexcept;                    // FLIP (HARDWIRED)
     const effects::Flip& getFlip() const noexcept { return rack->flip; }
+    effects::ClosingIn::Settings getClosingInSettings() const noexcept;          // CLOSING IN (1.51.0)
+    const effects::ClosingIn& getClosingIn() const noexcept { return rack->closingIn; }
     // NAVICOMPUTER (0.86.0): its settings as the engine has them, and the step it is on (-1: not moving).
     int getAmpSpark() const noexcept { return engine.getAmpSpark(); }       // THE GRID's spark (0.98.0): Engine::getAmpSpark
     int getFilterSpark() const noexcept { return engine.getFilterSpark(); }

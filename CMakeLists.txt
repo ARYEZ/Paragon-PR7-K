@@ -107,6 +107,7 @@ target_sources(ParagonX1
         source/dsp/effects/Aftermath.cpp
         source/dsp/effects/Submerge.cpp
         source/dsp/effects/Lockstep.cpp
+        source/dsp/effects/ClosingIn.cpp
         source/dsp/effects/Colossus.cpp
         source/dsp/effects/Canyon.cpp
         source/dsp/effects/JackIn.cpp
@@ -190,6 +191,7 @@ target_sources(ParagonX1
         source/ui/FlipPage.cpp
         source/ui/RunnerPage.cpp
         source/ui/RelentlessPage.cpp
+        source/ui/ClosingInPage.cpp
         source/ui/PressPage.cpp
         source/ui/PolymeterPage.cpp
         source/ui/OrnamentPage.cpp

@@ -350,6 +350,7 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->cartridge.prepare (sampleRate, preparedBlockSize);
     rack->scratch.prepare (sampleRate, preparedBlockSize);
     rack->flip.prepare (sampleRate, preparedBlockSize);
+    rack->closingIn.prepare (sampleRate, preparedBlockSize);
     rack->infernalBefore.setSize (2, preparedBlockSize);
     for (auto& bus : rack->buses)
     {
@@ -1552,6 +1553,19 @@ effects::Flip::Settings ParagonX1AudioProcessor::getFlipSettings() const noexcep
     return s;
 }
 
+effects::ClosingIn::Settings ParagonX1AudioProcessor::getClosingInSettings() const noexcept
+{
+    effects::ClosingIn::Settings s;
+    s.on = isOn (ParamIDs::closeOn);
+    s.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("closeAmount"), ParamIDs::closeAmount));
+    s.length = juce::roundToInt (param (ParamIDs::closeLength));
+    s.tone = param (ParamIDs::closeTone);
+    s.growl = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("closeGrowl"), ParamIDs::closeGrowl));
+    s.strike = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("closeStrike"), ParamIDs::closeStrike));
+    s.width = param (ParamIDs::closeWidth);
+    return s;
+}
+
 effects::TranceGate::Settings ParagonX1AudioProcessor::getTranceGateSettings() const noexcept
 {
     using T = effects::TranceGate;
@@ -2107,6 +2121,7 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
         rack->cartridge.process (block, getCartridgeSettings());   // 1.10.0: the chip's crunch and glitches
         rack->scratch.process (block, getScratchSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // the DJ's cuts
         rack->flip.process (block, getFlipSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);         // the sampler's flips
+        rack->closingIn.process (block, getClosingInSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 1.51.0: the hunter
         rack->crackle.process (block, getCrackleSettings());   // 0.56.0: a counter's clicks
         rack->downpour.addTo (block);                          // 0.57.0: the rain
         // 1.7.0: the trance gate, last, so the reverb, echoes and signature effects are chopped with the sound.
