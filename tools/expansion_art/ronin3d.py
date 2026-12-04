@@ -101,25 +101,29 @@ def roofTier(group, cx, cy, w, d, z, rise, over):                      # a flare
     v.face(group, t_, (0, 0, 1))
 def windows(view, fc, rd, rgd, nc):                                    # lit windows across a tier's front
     pts = fc['pts']; x0, x1 = min(p[0] for p in pts), max(p[0] for p in pts); z0, z1 = min(p[2] for p in pts), max(p[2] for p in pts); y_ = pts[0][1] - 0.05
-    n_ = max(2, int((x1 - x0) / 2.6))
+    n_ = max(2, int((x1 - x0) / (2.6 * KS)))
     for k in range(n_):
         xa = x0 + (k + 0.3) * (x1 - x0) / n_; xb = xa + (x1 - x0) / n_ * 0.4
         q = [view.proj((xa, y_, z0 + (z1 - z0) * 0.3)), view.proj((xb, y_, z0 + (z1 - z0) * 0.3)), view.proj((xb, y_, z0 + (z1 - z0) * 0.75)), view.proj((xa, y_, z0 + (z1 - z0) * 0.75))]
         rd.polygon(q, fill=(255, 110, 55, 255)); rgd.polygon(q, fill=(110, 26, 10))
-KX, KY = -18.0, 76.0
-b0, b1 = (KX - 16, KY - 12), (KX + 16, KY + 12)
-v.face(1, [(KX - 16, KY - 12, 0), (KX + 16, KY - 12, 0), (KX + 12, KY - 9, 12), (KX - 12, KY - 9, 12)], (0, -1, 0.3))   # the battered stone base
-v.face(1, [(KX + 16, KY - 12, 0), (KX + 16, KY + 12, 0), (KX + 12, KY + 9, 12), (KX + 12, KY - 9, 12)], (1, 0, 0.3))
-v.face(1, [(KX - 16, KY + 12, 0), (KX - 16, KY - 12, 0), (KX - 12, KY - 9, 12), (KX - 12, KY + 9, 12)], (-1, 0, 0.3))
-v.face(1, [(KX - 12, KY - 9, 12), (KX + 12, KY - 9, 12), (KX + 12, KY + 9, 12), (KX - 12, KY + 9, 12)], (0, 0, 1))
-z = 12.0
-for tier, (w, d, h) in enumerate(((10, 7.5, 7), (8, 6, 6), (6, 4.5, 5.5), (4.2, 3.2, 5))):
-    v.box(1, KX - w, KX + w, KY - d, KY + d, z, z + h); v.faces[-4]['detail'] = windows
-    roofTier(1, KX, KY, w, d, z + h, 2.6 if tier < 3 else 4.5, 2.4 if tier < 3 else 1.8)
-    z += h + (2.0 if tier < 3 else 0)
-for k in range(5):                                                     # stone courses on the base
-    zz = k * 2.4; f_ = zz / 12
-    v.line3d((KX - 16 + 4 * f_, KY - 12 + 3 * f_ - 0.05, zz), (KX + 16 - 4 * f_, KY - 12 + 3 * f_ - 0.05, zz), (60, 14, 16), 0.8, 1, steps=3, dimGlow=0)
+def buildKeep(group, KX, KY, KZ, ks):                                  # the castle keep: a battered stone base, four tiers, flared roofs
+    F = lambda x, y, z: (KX + x * ks, KY + y * ks, KZ + z * ks)
+    v.face(group, [F(-16, -12, 0), F(16, -12, 0), F(12, -9, 12), F(-12, -9, 12)], (0, -1, 0.3))
+    v.face(group, [F(16, -12, 0), F(16, 12, 0), F(12, 9, 12), F(12, -9, 12)], (1, 0, 0.3))
+    v.face(group, [F(-16, 12, 0), F(-16, -12, 0), F(-12, -9, 12), F(-12, 9, 12)], (-1, 0, 0.3))
+    v.face(group, [F(-12, -9, 12), F(12, -9, 12), F(12, 9, 12), F(-12, 9, 12)], (0, 0, 1))
+    z = 12.0
+    for tier, (w, d, h) in enumerate(((10, 7.5, 7), (8, 6, 6), (6, 4.5, 5.5), (4.2, 3.2, 5))):
+        a_, b_ = F(-w, -d, z), F(w, d, z + h)
+        v.box(group, a_[0], b_[0], a_[1], b_[1], a_[2], b_[2]); v.faces[-4]['detail'] = windows
+        roofTier(group, KX, KY, w * ks, d * ks, KZ + (z + h) * ks, (2.6 if tier < 3 else 4.5) * ks, (2.4 if tier < 3 else 1.8) * ks)
+        z += h + (2.0 if tier < 3 else 0)
+    for k in range(5):                                                 # stone courses on the base
+        zz = k * 2.4; f_ = zz / 12
+        v.line3d(F(-16 + 4 * f_, -12 + 3 * f_ - 0.05, zz), F(16 - 4 * f_, -12 + 3 * f_ - 0.05, zz), (60, 14, 16), 0.8, 1, steps=3, dimGlow=0)
+KEEP_ON_HILL = True                                                    # the owner's idea: the keep up on the hill in front, not in the bay
+KX, KY, KZ, KS = (15.5, -2.5, 2.7, 0.36) if KEEP_ON_HILL else (-18.0, 76.0, 0.0, 1.0)
+if not KEEP_ON_HILL: buildKeep(1, KX, KY, KZ, KS)
 
 # ---- the village below the keep: tiled roofs, lanterns ----
 houses = []
@@ -230,6 +234,7 @@ if HILL_THINGS:
     BAN = ((8.3, -6.0, RED), (10.4, -5.4, PINK))
     for bx, by, col in BAN:                                                # plain war banners
         v.rod(2, (bx, by, 1.8), (bx, by, 11), 0.1); v.rod(2, (bx, by, 10.7), (bx + 1.6, by, 10.7), 0.07)
+if KEEP_ON_HILL: buildKeep(2, KX, KY, KZ, KS)
 v.render_faces(); ad, gd = v.ad, v.gd
 if HILL_THINGS:
     for bx, by, col in BAN:
@@ -258,16 +263,17 @@ for _ in range(70):                                                    # firefli
     c = mix(ORANGE, PINK, rf.random() * 0.6)
     ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=mix(c, WHITE, 0.3)); gd.ellipse([q[0] - rr * 4, q[1] - rr * 4, q[0] + rr * 4, q[1] + rr * 4], fill=dim(c, 0.6))
 out = v.render(halo=60)
-yw = int(P((KX, KY - 12, 0))[1]); xa, xb = int(P((KX - 17, KY - 12, 0))[0]), int(P((KX + 17, KY - 12, 0))[0])   # the keep reflected in the bay
-top = int(P((KX, KY, 46))[1]); hgt = yw - top
-src = (np.asarray(out.crop((xa, top, xb, yw)), np.float32) * (np.asarray(FACES.crop((xa, top, xb, yw)), np.float32)[..., None] / 255))[::-1]
-o = np.asarray(out, np.float32).copy()
-for i in range(min(hgt, HS - yw)):
-    sh_ = int(3 * S * math.sin(i / (2.2 * S)) * (0.4 + i / hgt)); f_ = 0.75 * (1 - i / hgt) ** 1.1
-    if i % (3 * S) < S: f_ *= 0.4                                    # the ripples break it into lines
-    row = np.roll(src[i], sh_, axis=0)
-    o[yw + i, xa:xb] += row * f_
-out = Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
+if not KEEP_ON_HILL:
+    yw = int(P((KX, KY - 12, 0))[1]); xa, xb = int(P((KX - 17, KY - 12, 0))[0]), int(P((KX + 17, KY - 12, 0))[0])   # the keep reflected in the bay
+    top = int(P((KX, KY, 46))[1]); hgt = yw - top
+    src = (np.asarray(out.crop((xa, top, xb, yw)), np.float32) * (np.asarray(FACES.crop((xa, top, xb, yw)), np.float32)[..., None] / 255))[::-1]
+    o = np.asarray(out, np.float32).copy()
+    for i in range(min(hgt, HS - yw)):
+        sh_ = int(3 * S * math.sin(i / (2.2 * S)) * (0.4 + i / hgt)); f_ = 0.75 * (1 - i / hgt) ** 1.1
+        if i % (3 * S) < S: f_ *= 0.4                                    # the ripples break it into lines
+        row = np.roll(src[i], sh_, axis=0)
+        o[yw + i, xa:xb] += row * f_
+    out = Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
