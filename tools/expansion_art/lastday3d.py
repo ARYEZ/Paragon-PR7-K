@@ -41,6 +41,15 @@ for _ in range(140 if MODE == 'tall' else 220):                      # stars
 SUN = (0.0, 55.0, 41.0); sq = P(SUN); sr = v.px(6.5, SUN)
 hd.ellipse([sq[0] - sr * 3, sq[1] - sr * 3, sq[0] + sr * 3, sq[1] + sr * 3], fill=(120, 50, 34))
 
+# ---- the real sun, rising over the world outside (the city's own sun is the disc) ----
+rx = WS * (0.965 if MODE == 'tall' else 0.93); rr0 = (60 if MODE == 'tall' else 40) * S
+hd.ellipse([rx - rr0 * 3.5, HZ - rr0 * 2.2, rx + rr0 * 3.5, HZ + rr0 * 2.2], fill=(140, 40, 26))
+for k, c in enumerate(((190, 70, 34), (220, 90, 40), (240, 110, 48))):
+    r_ = rr0 * (1 - 0.08 * k); ad.pieslice([rx - r_, HZ - r_, rx + r_, HZ + r_], 180, 360, fill=c)
+for k in range(5):
+    yy = HZ - rr0 * (0.12 + 0.17 * k); hw = math.sqrt(max(0, rr0 * rr0 - (HZ - yy) ** 2)); ad.rectangle([rx - hw, yy, rx + hw, yy + rr0 * 0.05], fill=(160, 56, 30))
+gd.arc([rx - rr0, HZ - rr0, rx + rr0, HZ + rr0], 180, 360, fill=(255, 110, 60), width=5 * S)
+
 # ---- the domes: lattices of glass panes ----
 def dome(cx, cy, r, nl=6, nm=20, group=1):
     c = np.array((cx, cy, 0.0))
@@ -80,6 +89,23 @@ for cx, cy, r in DOMES:                                             # life insid
     for k in range(6):                                              # garden canopies
         x = cx + ri.uniform(-0.55, 0.55) * r; y = cy - r * 0.3; q = P((x, y, r * 0.08)); rr_ = v.px(r * 0.07, (x, y, 0))
         ad.ellipse([q[0] - rr_, q[1] - rr_ * 0.7, q[0] + rr_, q[1] + rr_ * 0.7], outline=dim(PINK, 0.45), width=max(1, S))
+bx, by, br = DOMES[1]                                             # the ceremony: lights rising in a ring towards the big dome's top
+for k in range(26):
+    t = k / 26; a = t * 5 * math.pi; z = 4 + t * br * 0.8; rad = br * 0.35 * (1 - t * 0.7)
+    c3 = (bx + rad * math.cos(a), by - br * 0.25 + rad * 0.3 * math.sin(a), z); q = P(c3); r_ = max(1.2 * S, v.px(0.4 * (1 - 0.5 * t), c3))
+    gd.ellipse([q[0] - r_ * 2, q[1] - r_ * 2, q[0] + r_ * 2, q[1] + r_ * 2], fill=(150, 50, 40)); ad.ellipse([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], fill=(255, 200, 170))
+hq = P((0, by - br + 0.4, 4.2)); hrr = v.px(4.0, (0, by - br, 4.2))  # the sealed way out: a round hatch at the big dome's foot, light leaking round it
+gd.ellipse([hq[0] - hrr * 1.15, hq[1] - hrr * 1.15, hq[0] + hrr * 1.15, hq[1] + hrr * 1.15], outline=(200, 80, 50), width=int(hrr * 0.25))
+ad.ellipse([hq[0] - hrr, hq[1] - hrr, hq[0] + hrr, hq[1] + hrr], fill=(20, 5, 8))
+v.tube([(hq[0] + hrr * math.cos(t), hq[1] + hrr * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 50)], ORANGE, 2.0, 6, dimGlow=0.6)
+for k in range(8):
+    a = k * math.pi / 4; v.tube([(hq[0] + hrr * 0.2 * math.cos(a), hq[1] + hrr * 0.2 * math.sin(a)), (hq[0] + hrr * 0.85 * math.cos(a), hq[1] + hrr * 0.85 * math.sin(a))], dim(ORANGE, 0.55), 1.0, 3)
+for (ax, ay, ar), (bx_, by_, br_) in ((DOMES[0], DOMES[1]), (DOMES[1], DOMES[2])):   # passenger tubes between the domes, a capsule in each
+    for z, f in ((14.0, 0.62), (20.0, 0.4)):
+        a = np.array((ax + ar * 0.75 * np.sign(bx_ - ax), ay - ar * 0.3, z)); b = np.array((bx_ - br_ * 0.75 * np.sign(bx_ - ax), by_ - br_ * 0.3, z))
+        for off in (-0.9, 0.9): v.line3d(a + (0, 0, off), b + (0, 0, off), dim(v.neon(P(a)[0]), 0.55), 1.0, 4, steps=20)
+        c3 = a + (b - a) * f; q = P(c3); w_ = v.px(1.6, c3); h_ = v.px(0.6, c3)
+        ad.rounded_rectangle([q[0] - w_, q[1] - h_, q[0] + w_, q[1] + h_], radius=h_, fill=(255, 210, 180)); gd.rounded_rectangle([q[0] - w_ * 1.6, q[1] - h_ * 2, q[0] + w_ * 1.6, q[1] + h_ * 2], radius=h_ * 2, fill=(200, 90, 60))
 # ---- the sun-disc over the city ----
 PY, PB = 68.0, 0.0                                                  # where the walkway reaches the big dome
 ring = [(sq[0] + sr * math.cos(t), sq[1] + sr * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 60)]
@@ -88,6 +114,27 @@ ad.ellipse([sq[0] - sr * 0.8, sq[1] - sr * 0.8, sq[0] + sr * 0.8, sq[1] + sr * 0
 v.tube(ring, (255, 210, 160), 2.2, 10)
 for k in range(12):
     a = k * math.pi / 6; v.tube([(sq[0] + sr * 1.22 * math.cos(a), sq[1] + sr * 1.22 * math.sin(a)), (sq[0] + sr * 1.65 * math.cos(a), sq[1] + sr * 1.65 * math.sin(a))], dim(ORANGE, 0.85), 1.4, 5)
+
+# ---- a grand hall of the old world, broken open and overgrown ----
+HX, HY = -26.0, 46.0
+v.box(3, HX - 7, HX + 7, HY - 3.5, HY + 3.5, 0, 0.8, fill=(16, 4, 7)); v.box(3, HX - 6.2, HX + 6.2, HY - 2.8, HY + 2.8, 0.8, 1.4, fill=(16, 4, 7))
+COLS = [(-5.0, 7.0), (-3.0, 7.0), (-1.0, 3.2), (1.0, 7.0), (3.0, 5.1), (5.0, 7.0)]   # columns, two broken
+for dx, h in COLS: v.cyl(3, (HX + dx, HY - 2.2, 1.4), (HX + dx, HY - 2.2, 1.4 + h), 0.42, n=10, fill=(18, 5, 8))
+v.box(3, HX - 6.0, HX - 0.2, HY - 2.9, HY + 2.6, 8.4, 9.3, fill=(16, 4, 7))         # what's left of the entablature
+v.box(3, HX + 1.6, HX + 6.0, HY - 2.9, HY + 2.6, 8.4, 9.3, fill=(16, 4, 7))
+hc = np.array((HX, HY + 0.6, 9.3)); hr = 3.6                                         # its dome, half fallen in
+for i in range(4):
+    for j in range(16):
+        if j in (4, 5, 6) and i >= 1: continue
+        th0, th1 = (math.pi / 2) * i / 4, (math.pi / 2) * (i + 1) / 4; ph0, ph1 = 2 * math.pi * j / 16, 2 * math.pi * (j + 1) / 16
+        pt = lambda th, ph: hc + hr * np.array((math.cos(th) * math.cos(ph), math.cos(th) * math.sin(ph), math.sin(th)))
+        q = [pt(th0, ph0), pt(th0, ph1), pt(th1, ph1), pt(th1, ph0)]; v.face(3, q, np.mean(q, 0) - hc, fill=(18, 5, 8))
+v.render_faces(); ad, gd = v.ad, v.gd
+rv = random.Random(66)
+for dx, h in COLS:                                                  # vines over the hall
+    pts = [P((HX + dx + 0.45 * math.cos(k * 1.1), HY - 2.65, 1.4 + h * k / 12)) for k in range(13)]; v.tube(pts, dim(PINK, 0.5), 0.9, 3)
+for k in range(5):
+    x0 = HX - 6 + rv.uniform(0, 12); pts = [P((x0 + 0.6 * math.sin(t * 6), HY - 2.95, 9.3 - t * rv.uniform(2, 5))) for t in np.linspace(0, 1, 10)]; v.tube(pts, dim(PINK, 0.45), 0.8, 3)
 
 # ---- the monorail: a beam on pylons sweeping across in front, a capsule train on it ----
 def railAt(x): return (x, 44.0 + 0.004 * x * x, 22.0)
@@ -153,6 +200,11 @@ for cx, cy, r in DOMES:
         p = P((cx + dx * r, cy - r * 0.5, r * 0.55)); w_ = v.px(r * 0.12, (cx, cy, 0))
         bd.polygon([sq, (p[0] - w_, p[1]), (p[0] + w_, p[1])], fill=55)
 addLight(beams, (255, 150, 100), 8 * S)
+hunt = Image.new('L', (WS, HS)); hb = ImageDraw.Draw(hunt)          # hunters' searchlights sweeping out over the ruins
+for src, dst in (((-40, 86, 1.0), (-14, 4)), ((40, 99, 1.0), (16, 8)), ((-8, 70, 1.0), (-22, 22))):
+    q = P(src); l, r = P((dst[0] - 3, dst[1], 0)), P((dst[0] + 3, dst[1], 0))
+    hb.polygon([q, l, r], fill=40); hb.ellipse([l[0], l[1] - 10 * S, r[0], r[1] + 10 * S], fill=70)
+addLight(hunt, (255, 170, 150), 7 * S)
 mist = Image.new('L', (WS, HS)); md = ImageDraw.Draw(mist); rm = random.Random(9)   # low mist between the ruins and the city
 for _ in range(40):
     x, y = rm.uniform(-60, 60), rm.uniform(10, 60); q = P((x, y, 0.6)); w_ = v.px(rm.uniform(5, 12), (x, y, 0)); h_ = v.px(0.9, (x, y, 0))
