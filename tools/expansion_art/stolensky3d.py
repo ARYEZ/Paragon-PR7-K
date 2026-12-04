@@ -55,6 +55,38 @@ for i in range(NX):
         c = mix((120, 34, 58), (150, 60, 40), t ** 0.8)
         v.face(0, q, (0, 0, -1), fill=dim(c, 0.78 + 0.12 * math.sin(i * 1.7 + j)))
 v.render_faces(); ad, gd = v.ad, v.gd
+fw = lambda x, z: P((x, YF - 0.05, z))                     # the far wall painted as sky too: a sun setting on it
+for k in range(10):
+    z0, z1 = CZ * k / 10, CZ * (k + 1) / 10
+    ad.polygon([fw(-XW, z0), fw(XW, z0), fw(XW, z1), fw(-XW, z1)], fill=mix((150, 64, 40), (110, 32, 54), (k / 9) ** 0.8))
+SZ = 9.0
+for rr, c in ((8.5, (120, 40, 30)), (6.6, (190, 66, 38)), (5.0, (240, 100, 52)), (3.4, (255, 140, 90))):
+    ad.polygon([fw(rr * math.cos(a), SZ + rr * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 60)], fill=c)
+gd.polygon([fw(7 * math.cos(a), SZ + 7 * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 60)], fill=(160, 46, 24))
+for k in range(20):
+    a = 2 * math.pi * k / 20
+    v.tube([fw(10 * math.cos(a), SZ + 10 * math.sin(a)), fw(14.5 * math.cos(a), SZ + 14.5 * math.sin(a))], dim(ORANGE, 0.6), 1.2, 4)
+for xx in np.linspace(-XW, XW, NX + 1): v.tube([fw(xx, 0), fw(xx, CZ)], dim(v.neon(fw(xx, 0)[0]), 0.5), 1.0, 3)
+for zz in np.linspace(0, CZ, 8): v.tube([fw(-XW, zz), fw(XW, zz)], dim(ORANGE, 0.4), 1.0, 3)
+rs_ = random.Random(14)
+for side in (-1, 1):                                       # the rock walls: strata, ledges
+    for zz in np.arange(3.0, CZ, 2.6):
+        pts = []
+        for yy in np.arange(-6.0, YF, 3.0):
+            pts.append(P((side * (XW - 0.05), yy, zz + rs_.uniform(-0.6, 0.6))))
+        v.tube(pts, dim(RED, 0.4), 1.0, 3)
+    for _ in range(14):                                    # ledges jutting out
+        yy = rs_.uniform(0, YF - 10); zz = rs_.uniform(4, CZ - 4); L = rs_.uniform(3, 8)
+        v.tube([P((side * (XW - 0.05), yy, zz)), P((side * (XW - 1.4), yy + 0.6, zz - 0.3)), P((side * (XW - 1.4), yy + L, zz - 0.3)), P((side * (XW - 0.05), yy + L + 0.6, zz))], dim(ORANGE, 0.55), 1.2, 4)
+for side in (-1, 1):                                       # pipes and cables along the ceiling's edge, work lights hung off them
+    for dz, col, w in ((0.7, dim(ORANGE, 0.75), 2.0), (1.4, dim(RED, 0.7), 1.4)):
+        v.tube([P((side * (XW - 0.6), yy, ceilZ(XW, yy) - dz)) for yy in np.linspace(-8, YF, 40)], col, w, 6)
+    v.tube([P((side * (XW - 0.9), yy, ceilZ(XW, yy) - 2.0 - 0.5 * abs(math.sin(yy * 0.2)))) for yy in np.linspace(-8, YF, 90)], dim(PINK, 0.6), 1.0, 3)
+    for yy in np.arange(4.0, YF, 14.0):
+        c3 = np.array((side * (XW - 1.2), yy, ceilZ(XW, yy) - 1.8)); q = P(c3); r_ = max(2 * S, v.px(0.35, c3))
+        ad.rectangle([q[0] - r_, q[1] - r_ * 0.6, q[0] + r_, q[1] + r_ * 0.6], fill=(255, 205, 170))
+        cone = Image.new('L', (WS, HS)); ImageDraw.Draw(cone).polygon([q, P(c3 + (-side * 6, -3, -ceilZ(XW, yy) + 4)), P(c3 + (-side * 6, 3, -ceilZ(XW, yy) + 4))], fill=26)
+        v.glow = ImageChops.add(v.glow, Image.merge('RGB', [cone.filter(ImageFilter.GaussianBlur(10 * S)).point(lambda c, m=m: int(c * m)) for m in (1.0, 0.42, 0.3)])); v.gd = ImageDraw.Draw(v.glow); gd = v.gd
 rc = random.Random(9)
 for _ in range(18):                                        # painted clouds across the panels
     cx, cy, w = rc.uniform(-28, 28), rc.uniform(5, 130), rc.uniform(4, 9)
@@ -74,9 +106,19 @@ for k in range(5):
     a = gq[k % 4]; b = (rk.uniform(gq[0][0], gq[2][0]), rk.uniform(min(p[1] for p in gq), max(p[1] for p in gq)))
     pts = g['bolt'](rk, *a, a[0] + (a[0] - b[0]) * 1.4, a[1] + (a[1] - b[1]) * 1.4, 5, 6 * S)
     ad.line(pts, fill=dim(RED, 0.8), width=max(1, int(S))); gd.line(pts, fill=dim(RED, 0.6), width=3 * S)
-for k in range(4):                                         # the rock beyond it: a few strata
-    yy = gq[0][1] + (gq[1][1] - gq[0][1]) * (k + 1) / 5
-    ad.line([(min(p[0] for p in gq) + 6 * S, yy), (max(p[0] for p in gq) - 6 * S, yy + 3 * S)], fill=(40, 8, 12), width=max(1, int(S)))
+lat = Image.new('RGB', (WS, HS)); ld = ImageDraw.Draw(lat)  # through the gap: the panels' lattice and a catwalk above
+ZU = 3.0
+for xx in np.arange(xs[GAP[0]] - 6, xs[GAP[0] + 1] + 6, 1.4):
+    ld.line([P((xx, ys[GAP[1]] - 6, ceilZ(xx, ys[GAP[1]]) + ZU)), P((xx + 6, ys[GAP[1] + 1] + 6, ceilZ(xx, ys[GAP[1]]) + ZU))], fill=(90, 26, 24), width=max(1, int(S)))
+    ld.line([P((xx, ys[GAP[1] + 1] + 6, ceilZ(xx, ys[GAP[1]]) + ZU)), P((xx + 6, ys[GAP[1]] - 6, ceilZ(xx, ys[GAP[1]]) + ZU))], fill=(90, 26, 24), width=max(1, int(S)))
+ym = (ys[GAP[1]] + ys[GAP[1] + 1]) / 2
+for dy in (-0.9, 0.9):                                     # the catwalk's rails across the gap
+    ld.line([P((-XW, ym + dy, ceilZ(0, ym) + 1.6)), P((XW, ym + dy, ceilZ(0, ym) + 1.6))], fill=(255, 120, 60), width=2 * S)
+for xx in np.arange(-XW, XW, 0.8):
+    ld.line([P((xx, ym - 0.9, ceilZ(0, ym) + 1.6)), P((xx, ym + 0.9, ceilZ(0, ym) + 1.6))], fill=(160, 60, 34), width=max(1, int(S)))
+gm = Image.new('L', (WS, HS)); ImageDraw.Draw(gm).polygon(gq, fill=255)
+v.art.paste(lat, (0, 0), gm); v.glow.paste(lat.point(lambda c: c // 2), (0, 0), gm); v.ad = ImageDraw.Draw(v.art); v.gd = ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
+v.tube(gq + [gq[0]], RED, 2.0, 9)
 
 # ---- the street ----
 for xg in np.arange(-30.0, 30.01, 3.0):                    # the ground's grid
@@ -104,6 +146,15 @@ def house(side, yy, k):
         v.face(1, [(xe, yy - w - 0.4, h), (xe, yy + w + 0.4, h), (xe, yy, ridge)], (1 if xe > xm else -1, 0, 0), fill=(14, 3, 8))
     v.box(1, xm - 0.5 + side * 1.2, xm + 0.5 + side * 1.2, yy + 1.0, yy + 2.0, h, ridge + 0.6, fill=(13, 3, 7))   # its chimney
 for side, yy, k in sorted(HOUSES, key=lambda h: -h[1]): house(side, yy, k)
+rt = random.Random(44)
+for side, yy, k in HOUSES:                                 # trees between the houses, cars at the kerb
+    if k < 8:
+        tx, ty = side * 7.4, yy + 5.5
+        v.rod(1, (tx, ty, 0), (tx, ty, 2.4), 0.16, fill=(12, 3, 6))
+        v.sphere(1, (tx, ty, 3.3), 1.15, n=7, scale=(1, 1, 0.85), fill=(15, 4, 8))
+    if rt.random() < 0.5 and yy > 14:
+        cx_ = side * 2.5; v.box(2, cx_ - 0.9, cx_ + 0.9, yy + 2.5, yy + 6.7, 0.25, 1.05, fill=(14, 3, 7))
+        v.box(2, cx_ - 0.75, cx_ + 0.75, yy + 3.6, yy + 5.6, 1.05, 1.7, fill=(16, 4, 8))
 v.render_faces(); ad, gd = v.ad, v.gd
 rw2 = random.Random(31)
 for side, yy, k in HOUSES:                                 # their lit windows and doors, facing the street
@@ -115,6 +166,11 @@ for side, yy, k in HOUSES:                                 # their lit windows a
             ad.line([((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2), ((q[2][0] + q[3][0]) / 2, (q[2][1] + q[3][1]) / 2)], fill=(20, 5, 6), width=max(1, int(S)))
     q = [P((xf, yy - 0.5, 0)), P((xf, yy + 0.5, 0)), P((xf, yy + 0.5, 2.0)), P((xf, yy - 0.5, 2.0))]
     ad.polygon(q, fill=(30, 6, 10)); v.tube(q + [q[0]], dim(PINK, 0.6), 1.0, 3)
+for side, yy, k in HOUSES:                                 # a mailbox at each gate
+    b = np.array((side * 6.0, yy + 0.9, 0)); v.tube([P(b), P(b + (0, 0, 1.0))], dim(WHITE, 0.5), 1.0, 2)
+    q = [P(b + (0, -0.3, 1.0)), P(b + (0, 0.3, 1.0)), P(b + (0, 0.3, 1.35)), P(b + (0, -0.3, 1.35))]
+    ad.polygon(q, fill=(14, 3, 7)); v.tube(q + [q[0]], dim(v.neon(q[0][0]), 0.8), 1.0, 3)
+    v.tube([P(b + (0, 0.3, 1.35)), P(b + (0, 0.3, 1.7)), P(b + (0, 0.05, 1.7))], RED, 1.0, 3)   # its little flag
 for side in (-1, 1):                                       # picket fences along the front yards
     xf = side * 6.2
     for yy in np.arange(4.0, 104.0, 0.7):
@@ -132,21 +188,16 @@ for side in (-1, 1):                                       # street lamps, each 
         pool = [P(hd_ + (2.4 * math.cos(a), 2.4 * math.sin(a), -4.28)) for a in np.linspace(0, 2 * math.pi, 30)]
         hd.polygon(pool, fill=(60, 26, 18))
 
-# ---- the panel that fell, lying broken in the road ----
-FP = np.array((0.8, 13.0, 0.0))
-pieces = [[(-2.6, -1.8), (0.3, -2.2), (0.6, 0.4), (-2.2, 1.6)], [(0.6, -2.0), (3.0, -1.4), (2.6, 1.9), (0.9, 0.6)], [(-2.0, 1.9), (0.7, 0.8), (2.2, 2.2), (-0.4, 2.8)]]
-lift = [0.25, 0.5, 0.15]
-for pc, lf in zip(pieces, lift):
-    q3 = [FP + (1.25 * x, 1.25 * y, lf + 0.3 * (x + 2.6) + 0.12 * y) for x, y in pc]
-    q = [P(p) for p in q3]
-    ad.polygon(q, fill=(95, 30, 40)); gd.polygon(q, fill=(0, 0, 0))
-    v.tube(q + [q[0]], RED, 1.5, 7)
-    q2 = [P(p + (0.25, 0.1, 0.05)) for p in q3[:2]] + [P(p + (-0.2, 0.2, 0.05)) for p in q3[2:]]
-    v.tube(q2[:2], dim(mix(PINK, WHITE, 0.6), 0.5), 0.9, 3)   # a scrap of painted cloud on it
-for _ in range(30):                                        # the dust and splinters around it
-    a = rk.uniform(0, 2 * math.pi); d = rk.uniform(3.2, 6.0); p = P(FP + (d * math.cos(a), d * math.sin(a), 0.05))
-    ad.rectangle([p[0] - S, p[1] - S, p[0] + S, p[1] + S], fill=dim(PINK, rk.uniform(0.3, 0.7)))
-lq = P(FP); hd.ellipse([lq[0] - 120 * S, lq[1] - 30 * S, lq[0] + 120 * S, lq[1] + 30 * S], fill=(50, 10, 16))
+gcx, gcy = (xs[GAP[0]] + xs[GAP[0] + 1]) / 2, ym       # pale light falling from the gap, dust in it
+gnd = [P((x, y, 0.02)) for x, y in ((xs[GAP[0]] - 1.5, ys[GAP[1]] - 2), (xs[GAP[0] + 1] + 1.5, ys[GAP[1]] - 2), (xs[GAP[0] + 1] + 1.5, ys[GAP[1] + 1] + 2), (xs[GAP[0]] - 1.5, ys[GAP[1] + 1] + 2))]
+bm = Image.new('L', (WS, HS)); bdr = ImageDraw.Draw(bm)
+for k in range(4): bdr.polygon([gq[k], gq[(k + 1) % 4], gnd[(k + 1) % 4], gnd[k]], fill=80)
+bm = bm.filter(ImageFilter.GaussianBlur(10 * S))
+v.art = ImageChops.add(v.art, Image.merge('RGB', [bm.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.72, 0.74)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+v.hd.polygon(gnd, fill=(80, 40, 40))
+for _ in range(70):
+    t = rk.random(); a_ = np.array(gq[rk.randrange(4)]); b_ = np.array(gnd[rk.randrange(4)]); p = a_ + (b_ - a_) * t + np.array((rk.uniform(-20, 20) * S, 0))
+    r_ = rk.choice((1, 1, 2)) * S * 0.6; ad.ellipse([p[0] - r_, p[1] - r_, p[0] + r_, p[1] + r_], fill=(255, 210, 210))
 out = v.render()
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
