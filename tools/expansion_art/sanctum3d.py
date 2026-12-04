@@ -62,6 +62,17 @@ def pointed(cx, w, zb, zs, n=24, hs=1.0):                                       
         a = math.radians(60) - t * math.radians(60); pts.append((cx - w + 2 * w * math.cos(a), zs + hs * 2 * w * math.sin(a)))
     return pts + [(cx + w, zb)]
 win = pointed(0, WW, WB, WT - 2 * WW * 0.866)
+SIDEWIN = []
+for k, (y0, y1) in enumerate(zip(COLS[:-1], COLS[1:])):
+    cy = (y0 + y1) / 2
+    for sx in (-1, 1):
+        pts = pointed(cy, 2.6, 9.0, 18.0, 12)
+        q = [P((sx * (XO - 0.05), u, z)) for u, z in pts]
+        col = ((210, 30, 80), (200, 26, 34), (214, 58, 30))[(k + (sx > 0)) % 3]
+        ad.polygon(q, fill=dim(col, 0.8)); gd.polygon(q, fill=dim(col, 0.45))
+        ad.line([P((sx * (XO - 0.06), cy, 9.0)), P((sx * (XO - 0.06), cy, 22.0))], fill=(40, 6, 14), width=S)
+        ad.line(q + [q[0]], fill=mix(col, WHITE, 0.3), width=S)
+        SIDEWIN.append((sx, cy, col))
 
 # ---- the columns, the arcades down each side, the ribs across ----
 for y in COLS:
@@ -83,6 +94,26 @@ for x, y in STANDS:
     for dx in (-0.7, 0, 0.7): v.cyl(2, (x + dx, y, 5.6), (x + dx, y, 6.6 + (0.4 if dx == 0 else 0)), 0.18, n=8, fill=(150, 120, 110))
 v.box(2, -6, 6, YEND - 12, YEND - 8, 0, 4.0, fill=(30, 8, 12))                  # the altar
 for dx in (-4.5, -1.5, 1.5, 4.5): v.cyl(2, (dx, YEND - 10, 4.0), (dx, YEND - 10, 6.0), 0.25, n=8, fill=(150, 120, 110))
+PIPES = []
+for sx in (-1, 1):                                                     # a pipe organ either side of the window
+    n_ = 6
+    for k in range(n_):
+        x = sx * (WW + 1.6 + k * 0.95); hgt = 54 - 18 * k / (n_ - 1) - 3 * (k % 2)
+        v.cyl(1, (x, YEND - 1.6, 4.0), (x, YEND - 1.6, hgt), 0.42, n=10, fill=(40, 10, 18))
+        PIPES.append((x, hgt))
+    v.box(1, sx * (WW + 1.6) if sx > 0 else -XO + 0.5, XO - 0.5 if sx > 0 else -(WW + 1.6), YEND - 3, YEND - 0.2, 0, 4.0, fill=(30, 8, 12))
+def emblem(view, fc, rd, rgd, nc):                                      # a banner's diamond and its pointed tail
+    pts = fc['pts']; x_ = pts[0][0] - 0.05 * math.copysign(1, -pts[0][0])
+    ya, yb = pts[0][1], pts[1][1]; zt, zb = pts[2][2], pts[0][2]; ym = (ya + yb) / 2; zm = (zt + zb) / 2 + 1.5
+    q = [view.proj((x_, ym, zm + 2.2)), view.proj((x_, ym + 1.1, zm)), view.proj((x_, ym, zm - 2.2)), view.proj((x_, ym - 1.1, zm))]
+    rd.polygon(q, fill=(255, 110, 70, 255)); rgd.polygon(q, fill=(170, 40, 20))
+    q = [view.proj((x_, ya, zb)), view.proj((x_, ym, zb - 2.0)), view.proj((x_, yb, zb))]
+    rd.polygon(q, fill=(70, 10, 20, 255)); rd.line(q, fill=(255, 80, 70, 255), width=S)
+for y0, y1 in list(zip(COLS[:-1], COLS[1:]))[:4]:                      # banners hung in the arcades
+    cy = (y0 + y1) / 2
+    for sx in (-1, 1):
+        xb = sx * (XW - 0.4)
+        v.face(2, [(xb, cy - 1.6, 13.0), (xb, cy + 1.6, 13.0), (xb, cy + 1.6, 27.0), (xb, cy - 1.6, 27.0)], (-sx, 0, 0), fill=(70, 10, 24), detail=emblem)
 v.render_faces(); ad, gd = v.ad, v.gd
 
 # lights and lines after the solids: the window's glass, the arcades, the ribs, the flames
@@ -126,6 +157,22 @@ def flame(x, y, z, s_=1.0):
 for x, y in STANDS:
     for dx in (-0.7, 0, 0.7): flame(x + dx, y, 6.6 + (0.4 if dx == 0 else 0))
 for dx in (-4.5, -1.5, 1.5, 4.5): flame(dx, YEND - 10, 6.0, 1.3)
+for x, hgt in PIPES:                                                   # the pipes' mouths and tops lit
+    v.line3d((x - 0.3, YEND - 2.05, hgt), (x + 0.3, YEND - 2.05, hgt), ORANGE, 1.2, 4, steps=2)
+    for ex in (-0.42, 0.42): v.line3d((x + ex, YEND - 1.6, 4.0), (x + ex, YEND - 1.6, hgt), dim(v.neon(P((x, YEND, 20))[0]), 0.95), 1.2, 5, steps=3)
+    v.line3d((x - 0.25, YEND - 2.05, 8), (x + 0.25, YEND - 2.05, 8), PINK, 1.2, 4, steps=2)
+for yy in range(-14, 70, 7):                                           # a candle on each pew's aisle end
+    for sx in (-1, 1):
+        x = sx * 3.25; v.line3d((x, yy + 1.6, 4.4), (x, yy + 1.6, 5.2), (230, 200, 180), 1.4, 2, steps=2, dimGlow=0.2)
+        flame(x, yy + 1.6, 5.2, 1.1)
+for cy in (4, 30, 58):                                                 # chandeliers on chains
+    zc = 24.0; RC = 5.0
+    v.line3d((0, cy, zc + 1), (0, cy, HCOL + 1 + XW * 0.866), dim(RED, 0.6), 1, 3, steps=6)
+    for k in range(3): v.line3d((0, cy, zc + 8), (RC * math.cos(k * 2.094), cy + RC * math.sin(k * 2.094), zc), dim(RED, 0.5), 0.8, 2, steps=4)
+    v.tube([P((RC * math.cos(t), cy + RC * math.sin(t), zc)) for t in np.linspace(0, 2 * math.pi, 60)], ORANGE, 2.0, 7)
+    v.tube([P((RC * 0.92 * math.cos(t), cy + RC * 0.92 * math.sin(t), zc - 0.5)) for t in np.linspace(0, 2 * math.pi, 60)], dim(RED, 0.7), 1.2, 4)
+    for k in range(10):
+        t = k / 10 * 2 * math.pi; flame(RC * math.cos(t), cy + RC * math.sin(t), zc + 0.3, 1.1)
 
 # shafts of the window's light through the incense, onto the aisle
 beams = Image.new('RGB', (WS, HS)); bd = ImageDraw.Draw(beams)
@@ -133,6 +180,14 @@ for k in range(5):
     xa = -WW + 1 + k * (2 * WW - 2) / 4
     q = [P((xa - 0.8, YEND, WB + 30)), P((xa + 0.8, YEND, WB + 30)), P((xa * 1.6 + 4, -10, 0)), P((xa * 1.6 - 4, -10, 0))]
     bd.polygon(q, fill=(170, 50, 40) if k % 2 else (150, 32, 56))
+for sx, cy, col in SIDEWIN:
+    q = [P((sx * XO, cy - 2.4, 18)), P((sx * XO, cy + 2.4, 18)), P((sx * (XO - 9), cy + 4.5, 0)), P((sx * (XO - 9), cy - 0.5, 0))]
+    bd.polygon(q, fill=dim(col, 0.32))
+ri = random.Random(41)
+for k in range(70):                                                    # incense drifting in the light
+    x = ri.uniform(-9, 9); y = ri.uniform(10, YEND - 15); z = ri.uniform(4, 30)
+    q = P((x, y, z)); rr = v.px(ri.uniform(2.5, 6), (x, y, z))
+    bd.ellipse([q[0] - rr * 1.6, q[1] - rr * 0.7, q[0] + rr * 1.6, q[1] + rr * 0.7], fill=(36, 10, 12))
 out = v.render(halo=60)
 out = ImageChops.add(out, beams.filter(ImageFilter.GaussianBlur(11 * S)))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
