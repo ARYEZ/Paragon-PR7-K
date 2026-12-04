@@ -88,7 +88,7 @@ for x, y, w, h, zt in TOPS:                                # lit edges on every 
         z += hh; ww *= 0.72
     for zz in np.arange(1.2, h * 0.58, 1.1):
         for f in np.linspace(-0.8, 0.8, 5):
-            if rw3.random() < 0.5:
+            if rw3.random() < 0.38:
                 q = P((x + f * w, y - w - 0.05, zz)); r_ = max(1, int(v.px(0.18, (x, y, zz))))
                 ad.rectangle([q[0] - r_, q[1] - r_ * 1.4, q[0] + r_, q[1] + r_ * 1.4], fill=dim(ORANGE, rw3.uniform(0.45, 0.9)))
                 gd.rectangle([q[0] - r_, q[1] - r_ * 1.4, q[0] + r_, q[1] + r_ * 1.4], fill=dim(ORANGE, 0.35))
@@ -259,6 +259,7 @@ for _ in range(220 if MODE == 'tall' else 320):            # bubbles: rings, sma
     ad.point((q[0] - r_ * 0.4, q[1] - r_ * 0.4), fill=WHITE)
 out = v.render()
 scene = out.resize((v.W, v.H), Image.LANCZOS)
+scene = Image.fromarray(np.clip(np.asarray(scene, np.float32) * 0.78, 0, 255).astype(np.uint8))   # the owner: a little less bright
 
 g['W'], g['H'] = 1100, 1260
 s, al, sh = g['title']('DROWNED DECO', 'PoiretOne-Regular.ttf', 108, 110, 'clean', spacing=14)
