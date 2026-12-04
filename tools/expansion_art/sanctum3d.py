@@ -81,11 +81,11 @@ for y in COLS:
         v.box(1, sx * XW - 1.8, sx * XW + 1.8, y - 1.8, y + 1.8, 0, 1.2)           # its base
         v.box(1, sx * XW - 1.7, sx * XW + 1.7, y - 1.7, y + 1.7, HCOL, HCOL + 1.0)   # its capital
 # ---- the pews, rows each side of the aisle ----
-for yy in range(-14, 70, 7):
+for yy in range(-7, 70, 7):
     for x0, x1 in ((-13.5, -3.0), (3.0, 13.5)):
-        v.box(2, x0, x1, yy, yy + 2.6, 1.5, 2.2, fill=(34, 10, 14))              # the seat
-        v.box(2, x0, x1, yy + 2.6, yy + 3.2, 0.0, 4.4, fill=(40, 12, 16))       # the back
-        for xe in (x0, x1 - 0.5): v.box(2, xe, xe + 0.5, yy, yy + 3.2, 0, 3.0, fill=(46, 14, 18))
+        v.box(2, x0, x1, yy, yy + 2.6, 1.5, 2.2, fill=(20, 5, 8))                # the seat
+        v.box(2, x0, x1, yy + 2.6, yy + 3.2, 0.0, 4.4, fill=(24, 6, 9))         # the back
+        for xe in (x0, x1 - 0.5): v.box(2, xe, xe + 0.5, yy, yy + 3.2, 0, 3.0, fill=(28, 7, 10))
 # ---- candle stands down the aisle and on the altar ----
 STANDS = [(sx * 2.4, y) for y in (4, 18, 32, 46, 60) for sx in (-1, 1)]
 for x, y in STANDS:
@@ -117,25 +117,45 @@ for y0, y1 in list(zip(COLS[:-1], COLS[1:]))[:4]:                      # banners
 v.render_faces(); ad, gd = v.ad, v.gd
 
 # lights and lines after the solids: the window's glass, the arcades, the ribs, the flames
-cells = [(210, 30, 80), (200, 26, 34), (214, 58, 30), (214, 58, 30), (210, 30, 80), (200, 26, 34), (200, 26, 34), (214, 58, 30), (210, 30, 80)]
-cw = 2 * WW / 3; ch = (WT - 2 * WW * 0.866 - WB - 1.0) / 3
-for idx, col in enumerate(cells):
-    i, j = idx % 3, idx // 3
-    x0 = -WW + i * cw; z0 = WB + 0.5 + j * ch
-    q = [P((x0 + 0.25, YEND - 0.05, z0 + 0.25)), P((x0 + cw - 0.25, YEND - 0.05, z0 + 0.25)), P((x0 + cw - 0.25, YEND - 0.05, z0 + ch - 0.25)), P((x0 + 0.25, YEND - 0.05, z0 + ch - 0.25))]
-    ad.polygon(q, fill=col); gd.polygon(q, fill=dim(col, 0.45))
 zs = WT - 2 * WW * 0.866
-top = [P((x, YEND - 0.05, z)) for x, z in pointed(0, WW, zs, zs)[2:-1]]
-ad.polygon(top, fill=(70, 10, 26))
-rc_ = (0, YEND - 0.05, zs + 5.0); rr = 4.0                             # the rose
-rq = [P((rr * math.cos(t), YEND - 0.05, rc_[2] + rr * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 40)]
-ad.polygon(rq, fill=(255, 120, 100)); gd.polygon(rq, fill=(190, 46, 40))
+YW = YEND - 0.05
+def inside(pt, poly):                                                  # ray casting
+    x, y = pt; c = False
+    for (x1, y1), (x2, y2) in zip(poly, poly[1:] + poly[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1): c = not c
+    return c
+wq = [P((x, YW, z)) for x, z in win]
+ad.polygon(wq, fill=(44, 7, 16)); gd.polygon(wq, fill=(0, 0, 0))     # the stone of the tracery
+GLASS = ((210, 30, 80), (200, 26, 34), (214, 58, 30))
+for li, lc in enumerate((-5.4, 5.4)):                                  # two tall lancets of diamond panes
+    lan = pointed(lc, 4.6, WB + 0.8, 32.0, 16)
+    lq = [P((x, YW, z)) for x, z in lan]
+    ad.polygon(lq, fill=(60, 8, 20))
+    dw, dh = 1.15, 1.7
+    for row in range(int((44 - WB) / (dh / 2)) + 1):
+        zc = WB + 0.8 + row * dh / 2
+        for col in range(-5, 6):
+            xc = lc + col * dw + (dw / 2 if row % 2 else 0)
+            d = [(xc, zc + dh / 2 * 0.86), (xc + dw / 2 * 0.86, zc), (xc, zc - dh / 2 * 0.86), (xc - dw / 2 * 0.86, zc)]
+            if all(inside(c_, lan) for c_ in d):
+                k = (row * 3 + col * 2 + li) % 7
+                g_ = GLASS[0] if k < 2 else GLASS[1] if k < 5 else GLASS[2]
+                q = [P((x, YW, z)) for x, z in d]
+                ad.polygon(q, fill=g_); gd.polygon(q, fill=dim(g_, 0.4))
+    v.tube(lq, dim(ORANGE, 0.75), 1.2, 4)
+rc_ = (0, YW, 49.5); rr = 6.0                                          # the rose: eight petals round a centre
 for k in range(8):
-    t = k / 8 * 2 * math.pi
-    ad.line([P((0, YEND - 0.06, rc_[2])), P((rr * math.cos(t), YEND - 0.06, rc_[2] + rr * math.sin(t)))], fill=(60, 8, 16), width=2 * S)
-for k in range(8):
-    t = (k + 0.5) / 8 * 2 * math.pi; q = P((rr * 0.6 * math.cos(t), YEND - 0.07, rc_[2] + rr * 0.6 * math.sin(t))); r2 = v.px(0.7, rc_)
-    ad.ellipse([q[0] - r2, q[1] - r2, q[0] + r2, q[1] + r2], fill=(220, 40, 70))
+    t = k / 8 * 2 * math.pi; cx_, cz_ = rr * 0.6 * math.cos(t), rc_[2] + rr * 0.6 * math.sin(t); pr = rr * 0.36
+    q = [P((cx_ + pr * math.cos(a), YW, cz_ + pr * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 24)]
+    g_ = GLASS[k % 3]; ad.polygon(q, fill=g_); gd.polygon(q, fill=dim(g_, 0.45)); ad.line(q + [q[0]], fill=(255, 140, 110), width=S)
+q = [P((rr * 0.24 * math.cos(a), YW, rc_[2] + rr * 0.24 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 24)]
+ad.polygon(q, fill=(255, 150, 120)); gd.polygon(q, fill=(200, 60, 40))
+v.tube([P((rr * math.cos(a), YW, rc_[2] + rr * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 60)], dim(ORANGE, 0.8), 1.4, 5)
+for cx_ in (-8.3, 8.3):                                                # small trefoils in the spandrels
+    for k in range(3):
+        t = k / 3 * 2 * math.pi + math.pi / 2; c2 = (cx_ + 0.9 * math.cos(t), 40.5 + 0.9 * math.sin(t))
+        q = [P((c2[0] + 0.8 * math.cos(a), YW, c2[1] + 0.8 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 16)]
+        ad.polygon(q, fill=GLASS[k]); gd.polygon(q, fill=dim(GLASS[k], 0.4))
 v.tube([P((x, YEND - 0.05, z)) for x, z in win], ORANGE, 2.2, 9)
 qc = P((0, YEND, 30)); rr = v.px(26, (0, YEND, 0)); hd.ellipse([qc[0] - rr, qc[1] - rr * 1.4, qc[0] + rr, qc[1] + rr * 1.2], fill=(130, 34, 30))
 v.tube([P((x, YEND - 0.05, z)) for x, z in pointed(0, WW + 2.2, 0, zs + 0.0)], dim(RED, 0.7), 1.6, 7)
@@ -161,12 +181,12 @@ for x, hgt in PIPES:                                                   # the pip
     v.line3d((x - 0.3, YEND - 2.05, hgt), (x + 0.3, YEND - 2.05, hgt), ORANGE, 1.2, 4, steps=2)
     for ex in (-0.42, 0.42): v.line3d((x + ex, YEND - 1.6, 4.0), (x + ex, YEND - 1.6, hgt), dim(v.neon(P((x, YEND, 20))[0]), 0.95), 1.2, 5, steps=3)
     v.line3d((x - 0.25, YEND - 2.05, 8), (x + 0.25, YEND - 2.05, 8), PINK, 1.2, 4, steps=2)
-for yy in range(-14, 70, 7):                                           # a candle on each pew's aisle end
+for yy in range(-7, 70, 7):                                            # a candle on each pew's aisle end
     for sx in (-1, 1):
         x = sx * 3.25; v.line3d((x, yy + 1.6, 4.4), (x, yy + 1.6, 5.2), (230, 200, 180), 1.4, 2, steps=2, dimGlow=0.2)
         flame(x, yy + 1.6, 5.2, 1.1)
-for cy in (4, 30, 58):                                                 # chandeliers on chains
-    zc = 24.0; RC = 5.0
+for cy in (4,):                                                        # a chandelier on its chain (the far two hid the window)
+    zc = 27.0; RC = 5.0
     v.line3d((0, cy, zc + 1), (0, cy, HCOL + 1 + XW * 0.866), dim(RED, 0.6), 1, 3, steps=6)
     for k in range(3): v.line3d((0, cy, zc + 8), (RC * math.cos(k * 2.094), cy + RC * math.sin(k * 2.094), zc), dim(RED, 0.5), 0.8, 2, steps=4)
     v.tube([P((RC * math.cos(t), cy + RC * math.sin(t), zc)) for t in np.linspace(0, 2 * math.pi, 60)], ORANGE, 2.0, 7)
@@ -178,7 +198,7 @@ for cy in (4, 30, 58):                                                 # chandel
 beams = Image.new('RGB', (WS, HS)); bd = ImageDraw.Draw(beams)
 for k in range(5):
     xa = -WW + 1 + k * (2 * WW - 2) / 4
-    q = [P((xa - 0.8, YEND, WB + 30)), P((xa + 0.8, YEND, WB + 30)), P((xa * 1.6 + 4, -10, 0)), P((xa * 1.6 - 4, -10, 0))]
+    q = [P((xa - 0.8, YEND, WB + 30)), P((xa + 0.8, YEND, WB + 30)), P((xa * 1.2 + 3, 30, 0)), P((xa * 1.2 - 3, 30, 0))]
     bd.polygon(q, fill=(170, 50, 40) if k % 2 else (150, 32, 56))
 for sx, cy, col in SIDEWIN:
     q = [P((sx * XO, cy - 2.4, 18)), P((sx * XO, cy + 2.4, 18)), P((sx * (XO - 9), cy + 4.5, 0)), P((sx * (XO - 9), cy - 0.5, 0))]
