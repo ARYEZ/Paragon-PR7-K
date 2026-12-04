@@ -25,7 +25,7 @@ PINK, RED, ORANGE, GRIDC = g['PINK'], g['RED'], g['ORANGE'], g['GRIDC']
 
 CAM, TARGET = (2.0, -30.0, 15.0), (2.0, 100.0, 15.0)
 if MODE == 'tall':
-    v = View(g, 1100, 1260, 2, CAM, TARGET, 760, 550, 620)
+    v = View(g, 1100, 1260, 2, CAM, TARGET, 640, 550, 730)
 else:
     v = View(g, 2840, 570, 2, CAM, TARGET, 470, 2130, 300, hue0=0.5)
 S, WS, HS = v.S, v.WS, v.HS
@@ -53,23 +53,35 @@ ridge = [P(p) for p in peak]
 ad.polygon(ridge, fill=(38, 6, 12)); gd.polygon(ridge, fill=(0, 0, 0)); v.tube(ridge, dim(PINK, 0.55), 1.2, 5)
 for x0, z0, x1, z1 in ((-90, 280, -50, 310), (-50, 310, -20, 290), (-20, 290, 10, 312), (10, 312, 50, 284)):
     v.line3d((x0, 899, z0), (x1, 899, z1), dim(WHITE, 0.6), 1, 4, steps=4)
+mist = Image.new('L', (WS, HS)); md = ImageDraw.Draw(mist)              # a band of cloud round the mountain's middle
+for k in range(5):
+    zc = 150 + k * 22; a0 = P((-300 + k * 30, 880, zc)); a1 = P((300 - k * 40, 880, zc + 30))
+    md.ellipse([min(a0[0], a1[0]), a1[1], max(a0[0], a1[0]), a0[1] + (a0[1] - a1[1])], fill=60 - k * 6)
+mist = mist.filter(ImageFilter.GaussianBlur(14 * S))
+v.art = ImageChops.add(v.art, Image.merge('RGB', [mist.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.45, 0.5)]))
+v.ad = ImageDraw.Draw(v.art)
+for k in range(3):                                                     # its edges, drawn as woodblock cloud lines
+    zc = 170 + k * 28; xs = np.linspace(-220 + k * 40, 200 - k * 50, 40)
+    v.tube([P((x, 878, zc + 6 * math.sin(x / 18 + k))) for x in xs], dim(PINK, 0.45), 1, 4, 0.5)
 ad, gd = v.ad, v.gd
 
+LANDX = -31.0                                                          # the village's shore: land left of here
+SHORE = 62.0                                                           # the shore runs out to here; the bay lies behind the village too
 # ---- the bay: still water, the sun's road across it, ripples; the shore on the left ----
 for k in range(160):
     y_ = -25 + k ** 1.5 * 1.2
     if y_ > 1500: break
-    c = dim(mix(PINK, ORANGE, 0.5), 0.18 + 0.1 * (k % 3 == 0)); v.line3d((-10, y_, 0), (600, y_, 0), c, 0.8, 2, steps=4, dimGlow=0.3)
+    c = dim(mix(PINK, ORANGE, 0.5), 0.18 + 0.1 * (k % 3 == 0)); v.line3d((LANDX if y_ < SHORE else -600, y_, 0), (600, y_, 0), c, 0.8, 2, steps=4, dimGlow=0.3)
 for k in range(70):                                                    # the sun's road on the water
     y_ = 14 + k ** 1.6 * 2.2
     if y_ > 1400: break
     w_ = 2 + y_ * 0.04 * r.uniform(0.5, 1.2); x_ = y_ * -0.013 + r.uniform(-1, 1) * y_ * 0.01
     v.line3d((x_ - w_, y_, 0.01), (x_ + w_, y_, 0.01), dim(mix(RED, ORANGE, r.random() * 0.5), 0.8), 1.2, 5, steps=3, dimGlow=0.6)
 shore = [P((-600, 1500, 0)), P((-10, 1500, 0)), P((-10, 20, 0)), P((-600, 20, 0))]
-for k in range(-40, 1):                                                # the shore's ground grid
-    v.line3d((k * 6, -25, 0.02), (k * 15, 400, 0.02), dim(GRIDC, 0.35), 1, 3, steps=20, dimGlow=0.35)
+for k in range(-40, -6):                                               # the shore's ground grid
+    v.line3d((k * 6, -25, 0.02), (k * 6, SHORE, 0.02), dim(GRIDC, 0.35), 1, 3, steps=12, dimGlow=0.35)
 z_ = -25.0
-while z_ < 400: v.line3d((-600, z_, 0.02), (-10, z_, 0.02), dim(GRIDC, 0.35), 1, 3, steps=6, dimGlow=0.35); z_ += 4 * (1 + max(0, z_) / 60)
+while z_ < SHORE: v.line3d((-600, z_, 0.02), (LANDX, z_, 0.02), dim(GRIDC, 0.35), 1, 3, steps=6, dimGlow=0.35); z_ += 4 * (1 + max(0, z_) / 60)
 for k in range(9):                                                     # woodblock waves curling in the bay
     wx, wy = 2 + k * 5 + (k % 2) * 2, 22 + (k % 3) * 5
     pts = [(wx - 3, wy, 0.1), (wx - 1, wy, 0.9), (wx + 1, wy, 1.2)] + [(wx + 1.6 + 1.1 * math.cos(t), wy, 0.6 + 1.1 * math.sin(t)) for t in np.linspace(math.pi / 2, -math.pi * 1.1, 12)]
@@ -92,7 +104,7 @@ def windows(view, fc, rd, rgd, nc):                                    # lit win
         xa = x0 + (k + 0.3) * (x1 - x0) / n_; xb = xa + (x1 - x0) / n_ * 0.4
         q = [view.proj((xa, y_, z0 + (z1 - z0) * 0.3)), view.proj((xb, y_, z0 + (z1 - z0) * 0.3)), view.proj((xb, y_, z0 + (z1 - z0) * 0.75)), view.proj((xa, y_, z0 + (z1 - z0) * 0.75))]
         rd.polygon(q, fill=(255, 110, 55, 255)); rgd.polygon(q, fill=(110, 26, 10))
-KX, KY = -34.0, 78.0
+KX, KY = -18.0, 76.0
 b0, b1 = (KX - 16, KY - 12), (KX + 16, KY + 12)
 v.face(1, [(KX - 16, KY - 12, 0), (KX + 16, KY - 12, 0), (KX + 12, KY - 9, 12), (KX - 12, KY - 9, 12)], (0, -1, 0.3))   # the battered stone base
 v.face(1, [(KX + 16, KY - 12, 0), (KX + 16, KY + 12, 0), (KX + 12, KY + 9, 12), (KX + 12, KY - 9, 12)], (1, 0, 0.3))
@@ -109,14 +121,14 @@ for k in range(5):                                                     # stone c
 
 # ---- the village below the keep: tiled roofs, lanterns ----
 houses = []
-for row in range(3):
-    for k in range(6 - row):
-        hx = -62 + k * 10 + row * 4 + r.uniform(-1.5, 1.5); hy = 34 + row * 12 + r.uniform(-1, 1); w = r.uniform(3.2, 4.4); d = 2.6
+for row in range(6):
+    for k in range(2):
+        hx = -38 - k * 10 - (row % 2) * 4 + r.uniform(-1, 1); hy = 14 + row * 15 + r.uniform(-1, 1); w = r.uniform(3.2, 4.4); d = 2.6
         v.box(1, hx - w, hx + w, hy - d, hy + d, 0, 3)
         roofTier(1, hx, hy, w, d, 3, 2.2, 1.0); houses.append((hx, hy, w, d))
 
 # ---- the torii standing in the bay ----
-TX, TY = 6.0, 52.0
+TX, TY = 10.0, 46.0
 for side in (-1, 1): v.cyl(1, (TX + side * 5, TY, -0.5), (TX + side * 5 * 0.94, TY, 15), 0.55, n=12)
 v.boxAlong(1, (TX - 6.5, TY, 12.4), (TX + 6.5, TY, 12.4), 0.7, 0.8)
 kas = []
@@ -138,7 +150,27 @@ for mx, mh in ((-8, 20), (1, 24), (9, 17)):
         z0 = 3 + mh * (0.95 - j * 0.45); hh = mh * 0.36; sw = 4.2 - j * 0.6
         sails.append([(SX + mx - sw, SY - 0.3, z0), (SX + mx + sw, SY - 0.3, z0), (SX + mx + sw + 0.5, SY - 0.3, z0 - hh), (SX + mx - sw - 0.5, SY - 0.3, z0 - hh)])
 for sl in sails: v.face(1, sl, (0, -1, 0), fill=(34, 10, 12))
-v.render_faces(); ad, gd = v.ad, v.gd
+BR0, BR1, BRY = -32.0, -16.0, 24.0                                       # an arched bridge from the shore out over the water
+deck = [(BR0 + (BR1 - BR0) * t, BRY, 0.6 + 2.6 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 13)]
+for i in range(12): v.boxAlong(1, deck[i], deck[i + 1], 2.2, 0.35)
+posts = []
+for i in range(0, 13, 3):
+    for side in (-1.05, 1.05):
+        x, y, z = deck[i]; v.rod(1, (x, y + side, z), (x, y + side, z + 1.2), 0.1); posts.append((x, y + side, z + 1.2))
+    if i < 12:
+        for side in (-1.05, 1.05):
+            a, b = deck[i], deck[i + 3]; v.rod(1, (a[0], a[1] + side, a[2] + 1.0), (b[0], b[1] + side, b[2] + 1.0), 0.07)
+for x in (BR0 + 3.5, BR1 - 3.5): v.rod(1, (x, BRY, 0), (x, BRY, 0.6 + 2.6 * math.sin(math.pi * (x - BR0) / (BR1 - BR0))), 0.18)
+BOATS = ((-4.0, 34.0, 0.5), (2.0, 82.0, -0.4), (24.0, 150.0, 0.3), (-12.0, 140.0, -0.7))
+for bx, by, a_ in BOATS:                                               # fishing boats, each with a lantern at its bow
+    ca, sa = math.cos(a_), math.sin(a_); L, Wd = 4.6, 1.3
+    pts = [(bx + ca * x - sa * y, by + sa * x + ca * y) for x, y in ((-L, 0), (-L * 0.6, Wd), (L * 0.7, Wd), (L, 0), (L * 0.7, -Wd), (-L * 0.6, -Wd))]
+    v.face(1, [(x, y, 0.7) for x, y in pts], (0, 0, 1))
+    for i in range(6):
+        j = (i + 1) % 6; (x0, y0), (x1, y1) = pts[i], pts[j]; n_ = (y1 - y0, -(x1 - x0), 0)
+        v.face(1, [(x0, y0, 0), (x1, y1, 0), (x1, y1, 0.7), (x0, y0, 0.7)], n_)
+    v.rod(1, (bx + ca * L * 0.8, by + sa * L * 0.8, 0.7), (bx + ca * L * 1.1, by + sa * L * 1.1, 2.0), 0.06)
+FACES = v.render_faces().filter(ImageFilter.MaxFilter(4 * S + 1)); ad, gd = v.ad, v.gd
 
 for hx, hy, w, d in houses:                                            # lanterns and lit doors in the village
     if r.random() < 0.65:
@@ -147,6 +179,22 @@ for hx, hy, w, d in houses:                                            # lantern
     if r.random() < 0.4:
         c3 = (hx + w + 0.6, hy - d - 0.2, 2.3); q = P(c3); rr = v.px(0.55, c3)
         ad.ellipse([q[0] - rr, q[1] - rr * 1.3, q[0] + rr, q[1] + rr * 1.3], fill=(255, 60, 50)); gd.ellipse([q[0] - rr * 2, q[1] - rr * 2, q[0] + rr * 2, q[1] + rr * 2], fill=(150, 20, 16))
+row0 = sorted([h for h in houses if h[0] > -43], key=lambda h: h[1])
+for (ax, ay, aw, adp), (bx, by, bw, bdp) in zip(row0, row0[1:]):       # strings of paper lanterns between the houses
+    a3, b3 = np.array((ax + aw + 0.4, ay + adp, 3.3)), np.array((bx + bw + 0.4, by - bdp, 3.3))
+    line = [a3 + (b3 - a3) * t - (0, 0, 1.0 * math.sin(math.pi * t)) for t in np.linspace(0, 1, 12)]
+    v.tube([P(p) for p in line], dim(PINK, 0.4), 0.6, 2, 0.4)
+    for p in line[1:-1:2]:
+        q = P(p + (0, 0, -0.25)); rr = v.px(0.28, p)
+        ad.ellipse([q[0] - rr, q[1] - rr * 1.3, q[0] + rr, q[1] + rr * 1.3], fill=(255, 70, 50)); gd.ellipse([q[0] - rr * 2.2, q[1] - rr * 2.2, q[0] + rr * 2.2, q[1] + rr * 2.2], fill=(150, 24, 16))
+for p in posts[::2]:                                                   # lanterns on the bridge
+    q = P(p); rr = v.px(0.3, p)
+    ad.ellipse([q[0] - rr, q[1] - rr * 1.3, q[0] + rr, q[1] + rr * 1.3], fill=(255, 60, 45)); gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=(170, 22, 14))
+    rq = P((p[0], p[1] - 0.8, -p[2])); gd.line([(rq[0], rq[1] - rr), (rq[0], rq[1] + rr * 3)], fill=(110, 16, 10), width=2 * S)
+for bx, by, a_ in BOATS:
+    lp = (bx + math.cos(a_) * 5.2, by + math.sin(a_) * 5.2, 2.1); q = P(lp); rr = v.px(0.3, lp)
+    ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(255, 120, 70)); gd.ellipse([q[0] - rr * 4, q[1] - rr * 4, q[0] + rr * 4, q[1] + rr * 4], fill=(180, 50, 20))
+    rq = P((lp[0], lp[1], -lp[2])); gd.line([(rq[0], rq[1] - rr * 2), (rq[0], rq[1] + rr * 4)], fill=(120, 30, 12), width=2 * S)
 for lx in (-9, -1, 7):                                                 # the ship's lanterns
     q = P((SX + lx, SY - 2.6, 1.6)); rr = v.px(0.5, (SX, SY, 0))
     gd.ellipse([q[0] - rr * 2.5, q[1] - rr * 2.5, q[0] + rr * 2.5, q[1] + rr * 2.5], fill=(200, 80, 30)); ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(255, 200, 150))
@@ -193,7 +241,22 @@ x0p = 0 if MODE == 'tall' else 1100 * S
 for _ in range(60):
     x, y = r.uniform(x0p, WS), r.uniform(0.2 * HS, 0.9 * HS); a_ = r.uniform(0, math.pi)
     ad.polygon([(x - 4 * S * math.cos(a_), y - 2 * S * math.sin(a_)), (x, y - 2 * S), (x + 4 * S * math.cos(a_), y + 2 * S * math.sin(a_)), (x, y + 2 * S)], fill=dim(PINK, r.uniform(0.5, 0.85)))
+rf = random.Random(55)
+for _ in range(70):                                                    # fireflies drifting over the hill and the water
+    p = (rf.uniform(-8, 40), rf.uniform(-12, 40), rf.uniform(1, 9)); q = P(p); rr = min(2.2 * S, max(1.0, v.px(0.06, p)))
+    c = mix(ORANGE, PINK, rf.random() * 0.6)
+    ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=mix(c, WHITE, 0.3)); gd.ellipse([q[0] - rr * 4, q[1] - rr * 4, q[0] + rr * 4, q[1] + rr * 4], fill=dim(c, 0.6))
 out = v.render(halo=60)
+yw = int(P((KX, KY - 12, 0))[1]); xa, xb = int(P((KX - 17, KY - 12, 0))[0]), int(P((KX + 17, KY - 12, 0))[0])   # the keep reflected in the bay
+top = int(P((KX, KY, 46))[1]); hgt = yw - top
+src = (np.asarray(out.crop((xa, top, xb, yw)), np.float32) * (np.asarray(FACES.crop((xa, top, xb, yw)), np.float32)[..., None] / 255))[::-1]
+o = np.asarray(out, np.float32).copy()
+for i in range(min(hgt, HS - yw)):
+    sh_ = int(3 * S * math.sin(i / (2.2 * S)) * (0.4 + i / hgt)); f_ = 0.75 * (1 - i / hgt) ** 1.1
+    if i % (3 * S) < S: f_ *= 0.4                                    # the ripples break it into lines
+    row = np.roll(src[i], sh_, axis=0)
+    o[yw + i, xa:xb] += row * f_
+out = Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
