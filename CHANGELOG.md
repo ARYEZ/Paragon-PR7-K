@@ -2,6 +2,14 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.50.0
+
+**The last two expansions have their new artwork**, both the picture behind the preset list and the one on the front panel, in 3D like the rest: black gloss shapes with glowing neon edges, true perspective and depth. Every expansion's pictures are now in this style.
+
+- **NIGHTDRIVE**: a 1970s fastback from behind on a highway at night, the driver's elbow out of the window, rain, streetlights and their pools on the wet road, an overhead sign gantry, oncoming headlights, light trails and a striped moon over the city.
+- **NEGATIVE SPACE**: a grand piano's keyboard close in the dark, one key pressed and lit, the lid and the music on its stand, a beam of light with dust, ghost keys and rings of sound.
+- Only the pictures change: no sound, preset or setting is different.
+
 ## 1.49.0
 
 **Every expansion now has its new artwork.** The last twenty-four are redrawn, both the picture behind the preset list and the one on the front panel, in 3D like 1.47.0's and 1.48.0's: black gloss shapes with glowing neon edges, true perspective and depth.
