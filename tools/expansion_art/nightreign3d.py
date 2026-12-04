@@ -102,6 +102,13 @@ ad.ellipse([rc[0] - rr, rc[1] - rr, rc[0] + rr, rc[1] + rr], fill=(200, 20, 30))
 for k in range(12): t = k / 12 * 2 * math.pi; ad.line([rc, (rc[0] + rr * math.cos(t), rc[1] + rr * math.sin(t))], fill=(40, 4, 8), width=2 * S)
 v.tube([(rc[0] + rr * math.cos(t), rc[1] + rr * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 60)], ORANGE, 2, 8)
 v.tube([(rc[0] + rr * 0.45 * math.cos(t), rc[1] + rr * 0.45 * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 40)], dim(ORANGE, 0.7), 1, 4)
+for lx in (-10.0, -6.5, 6.5, 10.0):                                     # stained-glass lancets down the hall's front
+    if abs(lx) < 8 and True: z0_, z1_ = CZ + 3, CZ + 8
+    else: z0_, z1_ = CZ + 4, CZ + 21
+    a_, b_ = P((lx - 0.9, 139.8, z0_)), P((lx + 0.9, 139.8, z1_)); tip = P((lx, 139.8, z1_ + 1.6))
+    poly = [(a_[0], a_[1]), (b_[0], a_[1]), (b_[0], b_[1]), tip, (a_[0], b_[1])]
+    ad.polygon(poly, fill=(190, 18, 34)); gd.polygon(poly, fill=(150, 8, 18)); v.tube(poly + [poly[0]], dim(ORANGE, 0.75), 1, 4)
+    for k in range(1, 4): yy = a_[1] + (b_[1] - a_[1]) * k / 4; ad.line([(a_[0], yy), (b_[0], yy)], fill=(40, 4, 8), width=S)
 d0, d1 = P((-3, 139.8, CZ - 2)), P((3, 139.8, CZ + 5))                  # the gate, lit
 ad.rectangle([d0[0], d1[1], d1[0], d0[1]], fill=(255, 70, 40)); ad.pieslice([d0[0], d1[1] - (d1[0] - d0[0]) / 2, d1[0], d1[1] + (d1[0] - d0[0]) / 2], 180, 360, fill=(255, 70, 40))
 gd.rectangle([d0[0], d1[1], d1[0], d0[1]], fill=(140, 20, 10)); hd.ellipse([d0[0] - rr * 2, d1[1] - rr * 2, d1[0] + rr * 2, d0[1] + rr], fill=(120, 16, 14))
@@ -134,6 +141,12 @@ for i in range(5): v.face(2, [C3[i], C3[i + 1], B3[i + 1], B3[i]], None)
 v.face(2, B3, (0, -1, 0), fill=(200, 20, 36))
 LID = [(CFX + 3.4 + x * 0.9, CFY - 0.8 + z * 0.12, z * 0.95) for x, z in cof]
 v.face(2, LID, (0, -1, 0)); v.face(2, LID[::-1], (0, 1, 0))
+RY = 15.0                                                              # wrought-iron railings round the graveyard, an arched gate
+for x in np.arange(-0.5, 23, 1.1):
+    if 7.6 < x < 10.4: continue
+    v.rod(2, (x, RY, 0), (x, RY, 3.2), 0.07)
+for zz in (0.5, 2.8): v.rod(2, (-0.5, RY, zz), (7.6, RY, zz), 0.05); v.rod(2, (10.4, RY, zz), (22.6, RY, zz), 0.05)
+for x in (7.6, 10.4): v.rod(2, (x, RY, 0), (x, RY, 4.4), 0.16)
 for k in range(5):                                                     # the battlements
     x0 = -21 + k * 3.2; v.box(2, x0, x0 + 3.2, -1, 0.4, -3, 2.6); v.box(2, x0, x0 + 1.7, -1, 0.4, 2.6, 3.6)
 v.render_faces(); ad, gd = v.ad, v.gd
@@ -141,6 +154,59 @@ cq = [P((CFX + x, CFY + 1.1 + z * lean, z)) for x, z in cof]
 gd.polygon(cq, fill=(170, 10, 24)); hd.ellipse([cq[2][0] - v.px(4, (CFX, CFY, 0)), cq[2][1] - v.px(1, (CFX, CFY, 0)), cq[2][0] + v.px(4, (CFX, CFY, 0)), cq[0][1] + v.px(1, (CFX, CFY, 0))], fill=(150, 16, 26))
 for x, y, kind in STONES:                                              # the lit headstones' faint glow
     q = P((x, y, 1)); hd.ellipse([q[0] - 16 * S, q[1] - 10 * S, q[0] + 16 * S, q[1] + 10 * S], fill=(26, 4, 8))
+cbox = [P((CFX - 2.2, CFY, 0)), P((CFX + 7.5, CFY, 7.0))]
+for x in np.arange(-0.5, 23, 1.1):                                     # the railings' spear points (none where the coffin stands in front)
+    if 7.6 < x < 10.4: continue
+    qq = P((x, RY, 3.4))
+    if cbox[0][0] - 2 * S < qq[0] < cbox[1][0] and cbox[1][1] < qq[1] < cbox[0][1]: continue
+    q0, q1 = P((x, RY, 3.2)), P((x, RY, 3.65)); w_ = v.px(0.12, (x, RY, 0))
+    ad.polygon([(q0[0] - w_, q0[1]), (q1[0], q1[1]), (q0[0] + w_, q0[1])], fill=(20, 4, 8)); v.tube([(q0[0] - w_, q0[1]), q1, (q0[0] + w_, q0[1])], dim(RED, 0.6), 0.6, 2)
+arch = [P((9.0 + 1.4 * math.cos(t), RY, 4.4 + 1.2 * math.sin(t))) for t in np.linspace(0, math.pi, 20)]
+v.tube(arch, dim(ORANGE, 0.7), 1.2, 5)
+for k in range(2):                                                     # the gate's two leaves, standing open, their scrolls
+    hx = 7.6 if k == 0 else 10.4; sgn = 1 if k == 0 else -1
+    leaf = [P((hx, RY, 0.2)), P((hx + sgn * 0.6, RY - 1.1, 0.2)), P((hx + sgn * 0.6, RY - 1.1, 3.8)), P((hx, RY, 3.8))]
+    v.tube(leaf + [leaf[0]], dim(PINK, 0.7), 1, 4)
+    c = P((hx + sgn * 0.3, RY - 0.55, 2.0)); rr = v.px(0.35, (hx, RY, 0))
+    v.tube([(c[0] + rr * math.cos(t) * (1 - t / 15), c[1] + rr * math.sin(t) * (1 - t / 15)) for t in np.linspace(0, 12, 40)], dim(PINK, 0.6), 0.8, 3)
+cbox = [P((CFX - 2.2, CFY, 0)), P((CFX + 7.5, CFY, 7.0))]               # (none drawn where the coffin and lid stand in front)
+for x, y, kind in STONES:                                              # candles flickering on the headstones
+    qq = P((x, y, 2.5))
+    if cbox[0][0] - 4 * S < qq[0] < cbox[1][0] and cbox[1][1] < qq[1] < cbox[0][1]: continue
+    top = (x - 0.6, y - 0.35, 3.3 if kind == 'stone' else 2.85); q = P(top); h_ = v.px(0.5, top); w_ = v.px(0.12, top)
+    ad.rectangle([q[0] - w_, q[1] - h_, q[0] + w_, q[1]], fill=(60, 12, 16))
+    f = (q[0], q[1] - h_ - w_ * 2.2); ad.ellipse([f[0] - w_ * 1.1, f[1] - w_ * 2.2, f[0] + w_ * 1.1, f[1] + w_ * 1.2], fill=(255, 90, 55))
+    gd.ellipse([f[0] - w_ * 4, f[1] - w_ * 4, f[0] + w_ * 4, f[1] + w_ * 4], fill=(170, 28, 14)); hd.ellipse([f[0] - w_ * 18, f[1] - w_ * 14, f[0] + w_ * 18, f[1] + w_ * 14], fill=(70, 14, 8))
+fog = Image.new('L', (WS, HS)); fd = ImageDraw.Draw(fog)                # red fog curling between the headstones
+rf = random.Random(9)
+for _ in range(70):
+    p_ = (rf.uniform(-24, 26), rf.uniform(-8, 16), rf.uniform(0.2, 1.2)); q = P(p_); w_ = v.px(rf.uniform(2.5, 5), p_)
+    fd.ellipse([q[0] - w_, q[1] - w_ * 0.3, q[0] + w_, q[1] + w_ * 0.3], fill=rf.randint(60, 110))
+fog = fog.filter(ImageFilter.GaussianBlur(10 * S))
+v.art = ImageChops.add(v.art, Image.merge('RGB', [fog.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.16, 0.28)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+rt = random.Random(31)
+def branch(p, d, L, w, depth, pts):                                    # a dead tree, branch by branch
+    q = p + d * L; pts.append((p, q, w))
+    if depth == 0: return
+    for k in range(2 + (depth > 2)):
+        a_ = rt.uniform(-0.75, 0.75); d2 = np.array((d[0] * math.cos(a_) - d[2] * math.sin(a_), d[1], d[0] * math.sin(a_) + d[2] * math.cos(a_)))
+        d2 = d2 + (rt.uniform(-0.2, 0.2), 0, 0.15); d2 /= np.linalg.norm(d2)
+        branch(q, d2, L * rt.uniform(0.6, 0.8), w * 0.62, depth - 1, pts)
+for tx, lean in ((-74.0, 0.3), (78.0, -0.35), (-92.0, 0.15)):          # bare, twisted trees at the cliff's edges
+    ty = CY - 4; pts = []; branch(np.array((tx, ty, hillZ(tx, ty) - 0.5)), np.array((lean, 0, 1.0)) / np.linalg.norm((lean, 0, 1.0)), 9, 1.3, 5, pts)
+    for a, b, w in pts:
+        qa, qb = P(a), P(b); ww = max(1, int(v.px(w, a)))
+        ad.line([qa, qb], fill=(6, 1, 3), width=ww); gd.line([qa, qb], fill=(0, 0, 0), width=ww + 2); hd.line([qa, qb], fill=(0, 0, 0), width=ww)
+        v.gd.line([qa, qb], fill=(70, 8, 16), width=max(1, ww // 3))
+rb = random.Random(77)
+for _ in range(7):                                                     # a few larger bats close by, crossing the foreground
+    x, y = (rb.uniform(0.04, 0.3) if rb.random() < 0.5 else rb.uniform(0.72, 0.96)) * WS, rb.uniform(0.24, 0.56) * HS; s_ = rb.uniform(26, 50) * S
+    if MODE != 'tall': x = rb.uniform(0.55, 0.98) * WS; y = rb.uniform(0.15, 0.6) * HS; s_ *= 0.6
+    lift = rb.uniform(-0.15, 0.35)
+    wing = [(0.1, -0.08), (0.45, -0.32 - lift), (1.0, -0.38 - lift), (0.82, -0.02 - lift * 0.4), (0.66, -0.12 - lift * 0.3), (0.5, 0.06 - lift * 0.2), (0.34, -0.04), (0.16, 0.12)]
+    bat = [(x - s_ * a, y + s_ * b) for a, b in wing] + [(x, y + s_ * 0.2)] + [(x + s_ * a, y + s_ * b) for a, b in wing[::-1]] + [(x + s_ * 0.06, y - s_ * 0.2), (x + s_ * 0.03, y - s_ * 0.1), (x - s_ * 0.03, y - s_ * 0.1), (x - s_ * 0.06, y - s_ * 0.2)]
+    ad.polygon(bat, fill=(4, 0, 2)); gd.polygon(bat, fill=(0, 0, 0)); v.tube(bat + [bat[0]], dim(RED, 0.6), 0.8, 3)
+    ad.ellipse([x - s_ * 0.04 - S, y - s_ * 0.04 - S, x - s_ * 0.04 + S, y - s_ * 0.04 + S], fill=(255, 60, 60)); ad.ellipse([x + s_ * 0.04 - S, y - s_ * 0.04 - S, x + s_ * 0.04 + S, y - s_ * 0.04 + S], fill=(255, 60, 60))
 out = v.render(halo=60)
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
