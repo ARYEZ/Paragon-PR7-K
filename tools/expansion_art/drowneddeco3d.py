@@ -60,7 +60,7 @@ for x, y, w, h, zt in TOPS:                                # their deco ribs and
         v.line3d((x + f * w, y - w - 0.02, 0.5), (x + f * w, y - w - 0.02, h * 0.6), dim(v.neon(P((x, y, 0))[0]), 0.35), 1.0, 3, steps=6, dimGlow=0.4)
     for zz in np.arange(1.5, h * 0.58, 1.6):
         for f in (-0.75, -0.25, 0.25, 0.75):
-            if rw.random() < 0.15:
+            if False:                                  # (lit after the murk, below)
                 q = P((x + f * w, y - w - 0.03, zz)); r_ = max(1, int(S * 0.9))
                 ad.rectangle([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], fill=dim(ORANGE, rw.uniform(0.4, 0.8)))
     tq = P((x, y, zt + h * 0.18)); ad.ellipse([tq[0] - 2 * S, tq[1] - 2 * S, tq[0] + 2 * S, tq[1] + 2 * S], fill=(255, 170, 120)); gd.ellipse([tq[0] - 7 * S, tq[1] - 7 * S, tq[0] + 7 * S, tq[1] + 7 * S], fill=dim(ORANGE, 0.8))
@@ -69,6 +69,42 @@ hz_ = np.asarray(v.art, np.float32)
 murk = np.array((40, 10, 30), np.float32)
 ys_ = np.arange(HS)[:, None, None]
 v.art = Image.fromarray(np.clip(hz_ * 0.72 + murk * 0.28 * (1 - ys_ / HS * 0.6), 0, 255).astype(np.uint8)); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+
+from PIL import ImageFont
+def sign3d(text, base, step, hgt, col, flick=-1):          # a vertical neon sign: letters stacked down a tower's front
+    for i, ch in enumerate(text):
+        c3 = base + step * i; q = P(c3); fs = max(6, int(v.px(hgt, c3)))
+        f = ImageFont.truetype(os.path.join(FONTS, 'PoiretOne-Regular.ttf'), fs)
+        cc = dim(col, 0.25) if i == flick else col
+        gd.text(q, ch, font=f, anchor='mm', fill=dim(cc, 0.9), stroke_width=max(2, fs // 7), stroke_fill=dim(cc, 0.7))
+        ad.text(q, ch, font=f, anchor='mm', fill=mix(cc, WHITE, 0.35), stroke_width=max(1, fs // 22), stroke_fill=mix(cc, WHITE, 0.35))
+rw3 = random.Random(55)
+for x, y, w, h, zt in TOPS:                                # lit edges on every setback's front, rows of warm windows
+    nc = dim(v.neon(P((x, y, 0))[0]), 0.7)
+    z = 0.0; ww = w
+    for frac in (0.62, 0.16, 0.1, 0.07):
+        hh = h * frac; fy = y - ww - 0.04
+        v.tube([P((x - ww, fy, z)), P((x - ww, fy, z + hh)), P((x + ww, fy, z + hh)), P((x + ww, fy, z))], nc, 1.2, 5)
+        z += hh; ww *= 0.72
+    for zz in np.arange(1.2, h * 0.58, 1.1):
+        for f in np.linspace(-0.8, 0.8, 5):
+            if rw3.random() < 0.5:
+                q = P((x + f * w, y - w - 0.05, zz)); r_ = max(1, int(v.px(0.18, (x, y, zz))))
+                ad.rectangle([q[0] - r_, q[1] - r_ * 1.4, q[0] + r_, q[1] + r_ * 1.4], fill=dim(ORANGE, rw3.uniform(0.45, 0.9)))
+                gd.rectangle([q[0] - r_, q[1] - r_ * 1.4, q[0] + r_, q[1] + r_ * 1.4], fill=dim(ORANGE, 0.35))
+SIGNS = [('HOTEL', PINK, 2), ('CAFE', ORANGE, -1), ('THEATRE', RED, 4), ('BALLROOM', mix(PINK, ORANGE, 0.5), -1), ('CASINO', PINK, 1)]
+big = []
+for t in sorted([t for t in TOPS if t[1] < 70], key=lambda t: -(t[3] / (t[1] + 15))):   # the biggest towers, signs kept apart on screen
+    if all(abs(P((t[0], t[1], 0))[0] - P((b[0], b[1], 0))[0]) > 110 * S for b in big): big.append(t)
+    if len(big) == len(SIGNS): break
+for (x, y, w, h, zt), (word, col, fl) in zip(big, SIGNS):
+    side = 1 if x < 0 else -1                              # the sign hangs on the corner facing the gateway
+    lh = min(1.6, h * 0.5 / len(word))
+    base = np.array((x + side * w * 0.55, y - w - 0.5, h * 0.55)); step = np.array((0, 0, -lh * 1.05))
+    top3, bot3 = base + (0, 0, lh * 0.7), base + step * (len(word) - 1) - (0, 0, lh * 0.7)
+    v.tube([P(top3 + (-lh * 0.5, 0, 0)), P(top3 + (lh * 0.5, 0, 0)), P(bot3 + (lh * 0.5, 0, 0)), P(bot3 + (-lh * 0.5, 0, 0)), P(top3 + (-lh * 0.5, 0, 0))], dim(col, 0.8), 1.4, 5)
+    v.tube([P(top3), P(top3 + (0, 0, lh * 0.8))], dim(col, 0.8), 1.2, 4)   # its deco finial
+    sign3d(word, base, step, lh * 0.9, col, fl)
 
 # the glass tunnel between two towers, a crack in it pouring out air
 A_, B_ = np.array((7.0 + 1.9, 42.0, 30.0)), np.array((21.0 - 1.9, 42.0, 30.5))
@@ -92,7 +128,7 @@ for k in range(46):
     ad.ellipse([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], outline=dim(mix(PINK, WHITE, 0.5), 0.85), width=max(1, int(S)))
 
 # a whale passing high overhead, dark against the light
-WC = np.array((-6.0, 40.0, 40.0)) if MODE == 'tall' else np.array((-25.0, 50.0, 45.0)); WL = 24.0 if MODE == 'tall' else 27.0
+WC = np.array((-21.0, 40.0, 41.0)) if MODE == 'tall' else np.array((-25.0, 50.0, 45.0)); WL = 20.0 if MODE == 'tall' else 27.0
 def wpt(u, w): return P(WC + (u * WL, 0, w * WL))
 top_ = [(-0.5, -0.02), (-0.47, 0.06), (-0.38, 0.1), (-0.2, 0.12), (0.05, 0.11), (0.25, 0.075), (0.4, 0.04), (0.48, 0.03), (0.53, 0.05), (0.62, 0.1), (0.66, 0.09), (0.6, 0.03)]
 bot_ = [(0.6, -0.01), (0.66, -0.07), (0.62, -0.08), (0.53, -0.03), (0.47, -0.02), (0.38, -0.035), (0.2, -0.07), (-0.05, -0.1), (-0.3, -0.105), (-0.45, -0.075), (-0.51, -0.04)]
@@ -137,7 +173,18 @@ v.cyl(1, (-4.2, 2.6, 0.7), (-2.6, 1.2, 0.7), 0.72, n=14, fill=(14, 4, 9))
 v.box(1, 6.0, 7.6, 2.0, 3.6, 0, 1.2, fill=(15, 4, 10)); v.box(1, 6.3, 7.3, 2.3, 3.3, 1.2, 1.7, fill=(15, 4, 10))   # a toppled statue's plinth
 SG = [np.array(p) for p in ((1.0, -2.0, 0.05), (4.4, -1.4, 0.05), (4.1, -1.0, 1.7), (0.8, -1.6, 1.4))]   # a deco sign half sunk in the silt
 v.face(1, SG, (-0.15, -1, 0.3), fill=(16, 5, 10))
+v.box(1, -3.6, 3.6, GY - 0.7, GY + 0.3, GZ + AR + 0.55, GZ + AR + 1.9, fill=(16, 5, 10))   # a grand plaque over the arch, stepped
+v.box(1, -2.4, 2.4, GY - 0.7, GY + 0.3, GZ + AR + 1.9, GZ + AR + 2.5, fill=(16, 5, 10))
+v.box(1, -1.0, 1.0, GY - 0.7, GY + 0.3, GZ + AR + 2.5, GZ + AR + 3.0, fill=(16, 5, 10))
 v.render_faces(); ad, gd = v.ad, v.gd
+PZ = GZ + AR + 1.22; pq = P((0, GY - 0.75, PZ)); pf = ImageFont.truetype(os.path.join(FONTS, 'PoiretOne-Regular.ttf'), max(8, int(v.px(0.95, (0, GY, PZ)))))
+for dx in (-3.35, 3.35):
+    v.tube([P((dx, GY - 0.72, GZ + AR + 0.75)), P((dx, GY - 0.72, GZ + AR + 1.7))], ORANGE, 1.4, 6)
+for k in range(5):                                         # its sunburst crest
+    a = math.pi * (0.2 + 0.15 * k)
+    v.tube([P((0.4 * math.cos(a), GY - 0.72, GZ + AR + 2.55 + 0.4 * math.sin(a) * 0.3)), P((1.2 * math.cos(a), GY - 0.72, GZ + AR + 2.6 + 0.8 * math.sin(a)))], ORANGE, 1.2, 5)
+gd.text(pq, 'AQUARIA', font=pf, anchor='mm', fill=dim(ORANGE, 0.9), stroke_width=4 * S, stroke_fill=dim(ORANGE, 0.6))
+ad.text(pq, 'AQUARIA', font=pf, anchor='mm', fill=mix(ORANGE, WHITE, 0.4), stroke_width=max(1, S // 2), stroke_fill=mix(ORANGE, WHITE, 0.4))
 sq = [P(p + (0, -0.03, 0)) for p in SG]                    # the sign's sunburst and zigzag, cracked across
 sc3 = (SG[0] + SG[1]) / 2 + (SG[3] - SG[0]) * 0.1
 for k in range(7):
