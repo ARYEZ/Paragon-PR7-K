@@ -37,7 +37,7 @@ sky = np.zeros((HS, WS, 3), np.float32); ys = np.arange(HS)[:, None] / HZ; xs = 
 t = np.clip(ys, 0, 1) ** 1.6
 dawn = np.stack([30 + (150 - 30) * t, 10 + (70 - 10) * t, 20 + (70 - 20) * t], -1)
 hell = np.stack([20 + (190 - 20) * t, 0 + 34 * t, 2 + 6 * t], -1)
-wgt = np.clip((xs - MID) / (5 * S) + 0.5, 0, 1)[..., None]
+wgt = np.clip((xs - MID) / (90 * S) + 0.5, 0, 1)[..., None]
 sky = dawn * (1 - wgt) + hell * wgt
 sky[int(HZ):] = (14, 4, 6)
 v.art = Image.fromarray(sky.astype(np.uint8)); v.ad = ad = ImageDraw.Draw(v.art)
@@ -180,21 +180,6 @@ v.render_faces(); ad, gd = v.ad, v.gd
 for zc, sd, col in ((3.5, -1, ORANGE), (2.7, 1, PINK)):
     tip = P((SPX + sd * 3.1, SPY - 0.22, zc)); a = P((SPX + sd * 2.6, SPY - 0.22, zc + 0.3)); b = P((SPX + sd * 2.6, SPY - 0.22, zc - 0.3))
     v.tube([P((SPX + sd * 0.2, SPY - 0.22, zc + 0.3)), a, tip, b, P((SPX + sd * 0.2, SPY - 0.22, zc - 0.3))], col, 1.2, 4)
-WHX, WHY, WHZ, WHR = 52.0, 86.0, 15.0, 11.0                            # a big wheel on fire among the towers
-rim = [P((WHX + WHR * math.cos(a), WHY, WHZ + WHR * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 60)]
-v.tube(rim, dim(ORANGE, 0.9), 1.6, 7); v.tube([P((WHX + WHR * 0.93 * math.cos(a), WHY, WHZ + WHR * 0.93 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 60)], dim(RED, 0.6), 1.0, 3)
-for k in range(12):
-    a = k * math.pi / 6; v.tube([P((WHX, WHY, WHZ)), P((WHX + WHR * math.cos(a), WHY, WHZ + WHR * math.sin(a)))], dim(RED, 0.55), 0.9, 3)
-    c = P((WHX + WHR * math.cos(a), WHY, WHZ + WHR * math.sin(a) - 1.2)); cw = v.px(0.7, (WHX, WHY, WHZ))
-    ad.rectangle([c[0] - cw, c[1] - cw * 0.6, c[0] + cw, c[1] + cw * 0.9], outline=dim(ORANGE, 0.8), width=max(1, S))
-for leg in (-1, 1): v.tube([P((WHX + leg * 5, WHY, 0)), P((WHX, WHY, WHZ)), P((WHX + leg * 5, WHY + 0.1, 0))], dim(ORANGE, 0.6), 1.2, 4)
-fl = Image.new('L', (WS, HS)); fd_ = ImageDraw.Draw(fl); rf = random.Random(4)
-for k in range(16):                                                  # its flames
-    a = rf.uniform(0.1, math.pi - 0.1) if rf.random() < 0.6 else rf.uniform(0, 2 * math.pi); bq_ = P((WHX + WHR * math.cos(a), WHY - 0.2, WHZ + WHR * math.sin(a))); h_ = v.px(rf.uniform(2, 5), (WHX, WHY, WHZ)); w_ = h_ * 0.35
-    fd_.polygon([(bq_[0] - w_, bq_[1]), (bq_[0] + rf.uniform(-w_, w_), bq_[1] - h_), (bq_[0] + w_, bq_[1])], fill=200)
-fl = fl.filter(ImageFilter.GaussianBlur(2 * S))
-v.art = ImageChops.add(v.art, Image.merge('RGB', [fl.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.26, 0.08)])); v.glow = ImageChops.add(v.glow, Image.merge('RGB', [fl.point(lambda c, m=m: int(c * m)) for m in (0.8, 0.1, 0.03)]))
-v.ad, v.gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
 sm = Image.new('L', (WS, HS)); smd = ImageDraw.Draw(sm); rs2 = random.Random(12)   # a column of smoke rising from the city
 for k in range(22):
     t = k / 21; c3 = (34 + 10 * t + 4 * math.sin(t * 5), 118, 45 + 70 * t); q = P(c3); r_ = v.px(3 + 9 * t, c3)
