@@ -171,7 +171,7 @@ for x, y, h in sorted(CAC, key=lambda c: -c[1]):
     for sd, fz, top in [(-1, 0.42, 0.75), (1, 0.55, 0.88)]:
         capsule([[(x + sd * 0.3, y, h * fz), (x + sd * 1.0, y, h * fz), (x + sd * 1.3, y, h * fz + 0.4), (x + sd * 1.3, y, h * top)]], 0.32, b, col)
 
-# a hitching post, a water trough and a broken wagon wheel at the roadside
+# a hitching post and a water trough at the roadside
 HX, HY, K = -3.9, 3.0, 1.0                                 # facing us, near the camera so it reads
 for xx in (HX - 1.6 * K, HX + 1.6 * K): v.box(3, xx - 0.1 * K, xx + 0.1 * K, HY - 0.1 * K, HY + 0.1 * K, 0, 1.2 * K, fill=(14, 4, 4))
 v.box(3, HX - 1.2 * K, HX + 1.2 * K, HY - 0.7 * K, HY - 0.15 * K, 0, 0.7 * K, fill=(15, 4, 4))
@@ -181,25 +181,6 @@ for xx in (HX - 1.6 * K, HX + 1.6 * K): v.tube([P((xx, HY - 0.1 * K, 0)), P((xx,
 ty0 = HY - 0.71 * K
 v.tube([P((HX - 1.2 * K, ty0, 0.7 * K)), P((HX + 1.2 * K, ty0, 0.7 * K)), P((HX + 1.2 * K, ty0, 0)), P((HX - 1.2 * K, ty0, 0)), P((HX - 1.2 * K, ty0, 0.7 * K))], dim(ORANGE, 0.75), 1.5, 5)
 v.tube([P((HX - 1.1 * K, ty0, 0.55 * K)), P((HX + 1.1 * K, ty0, 0.55 * K))], dim(RED, 0.7), 1.0, 3)   # the water line
-wr = 1.15 * K; wc = np.array((HX - 1.6 * K - 0.6, HY - 0.9, wr))   # the wheel, leaning on the left-hand post
-def wp(t, r): return P(wc + (r * math.cos(t), -0.35 * r * math.sin(t), r * math.sin(t)))
-v.tube([wp(t, wr) for t in np.linspace(0, 2 * math.pi, 56)], dim(ORANGE, 0.9), 2.0, 7)
-v.tube([wp(t, wr * 0.9) for t in np.linspace(0, 2 * math.pi, 56)], dim(ORANGE, 0.55), 1.0, 3)
-v.tube([wp(t, 0.18 * K) for t in np.linspace(0, 2 * math.pi, 20)], ORANGE, 1.4, 4)
-for k in range(12):
-    if k in (3, 4): continue                               # broken spokes
-    t = 2 * math.pi * k / 12; v.tube([wp(t, 0.18 * K), wp(t, wr * 0.9)], dim(ORANGE, 0.7), 1.3, 4)
-v.tube([wp(2 * math.pi * 3.5 / 12, 0.18 * K), wp(2 * math.pi * 3.5 / 12, wr * 0.45)], dim(ORANGE, 0.7), 1.3, 4)   # a snapped stub
-# tumbleweeds rolling across the road, dust behind them
-rt = random.Random(12)
-for tx, ty, tr in ((2.0, 4.0, 0.85), (-0.6, 10.0, 0.7)):
-    c3 = np.array((tx, ty, tr)); q = P(c3); r_ = v.px(tr, c3)
-    dust = Image.new('L', (WS, HS)); ImageDraw.Draw(dust).ellipse([q[0] - r_ * 4, q[1] + r_ * 0.2, q[0] + r_ * 0.5, q[1] + r_ * 1.0], fill=40)
-    v.art = ImageChops.add(v.art, Image.merge('RGB', [dust.filter(ImageFilter.GaussianBlur(6 * S)).point(lambda c, m=m: int(c * m)) for m in (1.0, 0.45, 0.3)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
-    for k in range(30):
-        a0 = rt.uniform(0, 360); r2 = r_ * rt.uniform(0.4, 1.0)
-        ad.arc([q[0] - r2, q[1] - r2, q[0] + r2, q[1] + r2], a0, a0 + rt.uniform(60, 200), fill=dim(ORANGE, rt.uniform(0.5, 0.9)), width=max(2, int(1.6 * S)))
-    gd.ellipse([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], outline=dim(ORANGE, 0.4), width=2 * S)
 # heat haze over the town and the road, dust in the air
 hz2 = Image.new('L', (WS, HS)); hzd = ImageDraw.Draw(hz2)
 for k in range(9):
