@@ -85,9 +85,6 @@ for lv in range(NL - 1, -1, -1):
         v.tube([P((19.6 * math.cos(pa), 19.6 * math.sin(pa), z)) for z in (z0, z1)], dim(RED, 0.35 + 0.4 * fade), 1.0 + 0.8 * fade, 2 + 2 * fade)
     jq = P((19.5 * math.cos(1.17), 19.5 * math.sin(1.17), z1 + 8)); jw = v.px(0.7, (0, 0, z1 + 8)) * 0 + v.px(0.7, (19.5 * math.cos(1.17), 19.5 * math.sin(1.17), z1 + 8))
     ad.rectangle([jq[0] - jw, jq[1] - jw, jq[0] + jw, jq[1] + jw], fill=dim(ORANGE, 0.2 + 0.6 * fade)); gd.rectangle([jq[0] - jw * 2, jq[1] - jw * 2, jq[0] + jw * 2, jq[1] + jw * 2], fill=dim(ORANGE, 0.3 * fade))
-    na = math.pi / 2 + 0.75; nq = P((19.5 * math.cos(na), 19.5 * math.sin(na), z1 + 3.2))   # the level's number
-    fs = max(6, int(v.px(2.6, (19.5 * math.cos(na), 19.5 * math.sin(na), z1 + 3.2))))
-    ad.text(nq, f'{lv + 1:03d}', font=ImageFont.truetype(NUMF, fs), anchor='mm', fill=dim(mix(ORANGE, WHITE, 0.2), 0.25 + 0.75 * fade))
     for k in range(30):                                                # warning stripes along the ledge's edge
         a = math.pi * 0.08 + math.pi * 0.84 * k / 29
         a0_ = P((15.05 * math.cos(a), 15.05 * math.sin(a), z1 + 0.62)); a1_ = P((15.05 * math.cos(a + 0.035), 15.05 * math.sin(a + 0.035), z1 + 0.62))
@@ -97,12 +94,28 @@ for lv in range(NL - 1, -1, -1):
         for k in range(24):
             u0, u1 = k / 24, (k + 1) / 24
             for j in range(10):
-                v0, v1 = j / 10, (j + 1) / 10; c_ = mix((52, 40, 42), (110, 86, 84), v0)
-                ad.polygon([Wp(u0, v0), Wp(u1, v0), Wp(u1, v1), Wp(u0, v1)], fill=c_)
-        hills = [Wp(u, 0.18 + 0.22 * (0.5 + 0.5 * math.sin(u * 7.0 + 1.0)) * (0.6 + 0.4 * math.cos(u * 3.1))) for u in np.linspace(0, 1, 40)]
-        ad.polygon(hills + [Wp(1, 0), Wp(0, 0)], fill=(34, 24, 26)); ad.line(hills, fill=(130, 96, 92), width=max(1, S))
-        for u0 in (0.3, 0.72):                                         # a dead tree or two, a ruin far off
-            b0 = Wp(u0, 0.3); ad.line([b0, Wp(u0, 0.5)], fill=(30, 20, 22), width=max(1, S)); ad.line([Wp(u0, 0.45), Wp(u0 + 0.02, 0.52)], fill=(30, 20, 22), width=max(1, S))
+                v0, v1 = j / 10, (j + 1) / 10; c_ = mix((150, 70, 58), (70, 34, 40), v0)
+                quad = [Wp(u0, v0), Wp(u1, v0), Wp(u1, v1), Wp(u0, v1)]; ad.polygon(quad, fill=c_); gd.polygon(quad, fill=(0, 0, 0))
+        rs = random.Random(31)
+        sq = Wp(0.68, 0.72); sr = v.px(1.1, (0, 19.7, z1 + 7.5))          # a dim sun through the dust
+        ad.ellipse([sq[0] - sr, sq[1] - sr, sq[0] + sr, sq[1] + sr], fill=(235, 150, 120))
+        def ridge(base, amp, f1, f2, ph, col, edge):
+            pts = [Wp(u, base + amp * (0.5 + 0.3 * math.sin(u * f1 + ph) + 0.2 * math.sin(u * f2 + 2 * ph))) for u in np.linspace(0, 1, 60)]
+            ad.polygon(pts + [Wp(1, 0), Wp(0, 0)], fill=col); ad.line(pts, fill=edge, width=max(1, S))
+        ridge(0.42, 0.18, 5.0, 13.0, 0.7, (96, 54, 56), (160, 96, 88))   # far mountains
+        for k in range(9):                                               # a dead city on the horizon, broken towers
+            u0 = 0.06 + k * 0.1 + rs.uniform(-0.02, 0.02); w0 = rs.uniform(0.015, 0.035); h0 = rs.uniform(0.08, 0.24)
+            top = [Wp(u0, 0.45 + h0), Wp(u0 + w0 * 0.5, 0.45 + h0 - rs.uniform(0, 0.08)), Wp(u0 + w0, 0.45 + h0 * rs.uniform(0.6, 1))]
+            ad.polygon([Wp(u0, 0.4)] + top + [Wp(u0 + w0, 0.4)], fill=(30, 18, 22))
+        ridge(0.26, 0.16, 7.0, 3.0, 2.1, (50, 28, 32), (120, 70, 64))     # nearer dunes
+        ridge(0.06, 0.14, 4.0, 11.0, 4.0, (20, 12, 15), (90, 50, 48))     # the near ground
+        for u0 in (0.18, 0.84):                                          # dead trees on the near ground
+            b0 = Wp(u0, 0.12); t0 = Wp(u0, 0.38)
+            ad.line([b0, t0], fill=(8, 4, 6), width=max(2, 2 * S))
+            ad.line([Wp(u0, 0.28), Wp(u0 + 0.025, 0.36)], fill=(8, 4, 6), width=max(1, S)); ad.line([Wp(u0, 0.32), Wp(u0 - 0.02, 0.4)], fill=(8, 4, 6), width=max(1, S))
+        for _ in range(40):                                              # wind-blown dust
+            u0 = rs.uniform(0, 0.95); v0 = rs.uniform(0.1, 0.8); q0 = Wp(u0, v0); q1 = Wp(u0 + rs.uniform(0.02, 0.06), v0 + 0.01)
+            ad.line([q0, q1], fill=(190, 120, 100), width=1)
         fr = [Wp(0, 0), Wp(0.5, 0), Wp(1, 0), Wp(1, 1), Wp(0.5, 1), Wp(0, 1), Wp(0, 0)]
         v.tube(fr, dim(PINK, 0.8), 1.6, 6)
     if lv in LAMPAT:
@@ -114,13 +127,13 @@ for i, lq in enumerate(LAMPS[::-1]):                                  # lamps ca
     hd.ellipse([lq[0] - hr_, lq[1] - hr_, lq[0] + hr_, lq[1] + hr_], fill=tuple(int(c * k_) for c in (200, 130, 70)))
     gd.ellipse([lq[0] - 6 * S * k_, lq[1] - 6 * S * k_, lq[0] + 6 * S * k_, lq[1] + 6 * S * k_], fill=(255, 220, 170)); ad.ellipse([lq[0] - 3 * S * k_, lq[1] - 3 * S * k_, lq[0] + 3 * S * k_, lq[1] + 3 * S * k_], fill=(255, 235, 200))
 BZ = -NL * LV                                                         # the machine depths: a great gear and its glow at the bottom
-bq0 = P((0, 0, BZ)); hd.ellipse([bq0[0] - 120 * S, bq0[1] - 90 * S, bq0[0] + 120 * S, bq0[1] + 90 * S], fill=(200, 70, 24))
+bq0 = P((0, 0, BZ)); hd.ellipse([bq0[0] - 120 * S, bq0[1] - 90 * S, bq0[0] + 120 * S, bq0[1] + 90 * S], fill=(200, 34, 26))
 gear = []
 for k in range(97):
     a = 2 * math.pi * k / 96; rr = 11 if (k // 4) % 2 == 0 else 12.2; gear.append(P((rr * math.cos(a), rr * math.sin(a), BZ + 0.1)))
-v.tube(gear, dim(ORANGE, 0.7), 1.2, 6)
-v.tube([P((6 * math.cos(a), 6 * math.sin(a), BZ + 0.1)) for a in np.linspace(0, 2 * math.pi, 50)], dim(ORANGE, 0.5), 1.0, 4)
-for k in range(6): a = k * math.pi / 3 + 0.2; v.line3d((6 * math.cos(a), 6 * math.sin(a), BZ + 0.1), (11 * math.cos(a), 11 * math.sin(a), BZ + 0.1), dim(ORANGE, 0.5), 1.0, 3, steps=4)
+v.tube(gear, dim(mix(RED, ORANGE, 0.25), 0.75), 1.2, 6)
+v.tube([P((6 * math.cos(a), 6 * math.sin(a), BZ + 0.1)) for a in np.linspace(0, 2 * math.pi, 50)], dim(RED, 0.55), 1.0, 4)
+for k in range(6): a = k * math.pi / 3 + 0.2; v.line3d((6 * math.cos(a), 6 * math.sin(a), BZ + 0.1), (11 * math.cos(a), 11 * math.sin(a), BZ + 0.1), dim(RED, 0.55), 1.0, 3, steps=4)
 out = v.render()
 st = Image.new('L', (WS, HS)); sd_ = ImageDraw.Draw(st); rst = random.Random(14)   # steam rising from the depths, thinning as it climbs
 for _ in range(60):
