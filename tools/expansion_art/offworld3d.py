@@ -21,9 +21,8 @@ from neon3d import View
 mix, dim, hue, WHITE = g['mix'], g['dim'], g['hue'], g['WHITE']
 PINK, RED, ORANGE, GRIDC = g['PINK'], g['RED'], g['ORANGE'], g['GRIDC']
 
-CAM, TARGET = (0.0, -30.0, 11.0), (0.0, 100.0, 2.0)
 
-CAM, TARGET = (0.0, -30.0, 6.0), (0.0, 100.0, 9.0)
+CAM, TARGET = (0.0, -30.0, 14.0), (0.0, 100.0, 6.0)
 if MODE == 'tall':
     v = View(g, 1100, 1260, 2, CAM, TARGET, 900, 550, 860)
 else:
