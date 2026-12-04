@@ -59,12 +59,38 @@ for _ in range(900 if MODE == 'tall' else 1100):
     y0 = R.uniform(4, 320) ** 1.0; L = R.uniform(0.15, 0.6) * (y0 * 0.5 + 6)
     c = dim(mix(hue(R.random()), WHITE, R.uniform(0, 0.5)), R.uniform(0.3, 1))
     STREAKS.append((y0, x, z, L, c, R.random() < 0.25))
+def ship(y_):                                              # another ship ahead, streaking into the tunnel: its wedge from behind, engines lit
+    c = np.array((3.2, y_, CZ - 2.6))
+    hull = [c + (-2.6, 0, 0.1), c + (0, 0, 1.0), c + (2.6, 0, 0.1), c + (1.4, 0, -0.5), c + (-1.4, 0, -0.5)]
+    q = [P(p_) for p_ in hull]
+    ad.polygon(q, fill=(16, 3, 10)); v.tube(q + [q[0]], mix(PINK, WHITE, 0.4), 2.0, 8)
+    tip = P(c + (0, 6, 0.2))                                       # its body running away from us, to a point
+    for p_ in (hull[0], hull[1], hull[2]): v.tube([P(p_), tip], dim(PINK, 0.85), 1.4, 5)
+    for ex in (-0.8, 0.8):                                         # twin engines, white-hot, a long glow trailing back at us
+        e = c + (ex, -0.05, -0.12); eq = P(e); er = v.px(0.2, e)
+        hd.ellipse([eq[0] - er * 7, eq[1] - er * 5, eq[0] + er * 7, eq[1] + er * 5], fill=(170, 70, 50))
+        gd.ellipse([eq[0] - er * 2.4, eq[1] - er * 2.4, eq[0] + er * 2.4, eq[1] + er * 2.4], fill=(255, 150, 90))
+        ad.ellipse([eq[0] - er, eq[1] - er, eq[0] + er, eq[1] + er], fill=(255, 235, 215))
+        for k_ in range(6):                                        # its exhaust streaks, rushing back past us
+            ox, oz = R.uniform(-0.15, 0.15), R.uniform(-0.1, 0.1)
+            gd.line([P(e + (ox, -0.2, oz)), P(e + (ox * 3, -y_ * 0.55, oz * 3))], fill=dim(ORANGE, R.uniform(0.3, 0.7)), width=S)
+def ripple(y_):                                            # a pulse of light travelling down the tunnel
+    pts = [P((11.5 * RX / 13 * math.cos(a), y_, CZ + 11.5 * RZ / 13 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 120)
+           if CZ + 11.5 * RZ / 13 * math.sin(a) >= FZ]
+    v.tube(pts, mix(PINK, WHITE, 0.25), 0.8, 7, dimGlow=0.45)
+    hd.line(pts, fill=(60, 18, 30), width=6 * S)
+EVENTS = [(26.0, ship)] + [(yr, ripple) for yr in ((16.0, 34.0, 75.0) if MODE == 'tall' else (34.0, 75.0, 120.0))]
+blur = Image.new('RGB', (WS, HS)); bdr = ImageDraw.Draw(blur)
 def drawStreaks(ylo, yhi):
     for y0, x, z, L, c, bright in STREAKS:
         if ylo <= y0 < yhi:
             a_, b_ = P((x, y0, z)), P((x, max(y0 - L, 1.2), z))
             w_ = max(1, int(S * (1.5 if y0 < 40 else 1)))
             (gd if bright else ad).line([a_, b_], fill=c, width=w_)
+            if y0 < 60 and math.hypot(x, z - CZ) > 7.5:          # the speed blur: near outer streaks smeared much longer
+                bdr.line([a_, P((x, max(y0 - L * 3.0, 1.05), z))], fill=dim(c, 0.6), width=3 * S)
+    for ye, fn in sorted(EVENTS, reverse=True):
+        if ylo <= ye < yhi: fn(ye)
 NSEG = 96
 prev = 1e9
 for k in range(len(GATES) - 1, -1, -1):
@@ -83,6 +109,8 @@ for k in range(len(GATES) - 1, -1, -1):
         ad.polygon(q, fill=(12, 2, 8)); gd.polygon(q, fill=(0, 0, 0))
     keep = lambda pts: [P(p) for p in pts if p[2] >= FZ - 0.6]
     col = dim(hue(0.15 + 0.7 * t), 0.35 + 0.6 * t)
+    if t < 0.4:                                                      # the gates nearest the light are firing: pulsing white
+        col = mix(col, WHITE, 0.45 - t); hd.line(keep(oF), fill=(90, 30, 40), width=int((10 - 16 * t) * S))
     v.tube(keep(iB), dim(col, 0.6), 0.8 + 1.0 * t, 3 + 4 * t)
     v.tube(keep(oF), col, 1.0 + 2.2 * t, 4 + 9 * t)
     v.tube(keep(iF), mix(col, WHITE, 0.15), 1.0 + 1.6 * t, 4 + 7 * t)
@@ -93,6 +121,7 @@ for k in range(len(GATES) - 1, -1, -1):
         gd.ellipse([q[0] - r_ * 2.5, q[1] - r_ * 2.5, q[0] + r_ * 2.5, q[1] + r_ * 2.5], fill=dim(hue(a / NSEG), 0.8))
         ad.ellipse([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], fill=mix(hue(a / NSEG), WHITE, 0.5))
 drawStreaks(0, prev)
+v.glow = ImageChops.add(v.glow, blur.filter(ImageFilter.GaussianBlur(3 * S))); v.gd = ImageDraw.Draw(v.glow); gd = v.gd
 
 # ---- the cockpit: a dashboard across the bottom of the view, canopy struts up the sides ----
 DY, DZ = 2.6, CAMZ - 1.0
@@ -129,10 +158,43 @@ if MODE == 'tall':
                 on = rp.random() < 0.6
                 ad.ellipse([q[0] - r_, q[1] - r_ * 0.7, q[0] + r_, q[1] + r_ * 0.7], fill=mix(hue(rp.random()), WHITE, 0.4) if on else (40, 10, 14))
                 if on: gd.ellipse([q[0] - r_ * 1.4, q[1] - r_ * 1.4, q[0] + r_ * 1.4, q[1] + r_ * 1.4], fill=dim(hue(rp.random()), 0.8))
-    lever = (0.0, DY - 0.75, DZ - 1.35)                            # the throttle, pushed all the way
-    v.line3d(lever, (0.25, DY - 0.55, DZ - 0.95), dim(ORANGE, 0.9), 2.4, 8, steps=4)
-    hq = P((0.25, DY - 0.55, DZ - 0.95)); hr = v.px(0.07, lever)
-    gd.ellipse([hq[0] - hr * 2, hq[1] - hr * 2, hq[0] + hr * 2, hq[1] + hr * 2], fill=(255, 180, 120)); ad.ellipse([hq[0] - hr, hq[1] - hr, hq[0] + hr, hq[1] + hr], fill=(255, 220, 190))
+    base, top = np.array((0.58, 2.25, 4.25)), np.array((0.66, 2.02, 4.95))   # the throttle, pushed all the way
+    v.tube([P(base), P(top)], dim(ORANGE, 0.9), 5.0, 10)
+    hq = P(top); hr = v.px(0.075, top)                              # a gloved hand round its grip, the forearm coming in from below
+    H_ = lambda u, w: (hq[0] + hr * u, hq[1] + hr * w)            # hand coordinates: u right, w down the screen, in grip widths
+    def solid(pts, edge, wdt=1.6):
+        q = [H_(*p_) for p_ in pts]
+        ad.polygon(q, fill=(26, 6, 12)); gd.polygon(q, fill=(0, 0, 0)); v.tube(q + [q[0]], edge, wdt, 6)
+    solid([(0.4, 5.6), (3.8, 5.0), (6.5, 11.0), (2.2, 12.0)], dim(ORANGE, 0.75))                       # the sleeve, off the bottom
+    v.tube([H_(0.9, 6.6), H_(4.3, 6.0)], dim(ORANGE, 0.6), 1.2, 5)                                         # its cuff band
+    for k_ in range(4):                                            # the fingers curled over the front of the grip
+        u0 = -1.45 + k_ * 0.78
+        solid([(u0 + 0.05, -0.15 - 0.12 * k_), (u0 + 0.72, -0.25 - 0.12 * k_), (u0 + 0.66, -1.05 - 0.1 * k_), (u0 + 0.56, -1.25 - 0.1 * k_), (u0 + 0.38, -1.31 - 0.1 * k_), (u0 + 0.2, -1.24 - 0.1 * k_), (u0 + 0.1, -1.05 - 0.1 * k_)], mix(PINK, WHITE, 0.2), 1.2)
+        v.tube([H_(u0 + 0.1, -0.75 - 0.11 * k_), H_(u0 + 0.66, -0.8 - 0.11 * k_)], dim(PINK, 0.5), 0.8, 3)   # the finger's joint
+    solid([(-1.55, -0.1), (1.7, -0.65), (2.9, 2.0), (3.9, 5.3), (0.3, 5.9), (-1.1, 2.4)], mix(PINK, WHITE, 0.35))   # the back of the glove
+    for k_ in range(4):                                            # its knuckles
+        u0 = -1.45 + k_ * 0.78
+        ad.arc([H_(u0, -0.45 - 0.13 * k_)[0], H_(u0, -0.45 - 0.13 * k_)[1], H_(u0 + 0.78, 0.25 - 0.13 * k_)[0], H_(u0 + 0.78, 0.25 - 0.13 * k_)[1]], 200, 340, fill=dim(PINK, 0.9), width=int(1.4 * S))
+    v.tube([H_(0.2, 1.0), H_(2.4, 0.7)], dim(PINK, 0.45), 0.9, 3); v.tube([H_(0.6, 2.4), H_(2.9, 2.1)], dim(PINK, 0.35), 0.9, 3)   # the glove's seams
+    solid([(-1.1, 2.4), (-2.0, 1.4), (-2.4, 0.2), (-2.1, -0.5), (-1.6, -0.3), (-1.5, 1.0)], mix(PINK, WHITE, 0.3), 1.4)   # the thumb, along the side
+    gq = H_(-0.2, -1.75); gr = hr * 0.45                 # the grip's lit cap, peeking over the fist
+    gd.ellipse([gq[0] - gr * 1.3, gq[1] - gr * 1.3, gq[0] + gr * 1.3, gq[1] + gr * 1.3], fill=(150, 80, 50)); ad.ellipse([gq[0] - gr, gq[1] - gr * 0.6, gq[0] + gr, gq[1] + gr * 0.6], fill=(255, 220, 190))
+hud = (255, 140, 90)                                       # a heads-up display on the glass: an aiming ring, brackets, the speed
+hr_ = (130 if MODE == 'tall' else 80) * S
+for a0 in range(4):                                            # the ring in four arcs
+    a1 = a0 * 90 + 12
+    ad.arc([VP[0] - hr_, VP[1] - hr_, VP[0] + hr_, VP[1] + hr_], a1, a1 + 66, fill=dim(hud, 0.75), width=2 * S)
+    gd.arc([VP[0] - hr_, VP[1] - hr_, VP[0] + hr_, VP[1] + hr_], a1, a1 + 66, fill=dim(hud, 0.4), width=5 * S)
+for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):            # corner brackets
+    cx_, cy_ = VP[0] + sx * hr_ * 1.45, VP[1] + sy * hr_ * 1.1; l_ = hr_ * 0.25
+    ad.line([(cx_ - sx * l_, cy_), (cx_, cy_), (cx_, cy_ - sy * l_)], fill=dim(hud, 0.7), width=2 * S)
+for tk in range(-2, 3):                                        # ticks across the middle
+    ad.line([(VP[0] + tk * hr_ * 0.35, VP[1] + hr_ * 0.06), (VP[0] + tk * hr_ * 0.35, VP[1] + hr_ * 0.14)], fill=dim(hud, 0.6), width=S)
+if MODE == 'tall':
+    from PIL import ImageFont
+    fnt = ImageFont.truetype(os.path.join(FONTS, 'ShareTechMono-Regular.ttf'), 20 * S)
+    for txt, dx, dy in (('VELOCITY 0.998 C', -1.45, 1.32), ('JUMP 03:12', 0.62, 1.32)):
+        ad.text((VP[0] + dx * hr_, VP[1] + dy * hr_), txt, font=fnt, fill=dim(hud, 0.85)); gd.text((VP[0] + dx * hr_, VP[1] + dy * hr_), txt, font=fnt, fill=dim(hud, 0.35))
 out = v.render()
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
