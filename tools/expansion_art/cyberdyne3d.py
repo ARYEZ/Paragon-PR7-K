@@ -109,10 +109,11 @@ def bot(x, y, k, stride):
     B(-0.2, 0.2, 5.95, 6.2); B(-0.5, 0.5, 6.2, 7.35, -0.5, 0.45)                                                # neck, head
     B(-0.56, 0.56, 6.85, 7.0, -0.56, 0.5)                                                                       # its brow
     EYES.append((x, y - 0.52 * k, 6.62 * k, k))
-    a_, b_ = (x + 1.5 * k, y - 0.95 * k, 3.7 * k), (x - 1.25 * k, y - 1.35 * k, 6.3 * k)
-    v.boxAlong(3, a_, b_, 0.3 * k, 0.36 * k, up=(0, -1, 0), fill=(10, 2, 5))   # a rifle held across the body
-    v.boxAlong(3, (x + 0.7 * k, y - 1.0 * k, 4.4 * k), (x + 0.7 * k, y - 1.0 * k, 3.6 * k), 0.25 * k, 0.4 * k, up=(0, -1, 0), fill=(10, 2, 5))   # its magazine
-    GUNS.append((a_, b_, k))
+    if RIFLES:
+        a_, b_ = (x + 1.5 * k, y - 0.95 * k, 3.7 * k), (x - 1.25 * k, y - 1.35 * k, 6.3 * k)
+        v.boxAlong(3, a_, b_, 0.3 * k, 0.36 * k, up=(0, -1, 0), fill=(10, 2, 5))   # a rifle held across the body
+        v.boxAlong(3, (x + 0.7 * k, y - 1.0 * k, 4.4 * k), (x + 0.7 * k, y - 1.0 * k, 3.6 * k), 0.25 * k, 0.4 * k, up=(0, -1, 0), fill=(10, 2, 5))   # its magazine
+        GUNS.append((a_, b_, k))
 def frustum(x, y, k, wb, wt, y0, y1, z0, z1):
     c = lambda sx, sy, zt: (x + sx * (wt if zt else wb) * k, y + (y1 if sy else y0) * k, (z1 if zt else z0) * k)
     v.face(3, [c(-1, 0, 0), c(1, 0, 0), c(1, 0, 1), c(-1, 0, 1)], (0, -1, 0), fill=(8, 2, 4), detail=ribs)
@@ -126,6 +127,7 @@ def ribs(view, fc, rd, rgd, nc):
         f = 0.7 - kk * 0.18; z = pts[0][2] + (pts[2][2] - pts[0][2]) * f; xa = pts[0][0] + (pts[1][0] - pts[0][0]) * (0.12 + kk * 0.06); xb = pts[1][0] - (pts[1][0] - pts[0][0]) * (0.12 + kk * 0.06)
         rd.line([view.proj((xa, pts[0][1] - 0.02, z)), view.proj((xb, pts[0][1] - 0.02, z))], fill=dim(nc, 0.7) + (255,), width=S)
 EYES = []; GUNS = []
+RIFLES, EXPLOSIONS = False, False                                      # the owner took both out (kept here, off)
 RANKS = [(56.0, 1.7, 9, 100), (30.0, 1.7, 8, 80), (8.0, 1.7, 6, 60), (-12.0, 1.7, 5, 44)]
 NEAREST = None
 for row, (y, k, n, span) in enumerate(RANKS):
@@ -187,7 +189,7 @@ for sx_, sy_, sz_, ss_ in SHIPS:
         q = P((sx_ + px_ * ss_, sy_ - 2.1 * ss_, sz_ - 4.5 * ss_)); rr = v.px(3.0 * ss_, (sx_, sy_, sz_))
         gd.ellipse([q[0] - rr, q[1] - rr * 0.35, q[0] + rr, q[1] + rr * 0.45], fill=(255, 70, 40))
 rx = random.Random(77)
-for ex, ez, sz in ((-60, 30, 1.0), (20, 50, 1.3), (95, 20, 0.9), (-130, 15, 0.8)):   # explosions in the city
+for ex, ez, sz in (((-60, 30, 1.0), (20, 50, 1.3), (95, 20, 0.9), (-130, 15, 0.8)) if EXPLOSIONS else ()):   # explosions in the city
     c_ = (ex, 296, ez); q = P(c_); R = v.px(14 * sz, c_)
     hd.ellipse([q[0] - R * 3, q[1] - R * 3, q[0] + R * 3, q[1] + R * 3], fill=(150, 30, 20))
     ball = [(q[0] + R * (0.75 + 0.35 * rx.random()) * math.cos(t), q[1] + R * (0.75 + 0.35 * rx.random()) * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 18)]
