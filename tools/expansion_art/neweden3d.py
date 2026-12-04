@@ -24,7 +24,7 @@ from neon3d import View
 mix, dim, hue, WHITE = g['mix'], g['dim'], g['hue'], g['WHITE']
 PINK, RED, ORANGE, GRIDC = g['PINK'], g['RED'], g['ORANGE'], g['GRIDC']
 
-CAM, TARGET = (0.0, -16.0, 3.4), (0.0, 30.0, 12.5)
+CAM, TARGET = (0.0, -16.0, 8.0), (0.0, 30.0, 10.0)
 if MODE == 'tall':
     v = View(g, 1100, 1260, 2, CAM, TARGET, 860, 550, 760)
 else:
@@ -45,7 +45,7 @@ cl = cl.filter(ImageFilter.GaussianBlur(9 * S))
 v.art = ImageChops.add(v.art, Image.merge('RGB', [cl.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.3, 0.36)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
 
 # ---- the searchlights: beams from the watchtowers crossing the sky (drawn first, the buildings in front) ----
-WT = [(-17.0, 20.0), (17.0, 20.0)] if MODE == 'tall' else [(-24.0, 16.0), (24.0, 16.0), (-40.0, 26.0), (40.0, 26.0)]
+WT = [(-19.0, 22.0), (17.0, 20.0)] if MODE == 'tall' else [(-24.0, 16.0), (24.0, 16.0), (-40.0, 26.0), (40.0, 26.0)]
 LZ = 15.6
 beams = Image.new('L', (WS, HS)); bd = ImageDraw.Draw(beams); cores = Image.new('L', (WS, HS)); cd_ = ImageDraw.Draw(cores)
 for k, (x, y) in enumerate(WT):
@@ -58,65 +58,86 @@ beams = beams.filter(ImageFilter.GaussianBlur(16 * S)); cores = cores.filter(Ima
 v.halo = ImageChops.add(v.halo, Image.merge('RGB', [beams.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.3, 0.32)])); v.hd = ImageDraw.Draw(v.halo); hd = v.hd
 v.art = ImageChops.add(v.art, Image.merge('RGB', [cores.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.42, 0.38)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
 
-# ---- the cathedral ----
-FY, HW, WALLZ, GABLE = 30.0, 9.0, 15.0, 22.5                # its front, half width between the towers, the walls, the gable's peak
-v.box(0, -HW, HW, FY, FY + 30, 0, WALLZ, fill=(11, 2, 6))  # the nave
-v.face(0, [(-HW, FY, WALLZ), (HW, FY, WALLZ), (0, FY, GABLE)], (0, -1, 0), fill=(11, 2, 6))   # the gable
-for sd in (-1, 1):                                         # the nave's roof
-    v.face(0, [(sd * HW, FY, WALLZ), (0, FY, GABLE), (0, FY + 30, GABLE), (sd * HW, FY + 30, WALLZ)], (sd, 0, 1.2), fill=(13, 3, 7))
-TW = 2.6
-for sd in (-1, 1):                                         # two towers, their spires
-    x0 = sd * (HW + TW)
-    v.box(0, x0 - TW, x0 + TW, FY - 0.8, FY + 5, 0, 25.0, fill=(12, 3, 7))
-    v.box(0, x0 - TW - 0.3, x0 + TW + 0.3, FY - 1.1, FY + 5.3, 25.0, 25.8, fill=(14, 3, 8))
-    for k in range(4):
-        a0, a1 = math.pi / 2 * k + math.pi / 4, math.pi / 2 * (k + 1) + math.pi / 4
-        p0 = (x0 + TW * 1.3 * math.cos(a0), FY + 2.1 + TW * 1.3 * math.sin(a0), 25.8); p1 = (x0 + TW * 1.3 * math.cos(a1), FY + 2.1 + TW * 1.3 * math.sin(a1), 25.8)
-        v.face(0, [p0, p1, (x0, FY + 2.1, 36.0)], None, fill=(14, 3, 8))
-v.render_faces(); ad, gd = v.ad, v.gd
-RC = np.array((0.0, FY - 0.05, 14.9)); RR = 3.6              # the rose window, glowing from inside
-def ring(r, n=64): return [P(RC + (r * math.cos(t), 0, r * math.sin(t))) for t in np.linspace(0, 2 * math.pi, n)]
-ad.polygon(ring(RR), fill=(60, 12, 26)); hd.polygon(ring(RR * 1.5), fill=(90, 26, 34))
-v.tube(ring(RR), ORANGE, 2.2, 10); v.tube(ring(RR * 0.36, 32), PINK, 1.8, 8)
-for k in range(12):
-    a = k * math.pi / 6
-    v.tube([P(RC + (RR * 0.36 * math.cos(a), 0, RR * 0.36 * math.sin(a))), P(RC + (RR * math.cos(a), 0, RR * math.sin(a)))], v.neon(P(RC + (math.cos(a), 0, 0))[0]), 1.4, 6)
-    cc = RC + (RR * 0.7 * math.cos(a + math.pi / 12), 0, RR * 0.7 * math.sin(a + math.pi / 12))
-    v.tube([P(cc + (0.42 * math.cos(t), 0, 0.42 * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 18)], dim(PINK, 0.7), 1.1, 4)
-for x in (-5.6, 0.0, 5.6):                                 # the three pointed doors, warm light behind them
-    w = 1.7 if x else 2.2; h = 5.2 if x else 6.6
-    q = [P((x - w, FY - 0.05, 0)), P((x - w, FY - 0.05, h)), P((x, FY - 0.05, h + w * 1.2)), P((x + w, FY - 0.05, h)), P((x + w, FY - 0.05, 0))]
-    ad.polygon(q, fill=(70, 22, 18)); v.tube(q, dim(PINK, 0.85), 1.8, 8)
-    for k in range(3): v.tube([P((x - w + 0.5 * (k + 1) * w * 2 / 4 * 2 - (w if False else 0), FY - 0.06, 0)), P((x - w + 0.5 * (k + 1) * w * 2 / 4 * 2, FY - 0.06, h))], dim(ORANGE, 0.3), 0.8, 2)
-BZ = 9.6                                                   # a balcony over the main door, drapes hung either side
-bq = lambda x, y, z: P((x, y, z))
-top_ = [bq(-3.4, FY - 1.8, BZ + 0.5), bq(3.4, FY - 1.8, BZ + 0.5), bq(3.4, FY - 0.05, BZ + 0.5), bq(-3.4, FY - 0.05, BZ + 0.5)]
-front_ = [bq(-3.4, FY - 1.8, BZ), bq(3.4, FY - 1.8, BZ), bq(3.4, FY - 1.8, BZ + 0.5), bq(-3.4, FY - 1.8, BZ + 0.5)]
-ad.polygon(top_, fill=(16, 4, 9)); ad.polygon(front_, fill=(13, 3, 7)); gd.polygon(front_, fill=(0, 0, 0))
-v.tube(front_ + [front_[0]], ORANGE, 1.6, 7)
-v.tube([bq(-3.4, FY - 1.8, BZ + 1.6), bq(3.4, FY - 1.8, BZ + 1.6)], ORANGE, 1.4, 6)
-for xx in np.arange(-3.4, 3.41, 0.85): v.tube([bq(xx, FY - 1.8, BZ + 0.5), bq(xx, FY - 1.8, BZ + 1.6)], dim(ORANGE, 0.75), 1.1, 4)
+# ---- the church: a New England meeting house, a portico of columns, one tall white steeple with a clock ----
+FY, HW, WALLZ, RIDGE = 30.0, 10.0, 10.0, 15.0
+v.box(0, -HW, HW, FY, FY + 26, 0, WALLZ, fill=(11, 2, 6))
+v.face(0, [(-HW, FY, WALLZ), (HW, FY, WALLZ), (0, FY, RIDGE)], (0, -1, 0), fill=(12, 3, 7))
 for sd in (-1, 1):
-    x0 = sd * 3.0; q = [bq(x0 - 0.7, FY - 1.85, BZ), bq(x0 + 0.7, FY - 1.85, BZ), bq(x0 + 0.55, FY - 1.85, BZ - 4.2), bq(x0, FY - 1.85, BZ - 4.8), bq(x0 - 0.55, FY - 1.85, BZ - 4.2)]
-    ad.polygon(q, fill=(80, 8, 18)); gd.polygon(q, fill=(30, 2, 6)); v.tube(q + [q[0]], RED, 1.4, 6)
-for sd in (-1, 1):                                         # lit edges: the gable, the towers, the spires
-    x0 = sd * (HW + TW)
-    v.tube([P((x0 - TW, FY - 0.82, 0)), P((x0 - TW, FY - 0.82, 25)), P((x0 + TW, FY - 0.82, 25)), P((x0 + TW, FY - 0.82, 0))], dim(ORANGE, 0.8), 1.8, 8)
-    for zz in (8.0, 16.0):                                 # tall lancet windows up the towers
-        q = [P((x0 - 0.7, FY - 0.83, zz - 3.0)), P((x0 - 0.7, FY - 0.83, zz)), P((x0, FY - 0.83, zz + 0.9)), P((x0 + 0.7, FY - 0.83, zz)), P((x0 + 0.7, FY - 0.83, zz - 3.0))]
-        ad.polygon(q, fill=(55, 14, 20))
-    v.tube([P((x0 - TW * 0.92, FY + 0.2, 25.8)), P((x0, FY + 2.1, 36)), P((x0 + TW * 0.92, FY + 0.2, 25.8))], dim(ORANGE, 0.75), 1.6, 7)
-    cq = P((x0, FY + 2.1, 36.6)); v.tube([(cq[0], cq[1] + 6 * S), (cq[0], cq[1] - 14 * S)], ORANGE, 1.4, 5); v.tube([(cq[0] - 6 * S, cq[1] - 6 * S), (cq[0] + 6 * S, cq[1] - 6 * S)], ORANGE, 1.4, 5)
-v.tube([P((-HW, FY - 0.06, WALLZ)), P((0, FY - 0.06, GABLE)), P((HW, FY - 0.06, WALLZ))], ORANGE, 2.0, 9)
-for sd in (-1, 1):                                         # the banners down the towers: a stark winged emblem
-    x0 = sd * (HW + TW); bz0, bz1 = 6.5, 22.0
-    q = [P((x0 - 1.6, FY - 0.9, bz1)), P((x0 + 1.6, FY - 0.9, bz1)), P((x0 + 1.6, FY - 0.9, bz0 + 1.2)), P((x0, FY - 0.9, bz0)), P((x0 - 1.6, FY - 0.9, bz0 + 1.2))]
-    ad.polygon(q, fill=(70, 7, 16)); gd.polygon(q, fill=(30, 2, 6)); v.tube(q + [q[0]], RED, 1.8, 8)
-    ec = np.array((x0, FY - 0.92, 17.0)); e = lambda dx, dz: P(ec + (dx, 0, dz))
-    v.tube([e(0, 1.6), e(0, -2.6)], ORANGE, 1.6, 6)
+    v.face(0, [(sd * HW, FY, WALLZ), (0, FY, RIDGE), (0, FY + 26, RIDGE), (sd * HW, FY + 26, WALLZ)], (sd, 0, 2.0), fill=(13, 3, 7))
+TX, TY0, TY1 = 3.0, FY + 1.0, FY + 7.0                     # the steeple, rising from the roof's front
+v.box(0, -TX, TX, TY0, TY1, RIDGE - 2, 21.0, fill=(13, 3, 8))
+v.box(0, -TX - 0.3, TX + 0.3, TY0 - 0.3, TY1 + 0.3, 21.0, 21.5, fill=(15, 4, 9))
+v.box(0, -2.4, 2.4, TY0 + 0.6, TY1 - 0.6, 21.5, 25.0, fill=(13, 3, 8))           # the belfry
+v.box(0, -2.7, 2.7, TY0 + 0.3, TY1 - 0.3, 25.0, 25.5, fill=(15, 4, 9))
+SCN = np.array((0.0, (TY0 + TY1) / 2, 25.5))
+v.cyl(0, SCN, SCN + (0, 0, 3.0), 1.7, n=8, fill=(14, 3, 8))                     # the lantern
+for k in range(8):                                         # the spire
+    a0, a1 = 2 * math.pi * k / 8, 2 * math.pi * (k + 1) / 8
+    v.face(0, [SCN + (1.7 * math.cos(a0), 1.7 * math.sin(a0), 3.0), SCN + (1.7 * math.cos(a1), 1.7 * math.sin(a1), 3.0), SCN + (0, 0, 13.5)], None, seams=False, fill=(15, 4, 9))
+PY = FY - 3.2                                              # the portico: a pediment on four columns
+v.box(0, -5.4, 5.4, PY - 0.2, FY, 8.6, 9.3, fill=(15, 4, 9))
+v.face(0, [(-5.6, PY - 0.25, 9.3), (5.6, PY - 0.25, 9.3), (0, PY - 0.25, 12.4)], (0, -1, 0), fill=(14, 3, 8))
+for sd in (-1, 1):
+    v.face(0, [(sd * 5.6, PY - 0.25, 9.3), (0, PY - 0.25, 12.4), (0, FY, 12.4), (sd * 5.6, FY, 9.3)], (sd, 0, 1.8), fill=(15, 4, 9))
+for x in (-4.4, -1.5, 1.5, 4.4):
+    v.cyl(1, (x, PY + 0.6, 0.6), (x, PY + 0.6, 8.6), 0.42, n=10, fill=(20, 7, 10))
+v.box(0, -6.0, 6.0, PY - 0.6, FY, 0, 0.6, fill=(14, 4, 8))                       # its steps
+v.render_faces(); ad, gd = v.ad, v.gd
+for x in (-4.4, -1.5, 1.5, 4.4):                           # the columns lit pale, as white paint at night
+    for xo in (-0.36, 0.36):
+        v.line3d((x + xo, PY + 0.2, 0.6), (x + xo, PY + 0.2, 8.6), mix(PINK, WHITE, 0.45), 1.2, 5, steps=6)
+fy = FY - 0.05
+def win(x, z0, z1, w=0.8):                                 # a tall many-paned window, warm light behind
+    q = [P((x - w, fy, z0)), P((x + w, fy, z0)), P((x + w, fy, z1)), P((x - w, fy, z1))]
+    ad.polygon(q, fill=(110, 40, 26)); gd.polygon(q, fill=(70, 20, 10)); v.tube(q + [q[0]], mix(PINK, WHITE, 0.4), 1.1, 4)
+    v.tube([P((x, fy, z0)), P((x, fy, z1))], (30, 6, 8), 0.8, 0)
+    for zz in np.linspace(z0, z1, 5)[1:-1]: v.tube([P((x - w, fy, zz)), P((x + w, fy, zz))], (30, 6, 8), 0.8, 0)
+for x in (-7.2, 7.2):
+    win(x, 1.5, 4.6); win(x, 6.0, 8.8)
+win(0, 1.0, 5.6, 1.1)                                      # the door's fanlight panel, through the columns
+for x in (-2.9, 2.9): win(x, 2.0, 7.0, 0.6)
+v.tube([P((-HW, fy, 0)), P((-HW, fy, WALLZ)), P((0, fy, RIDGE)), P((HW, fy, WALLZ)), P((HW, fy, 0))], ORANGE, 1.8, 8)
+v.tube([P((-5.6, PY - 0.3, 9.3)), P((0, PY - 0.3, 12.4)), P((5.6, PY - 0.3, 9.3)), P((-5.6, PY - 0.3, 9.3))], mix(ORANGE, WHITE, 0.25), 1.6, 7)
+v.tube([P((-5.4, PY - 0.25, 8.6)), P((5.4, PY - 0.25, 8.6))], mix(ORANGE, WHITE, 0.25), 1.4, 6)
+ty = TY0 - 0.32                                            # the steeple's lit edges, arched belfry openings, the clock
+v.tube([P((-TX, ty, RIDGE + 1.3)), P((-TX, ty, 21)), P((TX, ty, 21)), P((TX, ty, RIDGE + 1.3))], mix(PINK, WHITE, 0.35), 1.4, 6)
+for x in (-1.1, 1.1):
+    q = [P((x - 0.6, TY0 + 0.55, 21.9)), P((x - 0.6, TY0 + 0.55, 24.0)), P((x, TY0 + 0.55, 24.5)), P((x + 0.6, TY0 + 0.55, 24.0)), P((x + 0.6, TY0 + 0.55, 21.9))]
+    ad.polygon(q, fill=(4, 0, 2)); v.tube(q, mix(PINK, WHITE, 0.35), 1.2, 5)
+cc = np.array((0.0, ty - 0.02, 18.2)); cr = 1.5
+ad.polygon([P(cc + (cr * math.cos(t), 0, cr * math.sin(t))) for t in np.linspace(0, 6.28, 40)], fill=(150, 70, 50))
+v.tube([P(cc + (cr * math.cos(t), 0, cr * math.sin(t))) for t in np.linspace(0, 6.28, 40)], ORANGE, 1.6, 7)
+for k in range(12):
+    t = 2 * math.pi * k / 12; ad.line([P(cc + (cr * 0.8 * math.cos(t), 0, cr * 0.8 * math.sin(t))), P(cc + (cr * 0.92 * math.cos(t), 0, cr * 0.92 * math.sin(t)))], fill=(30, 6, 8), width=max(1, int(S)))
+ad.line([P(cc), P(cc + (0, 0, cr * 0.7))], fill=(20, 4, 6), width=2 * S); ad.line([P(cc), P(cc + (cr * 0.5, 0, -cr * 0.2))], fill=(20, 4, 6), width=2 * S)
+for k in range(8):
+    a = 2 * math.pi * k / 8
+    v.tube([P(SCN + (1.7 * math.cos(a), 1.7 * math.sin(a), 3.0)), P(SCN + (0, 0, 13.5))], dim(mix(PINK, WHITE, 0.35), 0.5), 1.0, 3)
+v.tube([P(SCN + (-1.7, -0.6, 0)), P(SCN + (-1.7, -0.6, 3.0))], mix(PINK, WHITE, 0.3), 1.0, 3); v.tube([P(SCN + (1.7, -0.6, 0)), P(SCN + (1.7, -0.6, 3.0))], mix(PINK, WHITE, 0.3), 1.0, 3)
+vq = P(SCN + (0, 0, 13.5)); v.tube([vq, (vq[0], vq[1] - 22 * S)], ORANGE, 1.4, 5); v.tube([(vq[0] - 9 * S, vq[1] - 14 * S), (vq[0] + 9 * S, vq[1] - 14 * S)], ORANGE, 1.2, 4)   # the weathervane
+for sd in (-1, 1):                                         # the banners on the front: a stark winged emblem
+    x0 = sd * 8.9; bz0, bz1 = 1.0, 9.6
+    q = [P((x0 - 0.9, FY - 0.1, bz1)), P((x0 + 0.9, FY - 0.1, bz1)), P((x0 + 0.9, FY - 0.1, bz0 + 0.8)), P((x0, FY - 0.1, bz0)), P((x0 - 0.9, FY - 0.1, bz0 + 0.8))]
+    ad.polygon(q, fill=(70, 7, 16)); gd.polygon(q, fill=(30, 2, 6)); v.tube(q + [q[0]], RED, 1.6, 7)
+    ec = np.array((x0, FY - 0.12, 7.0)); e = lambda dx, dz: P(ec + (dx, 0, dz))
+    v.tube([e(0, 1.0), e(0, -1.6)], ORANGE, 1.4, 5)
     for s2 in (-1, 1):
-        v.tube([e(0, 0.4), e(s2 * 1.3, 1.2), e(s2 * 1.2, 0.5), e(s2 * 0.95, 0.3), e(s2 * 1.1, -0.2), e(s2 * 0.7, -0.4), e(0, -0.8)], ORANGE, 1.3, 5)
-    v.tube([e(-0.5, 1.2), e(0, 1.8), e(0.5, 1.2)], ORANGE, 1.3, 5)
+        v.tube([e(0, 0.3), e(s2 * 0.8, 0.8), e(s2 * 0.75, 0.3), e(s2 * 0.6, 0.2), e(s2 * 0.7, -0.1), e(s2 * 0.45, -0.25), e(0, -0.5)], ORANGE, 1.1, 4)
+
+# the wall: high and plain down the left of the square, floodlights along its top
+WX = -15.5
+WY0 = -6.0 if MODE == 'tall' else 8.0                     # the wide one's wall starts clear of its title
+v.box(0, WX - 0.8, WX, WY0, FY + 6, 0, 7.0, fill=(12, 3, 7))
+v.render_faces(); ad, gd = v.ad, v.gd
+v.tube([P((WX, WY0, 7.0)), P((WX, FY + 6, 7.0))], dim(ORANGE, 0.8), 1.6, 7)
+for yy in np.arange(WY0, FY + 6, 2.2):                    # its stone courses
+    v.tube([P((WX + 0.01, yy, 0)), P((WX + 0.01, yy, 7.0))], dim(RED, 0.3), 0.9, 2)
+for zz in (1.75, 3.5, 5.25): v.tube([P((WX + 0.01, WY0, zz)), P((WX + 0.01, FY + 6, zz))], dim(RED, 0.3), 0.9, 2)
+for yy in np.arange(WY0 + 4.0, FY + 6, 7.0):
+    b = np.array((WX - 0.4, yy, 7.0)); v.tube([P(b), P(b + (0, 0, 1.6)), P(b + (0.8, 0, 1.8))], dim(WHITE, 0.6), 1.2, 3)
+    q = P(b + (0.85, 0, 1.75)); r_ = max(2 * S, v.px(0.2, b)); ad.ellipse([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], fill=(255, 215, 195))
+    fl = Image.new('L', (WS, HS)); ImageDraw.Draw(fl).polygon([q, P((WX + 4.5, yy - 1.5, 0)), P((WX + 4.5, yy + 1.5, 0))], fill=30)
+    v.art = ImageChops.add(v.art, Image.merge('RGB', [fl.filter(ImageFilter.GaussianBlur(8 * S)).point(lambda c, m=m: int(c * m)) for m in (1.0, 0.5, 0.45)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
 
 # ---- the square: paving, the watchtowers ----
 for xg in np.arange(-36.0, 36.01, 2.4):
@@ -152,7 +173,7 @@ for x, y in ((-9.5, 7.0), (9.5, 7.0), (-9.5, 19.0), (9.5, 19.0)):
         ad.ellipse([mo[0] - r2 * 0.4, mo[1] - r2, mo[0] + r2 * 0.4, mo[1] + r2], outline=mix(ORANGE, WHITE, 0.3), width=max(1, int(S)))
 
 # one searchlight turned down onto the square, its pool among the ranks
-sx, sy = WT[0]; s3 = np.array((sx + 0.9, sy - 1.7, LZ)); pc = np.array((-3.5, 11.0, 0.0)); prr = 3.6
+sx, sy = WT[0]; s3 = np.array((sx + 0.9, sy - 1.7, LZ)); pc = np.array((-2.5, 15.0, 0.0)); prr = 3.4
 pool = [P(pc + (prr * math.cos(t), prr * 0.8 * math.sin(t), 0)) for t in np.linspace(0, 2 * math.pi, 40)]
 cone = Image.new('L', (WS, HS)); cdr = ImageDraw.Draw(cone); sq3 = P(s3)
 cdr.polygon([sq3] + pool[5:16], fill=34); cdr.polygon([sq3] + pool[25:36], fill=34); cdr.polygon(pool, fill=110)
@@ -179,22 +200,45 @@ def soldier(base, k, col):                                 # a soldier in a helm
     ad.line([X(0, 0), X(0, 0.7)], fill=dim(c2, 0.8), width=w_)                  # legs, belt, arms
     ad.line([X(-0.3, 0.82), X(0.3, 0.82)], fill=dim(c2, 0.9), width=w_)
     ad.line([X(-0.25, 1.35), X(-0.24, 0.9)], fill=dim(c2, 0.7), width=w_); ad.line([X(0.25, 1.35), X(0.22, 1.1)], fill=dim(c2, 0.7), width=w_)
-for row, yr in enumerate((22.0, 17.5, 13.0, 8.5, 4.0)):
-    for i in range(-6, 7):
-        x = i * 1.9 + (0.0 if row % 2 else 0.95)
-        if abs(x) < 1.2: continue                          # an aisle up the middle to the door
-        soldier((x, yr, 0), 1.15, dim(v.neon(P((x, yr, 0))[0]), 0.7 + 0.05 * row))
-for x in (-2.8, 2.8): soldier((x, FY - 1.5, 0), 1.35, ORANGE)
+def robed(base, col):                                      # a robed, hooded figure (plain: no bonnet)
+    q = P(base); s_ = v.px(1.0, base)
+    X = lambda dx, dy: (q[0] + dx * s_, q[1] - dy * s_)
+    lit = math.hypot(base[0] - SPOT[0][0], (base[1] - SPOT[0][1]) / 0.8) < SPOT[1]
+    robe = [X(-0.42, 0), X(-0.3, 0.9), X(-0.24, 1.3), X(-0.2, 1.62), X(-0.08, 1.74), X(0.08, 1.74), X(0.2, 1.62), X(0.24, 1.3), X(0.3, 0.9), X(0.42, 0)]
+    ad.polygon(robe, fill=(140, 30, 34) if lit else (80, 10, 18)); gd.polygon(robe, fill=(30, 2, 6))
+    w_ = max(1, int(S * min(1.4, 0.4 + s_ / (34 * S))))
+    ad.line(robe + [robe[0]], fill=mix(col, WHITE, 0.3) if lit else col, width=w_)
+    ad.line([X(-0.13, 1.5), X(0, 1.42), X(0.13, 1.5)], fill=(20, 2, 4), width=w_)     # the hood's shadowed face
+    ad.line([X(0, 0.1), X(0, 1.1)], fill=dim(col, 0.5), width=w_)
+FORM = [(x, y) for y in np.arange(8.0, 22.1, 1.75) for x in np.arange(-6.0, 6.01, 1.5)]   # a perfect block, rows on rows
+GUARDS = [(-7.8, y) for y in np.arange(7.0, 23.5, 2.2)] + [(7.8, y) for y in np.arange(7.0, 23.5, 2.2)] + [(x, 23.6) for x in np.arange(-6.0, 6.1, 2.0)] + [(x, 6.0) for x in np.arange(-6.0, 6.1, 2.0)]
+ALL = [(y, x, 'r') for x, y in FORM] + [(y, x, 'g') for x, y in GUARDS]
+for y, x, kind in sorted(ALL, key=lambda t: -t[0]):
+    if kind == 'r': robed((x, y, 0), dim(mix(PINK, RED, 0.4), 0.95))
+    else: soldier((x, y, 0), 1.15, dim(v.neon(P((x, y, 0))[0]), 0.8))
+for x in (-2.8, 2.8): soldier((x, FY - 4.5, 0), 1.35, ORANGE)
+for x, y in ((-7.8, 5.0), (7.8, 5.0), (-7.8, 24.6), (7.8, 24.6)):   # braziers at the formation's corners
+    b3 = np.array((x, y, 0)); top3 = b3 + (0, 0, 1.5)
+    v.tube([P(b3), P(top3)], dim(ORANGE, 0.7), 1.2, 3)
+    r_ = v.px(0.3, top3); q = P(top3)
+    ad.chord([q[0] - r_, q[1] - r_ * 0.6, q[0] + r_, q[1] + r_ * 0.6], 0, 180, fill=(20, 5, 6)); v.tube([(q[0] - r_, q[1]), (q[0] + r_, q[1])], ORANGE, 1.2, 4)
+    fl = [(q[0] - r_ * 0.7, q[1]), (q[0] - r_ * 0.3, q[1] - r_ * 1.4), (q[0], q[1] - r_ * 0.9), (q[0] + r_ * 0.2, q[1] - r_ * 2.0), (q[0] + r_ * 0.5, q[1] - r_ * 0.8), (q[0] + r_ * 0.7, q[1])]
+    ad.polygon(fl, fill=(255, 112, 60)); gd.ellipse([q[0] - r_ * 2.0, q[1] - r_ * 2.4, q[0] + r_ * 2.0, q[1] + r_ * 0.8], fill=(150, 40, 20))
 
-for yb in np.arange(5.5, 28.0, 4.5):                       # braziers lining the aisle to the door
-    for sd in (-1, 1):
-        b3 = np.array((sd * 1.05, yb + 1.0, 0)); top3 = b3 + (0, 0, 1.5)
-        v.tube([P(b3), P(top3)], dim(ORANGE, 0.7), 1.2, 3)
-        r_ = v.px(0.24, top3); q = P(top3)
-        ad.chord([q[0] - r_, q[1] - r_ * 0.6, q[0] + r_, q[1] + r_ * 0.6], 0, 180, fill=(20, 5, 6)); v.tube([(q[0] - r_, q[1]), (q[0] + r_, q[1])], ORANGE, 1.2, 4)
-        fl = [(q[0] - r_ * 0.7, q[1]), (q[0] - r_ * 0.3, q[1] - r_ * 1.4), (q[0], q[1] - r_ * 0.9), (q[0] + r_ * 0.2, q[1] - r_ * 2.0), (q[0] + r_ * 0.5, q[1] - r_ * 0.8), (q[0] + r_ * 0.7, q[1])]
-        ad.polygon(fl, fill=(255, 112, 60)); gd.ellipse([q[0] - r_ * 2.0, q[1] - r_ * 2.4, q[0] + r_ * 2.0, q[1] + r_ * 0.8], fill=(150, 40, 20))
-        hd.ellipse([q[0] - r_ * 6, q[1] - r_ * 4, q[0] + r_ * 6, q[1] + r_ * 4], fill=(40, 12, 8))
+# black vans parked at the square's right edge, headlights on
+def van(x, y, facing):
+    v.box(2, x - 1.1, x + 1.1, y - 2.6, y + 2.2, 0.35, 2.5, fill=(8, 1, 4))
+    v.box(2, x - 1.05, x + 1.05, y - 3.6, y - 2.6, 0.35, 1.5, fill=(9, 1, 5))
+for x, y in ((12.0, 17.0), (12.4, 23.5)): van(x, y, -1)
+v.render_faces(); ad, gd = v.ad, v.gd
+for x, y in ((12.0, 17.0), (12.4, 23.5)):
+    ws = [P((x - 1.0, y - 2.62, 1.6)), P((x + 1.0, y - 2.62, 1.6)), P((x + 1.0, y - 2.62, 2.3)), P((x - 1.0, y - 2.62, 2.3))]
+    ad.polygon(ws, fill=(26, 6, 10))
+    for dx in (-0.75, 0.75):
+        q = P((x + dx, y - 3.62, 0.95)); r_ = max(2 * S, v.px(0.17, (x, y - 3.6, 1)))
+        ad.ellipse([q[0] - r_, q[1] - r_ * 0.7, q[0] + r_, q[1] + r_ * 0.7], fill=(255, 225, 205)); gd.ellipse([q[0] - r_ * 4, q[1] - r_ * 3, q[0] + r_ * 4, q[1] + r_ * 3], fill=(170, 70, 50))
+    hl = Image.new('L', (WS, HS)); ImageDraw.Draw(hl).polygon([P((x - 0.8, y - 3.65, 0.9)), P((x + 0.8, y - 3.65, 0.9)), P((x + 2.5, y - 11, 0)), P((x - 3.5, y - 11, 0))], fill=40)
+    v.art = ImageChops.add(v.art, Image.merge('RGB', [hl.filter(ImageFilter.GaussianBlur(10 * S)).point(lambda c, m=m: int(c * m)) for m in (1.0, 0.6, 0.55)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
 
 # ---- barbed wire across the front ----
 rw = random.Random(4)
