@@ -117,8 +117,9 @@ for (lx, ly) in LAMPS:
 
 # ---- the bridge the road runs onto: two towers straddling it, the cables' sweep, the hangers ----
 ARM = True                                                  # the driver's elbow on the window ledge (a person: easy to take out)
+BRIDGE = False                                              # the bridge (the owner took it out: kept here, off)
 BT = [(150.0, 50.0), (230.0, 50.0)]; BX = RW + 1.6
-for (by_, bh) in BT:
+for (by_, bh) in (BT if BRIDGE else []):
     for sd in (-1, 1):
         v.box(2, sd * BX - 0.9, sd * BX + 0.9, by_ - 0.9, by_ + 0.9, 0, bh)
     for zc in (30.0, bh - 3.0):
@@ -132,10 +133,10 @@ def cableZ(y):
 GY = 27.0
 for sd in (-1, 1):
     v.box(2, sd * (RW + 1.3) - 0.25, sd * (RW + 1.3) + 0.25, GY - 0.25, GY + 0.25, 0, 7.2)
-v.box(2, -RW - 1.5, RW + 1.5, GY - 0.3, GY + 0.3, 6.6, 7.2)
+v.box(4, -RW - 1.5, RW + 1.5, GY - 0.3, GY + 0.3, 6.6, 7.2)
 SIGNS = [(-RW + 0.5, -0.5, 'EXIT 88', 'DOWNTOWN'), (0.5, RW - 0.5, 'CITY 12', 'NIGHT LINE')]
 for (s0, s1, _, _) in SIGNS:
-    v.box(2, s0, s1, GY - 0.55, GY - 0.35, 4.4, 6.5, fill=(34, 5, 12))
+    v.box(4, s0, s1, GY - 0.55, GY - 0.35, 4.4, 6.5, fill=(34, 5, 12))   # drawn over the farther lamps
 
 # ---- long-exposure light trails along the lanes, and the oncoming cars' headlights ----
 for (tx, tz, col, wdt) in ((-2.4, 0.62, mix(PINK, WHITE, 0.5), 1.6), (-3.3, 0.6, mix(PINK, WHITE, 0.3), 1.2), (-2.9, 0.4, PINK, 1.0),
@@ -189,13 +190,13 @@ carMask = v.render_faces(); ad, gd = v.ad, v.gd
 v.halo = Image.composite(Image.new('RGB', (WS, HS)), v.halo, carMask.filter(ImageFilter.MaxFilter(9))); v.hd = ImageDraw.Draw(v.halo); hd = v.hd
 
 # the bridge's cables and hangers, the signs' lettering
-for sd in (-1, 1):
+for sd in ((-1, 1) if BRIDGE else ()):
     cp = [P((sd * BX, y_, cableZ(y_))) for y_ in np.linspace(70.0, 310.0, 160)]
     v.tube(cp, dim(v.neon(cp[len(cp) // 2][0]), 0.95), 1.4, 7)
     for y_ in np.arange(74.0, 306.0, 6.0):
         if any(abs(y_ - b[0]) < 2 for b in BT): continue
         v.line3d((sd * BX, y_, 0.4), (sd * BX, y_, cableZ(y_)), dim(v.neon(P((sd * BX, y_, 0))[0]), 0.45), 0.6, 2, steps=2, dimGlow=0.3)
-for (by_, bh) in BT:                                        # the towers' warning lights
+for (by_, bh) in (BT if BRIDGE else []):                    # the towers' warning lights
     for sd in (-1, 1):
         q = P((sd * BX, by_, bh + 0.5)); gd.ellipse([q[0] - 4 * S, q[1] - 4 * S, q[0] + 4 * S, q[1] + 4 * S], fill=RED)
         ad.ellipse([q[0] - 1.5 * S, q[1] - 1.5 * S, q[0] + 1.5 * S, q[1] + 1.5 * S], fill=(255, 190, 180))
@@ -203,8 +204,8 @@ sf = lambda z: ImageFont.truetype(os.path.join(FONTS, 'Michroma-Regular.ttf'), m
 for (s0, s1, top, bot) in SIGNS:
     sz = v.px(0.42, ((s0 + s1) / 2, GY, 5.5))
     xm = s0 + (s1 - s0) * 0.42; q1 = P((xm, GY - 0.6, 5.85)); q2 = P((xm, GY - 0.6, 5.0))
-    ad.text(q1, top, font=sf(sz), fill=(255, 205, 195), anchor='mm'); gd.text(q1, top, font=sf(sz), fill=dim(mix(ORANGE, RED, 0.5), 0.6), anchor='mm')
-    ad.text(q2, bot, font=sf(sz * 0.72), fill=(255, 150, 150), anchor='mm'); gd.text(q2, bot, font=sf(sz * 0.72), fill=dim(PINK, 0.5), anchor='mm')
+    ad.text(q1, top, font=sf(sz), fill=(255, 205, 195), anchor='mm')
+    ad.text(q2, bot, font=sf(sz * 0.72), fill=(255, 150, 150), anchor='mm')
     ar = [P((s1 - 0.7, GY - 0.6, 5.2)), P((s1 - 0.4, GY - 0.6, 4.8)), P((s1 - 0.1, GY - 0.6, 5.2))]
     v.tube([P((s1 - 0.4, GY - 0.6, 5.9)), P((s1 - 0.4, GY - 0.6, 4.85))] , mix(PINK, WHITE, 0.3), 1.2, 4); v.tube(ar, mix(PINK, WHITE, 0.3), 1.2, 4)
 # the mirror's glint
