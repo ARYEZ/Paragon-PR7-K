@@ -109,8 +109,10 @@ def bot(x, y, k, stride):
     B(-0.2, 0.2, 5.95, 6.2); B(-0.5, 0.5, 6.2, 7.35, -0.5, 0.45)                                                # neck, head
     B(-0.56, 0.56, 6.85, 7.0, -0.56, 0.5)                                                                       # its brow
     EYES.append((x, y - 0.52 * k, 6.62 * k, k))
-    v.boxAlong(3, (x + 0.9 * k, y - 0.2 * k, 4.4 * k), (x + 0.35 * k, y - 3.0 * k, 4.9 * k), 0.28 * k, 0.32 * k, fill=(10, 2, 5))   # a rifle held forward
-    GUNS.append((x + 0.35 * k, y - 3.05 * k, 4.9 * k, k))
+    a_, b_ = (x + 1.5 * k, y - 0.95 * k, 3.7 * k), (x - 1.25 * k, y - 1.35 * k, 6.3 * k)
+    v.boxAlong(3, a_, b_, 0.3 * k, 0.36 * k, up=(0, -1, 0), fill=(10, 2, 5))   # a rifle held across the body
+    v.boxAlong(3, (x + 0.7 * k, y - 1.0 * k, 4.4 * k), (x + 0.7 * k, y - 1.0 * k, 3.6 * k), 0.25 * k, 0.4 * k, up=(0, -1, 0), fill=(10, 2, 5))   # its magazine
+    GUNS.append((a_, b_, k))
 def frustum(x, y, k, wb, wt, y0, y1, z0, z1):
     c = lambda sx, sy, zt: (x + sx * (wt if zt else wb) * k, y + (y1 if sy else y0) * k, (z1 if zt else z0) * k)
     v.face(3, [c(-1, 0, 0), c(1, 0, 0), c(1, 0, 1), c(-1, 0, 1)], (0, -1, 0), fill=(8, 2, 4), detail=ribs)
@@ -134,14 +136,16 @@ for row, (y, k, n, span) in enumerate(RANKS):
 def wreck(x, y, k, ang):                                               # a fallen machine lying in the rubble
     ca, sa_ = math.cos(ang), math.sin(ang)
     W_ = lambda u, w_, z: (x + (u * ca - w_ * sa_) * k, y + (u * sa_ + w_ * ca) * k, z * k)
-    v.boxAlong(3, W_(-3.5, 0, 0.7), W_(1.6, 0, 0.7), 2.6 * k, 1.4 * k, fill=(8, 2, 4))          # its chest and hips
+    v.boxAlong(3, W_(-1.0, 0, 0.75), W_(1.5, 0, 0.75), 2.8 * k, 1.3 * k, fill=(8, 2, 4))          # its chest
+    v.faces[-6]['detail'] = ribs
+    v.boxAlong(3, W_(-3.4, 0, 0.6), W_(-1.4, 0, 0.6), 1.8 * k, 1.0 * k, fill=(8, 2, 4))          # its hips
     v.boxAlong(3, W_(1.8, 0, 0.55), W_(3.0, 0, 0.55), 1.0 * k, 1.1 * k, fill=(8, 2, 4))        # its head
     for w_ in (-0.7, 0.7): v.boxAlong(3, W_(-3.6, w_, 0.35), W_(-7.2, w_ * 2.2, 0.35), 0.55 * k, 0.55 * k, fill=(8, 2, 4))   # legs
     v.boxAlong(3, W_(0.8, 1.5, 0.3), W_(-1.5, 3.8, 0.3), 0.45 * k, 0.45 * k, fill=(8, 2, 4))     # an arm thrown out
-    WRECKS.append(W_(2.4, -0.4, 0.75))
+    WRECKS.append((W_(2.6, -0.35, 1.05), W_(2.6, 0.35, 1.05), W_(-0.2, 1.0, 1.4)))
 WRECKS = []
-wreck(18.0, -15.0, 1.7, 0.35) if MODE == 'tall' else wreck(26.0, -14.0, 1.7, 0.35)
-wreck(-20.0, -14.0, 1.7, 2.6) if MODE == 'tall' else wreck(-28.0, -13.0, 1.7, 2.6)
+wreck(16.0, -12.0, 1.35, 0.5) if MODE == 'tall' else wreck(30.0, -6.0, 1.35, 0.5)
+wreck(-17.0, -11.0, 1.35, 2.5) if MODE == 'tall' else wreck(-31.0, -5.0, 1.35, 2.5)
 rb = random.Random(3)                                                  # rubble on the grid
 for _ in range(40):
     x = rb.uniform(-90, 90); y = rb.uniform(-25, 120); s_ = rb.uniform(0.8, 3.0)
@@ -165,12 +169,19 @@ for px_ in (-8, 8):
 for a_, b_, col in (((120, 240, 130), (10, 120, 60), PINK), ((140, 200, 110), (20, 110, 52), RED), ((-140, 260, 120), (-30, 140, 62), PINK), ((90, 320, 160), (0, 200, 100), RED)):
     v.line3d(a_, b_, col, 2, 7, steps=30)
     q = P(b_); rr = v.px(2.0, b_); gd.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=mix(col, WHITE, 0.4))
-for x, y, z, k in GUNS:                                                 # the rifles' muzzles
+for a_, b_, k in GUNS:                                                  # the rifles: a lit barrel, the muzzle
+    v.line3d((a_[0] + (b_[0] - a_[0]) * 0.35, a_[1] - 0.2 * k, a_[2] + (b_[2] - a_[2]) * 0.35), (b_[0], b_[1] - 0.2 * k, b_[2]), (255, 60, 60), 1.2, 4, steps=4, dimGlow=0.6)
+    x, y, z = b_[0], b_[1] - 0.2 * k, b_[2]
     q = P((x, y, z)); rr = max(1.0, v.px(0.16 * k, (x, y, z)))
     ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(255, 120, 90)); gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=(200, 30, 30))
-for p_ in WRECKS:                                                      # the fallen ones' eyes, dimming
-    q = P(p_); rr = max(1.0, v.px(0.2, p_))
-    ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(140, 20, 24)); gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=(90, 8, 12))
+for e1, e2, sp in WRECKS:                                              # the fallen ones: eyes dimming, sparks from a torn joint
+    for p_ in (e1, e2):
+        q = P(p_); rr = max(1.0, v.px(0.16, p_))
+        ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(200, 30, 30)); gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=(150, 10, 16))
+    q = P(sp); rs = random.Random(int(sp[0] * 10))
+    for _ in range(10):
+        t = rs.uniform(math.pi * 1.1, math.pi * 1.9); L = v.px(rs.uniform(0.6, 2.0), sp)
+        v.tube([q, (q[0] + L * math.cos(t), q[1] + L * math.sin(t))], (255, 90, 60), 0.8, 3, 0.6)
 for sx_, sy_, sz_, ss_ in SHIPS:
     for px_ in (-8, 8):
         q = P((sx_ + px_ * ss_, sy_ - 2.1 * ss_, sz_ - 4.5 * ss_)); rr = v.px(3.0 * ss_, (sx_, sy_, sz_))
@@ -195,7 +206,8 @@ bd.polygon(q, fill=(70, 26, 26))
 for sx_, ang in ((-190, 0.42), (-95, 0.12), (-10, -0.3), (70, 0.05), (165, -0.22)):   # searchlights sweeping up from the city
     b0 = P((sx_, 300, 4)); b1 = P((sx_ + math.tan(ang) * 260, 300, 260))
     w0, w1 = 1.5 * S, v.px(7, (sx_, 300, 0))
-    bd.polygon([(b0[0] - w0, b0[1]), (b0[0] + w0, b0[1]), (b1[0] + w1, b1[1]), (b1[0] - w1, b1[1])], fill=(70, 18, 24))
+    bd.polygon([(b0[0] - w0, b0[1]), (b0[0] + w0, b0[1]), (b1[0] + w1, b1[1]), (b1[0] - w1, b1[1])], fill=(140, 36, 44))
+    bd.line([b0, b1], fill=(200, 70, 70), width=3 * S)
 out = v.render(halo=60)
 out = ImageChops.add(out, beams.filter(ImageFilter.GaussianBlur(14 * S)))
 od = ImageDraw.Draw(out); rg = Image.new('RGB', out.size); rgd_ = ImageDraw.Draw(rg)
