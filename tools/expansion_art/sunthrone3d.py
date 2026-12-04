@@ -37,16 +37,29 @@ for y in range(HS):                                                    # dusk ov
 
 # ---- a far city of tall, gently curving towers on the horizon (behind the sun) ----
 rc = random.Random(31)
-for k in range(40):
-    x = rc.choice((-1, 1)) * rc.uniform(330, 1300 if MODE == 'wide' else 950); y = 900; hh = rc.uniform(90, 280) * (1.3 - 0.6 * abs(x) / 420); ww = rc.uniform(9, 18); bend = rc.uniform(-0.25, 0.25)
-    pts = [(x - ww, y, 0), (x - ww * 0.35 + bend * hh, y, hh), (x + bend * hh * 1.08, y, hh * 1.12), (x + ww * 0.35 + bend * hh, y, hh), (x + ww, y, 0)]
-    q = [P(p_) for p_ in pts]
+for k in range(30):
+    x = rc.choice((-1, 1)) * rc.uniform(330, 1300 if MODE == 'wide' else 950); y = 900; hh = rc.uniform(130, 300) * (1.15 - 0.45 * min(1.0, abs(x) / 1300)); ww = rc.uniform(14, 26); bend = rc.uniform(-0.25, 0.25)
+    pts = [(x - ww, y, 0), (x - ww * 0.6 + bend * hh, y, hh * 0.93)] + [(x + bend * hh + ww * 0.6 * math.cos(a_), y, hh * 0.93 + ww * 0.5 * math.sin(a_)) for a_ in np.linspace(math.pi, 0, 9)] + [(x + ww * 0.6 + bend * hh, y, hh * 0.93), (x + ww, y, 0)]
+    q = [P(p_) for p_ in pts]; qtop = P((x + bend * hh, y, hh * 0.93 + ww * 0.5))
     ad.polygon(q, fill=(20, 4, 8)); gd.polygon(q, fill=(0, 0, 0))
-    v.tube(q, dim(v.neon(q[2][0]), 0.85), 1.3, 5, 0.6)
-    for zz in np.arange(6, hh - 4, 7):
+    v.tube(q, dim(v.neon(qtop[0]), 0.85), 1.3, 5, 0.6)
+    for zz in np.arange(10, hh - 8, 12):
         if rc.random() < 0.5:
             a_ = P((x - ww * (1 - 0.65 * zz / hh) * 0.6 + bend * zz, y, zz)); b_ = P((x + ww * (1 - 0.65 * zz / hh) * 0.6 + bend * zz, y, zz))
             ad.line([a_, b_], fill=(255, 90, 60), width=S); gd.line([a_, b_], fill=(120, 24, 12), width=3 * S)
+# ---- the maglev track arcing across, a train on it ----
+arc = [(820 * math.cos(t), 760 + 60 * math.sin(t), 6 + 330 * math.sin(t)) for t in np.linspace(0.02, math.pi - 0.02, 120)]
+v.tube([P(p) for p in arc], dim(PINK, 0.8), 2, 7)
+v.tube([P((x, y + 4, z - 4)) for x, y, z in arc], dim(PINK, 0.4), 1, 4, 0.5)
+for i in range(0, 120, 8):                                             # its pylons
+    x, y, z = arc[i]
+    if z > 20: v.line3d((x, y, 0), (x, y, z - 4), dim(PINK, 0.35), 1, 3, steps=6, dimGlow=0.4)
+for i0, i1 in ((24, 34), (88, 98)):
+    v.tube([P(arc[i]) for i in range(i0 - 14, i0)], dim(ORANGE, 0.55), 2, 12, 0.9)          # the light it leaves behind
+    v.tube([P(arc[i]) for i in range(i0 - 5, i0)], ORANGE, 3, 14, 0.9)
+    v.tube([P(arc[i]) for i in range(i0, i1)], mix(ORANGE, WHITE, 0.4), 6, 16)
+for i in range(0, 118, 3): v.tube([P(arc[i]), P(arc[i + 1])], mix(PINK, WHITE, 0.2), 1, 5, 0.5)   # lights along the track
+
 # ---- the great sun disc, patterned like woven cloth ----
 sq = P((0, 700, 175)); sr = v.px(250, (0, 700, 0))
 hd.ellipse([sq[0] - sr * 1.8, sq[1] - sr * 1.8, sq[0] + sr * 1.8, sq[1] + sr * 1.8], fill=(130, 30, 12))
@@ -58,8 +71,10 @@ for ring in range(4):
         a0 = (sq[0] + rr * math.cos(t), sq[1] + rr * math.sin(t)); a1 = (sq[0] + (rr - sr * 0.15) * math.cos(t + math.pi / n), sq[1] + (rr - sr * 0.15) * math.sin(t + math.pi / n)); a2 = (sq[0] + rr * math.cos(t + 2 * math.pi / n), sq[1] + rr * math.sin(t + 2 * math.pi / n))
         ad.polygon([a0, a1, a2], fill=(150, 18, 40) if (k + ring) % 2 else (235, 72, 44))
 for k in range(24):
-    t = k / 24 * 2 * math.pi; r0, r1 = sr * 1.05, sr * (1.22 + 0.11 * (k % 2))
-    v.tube([(sq[0] + r0 * math.cos(t), sq[1] + r0 * math.sin(t)), (sq[0] + r1 * math.cos(t), sq[1] + r1 * math.sin(t))], mix(RED, ORANGE, 0.5), 2, 8)
+    t = k / 24 * 2 * math.pi; r0, r1, wd = sr * 1.04, sr * (1.2 + 0.1 * (k % 2)), 0.06
+    q = [(sq[0] + r0 * math.cos(t - wd), sq[1] + r0 * math.sin(t - wd)), (sq[0] + r1 * math.cos(t), sq[1] + r1 * math.sin(t)), (sq[0] + r0 * math.cos(t + wd), sq[1] + r0 * math.sin(t + wd))]
+    col = ((235, 72, 44), (150, 18, 40), (255, 45, 110))[k % 3]
+    ad.polygon(q, fill=col); gd.polygon(q, fill=dim(col, 0.4))
 v.tube([(sq[0] + sr * math.cos(t), sq[1] + sr * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 120)], mix(RED, WHITE, 0.3), 2, 10)
 
 # ---- the savanna: a grid running to the horizon, acacias ----
@@ -82,19 +97,6 @@ def acacia(x, y, s_):                                                  # a flat-
     v.tube(top[2:-2], dim(ORANGE, 0.55), 1, 4)
 for x, y, s_ in ((-95, 130, 2.6), (100, 150, 2.8), (-170, 260, 3.4), (190, 300, 3.6), (-60, 420, 3.0), (300, 520, 4.0)): acacia(x, y, s_)
 ad, gd = v.ad, v.gd
-
-# ---- the maglev track arcing across, a train on it ----
-arc = [(200 * math.cos(t), 170 + 40 * math.sin(t), 4 + 90 * math.sin(t)) for t in np.linspace(0.02, math.pi - 0.02, 120)]
-v.tube([P(p) for p in arc], dim(PINK, 0.8), 2, 7)
-v.tube([P((x, y + 1.2, z - 1.0)) for x, y, z in arc], dim(PINK, 0.4), 1, 4, 0.5)
-for i in range(0, 120, 8):                                             # its pylons
-    x, y, z = arc[i]
-    if z > 6: v.line3d((x, y, 0), (x, y, z - 1), dim(PINK, 0.35), 1, 3, steps=6, dimGlow=0.4)
-for i0, i1 in ((30, 44), (80, 92)):
-    v.tube([P(arc[i]) for i in range(i0 - 14, i0)], dim(ORANGE, 0.55), 2, 12, 0.9)          # the light it leaves behind
-    v.tube([P(arc[i]) for i in range(i0 - 5, i0)], ORANGE, 3, 14, 0.9)
-    v.tube([P(arc[i]) for i in range(i0, i1)], mix(ORANGE, WHITE, 0.4), 6, 16)
-for i in range(0, 118, 3): v.tube([P(arc[i]), P(arc[i + 1])], mix(PINK, WHITE, 0.2), 1, 5, 0.5)   # lights along the track
 
 # ---- the towers with flared crowns ----
 def tower(cx, cy, h, w):
@@ -138,20 +140,32 @@ for k in range(5):
     v.box(2, -wx, wx, DY - dy, DY + dy, k * 1.2 - 3.0, (k + 1) * 1.2 - 3.0)
     v.faces[-4]['detail'] = (lambda kk: (lambda view, fc, rd, rgd, nc: (rd.line([view.proj(fc['pts'][3]), view.proj(fc['pts'][2])], fill=mix(hue(kk / 4), WHITE, 0.3) + (255,), width=2 * S), rgd.line([view.proj(fc['pts'][3]), view.proj(fc['pts'][2])], fill=hue(kk / 4), width=6 * S))))(k)
 TZ = 3.0; TY = DY + 1.5
-back = [(-2.2, 0), (-2.2, 3.4), (-3.2, 6.2), (-1.4, 5.0), (0, 7.4), (1.4, 5.0), (3.2, 6.2), (2.2, 3.4), (2.2, 0)]
-v.face(2, [(x, TY + 0.6, TZ + z) for x, z in back], (0, -1, 0)); v.face(2, [(x, TY + 1.2, TZ + z) for x, z in back][::-1], (0, 1, 0))
-v.box(2, -2.2, 2.2, TY - 2.0, TY + 0.6, TZ, TZ + 1.4)                  # the seat
-for sx_ in (-2.2, 1.6): v.box(2, sx_, sx_ + 0.6, TY - 2.0, TY + 0.6, TZ + 1.4, TZ + 2.4)
+K = 1.5
+back = [(x * K, z * K) for x, z in ((-2.2, 0), (-2.2, 3.4), (-3.2, 6.2), (-1.4, 5.0), (0, 7.4), (1.4, 5.0), (3.2, 6.2), (2.2, 3.4), (2.2, 0))]
+def wovenBack(view, fc, rd, rgd, nc):                                  # the throne's back woven as the banners
+    y_ = TY + 0.55; cols = ((235, 72, 44), (150, 18, 40), (255, 45, 110))
+    for row in range(4):
+        z0 = TZ + K * (2.4 + row * 0.75); n = 4
+        for c in range(n):
+            x0 = K * (-2.0 + c * 4.0 / n); x1 = x0 + K * 4.0 / n
+            q = [view.proj((x0 + 0.1, y_, z0)), view.proj((x1 - 0.1, y_, z0)), view.proj(((x0 + x1) / 2, y_, z0 + K * 0.62))] if (row + c) % 2 == 0 else \
+                [view.proj((x0 + 0.1, y_, z0 + K * 0.62)), view.proj((x1 - 0.1, y_, z0 + K * 0.62)), view.proj(((x0 + x1) / 2, y_, z0))]
+            col = cols[(row + c) % 3]; rd.polygon(q, fill=col + (255,)); rgd.polygon(q, fill=dim(col, 0.3))
+v.face(2, [(x, TY + 0.6, TZ + z) for x, z in back], (0, -1, 0), detail=wovenBack); v.face(2, [(x, TY + 1.2, TZ + z) for x, z in back][::-1], (0, 1, 0))
+v.box(2, -2.2 * K, 2.2 * K, TY - 2.6, TY + 0.6, TZ, TZ + 1.4 * K)        # the seat
+for sx_ in (-2.2 * K - 0.9, 2.2 * K):                                 # armrests: a block, a post, a scroll
+    v.box(2, sx_, sx_ + 0.9, TY - 2.6, TY + 0.6, TZ, TZ + 1.4 * K + 1.6)
+    v.box(2, sx_ - 0.15, sx_ + 1.05, TY - 3.0, TY + 0.6, TZ + 1.4 * K + 1.6, TZ + 1.4 * K + 2.1)
 v.render_faces(); ad, gd = v.ad, v.gd
 
 # ---- a lane of fire bowls up to the dais ----
-for yy in (-12.0, -4.0, 3.0):
+for yy in (-4.0, 3.0):
     for sx_ in (-8.5, 8.5):
         v.rod(3, (sx_, yy, -3.0), (sx_, yy, -0.4), 0.18)
         v.cyl(3, (sx_, yy, -0.4), (sx_, yy, 0.25), 0.9, n=12)
 v.render_faces(); ad, gd = v.ad, v.gd
 rf = random.Random(7)
-for yy in (-12.0, -4.0, 3.0):
+for yy in (-4.0, 3.0):
     for sx_ in (-8.5, 8.5):
         q = P((sx_, yy, 0.25)); fw = v.px(0.85, (sx_, yy, 0)); fh = v.px(2.2, (sx_, yy, 0))
         hd.ellipse([q[0] - fw * 4, q[1] - fh * 2.2, q[0] + fw * 4, q[1] + fh], fill=(110, 26, 8))
@@ -169,14 +183,19 @@ for k in range(7):
     q = [sq, (sq[0] + L * math.sin(t - wd), sq[1] + L * math.cos(t - wd)), (sq[0] + L * math.sin(t + wd), sq[1] + L * math.cos(t + wd))]
     bd.polygon(q, fill=(95, 22, 10) if k % 2 else (75, 12, 18))
 re = random.Random(55)
-for k in range(140):
-    x = re.uniform(-30, 30); y = re.uniform(-10, 40); z = re.uniform(0, 22) * re.random()
+for k in range(120):
+    if k < 70:                                                         # rising from the bowls
+        sx_, yy = re.choice((-8.5, 8.5)), re.choice((-4.0, 3.0)); u = re.random()
+        x = sx_ + re.gauss(0, 0.5 + 2.0 * u); y = yy + re.gauss(0, 1.0); z = 1.0 + 11 * u ** 1.3
+    else:                                                              # drifting round the dais
+        x = re.uniform(-14, 14); y = re.uniform(6, 22); z = re.uniform(0, 7)
     q = P((x, y, z)); rr = max(1.0, v.px(0.09, (x, y, z)))
     col = (255, 120, 60) if re.random() < 0.6 else (255, 60, 90)
     gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=dim(col, 0.5)); ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=col)
 v.tube([P((x, TY + 0.55, TZ + z)) for x, z in back], mix(PINK, RED, 0.5), 3, 10)
-gq = P((0, TY + 0.5, TZ + 6.4)); gr = v.px(0.45, (0, TY, TZ))
-gd.ellipse([gq[0] - gr, gq[1] - gr, gq[0] + gr, gq[1] + gr], fill=WHITE); ad.ellipse([gq[0] - gr * 0.6, gq[1] - gr * 0.6, gq[0] + gr * 0.6, gq[1] + gr * 0.6], fill=mix(PINK, WHITE, 0.6))
+gq = P((0, TY + 0.5, TZ + 6.4 * K)); gr = v.px(0.7, (0, TY, TZ))
+hd.ellipse([gq[0] - gr * 5, gq[1] - gr * 5, gq[0] + gr * 5, gq[1] + gr * 5], fill=(120, 24, 36))
+gd.ellipse([gq[0] - gr * 0.9, gq[1] - gr * 0.9, gq[0] + gr * 0.9, gq[1] + gr * 0.9], fill=PINK); ad.ellipse([gq[0] - gr * 0.6, gq[1] - gr * 0.6, gq[0] + gr * 0.6, gq[1] + gr * 0.6], fill=mix(PINK, WHITE, 0.6))
 for cx, cy, h, w in TOW:
     q = P((cx, cy, h + w * 2.4 + 1.2)); rr = v.px(0.5, (cx, cy, h))
     gd.ellipse([q[0] - rr * 2, q[1] - rr * 2, q[0] + rr * 2, q[1] + rr * 2], fill=PINK); ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=mix(PINK, WHITE, 0.4))
