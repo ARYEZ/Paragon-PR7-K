@@ -83,7 +83,7 @@ v.face(1, [(WX, WY, WZ0), (RX, WY, WZ0), (RX, WY, WZ1), (WX, WY, WZ1)], wallN, s
 v.face(1, [(-RX, NY, CZ), (-RX, WY, CZ), (RX, WY, CZ), (RX, NY, CZ)], (0, 0, -1), fill=(10, 2, 5))
 v.face(1, [(-RX, NY, 0), (-RX, WY, 0), (-RX, WY, CZ), (-RX, NY, CZ)], (1, 0, 0), fill=(12, 3, 6))
 v.face(1, [(RX, WY, 0), (RX, NY, 0), (RX, NY, CZ), (RX, WY, CZ)], (-1, 0, 0), fill=(12, 3, 6))
-v.box(2, -16, 16, 18.5, 21.5, 0, 3.0)
+v.box(2, -16, 16, 18.5, 21.5, 0, 2.0)
 v.box(2, -RX, -RX + 3, -4, 18, 0, 3.0); v.box(2, RX - 3, RX, -4, 18, 0, 3.0)   # desks along the side walls                                  # the console under the window
 v.render_faces(); ad, gd = v.ad, v.gd
 for k in range(1, 6):                                                  # the mullions
@@ -93,12 +93,12 @@ for x0 in (-11, 3, 9):                                                 # reflect
     ad.line([P((x0, WY - 0.1, WZ1 - 0.5)), P((x0 + 2.5, WY - 0.1, WZ0 + 0.5))], fill=(40, 12, 18), width=int(4 * S))
 for k in range(8):                                                     # the console's screens, slanted towards us
     x0 = -15 + k * 3.75; c = hue(k / 7)
-    q = [P((x0 + 0.3, 18.8, 3.0)), P((x0 + 3.3, 18.8, 3.0)), P((x0 + 3.3, 19.8, 5.0)), P((x0 + 0.3, 19.8, 5.0))]
+    q = [P((x0 + 0.3, 18.8, 2.0)), P((x0 + 3.3, 18.8, 2.0)), P((x0 + 3.3, 19.8, 3.6)), P((x0 + 0.3, 19.8, 3.6))]
     ad.polygon(q, fill=dim(c, 0.22)); v.tube(q + [q[0]], dim(c, 0.8), 1, 4)
-    gr = [P((x0 + 0.6 + j * 0.27, 19.3, 3.9 + 0.75 * abs(math.sin(j * 0.7 + k)))) for j in range(11)]
+    gr = [P((x0 + 0.6 + j * 0.27, 19.3, 2.7 + 0.6 * abs(math.sin(j * 0.7 + k)))) for j in range(11)]
     ad.line(gr, fill=dim(WHITE, 0.6), width=max(1, S))
     for j in range(4):
-        q2 = P((x0 + 0.8 + j * 0.6, 18.4, 2.6)); gd.ellipse([q2[0] - 2 * S, q2[1] - 2 * S, q2[0] + 2 * S, q2[1] + 2 * S], fill=dim(c, 0.9 if (j + k) % 3 else 0.3))
+        q2 = P((x0 + 0.8 + j * 0.6, 18.4, 1.6)); gd.ellipse([q2[0] - 2 * S, q2[1] - 2 * S, q2[0] + 2 * S, q2[1] + 2 * S], fill=dim(c, 0.9 if (j + k) % 3 else 0.3))
 
 for sd in (-1, 1):                                                     # monitor walls over the side desks
     xw = sd * (RX - 0.05)
@@ -127,8 +127,12 @@ v.tube([P((TX + TR * math.cos(t), TY + TR * math.sin(t), TZ + 0.02)) for t in np
 v.tube([P((TX + (TR - 0.8) * math.cos(t), TY + (TR - 0.8) * math.sin(t), TZ + 0.02)) for t in np.linspace(0, 2 * math.pi, 120)], dim(ORANGE, 0.5), 1, 5)
 tq = P((TX, TY, TZ + 2)); (lambda *a, **k: None)([tq[0] - v.px(12, (TX, TY, TZ)), tq[1] - v.px(6, (TX, TY, TZ)), tq[0] + v.px(12, (TX, TY, TZ)), tq[1] + v.px(6, (TX, TY, TZ))], fill=(120, 30, 50))
 
+bg = v.render()                                                        # the room alone; the hologram is drawn on its own layer
+v.art = Image.new('RGB', (WS, HS)); v.glow = Image.new('RGB', (WS, HS)); v.halo = Image.new('RGB', (WS, HS))
+v.ad, v.gd, v.hd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow), ImageDraw.Draw(v.halo); ad, gd, hd = v.ad, v.gd, v.hd
+
 # ---- the model of the town, a hologram over the table ----
-def MC(u, w, h=0): return (TX + u * 7.3, TY + w * 7.3, TZ + 0.9 + h * 1.25)   # the land, centred on the table
+def MC(u, w, h=0): return (TX + u * 7.3, TY + w * 7.3, TZ + 2.4 + h * 1.25)   # the land, centred on the table
 def M(u, w, h=0): return MC(u, w - 0.32, h)                           # the town on it, brought forward to the middle
 hq = P(M(0, 0, 1.2)); hd.ellipse([hq[0] - v.px(10, M(0, 0, 1)), hq[1] - v.px(4, M(0, 0, 1)), hq[0] + v.px(10, M(0, 0, 1)), hq[1] + v.px(4, M(0, 0, 1))], fill=(70, 18, 34))
 for k in range(9):                                                     # the land in contour lines
@@ -196,7 +200,11 @@ for k in range(14):                                                    # the pro
     a_ = (TX + (TR - 0.4) * math.cos(t), TY + (TR - 0.4) * math.sin(t), TZ + 0.02)
     b_ = MC(0.95 * math.cos(t), 0.95 * math.sin(t), 0.1)
     ad.line([P(a_), P(b_)], fill=dim(PINK, 0.18), width=max(1, S))
-out = v.render()
+lum = v.art.convert('L')                                               # a dark aura round the hologram's lines, so the console behind
+aura = lum.point(lambda c: 255 if c > 20 else 0).filter(ImageFilter.MaxFilter(25 * S + 1)).filter(ImageFilter.GaussianBlur(18 * S))   # falls back
+k_ = 1 - 0.88 * np.asarray(aura, np.float32)[..., None] / 255
+holo = np.asarray(v.render(), np.float32)
+out = Image.fromarray(np.clip(np.asarray(bg, np.float32) * k_ + holo * 1.35, 0, 255).astype(np.uint8))
 ys0 = int(P(M(0, 1, 2.6))[1]); ys1 = int(P((TX, TY - TR, TZ))[1]); xs0 = int(P(M(-1.05, -1, 0))[0]); xs1 = int(P(M(1.05, -1, 0))[0])
 arr = np.asarray(out, np.float32).copy()
 for y in range(max(0, ys0), min(HS, ys1), 5 * S): arr[y:y + S, max(0, xs0):xs1] *= 0.55   # the hologram's scan lines
