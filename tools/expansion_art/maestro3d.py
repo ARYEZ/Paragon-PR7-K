@@ -49,6 +49,48 @@ for i in range(-14, 15):
     x = i * 0.55; q = P((x, BW - 0.21, 1.9)); r_ = v.px(0.07, (x, BW, 1.9))
     ad.ellipse([q[0] - r_, q[1] - r_ * 0.6, q[0] + r_, q[1] + r_ * 0.6], fill=dim(hue((i + 14) / 28), 0.6))   # each pipe's mouth
 
+# a choir in its gallery in front of the organ: two rows of singers in silhouette behind a lit rail
+GY = BW - 0.9
+v.box(0, -6.5, 6.5, GY, BW, 1.2, 2.05, fill=(12, 2, 8))
+v.render_faces(); ad, gd = v.ad, v.gd
+rch = random.Random(6)
+for row, (yy, zz) in enumerate(((GY + 0.6, 2.75), (GY + 0.2, 2.45))):   # the back row first
+    for k in range(15 - row):
+        x = -6.2 + 12.4 * (k + 0.5 * row + 0.25) / (15 - row); c3 = np.array((x, yy, zz))
+        q = P(c3); hr_ = v.px(0.26, c3)
+        sh_ = [(q[0] - hr_ * 2.1, q[1] + hr_ * 3.2), (q[0] - hr_ * 1.6, q[1] + hr_ * 1.2), (q[0] + hr_ * 1.6, q[1] + hr_ * 1.2), (q[0] + hr_ * 2.1, q[1] + hr_ * 3.2)]
+        ad.polygon(sh_, fill=(12, 2, 7)); gd.polygon(sh_, fill=(0, 0, 0))
+        ad.ellipse([q[0] - hr_, q[1] - hr_ * 1.15, q[0] + hr_, q[1] + hr_ * 1.0], fill=(14, 3, 8)); gd.ellipse([q[0] - hr_, q[1] - hr_ * 1.15, q[0] + hr_, q[1] + hr_ * 1.0], fill=(0, 0, 0))
+        ad.ellipse([q[0] - hr_, q[1] - hr_ * 1.15, q[0] + hr_, q[1] + hr_ * 1.0], outline=dim(hue((x + 6.2) / 12.4), 0.85), width=max(1, int(1.4 * S)))
+        v.tube(sh_[:4], dim(hue((x + 6.2) / 12.4), 0.6), 1.0, 4)
+        if rch.random() < 0.5:                             # a few open mouths, singing
+            ad.ellipse([q[0] - hr_ * 0.2, q[1] + hr_ * 0.2, q[0] + hr_ * 0.2, q[1] + hr_ * 0.5], fill=dim(ORANGE, 0.4))
+v.line3d((-6.5, GY - 0.01, 2.05), (6.5, GY - 0.01, 2.05), mix(PINK, WHITE, 0.2), 1.6, 7, steps=20)
+v.line3d((-6.5, GY - 0.01, 2.4), (6.5, GY - 0.01, 2.4), dim(ORANGE, 0.75), 1.2, 5, steps=20)   # the gallery's rail
+for k in range(14): xx = -6.5 + 13 * k / 13; v.line3d((xx, GY - 0.01, 2.05), (xx, GY - 0.01, 2.4), dim(ORANGE, 0.45), 0.8, 3, steps=2)
+
+# theatre boxes along the side walls, gold-edged, a figure or two watching
+for sx in (-1, 1):
+    for j in range(3):
+        yb = 4.0 + 2.2 * j
+        for lvl, zb in enumerate((2.2, 3.4)):
+            x0 = sx * 6.6; x1 = sx * 7.4
+            v.box(1, min(x0, x1), max(x0, x1), yb, yb + 1.7, zb, zb + 0.55, fill=(16, 3, 10))
+v.render_faces(); ad, gd = v.ad, v.gd
+rbx = random.Random(9)
+for sx in (-1, 1):
+    for j in range(3):
+        yb = 4.0 + 2.2 * j
+        for zb in (2.2, 3.4):
+            xf = sx * 6.6
+            v.line3d((xf, yb, zb + 0.55), (xf, yb + 1.7, zb + 0.55), mix(ORANGE, WHITE, 0.35), 1.6, 7, steps=6)   # its gilded rail
+            v.line3d((xf, yb, zb), (xf, yb + 1.7, zb), dim(ORANGE, 0.6), 1.0, 4, steps=6)
+            for k in range(1, 4): yy = yb + 1.7 * k / 4; v.line3d((xf, yy, zb), (xf, yy, zb + 0.55), dim(ORANGE, 0.4), 0.8, 3, steps=2)
+            if rbx.random() < 0.6:                         # someone watching over the rail
+                c3 = np.array((sx * 6.9, yb + rbx.uniform(0.4, 1.3), zb + 0.78)); q = P(c3); hr_ = v.px(0.12, c3)
+                ad.ellipse([q[0] - hr_, q[1] - hr_ * 1.15, q[0] + hr_, q[1] + hr_], fill=(14, 3, 8))
+                ad.arc([q[0] - hr_, q[1] - hr_ * 1.15, q[0] + hr_, q[1] + hr_], 200, 340, fill=dim(PINK, 0.6), width=max(1, int(S)))
+
 # ---- the stage floor ----
 for xg in np.arange(-12.0, 12.01, 0.75):
     v.line3d((xg, -4.0, 0), (xg, BW, 0), dim(GRIDC, 0.45), 1.0, 3, steps=20, dimGlow=0.35)
@@ -127,7 +169,35 @@ v.tube([P(p) for p in harp] + [P(hb)], mix(ORANGE, WHITE, 0.25), 1.6, 7)
 for k in range(1, 9):                                      # its strings
     t = k / 9; v.line3d(hb + (0.05, 0, 0.15 + 1.6 * t), hb + (0.05 + 0.65 * t ** 0.7, 0, 1.75 - 0.3 * t), dim(PINK, 0.6), 0.6, 2, steps=2)
 
+# sound rising off the orchestra: wide rings of light lifting into the hall
+for k, zr in enumerate((2.9, 3.6, 4.3)):
+    rr = 4.2 + 1.2 * k
+    pts = [P((rr * math.cos(a), 3.4 + rr * 0.55 * math.sin(a), zr)) for a in np.linspace(0, 2 * math.pi, 120)]
+    pts = [q for q in pts if q[1] > (330 if MODE == 'tall' else 40) * S]
+    if len(pts) > 2: v.tube(pts, dim(mix(PINK, WHITE, 0.3), 0.6 - 0.12 * k), 1.0, 10, dimGlow=0.6)
+# loose pages of music fluttering up over the orchestra
+rp = random.Random(44)
+for k in range(11):
+    c3 = np.array((rp.uniform(-4.5, 4.5), rp.uniform(2.0, 7.5), rp.uniform(2.2, 4.4)))
+    a1, a2 = rp.uniform(0, math.pi), rp.uniform(-0.8, 0.8)
+    e1 = np.array((math.cos(a1), math.sin(a1), 0.2 * a2)); e2 = np.array((-math.sin(a1) * 0.5, math.cos(a1) * 0.5, 0.85))
+    e1, e2 = e1 / np.linalg.norm(e1) * 0.22, e2 / np.linalg.norm(e2) * 0.3
+    q = [P(c3 - e1 - e2), P(c3 + e1 - e2), P(c3 + e1 + e2), P(c3 - e1 + e2)]
+    if min(p_[1] for p_ in q) < (320 if MODE == 'tall' else 30) * S: continue      # none over the title
+    ad.polygon(q, fill=(70, 30, 34)); gd.polygon(q, fill=(60, 24, 22)); v.tube(q + [q[0]], mix(PINK, WHITE, 0.45), 1.0, 4)
+    for st in range(5):                                    # its staff lines
+        t_ = 0.25 + st * 0.12
+        a_, b_ = c3 - e1 * 0.8 + e2 * (1 - 2 * t_), c3 + e1 * 0.8 + e2 * (1 - 2 * t_)
+        ad.line([P(a_), P(b_)], fill=dim(ORANGE, 0.7), width=max(1, int(S)))
+
 # ---- the podium and the conductor ----
+SP = np.array((0.0, -0.3, 9.0)); tq_ = P(SP)                # a spotlight picking out the podium
+poolC = [P((1.5 * math.cos(a), -0.3 + 1.2 * math.sin(a), 0)) for a in np.linspace(0, 2 * math.pi, 50)]
+hd.polygon(poolC, fill=(140, 60, 50))
+xsC = [q[0] for q in poolC]; lC, rC = poolC[int(np.argmin(xsC))], poolC[int(np.argmax(xsC))]
+bm = Image.new('L', (WS, HS)); ImageDraw.Draw(bm).polygon([(tq_[0] - 20 * S, tq_[1]), (tq_[0] + 20 * S, tq_[1]), rC, lC], fill=255)
+bmA = np.asarray(bm.filter(ImageFilter.GaussianBlur(12 * S)), np.float32) / 255 * 0.2
+v.art = Image.fromarray(np.clip(np.asarray(v.art, np.float32) + bmA[..., None] * np.array((255, 160, 140), np.float32), 0, 255).astype(np.uint8)); v.ad = ImageDraw.Draw(v.art); ad = v.ad
 v.box(4, -0.7, 0.7, -0.9, 0.3, 0.0, 0.35, fill=(14, 3, 9))
 v.render_faces(); ad, gd = v.ad, v.gd
 v.line3d((-0.7, -0.9, 0.35), (0.7, -0.9, 0.35), mix(ORANGE, WHITE, 0.2), 2.0, 9, steps=6)
@@ -151,6 +221,14 @@ v.tube(fig + [fig[0]], mix(PINK, WHITE, 0.35), 1.6, 7)
 v.tube([(fq[0] + m_ * x, fq[1] + m_ * y) for x, y in ((-0.12, -0.02), (-0.16, 0.08), (-0.2, 0.18))], dim(ORANGE, 0.6), 1.2, 5)   # the tails of the coat
 v.tube([(fq[0] + m_ * x, fq[1] + m_ * y) for x, y in ((0.12, -0.02), (0.16, 0.08), (0.2, 0.18))], dim(ORANGE, 0.6), 1.2, 5)
 bt0, bt1 = (fq[0] + m_ * 0.64, fq[1] - m_ * 2.06), (fq[0] + m_ * 0.98, fq[1] - m_ * 2.5)      # the baton
+trail = []                                                 # the baton's sweep: an arc of light behind its tip, fading
+for t in np.linspace(0, 1, 30):
+    a = math.radians(-70 + 85 * t); rr_ = m_ * 0.8
+    trail.append((bt0[0] + rr_ * math.cos(a) * 1.0, bt0[1] - rr_ * math.sin(a) * 0.9 - m_ * 0.08))
+for k in range(len(trail) - 1):
+    f_ = (k + 1) / len(trail)
+    gd.line([trail[k], trail[k + 1]], fill=dim(mix(ORANGE, WHITE, 0.4), f_), width=int((4 + 12 * f_) * S))
+    ad.line([trail[k], trail[k + 1]], fill=dim(mix(ORANGE, WHITE, 0.7), f_), width=max(1, int(3 * f_ * S)))
 v.tube([bt0, bt1], (255, 236, 228), 2.0, 10)
 gd.ellipse([bt1[0] - 8 * S, bt1[1] - 8 * S, bt1[0] + 8 * S, bt1[1] + 8 * S], fill=WHITE)
 out = v.render()
