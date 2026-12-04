@@ -169,14 +169,17 @@ for k in range(2):                                                     # the gat
     v.tube(leaf + [leaf[0]], dim(PINK, 0.7), 1, 4)
     c = P((hx + sgn * 0.3, RY - 0.55, 2.0)); rr = v.px(0.35, (hx, RY, 0))
     v.tube([(c[0] + rr * math.cos(t) * (1 - t / 15), c[1] + rr * math.sin(t) * (1 - t / 15)) for t in np.linspace(0, 12, 40)], dim(PINK, 0.6), 0.8, 3)
+rb_c = random.Random(3)
 cbox = [P((CFX - 2.2, CFY, 0)), P((CFX + 7.5, CFY, 7.0))]               # (none drawn where the coffin and lid stand in front)
 for x, y, kind in STONES:                                              # candles flickering on the headstones
     qq = P((x, y, 2.5))
     if cbox[0][0] - 4 * S < qq[0] < cbox[1][0] and cbox[1][1] < qq[1] < cbox[0][1]: continue
-    top = (x - 0.6, y - 0.35, 3.3 if kind == 'stone' else 2.85); q = P(top); h_ = v.px(0.5, top); w_ = v.px(0.12, top)
-    ad.rectangle([q[0] - w_, q[1] - h_, q[0] + w_, q[1]], fill=(60, 12, 16))
-    f = (q[0], q[1] - h_ - w_ * 2.2); ad.ellipse([f[0] - w_ * 1.1, f[1] - w_ * 2.2, f[0] + w_ * 1.1, f[1] + w_ * 1.2], fill=(255, 90, 55))
-    gd.ellipse([f[0] - w_ * 4, f[1] - w_ * 4, f[0] + w_ * 4, f[1] + w_ * 4], fill=(170, 28, 14)); hd.ellipse([f[0] - w_ * 18, f[1] - w_ * 14, f[0] + w_ * 18, f[1] + w_ * 14], fill=(70, 14, 8))
+    for top in ((x - 0.6, y - 0.35, 3.3 if kind == 'stone' else 2.85),) + (((x + 1.0, y - 0.9, 0.0),) if kind == 'stone' else ()):
+        hh = 0.9 if top[2] > 0 else rb_c.uniform(0.6, 1.3)
+        q = P(top); h_ = v.px(hh, top); w_ = v.px(0.2, top)
+        ad.rectangle([q[0] - w_, q[1] - h_, q[0] + w_, q[1]], fill=(110, 24, 26)); ad.line([(q[0] - w_, q[1] - h_), (q[0] - w_, q[1])], fill=(170, 50, 46), width=max(1, S))
+        f = (q[0], q[1] - h_ - w_ * 1.8); ad.ellipse([f[0] - w_ * 1.0, f[1] - w_ * 2.4, f[0] + w_ * 1.0, f[1] + w_ * 1.3], fill=(255, 90, 55)); ad.ellipse([f[0] - w_ * 0.45, f[1] - w_ * 0.9, f[0] + w_ * 0.45, f[1] + w_ * 0.9], fill=(255, 180, 150))
+        gd.ellipse([f[0] - w_ * 5, f[1] - w_ * 5, f[0] + w_ * 5, f[1] + w_ * 5], fill=(200, 34, 16)); hd.ellipse([f[0] - w_ * 14, f[1] - w_ * 10, f[0] + w_ * 14, f[1] + w_ * 10], fill=(80, 16, 10))
 fog = Image.new('L', (WS, HS)); fd = ImageDraw.Draw(fog)                # red fog curling between the headstones
 rf = random.Random(9)
 for _ in range(70):
@@ -193,11 +196,13 @@ def branch(p, d, L, w, depth, pts):                                    # a dead 
         d2 = d2 + (rt.uniform(-0.2, 0.2), 0, 0.15); d2 /= np.linalg.norm(d2)
         branch(q, d2, L * rt.uniform(0.6, 0.8), w * 0.62, depth - 1, pts)
 for tx, lean in ((-74.0, 0.3), (78.0, -0.35), (-92.0, 0.15)):          # bare, twisted trees at the cliff's edges
-    ty = CY - 4; pts = []; branch(np.array((tx, ty, hillZ(tx, ty) - 0.5)), np.array((lean, 0, 1.0)) / np.linalg.norm((lean, 0, 1.0)), 9, 1.3, 5, pts)
+    ty = CY - 4; pts = []; branch(np.array((tx, ty, hillZ(tx, ty) - 0.5)), np.array((lean, 0, 1.0)) / np.linalg.norm((lean, 0, 1.0)), 13, 1.8, 5, pts)
     for a, b, w in pts:
         qa, qb = P(a), P(b); ww = max(1, int(v.px(w, a)))
-        ad.line([qa, qb], fill=(6, 1, 3), width=ww); gd.line([qa, qb], fill=(0, 0, 0), width=ww + 2); hd.line([qa, qb], fill=(0, 0, 0), width=ww)
-        v.gd.line([qa, qb], fill=(70, 8, 16), width=max(1, ww // 3))
+        ad.line([qa, qb], fill=(120, 22, 36), width=ww + 2 * S); gd.line([qa, qb], fill=(60, 6, 14), width=ww + 3 * S)
+    for a, b, w in pts:
+        qa, qb = P(a), P(b); ww = max(1, int(v.px(w, a)))
+        ad.line([qa, qb], fill=(6, 1, 3), width=ww); hd.line([qa, qb], fill=(0, 0, 0), width=ww)
 rb = random.Random(77)
 for _ in range(7):                                                     # a few larger bats close by, crossing the foreground
     x, y = (rb.uniform(0.04, 0.3) if rb.random() < 0.5 else rb.uniform(0.72, 0.96)) * WS, rb.uniform(0.24, 0.56) * HS; s_ = rb.uniform(26, 50) * S
