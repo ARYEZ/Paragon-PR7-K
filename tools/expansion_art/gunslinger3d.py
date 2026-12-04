@@ -112,6 +112,56 @@ for side, x, w, h, fh in BLD:                              # the false fronts' s
     for xx in (xl + 0.2, xr - 0.2): v.tube([P((xx, py, 0)), P((xx, py, 2.4))], dim(ORANGE, 0.6), 1.0, 3)
     v.tube([P((xl + 0.2, py, 2.4)), P((xr - 0.2, py, 2.4)), P((xr - 0.2, fy, 2.9)), P((xl + 0.2, fy, 2.9)), P((xl + 0.2, py, 2.4))], dim(ORANGE, 0.6), 1.0, 3)
     v.tube([P((xl, py + 0.1, 0.05)), P((xr, py + 0.1, 0.05))], dim(ORANGE, 0.4), 1.0, 2)   # the boardwalk's edge
+from PIL import ImageFont
+def fronted(side, k):
+    bs = sorted([b for b in BLD if b[0] == side], key=lambda b: b[1]); return bs[k]
+def signText(text, xl, xr, z, col, size):
+    q = P(((xl + xr) / 2, TY_ - 0.34, z)); f = ImageFont.truetype(os.path.join(FONTS, 'Rye-Regular.ttf'), max(8, int(v.px(size, (xl, TY_, z)))))
+    gd.text(q, text, font=f, anchor='mm', fill=dim(col, 0.8), stroke_width=2 * S, stroke_fill=dim(col, 0.5))
+    ad.text(q, text, font=f, anchor='mm', fill=mix(col, WHITE, 0.15))
+side, x, w, h, fh = fronted(1, 0); xl, xr = bx(side, x, w); fy = TY_ - 0.33   # the saloon: a balcony, batwing doors, its sign
+signText('SALOON', xl, xr, fh - 0.95, ORANGE, 0.75)
+by = TY_ - 1.6
+v.tube([P((xl, by, 3.0)), P((xr, by, 3.0))], ORANGE, 1.3, 5); v.tube([P((xl, by, 3.9)), P((xr, by, 3.9))], ORANGE, 1.3, 5)
+for xx in np.arange(xl, xr + 0.01, 0.45): v.tube([P((xx, by, 3.0)), P((xx, by, 3.9))], dim(ORANGE, 0.7), 0.9, 3)
+xm = (xl + xr) / 2
+for sd in (-1, 1):
+    q = [P((xm, fy - 0.01, 0.5)), P((xm + sd * 0.55, fy - 0.01, 0.6)), P((xm + sd * 0.55, fy - 0.01, 1.6)), P((xm, fy - 0.01, 1.5))]
+    ad.polygon(q, fill=(40, 10, 6)); v.tube(q + [q[0]], ORANGE, 1.1, 4)
+side, x, w, h, fh = fronted(-1, 0); xl, xr = bx(side, x, w)  # the jail: barred windows, its sign
+signText('JAIL', xl, xr, fh - 0.95, RED, 0.8)
+for k in range(2):
+    xx = xl + (xr - xl) * (0.25 + 0.5 * k)
+    for bxx in np.linspace(xx - 0.4, xx + 0.4, 5): v.tube([P((bxx, TY_ - 0.36, 2.5)), P((bxx, TY_ - 0.36, 3.6))], (40, 8, 8), 1.2, 0)
+# a hitching post, a water trough and a broken wagon wheel at the roadside
+HX, HY = -4.4, 7.5
+v.box(3, HX - 0.1, HX + 0.1, HY - 1.6, HY - 1.4, 0, 1.2, fill=(14, 4, 4)); v.box(3, HX - 0.1, HX + 0.1, HY + 1.4, HY + 1.6, 0, 1.2, fill=(14, 4, 4))
+v.box(3, HX - 0.6, HX + 0.1, HY - 1.2, HY + 1.2, 0, 0.7, fill=(15, 4, 4))
+v.render_faces(); ad, gd = v.ad, v.gd
+v.tube([P((HX, HY - 1.6, 1.15)), P((HX, HY + 1.6, 1.15))], ORANGE, 1.4, 5)
+for yy in (HY - 1.5, HY + 1.5): v.tube([P((HX, yy, 0)), P((HX, yy, 1.2))], dim(ORANGE, 0.8), 1.2, 4)
+v.tube([P((HX + 0.12, HY - 1.2, 0.7)), P((HX + 0.12, HY + 1.2, 0.7)), P((HX + 0.12, HY + 1.2, 0)), P((HX + 0.12, HY - 1.2, 0)), P((HX + 0.12, HY - 1.2, 0.7))], dim(ORANGE, 0.7), 1.1, 4)
+wc = np.array((HX - 0.4, HY + 2.8, 1.1)); wr = 1.1         # the wheel, leaning on the post
+rim = [P(wc + (0.25 * math.sin(t), wr * math.cos(t), wr * math.sin(t))) for t in np.linspace(0, 2 * math.pi, 40)]
+v.tube(rim, dim(ORANGE, 0.85), 1.6, 6)
+for k in range(10):
+    if k == 3: continue                                    # a broken spoke
+    t = 2 * math.pi * k / 10; v.tube([P(wc), P(wc + (0.25 * math.sin(t), wr * math.cos(t), wr * math.sin(t)))], dim(ORANGE, 0.6), 1.0, 3)
+# tumbleweeds rolling across the road, dust behind them
+rt = random.Random(12)
+for tx, ty, tr in ((1.4, 8.0, 0.8), (-1.2, 14.0, 0.6)):
+    c3 = np.array((tx, ty, tr)); q = P(c3); r_ = v.px(tr, c3)
+    dust = Image.new('L', (WS, HS)); ImageDraw.Draw(dust).ellipse([q[0] - r_ * 4, q[1] + r_ * 0.2, q[0] + r_ * 0.5, q[1] + r_ * 1.0], fill=40)
+    v.art = ImageChops.add(v.art, Image.merge('RGB', [dust.filter(ImageFilter.GaussianBlur(6 * S)).point(lambda c, m=m: int(c * m)) for m in (1.0, 0.45, 0.3)])); v.ad = ImageDraw.Draw(v.art); ad = v.ad
+    for k in range(18):
+        a0 = rt.uniform(0, 360); r2 = r_ * rt.uniform(0.4, 1.0)
+        ad.arc([q[0] - r2, q[1] - r2, q[0] + r2, q[1] + r2], a0, a0 + rt.uniform(60, 200), fill=dim(ORANGE, rt.uniform(0.5, 0.9)), width=max(1, int(S)))
+    gd.ellipse([q[0] - r_, q[1] - r_, q[0] + r_, q[1] + r_], outline=dim(ORANGE, 0.4), width=2 * S)
+# vultures circling against the sun
+for k, (dx, dy, sz) in enumerate(((-0.5, -0.35, 1.0), (0.35, -0.6, 0.8), (0.7, -0.1, 0.65))):
+    c = (sq[0] + dx * sr, sq[1] + dy * sr); L_ = 34 * S * sz
+    wing = [(c[0] - L_, c[1] - L_ * 0.25), (c[0] - L_ * 0.5, c[1] - L_ * 0.3), (c[0], c[1]), (c[0] + L_ * 0.5, c[1] - L_ * 0.3), (c[0] + L_, c[1] - L_ * 0.25)]
+    ad.line(wing, fill=(16, 3, 4), width=int(5 * S * sz), joint='curve'); gd.line(wing, fill=(0, 0, 0), width=int(7 * S * sz))
 v.tube([P((WTX - 2.0, WTY - 2.0, 9.0)), P((WTX - 2.0, WTY - 2.0, 12.5)), P((WTX + 2.0, WTY - 2.0, 12.5)), P((WTX + 2.0, WTY - 2.0, 9.0)), P((WTX - 2.0, WTY - 2.0, 9.0))], dim(ORANGE, 0.85), 1.4, 6)
 for zz in (3.0, 6.0): v.tube([P((WTX - 1.3, WTY - 1.3, zz)), P((WTX + 1.2, WTY - 1.2, zz + 3.0))], dim(RED, 0.5), 1.0, 3)
 v.tube([P((-3.5, CY_ - 0.02, 0)), P((-3.5, CY_ - 0.02, 5)), P((0, CY_ - 0.02, 8)), P((3.5, CY_ - 0.02, 5)), P((3.5, CY_ - 0.02, 0))], dim(ORANGE, 0.85), 1.4, 6)
@@ -120,20 +170,30 @@ dq = [P((-0.8, CY_ - 0.52, 0)), P((-0.8, CY_ - 0.52, 2.6)), P((0, CY_ - 0.52, 3.
 ad.polygon(dq, fill=(60, 18, 12))
 
 # ---- saguaros either side of the road ----
-def saguaro(x, y, h, col):
-    v.cyl(2, (x, y, 0), (x, y, h), 0.45, n=10, fill=(14, 4, 4))
-    arms = [(-1, 0.42, 0.75), (1, 0.55, 0.88)]
-    for sd, fz, top in arms:
-        a = (x, y, h * fz); b = (x + sd * 1.3, y, h * fz); c = (x + sd * 1.3, y, h * top)
-        v.cyl(2, a, b, 0.32, n=8, fill=(14, 4, 4)); v.cyl(2, b, c, 0.32, n=8, fill=(14, 4, 4))
 CAC = [(-8.5, 8.0, 6.0), (10.0, 12.0, 7.0), (-17.0, 15.0, 5.5)] if MODE == 'tall' else [(-7.5, 9.0, 6.5), (8.5, 14.0, 7.5), (-14.0, 22.0, 6.0), (16.0, 28.0, 5.5), (24.0, 16.0, 7.0), (-24.0, 34.0, 6.0)]
-for x, y, h in sorted(CAC, key=lambda c: -c[1]): saguaro(x, y, h, None)
-v.render_faces(); ad, gd = v.ad, v.gd
-for x, y, h in CAC:                                        # their ribs, lit
-    col = dim(v.neon(P((x, y, 0))[0]), 0.9)
-    v.tube([P((x, y - 0.46, 0)), P((x, y - 0.46, h))], col, 1.2, 5)
+def capsule(segs, r3, base, col):                          # a rounded limb: outlined in light, filled dark
+    rr = v.px(r3, base); ow = max(2, int(1.3 * S))
+    pts = [[P(p) for p in sg] for sg in segs]
+    for layer, (c, extra) in enumerate(((col, ow), ((14, 4, 4), 0))):
+        for sg in pts:
+            ad.line(sg, fill=c, width=int(2 * rr + 2 * extra), joint='curve')
+            for q in (sg[0], sg[-1]): ad.ellipse([q[0] - rr - extra, q[1] - rr - extra, q[0] + rr + extra, q[1] + rr + extra], fill=c)
+        if layer == 0:
+            for sg in pts: gd.line(sg, fill=dim(col, 0.6), width=int(2 * rr + 6 * S), joint='curve')
+            for sg in pts: gd.line(sg, fill=(0, 0, 0), width=int(2 * rr), joint='curve')
+    for sg in pts:                                         # its ribs, and spines along them
+        for f in (-0.5, 0.0, 0.5):
+            dx = sg[-1][0] - sg[0][0]; dy = sg[-1][1] - sg[0][1]; L = math.hypot(dx, dy) or 1; nx, ny = -dy / L, dx / L
+            ln = [(q[0] + nx * rr * f, q[1] + ny * rr * f) for q in sg]
+            ad.line(ln, fill=dim(col, 0.45), width=max(1, int(S * 0.8)))
+            for k in range(1, 12):
+                t = k / 12; q = (ln[0][0] + (ln[-1][0] - ln[0][0]) * t, ln[0][1] + (ln[-1][1] - ln[0][1]) * t)
+                ad.point((q[0] + nx * 2 * S * (1 if f >= 0 else -1), q[1] + ny * 2 * S), fill=mix(col, WHITE, 0.4))
+for x, y, h in sorted(CAC, key=lambda c: -c[1]):
+    col = dim(v.neon(P((x, y, 0))[0]), 0.95); b = (x, y, 0)
+    capsule([[(x, y, 0), (x, y, h)]], 0.45, b, col)
     for sd, fz, top in [(-1, 0.42, 0.75), (1, 0.55, 0.88)]:
-        v.tube([P((x, y - 0.33, h * fz)), P((x + sd * 1.3, y - 0.33, h * fz)), P((x + sd * 1.3, y - 0.33, h * top))], col, 1.0, 4)
+        capsule([[(x + sd * 0.3, y, h * fz), (x + sd * 1.0, y, h * fz), (x + sd * 1.3, y, h * fz + 0.4), (x + sd * 1.3, y, h * top)]], 0.32, b, col)
 
 # heat haze over the town and the road, dust in the air
 hz2 = Image.new('L', (WS, HS)); hzd = ImageDraw.Draw(hz2)
