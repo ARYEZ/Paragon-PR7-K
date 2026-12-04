@@ -144,6 +144,7 @@ for mu, mv, mh in ((-0.55, 0.45, 1.5), (0.55, 0.5, 1.9)):            # two mesas
     for k in range(9):
         w0 = 0.26 - k * 0.012
         v.tube([P(M(mu + w0 * math.cos(t), mv + 0.6 * w0 * math.sin(t), 0.7 + k * mh / 8)) for t in np.linspace(0, 2 * math.pi, 50)], dim(ORANGE, 0.6 + 0.04 * k), 1.2, 4)
+preTrack = v.art.convert('L')                                          # the railroad, kept out of the outline
 track = [(-0.95, -0.1), (-0.5, 0.05), (-0.1, -0.25), (0.3, -0.35), (0.7, -0.15), (0.95, 0.05)]   # the railroad
 def tr_at(t):
     i = min(int(t * (len(track) - 1)), len(track) - 2); f = t * (len(track) - 1) - i
@@ -151,6 +152,7 @@ def tr_at(t):
 v.tube([P(M(*tr_at(t), 0.72)) for t in np.linspace(0, 1, 90)], dim(ORANGE, 0.9), 1.2, 4)
 for t in np.linspace(0.02, 0.98, 40):
     u, w0 = tr_at(t); ad.line([P(M(u, w0 - 0.035, 0.72)), P(M(u, w0 + 0.035, 0.72))], fill=dim(ORANGE, 0.6), width=max(1, S))
+postTrack = v.art.convert('L')
 def wirebox(c, sx, sy, sz, col, gw=3):
     x, y, z = c; e = [(x - sx, y - sy, z), (x + sx, y - sy, z), (x + sx, y + sy, z), (x - sx, y + sy, z)]
     t_ = [(a, b, z + sz) for a, b, _ in e]
@@ -202,7 +204,7 @@ for k in range(14):                                                    # the pro
     a_ = (TX + (TR - 0.4) * math.cos(t), TY + (TR - 0.4) * math.sin(t), TZ + 0.02)
     b_ = MC(0.95 * math.cos(t), 0.95 * math.sin(t), 0.1)
     ad.line([P(a_), P(b_)], fill=dim(PINK, 0.18), width=max(1, S))
-town = ImageChops.subtract(townToo, landOnly)                          # the town's shape: its lines closed into one silhouette
+town = ImageChops.subtract(ImageChops.subtract(townToo, landOnly), ImageChops.subtract(postTrack, preTrack).filter(ImageFilter.MaxFilter(3 * S + 1)))                          # the town's shape: its lines closed into one silhouette
 lines = town.point(lambda c: 255 if c > 30 else 0)
 shape = lines.filter(ImageFilter.MaxFilter(21 * S + 1)).filter(ImageFilter.MinFilter(17 * S + 1)).filter(ImageFilter.GaussianBlur(2 * S)).point(lambda c: 255 if c > 128 else 0)
 inside = np.asarray(shape.filter(ImageFilter.GaussianBlur(4 * S)), np.float32)[..., None] / 255
@@ -214,7 +216,7 @@ eg = Image.composite(cols, Image.new('RGB', (WS, HS)), edge)
 eg = ImageChops.add(eg, Image.composite(Image.new('RGB', (WS, HS), (255, 225, 215)), Image.new('RGB', (WS, HS)), core))
 energy = ImageChops.add(ImageChops.add(eg, eg.filter(ImageFilter.GaussianBlur(5 * S))), ImageChops.add(eg.filter(ImageFilter.GaussianBlur(16 * S)), eg.filter(ImageFilter.GaussianBlur(16 * S))))
 holo = np.asarray(v.render(), np.float32)
-out = np.asarray(bg, np.float32) * (1 - 0.95 * inside) + holo * (1 - 0.45 * inside) + np.asarray(energy, np.float32) * 1.3   # dark inside, a bright energy edge round it
+out = np.asarray(bg, np.float32) * (1 - 0.95 * inside) + holo * (1 - 0.72 * inside) + np.asarray(energy, np.float32) * 1.3   # dark inside, a bright energy edge round it
 out = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 ys0 = int(P(M(0, 1, 2.6))[1]); ys1 = int(P((TX, TY - TR, TZ))[1]); xs0 = int(P(M(-1.05, -1, 0))[0]); xs1 = int(P(M(1.05, -1, 0))[0])
 arr = np.asarray(out, np.float32).copy()
