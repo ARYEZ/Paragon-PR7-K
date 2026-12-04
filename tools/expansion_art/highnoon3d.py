@@ -1,0 +1,188 @@
+# HIGHNOON's pictures in 3D (the owner's ask: every expansion in the style of CHROMEFURY's chase and PLAYGROUND):
+# the picture as approved (the old West seen from the operators' side: a control room at night, the moon over the
+# mesas through its long window, the lattice of the dome the park is built under, and the frontier town as a glowing
+# model on the table), now built in depth (neon3d.py): standing behind the table, the model rising off it, the
+# console along the window, the mesas, the moon and the dome outside. Our own room: no series' set copied. The two
+# operators and the rider are left out (the owner prefers pictures without people; they can be put back).
+#
+#   python3 -I tools/expansion_art/highnoon3d.py <fonts folder> <out folder> [tall|wide]
+import sys, os, math, random
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageChops, ImageFont
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+FONTS, OUT = sys.argv[1], sys.argv[2]
+MODE = sys.argv[3] if len(sys.argv) > 3 else 'tall'
+src = open(os.path.join(HERE, 'art.py')).read()
+src = src[:src.index("for name, fn in BATCH6")]
+g = {'__file__': os.path.join(HERE, 'art.py')}
+sys.argv = ['art.py', FONTS, OUT]
+exec(compile(src, 'art.py', 'exec'), g)
+sys.path.insert(0, HERE)
+from neon3d import View
+mix, dim, hue, WHITE = g['mix'], g['dim'], g['hue'], g['WHITE']
+PINK, RED, ORANGE, GRIDC = g['PINK'], g['RED'], g['ORANGE'], g['GRIDC']
+
+CAM, TARGET = (0.0, -24.0, 10.5), (0.0, 22.0, 6.5)
+if MODE == 'tall':
+    v = View(g, 1100, 1260, 2, CAM, TARGET, 1000, 550, 760)
+else:
+    v = View(g, 2840, 570, 2, CAM, TARGET, 560, 2130, 290, hue0=0.5)
+S, WS, HS = v.S, v.WS, v.HS
+P, ad, gd, hd = v.proj, v.ad, v.gd, v.hd
+WY, WX, WZ0, WZ1 = 22.0, 17.0, 4.2, 20.5                             # the window: its wall, half width, sill, top
+
+# ---- outside: the night sky, the moon, the dome's lattice, the mesas ----
+hz = P((0, 2000, 0))[1]
+for y in range(HS):
+    t = min(1, max(0, (y - (hz - 700 * S)) / (700 * S)))
+    ad.line([(0, y), (WS, y)], fill=mix((5, 0, 4), (64, 10, 20), t ** 1.4))
+rs = random.Random(97)
+for _ in range(int(500 * WS / 2200)):
+    x, y = rs.uniform(0, WS), rs.uniform(0, hz); b_ = rs.uniform(0.3, 1)
+    ad.point((x, y), fill=dim((255, 220, 210), b_))
+    if b_ > 0.85: gd.point((x, y), fill=(120, 80, 70))
+for y in range(int(hz), HS): ad.line([(0, y), (WS, y)], fill=mix((26, 6, 10), (8, 2, 4), min(1, (y - hz) / (160 * S))))
+hd.ellipse([WS / 2 - 500 * S, hz - 80 * S, WS / 2 + 500 * S, hz + 80 * S], fill=(50, 8, 14))
+mq = P((90, 600, 105)); mr = v.px(16, (90, 600, 105))                   # a crescent moon
+ad.ellipse([mq[0] - mr, mq[1] - mr, mq[0] + mr, mq[1] + mr], fill=(255, 210, 190)); gd.ellipse([mq[0] - mr, mq[1] - mr, mq[0] + mr, mq[1] + mr], fill=(110, 60, 50))
+ad.ellipse([mq[0] - mr * 0.6, mq[1] - mr * 1.2, mq[0] + mr * 1.4, mq[1] + mr * 0.8], fill=(8, 1, 5)); gd.ellipse([mq[0] - mr * 0.6, mq[1] - mr * 1.2, mq[0] + mr * 1.4, mq[1] + mr * 0.8], fill=(0, 0, 0))
+hd.ellipse([mq[0] - mr * 3, mq[1] - mr * 3, mq[0] + mr * 3, mq[1] + mr * 3], fill=(40, 16, 16))
+DC, DR = np.array((0, 380, -30.0)), 430.0                              # the dome over the whole park
+for k in range(1, 8):
+    lat = k / 15 * math.pi / 2
+    pts = [P(DC + DR * np.array((math.cos(lat) * math.cos(t), math.cos(lat) * math.sin(t), math.sin(lat)))) for t in np.linspace(math.pi * 0.1, math.pi * 0.9, 70)]
+    v.tube(pts, dim(PINK, 0.35), 0.8, 3, 0.5)
+for k in range(-8, 9):
+    th = math.pi / 2 + k * 0.085
+    pts = [P(DC + DR * np.array((math.cos(lat) * math.cos(th), math.cos(lat) * math.sin(th), math.sin(lat)))) for lat in np.linspace(0.06, math.pi / 2, 40)]
+    pts = [q for q in pts if -500 < q[1] < HS + 500]
+    if len(pts) > 1: v.tube(pts, dim(PINK, 0.35), 0.8, 3, 0.5)
+def mesa(cx, cy, w, d, h, seed):
+    rm = random.Random(seed); n = 10
+    out = [(cx + w * math.cos(t) * rm.uniform(0.85, 1.1), cy + d * math.sin(t) * rm.uniform(0.85, 1.1)) for t in np.linspace(0, 2 * math.pi, n, endpoint=False)]
+    top = [(cx + (x - cx) * 0.72, cy + (y - cy) * 0.72) for x, y in out]
+    for i in range(n):
+        j = (i + 1) % n
+        v.face(0, [(*out[i], 0), (*out[j], 0), (*top[j], h), (*top[i], h)], seams=True, fill=(16, 4, 8))
+    v.face(0, [(*p, h) for p in top], (0, 0, 1), fill=(22, 6, 10))
+for args in ((-260, 900, 110, 40, 32, 1), (-60, 1200, 150, 50, 50, 2), (170, 1000, 120, 40, 38, 3), (420, 1400, 160, 60, 56, 4), (-520, 1300, 150, 50, 44, 5)):
+    mesa(*args)
+v.render_faces(); ad, gd = v.ad, v.gd
+for _ in range(60):                                                    # the park's lights, far off
+    q = P((rs.uniform(-260, 260), rs.uniform(200, 700), 0.5)); ad.point(q, fill=(255, 150, 90)); gd.ellipse([q[0] - S, q[1] - S, q[0] + S, q[1] + S], fill=(160, 60, 30))
+
+# ---- the room: the wall round the window, the ceiling, the console, the table ----
+RX, CZ, NY = 34.0, 23.0, -6.0
+wallN = (0, -1, 0)
+v.face(1, [(-RX, WY, 0), (RX, WY, 0), (RX, WY, WZ0), (-RX, WY, WZ0)], wallN, seams=False, fill=(12, 3, 6))
+v.face(1, [(-RX, WY, WZ1), (RX, WY, WZ1), (RX, WY, CZ), (-RX, WY, CZ)], wallN, seams=False, fill=(12, 3, 6))
+v.face(1, [(-RX, WY, WZ0), (-WX, WY, WZ0), (-WX, WY, WZ1), (-RX, WY, WZ1)], wallN, seams=False, fill=(12, 3, 6))
+v.face(1, [(WX, WY, WZ0), (RX, WY, WZ0), (RX, WY, WZ1), (WX, WY, WZ1)], wallN, seams=False, fill=(12, 3, 6))
+v.face(1, [(-RX, NY, CZ), (-RX, WY, CZ), (RX, WY, CZ), (RX, NY, CZ)], (0, 0, -1), fill=(10, 2, 5))
+v.face(1, [(-RX, NY, 0), (-RX, WY, 0), (-RX, WY, CZ), (-RX, NY, CZ)], (1, 0, 0), fill=(12, 3, 6))
+v.face(1, [(RX, WY, 0), (RX, NY, 0), (RX, NY, CZ), (RX, WY, CZ)], (-1, 0, 0), fill=(12, 3, 6))
+v.box(2, -16, 16, 18.5, 21.5, 0, 3.0)
+v.box(2, -RX, -RX + 3, -4, 18, 0, 3.0); v.box(2, RX - 3, RX, -4, 18, 0, 3.0)   # desks along the side walls                                  # the console under the window
+v.render_faces(); ad, gd = v.ad, v.gd
+for k in range(1, 6):                                                  # the mullions
+    x = -WX + 2 * WX * k / 6; v.line3d((x, WY - 0.05, WZ0), (x, WY - 0.05, WZ1), dim(RED, 0.5), 2.2, 2.5, dimGlow=0.5)
+v.tube([P(p) for p in ((-WX, WY, WZ0), (WX, WY, WZ0), (WX, WY, WZ1), (-WX, WY, WZ1), (-WX, WY, WZ0))], dim(RED, 0.8), 2.4, 4, 0.6)
+for x0 in (-11, 3, 9):                                                 # reflections on the glass
+    ad.line([P((x0, WY - 0.1, WZ1 - 0.5)), P((x0 + 2.5, WY - 0.1, WZ0 + 0.5))], fill=(40, 12, 18), width=int(4 * S))
+for k in range(8):                                                     # the console's screens, slanted towards us
+    x0 = -15 + k * 3.75; c = hue(k / 7)
+    q = [P((x0 + 0.3, 18.8, 3.0)), P((x0 + 3.3, 18.8, 3.0)), P((x0 + 3.3, 19.8, 5.0)), P((x0 + 0.3, 19.8, 5.0))]
+    ad.polygon(q, fill=dim(c, 0.22)); v.tube(q + [q[0]], dim(c, 0.8), 1, 4)
+    gr = [P((x0 + 0.6 + j * 0.27, 19.3, 3.9 + 0.75 * abs(math.sin(j * 0.7 + k)))) for j in range(11)]
+    ad.line(gr, fill=dim(WHITE, 0.6), width=max(1, S))
+    for j in range(4):
+        q2 = P((x0 + 0.8 + j * 0.6, 18.4, 2.6)); gd.ellipse([q2[0] - 2 * S, q2[1] - 2 * S, q2[0] + 2 * S, q2[1] + 2 * S], fill=dim(c, 0.9 if (j + k) % 3 else 0.3))
+
+for sd in (-1, 1):                                                     # monitor walls over the side desks
+    xw = sd * (RX - 0.05)
+    for i in range(6):
+        for j in range(3):
+            y0 = -2 + i * 3.4; z0 = 5 + j * 3.2; c = v.neon(P((xw, y0, z0))[0])
+            q = [P((xw, y0, z0)), P((xw, y0 + 3, z0)), P((xw, y0 + 3, z0 + 2.7)), P((xw, y0, z0 + 2.7))]
+            ad.polygon(q, fill=dim(c, 0.12)); v.tube(q + [q[0]], dim(c, 0.55), 1, 3)
+            rk = random.Random(i * 7 + j * 3 + sd)
+            gr = [P((xw, y0 + 0.3 + t * 2.4, z0 + 0.5 + 1.6 * rk.random())) for t in np.linspace(0, 1, 9)]
+            ad.line(gr, fill=dim(WHITE, 0.4), width=max(1, S))
+TX, TY, TR, TZ = 0.0, 4.0, 8.0, 3.4                                    # the table
+v.cyl(3, (TX, TY, 0), (TX, TY, TZ), TR, n=48)
+v.render_faces(); ad, gd = v.ad, v.gd
+v.tube([P((TX + TR * math.cos(t), TY + TR * math.sin(t), TZ + 0.02)) for t in np.linspace(0, 2 * math.pi, 120)], PINK, 2, 9)
+v.tube([P((TX + (TR - 0.8) * math.cos(t), TY + (TR - 0.8) * math.sin(t), TZ + 0.02)) for t in np.linspace(0, 2 * math.pi, 120)], dim(ORANGE, 0.5), 1, 5)
+tq = P((TX, TY, TZ + 2)); (lambda *a, **k: None)([tq[0] - v.px(12, (TX, TY, TZ)), tq[1] - v.px(6, (TX, TY, TZ)), tq[0] + v.px(12, (TX, TY, TZ)), tq[1] + v.px(6, (TX, TY, TZ))], fill=(120, 30, 50))
+
+# ---- the model of the town, a hologram over the table ----
+def M(u, w, h=0): return (TX + u * 6.6, TY + w * 6.6, TZ + 0.5 + h)
+for k in range(9):                                                     # the land in contour lines
+    rr = 1 - k * 0.1
+    pts = [P(M(rr * math.cos(t) * (1 + 0.08 * math.sin(3 * t + 1)), rr * math.sin(t) * (1 + 0.1 * math.sin(2 * t)), k * 0.08)) for t in np.linspace(0, 2 * math.pi, 140)]
+    ad.line(pts, fill=dim(PINK, 0.4), width=max(1, S)); gd.line(pts, fill=dim(PINK, 0.25), width=2 * S)
+for mu, mv, mh in ((-0.55, 0.45, 2.6), (0.55, 0.5, 3.2)):            # two mesas
+    for k in range(9):
+        w0 = 0.26 - k * 0.012
+        v.tube([P(M(mu + w0 * math.cos(t), mv + 0.6 * w0 * math.sin(t), 0.7 + k * mh / 8)) for t in np.linspace(0, 2 * math.pi, 50)], dim(ORANGE, 0.45 + 0.05 * k), 1, 3)
+track = [(-0.95, -0.1), (-0.5, 0.05), (-0.1, -0.25), (0.3, -0.35), (0.7, -0.15), (0.95, 0.05)]   # the railroad
+def tr_at(t):
+    i = min(int(t * (len(track) - 1)), len(track) - 2); f = t * (len(track) - 1) - i
+    (u0, v0), (u1, v1) = track[i], track[i + 1]; return u0 + (u1 - u0) * f, v0 + (v1 - v0) * f
+v.tube([P(M(*tr_at(t), 0.72)) for t in np.linspace(0, 1, 90)], dim(ORANGE, 0.9), 1.2, 4)
+for t in np.linspace(0.02, 0.98, 40):
+    u, w0 = tr_at(t); ad.line([P(M(u, w0 - 0.035, 0.72)), P(M(u, w0 + 0.035, 0.72))], fill=dim(ORANGE, 0.6), width=max(1, S))
+def wirebox(c, sx, sy, sz, col, gw=3):
+    x, y, z = c; e = [(x - sx, y - sy, z), (x + sx, y - sy, z), (x + sx, y + sy, z), (x - sx, y + sy, z)]
+    t_ = [(a, b, z + sz) for a, b, _ in e]
+    for i in range(4):
+        v.tube([P(e[i]), P(e[(i + 1) % 4])], col, 1, gw); v.tube([P(t_[i]), P(t_[(i + 1) % 4])], col, 1, gw); v.tube([P(e[i]), P(t_[i])], col, 1, gw)
+for j, t in enumerate((0.70, 0.665, 0.63, 0.595)):                     # the train, its smoke
+    u, w0 = tr_at(t); wirebox(M(u, w0, 0.72), 0.22, 0.14, 0.45 if j == 0 else 0.32, WHITE if j == 0 else dim(WHITE, 0.6))
+    if j == 0:
+        sq = P(M(u + 0.02, w0, 1.5)); gd.ellipse([sq[0] - 4 * S, sq[1] - 4 * S, sq[0] + 4 * S, sq[1] + 4 * S], fill=dim(WHITE, 0.35))
+for k in range(6):                                                     # the street: wireframe fronts on both sides
+    for side in (-1, 1):
+        u, w0 = -0.2 + k * 0.09, 0.05 + side * 0.11
+        hgt = 0.8 + (k % 2) * 0.35; c = hue(0.25 + k * 0.1)
+        wirebox(M(u, w0, 0.74), 0.07 * 6.6 / 6.6 * 0.5, 0.05, hgt, c, 2)
+        ft = P(M(u, w0 - side * 0.05, 0.74 + hgt + 0.18)); fl = P(M(u - 0.035, w0 - side * 0.05, 0.74 + hgt)); fr_ = P(M(u + 0.035, w0 - side * 0.05, 0.74 + hgt))
+        v.tube([fl, (fl[0], ft[1]), (fr_[0], ft[1]), fr_], c, 1, 2)
+wq = P(M(0.25, 0.32, 0.7))                                             # a water tower on the edge of town
+v.tube([P(M(0.25 + 0.04 * math.cos(t), 0.32 + 0.04 * math.sin(t), 1.5)) for t in np.linspace(0, 2 * math.pi, 30)], dim(PINK, 0.8), 1, 3)
+for a_ in (0.8, 2.4, 4.0, 5.6): v.tube([P(M(0.25 + 0.05 * math.cos(a_), 0.32 + 0.05 * math.sin(a_), 0.72)), P(M(0.25 + 0.04 * math.cos(a_), 0.32 + 0.04 * math.sin(a_), 1.5))], dim(PINK, 0.7), 1, 2)
+for k in range(14):                                                    # the projection rising from the table's edge
+    t = math.pi * (0.95 + 1.1 * k / 13)
+    a_ = (TX + (TR - 0.4) * math.cos(t), TY + (TR - 0.4) * math.sin(t), TZ + 0.02)
+    b_ = M(0.95 * math.cos(t), 0.95 * math.sin(t), 0.1)
+    ad.line([P(a_), P(b_)], fill=dim(PINK, 0.18), width=max(1, S))
+out = v.render()
+ys0 = int(P(M(0, 1, 2.6))[1]); ys1 = int(P((TX, TY - TR, TZ))[1]); xs0 = int(P(M(-1.05, -1, 0))[0]); xs1 = int(P(M(1.05, -1, 0))[0])
+arr = np.asarray(out, np.float32).copy()
+for y in range(max(0, ys0), min(HS, ys1), 5 * S): arr[y:y + S, max(0, xs0):xs1] *= 0.55   # the hologram's scan lines
+scene = Image.fromarray(arr.astype(np.uint8)).resize((v.W, v.H), Image.LANCZOS)
+
+g['W'], g['H'] = 1100, 1260
+s, al, sh = g['title']('HIGHNOON', 'ChakraPetch-SemiBold.ttf', 116, 98, 'tube', spacing=14)
+r = random.Random(97)
+ys, xs = np.nonzero(al > 0.7); t0, t1 = ys.min(), ys.max(); cut = int(t0 + 0.6 * (t1 - t0))
+s = s.copy(); al = al.copy(); y = cut
+while y < t1 + 40:                                                     # its lower part breaking into scan lines
+    band = r.randint(4, 8); shift = r.randint(-10, 10)
+    s[y:y + band] = np.roll(s[y:y + band], shift, axis=1); al[y:y + band] = np.roll(al[y:y + band], shift, axis=1)
+    y += band; s[y:y + 2] *= 0.25; al[y:y + 2] *= 0.3; y += 2
+if MODE == 'tall':
+    flat = np.zeros((1260, 1100, 3), np.float32) + np.array(g['LIST_BG'], np.float32)
+    res = g['blend'](flat, scene, s, al, sh * 0.6, 0.62)
+    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/art_HN.jpg', quality=86, optimize=True, progressive=True)
+else:
+    WIDE = os.path.join(HERE, 'wide.py')
+    wsrc = open(WIDE).read(); wsrc = wsrc[:wsrc.index("for fn, code, y0, y1, hzT, withStars in SPEC:")]
+    w = {'__file__': WIDE}
+    sys.argv = ['wide.py', FONTS, OUT]
+    exec(compile(wsrc, 'wide.py', 'exec'), w)
+    S_, A_, SH_ = w['wideTitle'](('drawn', (s, al), {}))
+    sa = np.asarray(scene, np.float32); xs_ = np.arange(sa.shape[1])[None, :, None]
+    sa = sa * (0.2 + 0.8 * np.clip((xs_ - 1250) / 400, 0, 1)) ** 1.4
+    w['finish'](sa, (S_, A_, SH_ * 0), 'HN')
