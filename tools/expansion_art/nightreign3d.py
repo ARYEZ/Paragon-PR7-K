@@ -147,7 +147,8 @@ for x in np.arange(-0.5, 23, 1.1):
     v.rod(2, (x, RY, 0), (x, RY, 3.2), 0.07)
 for zz in (0.5, 2.8): v.rod(2, (-0.5, RY, zz), (7.6, RY, zz), 0.05); v.rod(2, (10.4, RY, zz), (22.6, RY, zz), 0.05)
 for x in (7.6, 10.4): v.rod(2, (x, RY, 0), (x, RY, 4.4), 0.16)
-for k in range(5):                                                     # the battlements
+BATTLEMENTS = False                                                    # the battlements (the owner took them out)
+for k in range(5 if BATTLEMENTS else 0):
     x0 = -21 + k * 3.2; v.box(2, x0, x0 + 3.2, -1, 0.4, -3, 2.6); v.box(2, x0, x0 + 1.7, -1, 0.4, 2.6, 3.6)
 v.render_faces(); ad, gd = v.ad, v.gd
 cq = [P((CFX + x, CFY + 1.1 + z * lean, z)) for x, z in cof]
