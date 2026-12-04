@@ -102,7 +102,7 @@ for lv in range(NL - 1, -1, -1):
         def ridge(base, amp, f1, f2, ph, col, edge):
             pts = [Wp(u, base + amp * (0.5 + 0.3 * math.sin(u * f1 + ph) + 0.2 * math.sin(u * f2 + 2 * ph))) for u in np.linspace(0, 1, 60)]
             ad.polygon(pts + [Wp(1, 0), Wp(0, 0)], fill=col); ad.line(pts, fill=edge, width=max(1, S))
-        ridge(0.42, 0.18, 5.0, 13.0, 0.7, (96, 54, 56), (160, 96, 88))   # far mountains
+        ridge(0.42, 0.18, 5.0, 13.0, 0.7, (62, 30, 36), (150, 84, 78))   # far mountains
         for k in range(9):                                               # a dead city on the horizon, broken towers
             u0 = 0.06 + k * 0.1 + rs.uniform(-0.02, 0.02); w0 = rs.uniform(0.015, 0.035); h0 = rs.uniform(0.08, 0.24)
             top = [Wp(u0, 0.45 + h0), Wp(u0 + w0 * 0.5, 0.45 + h0 - rs.uniform(0, 0.08)), Wp(u0 + w0, 0.45 + h0 * rs.uniform(0.6, 1))]
