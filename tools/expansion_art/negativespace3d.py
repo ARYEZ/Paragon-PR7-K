@@ -34,6 +34,20 @@ P, ad, gd, hd = v.proj, v.ad, v.gd, v.hd
 for y in range(HS):                                          # an even dark
     t = y / HS; ad.line([(0, y), (WS, y)], fill=mix((10, 1, 4), (3, 0, 2), abs(t - 0.55) * 1.6))
 
+KD = 6.2; NW = 52
+# the grand's case behind the keys: the curved rim, its lid raised on the straight side, mostly lost in the dark
+FB = KD + 1.4
+RIM = [(FB, -0.4), (FB + 6, -1.6), (FB + 14, -1.0), (FB + 22, 4.0), (FB + 30, 14.0), (FB + 36, 28.0), (FB + 38, NW + 0.4)]
+for (x0_, y0_), (x1_, y1_) in zip(RIM, RIM[1:]):
+    v.face(3, [(x0_, y0_, -1.0), (x1_, y1_, -1.0), (x1_, y1_, 3.2), (x0_, y0_, 3.2)], seams=False, fill=(10, 2, 5))
+LIDH = 0.2                                                   # the lid's rise per unit from its hinge on the straight side
+lidPts = [(x_, y_, 3.2 + LIDH * (NW + 0.4 - y_)) for x_, y_ in RIM] + [(FB, NW + 0.4, 3.2)]
+v.face(3, lidPts[::-1], (0, -0.9, 0.42), seams=False, fill=(12, 2, 6))
+v.rod(3, (FB + 20, 2.5, 3.2), (FB + 20, 2.5, 3.2 + LIDH * (NW + 0.4 - 2.5) - 0.3), 0.12)      # the lid's prop
+caseMask = v.render_faces()                                   # drawn first, then dimmed: the case mostly lost in the dark
+v.art = Image.fromarray((np.asarray(v.art, np.float32) * 0.4).astype(np.uint8)); v.glow = Image.fromarray((np.asarray(v.glow, np.float32) * 0.3).astype(np.uint8))
+v.ad, v.gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
+
 NW, LIT = 52, 7                                              # white keys; the one pressed (from our end)
 KD, BD = 6.2, 3.9                                            # depths of a white and a black key
 BLACK = {0, 1, 3, 4, 5}                                      # a black key after these white keys in each octave (A A# B C C# ...)
@@ -50,8 +64,32 @@ for i in range(NW):
 v.box(4, KD, KD + 1.4, -0.4, NW + 0.4, 0.0, 3.2)             # the fallboard's rail behind the keys
 v.box(4, -0.5, 0.0, -0.4, NW + 0.4, -0.7, 0.55)               # the key slip in front
 v.box(4, -0.5, KD + 1.4, -1.6, -0.4, -0.7, 2.4)               # the cheek block at our end
+# the music stand, its sheet
+SY0, SY1 = LIT - 1.0, LIT + 9.0
+v.face(4, [(FB + 0.3, SY0, 3.4), (FB + 0.3, SY1, 3.4), (FB + 1.6, SY1, 6.8), (FB + 1.6, SY0, 6.8)], (-0.94, 0, 0.34), fill=(14, 3, 7))
+# the pedals far below, under the middle of the keyboard
+PY = NW * 0.5
+v.box(2, 1.0, 2.2, PY - 1.6, PY + 1.6, -9.0, -0.7)            # the lyre
+for k, dy in enumerate((-1.1, 0.0, 1.1)):
+    v.box(2, -1.6, 1.0, PY + dy - 0.28, PY + dy + 0.28, -8.8, -8.5, fill=(60, 14, 24) if k == 2 else None)
 mask = v.render_faces(); ad, gd = v.ad, v.gd
 
+# the sheet music on the stand, its top edge catching the beam; the keys' ends and the glow in the glossy fallboard
+sq = [P((FB + 0.36, SY0 + 0.6, 3.7)), P((FB + 0.36, SY1 - 0.6, 3.7)), P((FB + 1.5, SY1 - 0.6, 6.6)), P((FB + 1.5, SY0 + 0.6, 6.6))]
+ad.polygon(sq, fill=(30, 8, 14))
+for j in range(5):                                          # the staves, faint
+    zz = 4.1 + j * 0.5; xx = FB + 0.36 + (zz - 3.7) / (6.6 - 3.7) * 1.14
+    ad.line([P((xx - 0.02, SY0 + 1.0, zz)), P((xx - 0.02, SY1 - 1.0, zz))], fill=(60, 16, 26), width=max(1, S // 2))
+v.tube([P((FB + 1.5, y_, 6.6)) for y_ in np.linspace(SY0 + 0.6, SY1 - 0.6, 20)], mix(PINK, WHITE, 0.4), 1.0, 5, dimGlow=0.5)
+for i in range(0, 20):
+    yk = i + 0.5; a_ = P((KD - 0.01, yk, 1.3)); b_ = P((KD - 0.01, yk, 2.5))
+    ad.line([a_, b_], fill=dim((90, 20, 34), max(0.0, 1 - i / 20)), width=max(1, S // 2))
+yl = LIT + 0.5
+rg = P((KD - 0.02, yl, 1.9)); rgr = v.px(1.2, (KD, yl, 2))
+gd.ellipse([rg[0] - rgr, rg[1] - rgr * 0.5, rg[0] + rgr, rg[1] + rgr * 0.5], fill=(50, 6, 14))
+# the pedal's pool of light on the floor
+pp = [P((0.0 + 3.5 * math.cos(a), PY + 4.5 * math.sin(a), -9.0)) for a in np.linspace(0, 2 * math.pi, 30)]
+hd.polygon(pp, fill=(90, 18, 28))
 # the pressed key's light, the beam falling on it, dust in it
 yl = LIT + 0.5
 top = P((KD * 0.5, yl, 0.63)); frontq = [P((0.0, LIT + 0.05, 0.62)), P((0.0, LIT + 0.95, 0.62)), P((KD, LIT + 0.95, 0.62)), P((KD, LIT + 0.05, 0.62))]
@@ -79,6 +117,17 @@ oa = np.asarray(out, np.float32) * (0.12 + 0.88 * (1 - tt) ** 1.1)[..., None]
 keyL = Image.new('RGB', (WS, HS)); kd_ = ImageDraw.Draw(keyL); kd_.polygon(frontq, fill=(255, 40, 56))      # the pressed key, kept bright
 oa = oa + np.asarray(keyL.filter(ImageFilter.GaussianBlur(10 * S)), np.float32) * 0.9 + np.asarray(keyL.filter(ImageFilter.GaussianBlur(40 * S)), np.float32) * 0.8
 oa = oa + np.asarray(keyL, np.float32) * 0.35
+# ghost keys, just played, still faintly lit; sound rings rising from the pressed key into the beam
+for gi, gk in ((LIT + 5, 0.6), (LIT + 12, 0.4), (LIT - 3, 0.45)):
+    gq = [P((0.0, gi + 0.05, 1.0)), P((0.0, gi + 0.95, 1.0)), P((KD, gi + 0.95, 1.0)), P((KD, gi + 0.05, 1.0))]
+    gL = Image.new('RGB', (WS, HS)); ImageDraw.Draw(gL).polygon(gq, fill=(255, 40, 56))
+    oa = oa + np.asarray(gL.filter(ImageFilter.GaussianBlur(8 * S)), np.float32) * gk + np.asarray(gL, np.float32) * gk * 0.3
+rings = Image.new('RGB', (WS, HS)); rgd_ = ImageDraw.Draw(rings)
+for k in range(4):
+    zr = 1.5 + k * 1.1; rr_ = 0.8 + k * 0.45
+    pts = [P((KD * 0.5 + rr_ * math.cos(a), yl + rr_ * math.sin(a), zr)) for a in np.linspace(0, 2 * math.pi, 48)]
+    rgd_.line(pts, fill=dim(mix(PINK, WHITE, 0.3), 0.6 * (1 - k / 4)), width=max(1, int(1.2 * S)))
+oa = oa + np.asarray(rings, np.float32) + np.asarray(rings.filter(ImageFilter.GaussianBlur(5 * S)), np.float32) * 1.5
 out = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8))
 out = ImageChops.add(out, beam.filter(ImageFilter.GaussianBlur(10 * S)))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
