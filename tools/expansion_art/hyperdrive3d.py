@@ -124,15 +124,17 @@ drawStreaks(0, prev)
 v.glow = ImageChops.add(v.glow, blur.filter(ImageFilter.GaussianBlur(3 * S))); v.gd = ImageDraw.Draw(v.glow); gd = v.gd
 
 # ---- the cockpit: a dashboard across the bottom of the view, canopy struts up the sides ----
-DY, DZ = 2.6, CAMZ - 1.0
-if MODE == 'tall':
-    v.face(5, [(-4, DY, DZ), (4, DY, DZ), (4, DY - 0.9, DZ - 1.6), (-4, DY - 0.9, DZ - 1.6)], (0, -0.6, 1), fill=(12, 2, 8))
+DY, DZ = 2.6, (CAMZ - 1.0 if MODE == 'tall' else CAMZ - 0.42)   # the wide picture's dashboard sits higher, under the tunnel
+XL = -4.0 if MODE == 'tall' else -1.9                     # its left end, stopped short of the wide title
+ZO = DZ - (CAMZ - 1.0)
+if True:
+    v.face(5, [(XL, DY, DZ), (4, DY, DZ), (4, DY - 0.9, DZ - 1.6), (XL, DY - 0.9, DZ - 1.6)], (0, -0.6, 1), fill=(12, 2, 8))
     v.face(5, [(-0.38, DY - 0.05, DZ + 0.18), (0.38, DY - 0.05, DZ + 0.18), (0.5, DY - 0.55, DZ - 0.3), (-0.5, DY - 0.55, DZ - 0.3)], (0, -0.6, 1), fill=(16, 3, 10))
     v.face(5, [(-0.38, DY - 0.05, DZ + 0.18), (0.38, DY - 0.05, DZ + 0.18), (0.38, DY, DZ), (-0.38, DY, DZ)], (0, -1, 0.2), fill=(14, 3, 9))
     for sx in (-1, 1):                                             # the canopy struts, rising out of the frame
         v.boxAlong(5, (sx * 1.25, DY, DZ), (sx * 2.3, DY - 0.5, CAMZ + 3.2), 0.16, 0.12, up=(0, -1, 0), fill=(14, 3, 9))
     v.render_faces(); ad, gd = v.ad, v.gd
-    v.line3d((-4, DY - 0.01, DZ + 0.01), (4, DY - 0.01, DZ + 0.01), mix(PINK, WHITE, 0.3), 2.2, 10, steps=24)
+    v.line3d((XL, DY - 0.01, DZ + 0.01), (4, DY - 0.01, DZ + 0.01), mix(PINK, WHITE, 0.3), 2.2, 10, steps=24)
     for sx in (-1, 1):
         v.line3d((sx * 1.25, DY - 0.07, DZ), (sx * 2.3, DY - 0.57, CAMZ + 3.2), dim(PINK, 0.8), 1.6, 8, steps=12)
     rc = np.array((0, DY - 0.3, DZ - 0.04))                       # the radar on the hood
@@ -158,7 +160,7 @@ if MODE == 'tall':
                 on = rp.random() < 0.6
                 ad.ellipse([q[0] - r_, q[1] - r_ * 0.7, q[0] + r_, q[1] + r_ * 0.7], fill=mix(hue(rp.random()), WHITE, 0.4) if on else (40, 10, 14))
                 if on: gd.ellipse([q[0] - r_ * 1.4, q[1] - r_ * 1.4, q[0] + r_ * 1.4, q[1] + r_ * 1.4], fill=dim(hue(rp.random()), 0.8))
-    base, top = np.array((0.58, 2.25, 4.25)), np.array((0.66, 2.02, 4.95))   # the throttle, pushed all the way
+    base, top = np.array((0.58, 2.25, 4.25 + ZO)), np.array((0.66, 2.02, 4.95 + ZO))   # the throttle, pushed all the way
     v.tube([P(base), P(top)], dim(ORANGE, 0.9), 5.0, 10)
     hq = P(top); hr = v.px(0.075, top)                              # a gloved hand round its grip, the forearm coming in from below
     H_ = lambda u, w: (hq[0] + hr * u, hq[1] + hr * w)            # hand coordinates: u right, w down the screen, in grip widths
