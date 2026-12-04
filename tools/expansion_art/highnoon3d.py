@@ -128,11 +128,12 @@ v.tube([P((TX + (TR - 0.8) * math.cos(t), TY + (TR - 0.8) * math.sin(t), TZ + 0.
 tq = P((TX, TY, TZ + 2)); (lambda *a, **k: None)([tq[0] - v.px(12, (TX, TY, TZ)), tq[1] - v.px(6, (TX, TY, TZ)), tq[0] + v.px(12, (TX, TY, TZ)), tq[1] + v.px(6, (TX, TY, TZ))], fill=(120, 30, 50))
 
 # ---- the model of the town, a hologram over the table ----
-def M(u, w, h=0): return (TX + u * 7.3, TY + w * 7.3, TZ + 0.9 + h * 1.25)
+def MC(u, w, h=0): return (TX + u * 7.3, TY + w * 7.3, TZ + 0.9 + h * 1.25)   # the land, centred on the table
+def M(u, w, h=0): return MC(u, w - 0.32, h)                           # the town on it, brought forward to the middle
 hq = P(M(0, 0, 1.2)); hd.ellipse([hq[0] - v.px(10, M(0, 0, 1)), hq[1] - v.px(4, M(0, 0, 1)), hq[0] + v.px(10, M(0, 0, 1)), hq[1] + v.px(4, M(0, 0, 1))], fill=(70, 18, 34))
 for k in range(9):                                                     # the land in contour lines
     rr = 1 - k * 0.1
-    pts = [P(M(rr * math.cos(t) * (1 + 0.08 * math.sin(3 * t + 1)), rr * math.sin(t) * (1 + 0.1 * math.sin(2 * t)), k * 0.08)) for t in np.linspace(0, 2 * math.pi, 140)]
+    pts = [P(MC(rr * math.cos(t) * (1 + 0.08 * math.sin(3 * t + 1)), rr * math.sin(t) * (1 + 0.1 * math.sin(2 * t)), k * 0.08)) for t in np.linspace(0, 2 * math.pi, 140)]
     ad.line(pts, fill=dim(PINK, 0.6), width=max(1, S)); gd.line(pts, fill=dim(PINK, 0.45), width=3 * S)
 for mu, mv, mh in ((-0.55, 0.45, 1.5), (0.55, 0.5, 1.9)):            # two mesas
     for k in range(9):
@@ -193,7 +194,7 @@ for dx in (0.1, 0.16): wirebox(M(sx_ + dx + 0.04, sy_ - 0.05, 0.74), 0.025, 0.01
 for k in range(14):                                                    # the projection rising from the table's edge
     t = math.pi * (0.95 + 1.1 * k / 13)
     a_ = (TX + (TR - 0.4) * math.cos(t), TY + (TR - 0.4) * math.sin(t), TZ + 0.02)
-    b_ = M(0.95 * math.cos(t), 0.95 * math.sin(t), 0.1)
+    b_ = MC(0.95 * math.cos(t), 0.95 * math.sin(t), 0.1)
     ad.line([P(a_), P(b_)], fill=dim(PINK, 0.18), width=max(1, S))
 out = v.render()
 ys0 = int(P(M(0, 1, 2.6))[1]); ys1 = int(P((TX, TY - TR, TZ))[1]); xs0 = int(P(M(-1.05, -1, 0))[0]); xs1 = int(P(M(1.05, -1, 0))[0])
