@@ -115,6 +115,42 @@ for (lx, ly) in LAMPS:
     wdt = max(1, int(v.px(0.35, (lx, ly, 0))))
     gd.line([a_, b_], fill=dim(mix(ORANGE, RED, 0.3), 0.45), width=wdt)
 
+# ---- the bridge the road runs onto: two towers straddling it, the cables' sweep, the hangers ----
+ARM = True                                                  # the driver's elbow on the window ledge (a person: easy to take out)
+BT = [(150.0, 50.0), (230.0, 50.0)]; BX = RW + 1.6
+for (by_, bh) in BT:
+    for sd in (-1, 1):
+        v.box(2, sd * BX - 0.9, sd * BX + 0.9, by_ - 0.9, by_ + 0.9, 0, bh)
+    for zc in (30.0, bh - 3.0):
+        v.box(2, -BX, BX, by_ - 0.6, by_ + 0.6, zc, zc + 2.2)
+def cableZ(y):
+    (y0, h0), (y1, h1) = BT
+    if y < y0: return 1.5 + (h0 - 1.5) * ((y - 70.0) / (y0 - 70.0)) ** 1.4
+    if y > y1: return 1.5 + (h1 - 1.5) * ((310.0 - y) / (310.0 - y1)) ** 1.4
+    t = (y - y0) / (y1 - y0); return h0 - (h0 - 9.0) * 4 * t * (1 - t)
+# ---- the gantry over the road, its signs ----
+GY = 27.0
+for sd in (-1, 1):
+    v.box(2, sd * (RW + 1.3) - 0.25, sd * (RW + 1.3) + 0.25, GY - 0.25, GY + 0.25, 0, 7.2)
+v.box(2, -RW - 1.5, RW + 1.5, GY - 0.3, GY + 0.3, 6.6, 7.2)
+SIGNS = [(-RW + 0.5, -0.5, 'EXIT 88', 'DOWNTOWN'), (0.5, RW - 0.5, 'CITY 12', 'NIGHT LINE')]
+for (s0, s1, _, _) in SIGNS:
+    v.box(2, s0, s1, GY - 0.55, GY - 0.35, 4.4, 6.5, fill=(34, 5, 12))
+
+# ---- long-exposure light trails along the lanes, and the oncoming cars' headlights ----
+for (tx, tz, col, wdt) in ((-2.4, 0.62, mix(PINK, WHITE, 0.5), 1.6), (-3.3, 0.6, mix(PINK, WHITE, 0.3), 1.2), (-2.9, 0.4, PINK, 1.0),
+                           (3.1, 0.7, RED, 1.4), (1.6, 0.62, mix(RED, ORANGE, 0.3), 1.0)):
+    pts = [P((tx, y_, tz)) for y_ in np.linspace(3.0, FAR, 120) if v.depth((tx, y_, tz)) > 1]
+    v.tube(pts, col, wdt, 7, dimGlow=0.6)
+for oy in (38.0, 84.0, 140.0):                              # oncoming, in the far lane: two lamps and their throw
+    for dx in (-0.62, 0.62):
+        q = P((-2.8 + dx, oy, 0.65)); rr = max(1.2 * S, v.px(0.16, (0, oy, 0)))
+        ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(255, 225, 215))
+        gd.ellipse([q[0] - rr * 4, q[1] - rr * 2.4, q[0] + rr * 4, q[1] + rr * 2.4], fill=mix(PINK, WHITE, 0.4))
+        a_ = P((-2.8 + dx, oy, 0)); b_ = P((-2.8 + dx, oy, -3.0))
+        gd.line([a_, b_], fill=dim(mix(PINK, WHITE, 0.3), 0.6), width=max(1, int(rr)))
+    hd.polygon([P((-3.6, oy, 0)), P((-2.0, oy, 0)), P((-0.5, oy - 18, 0)), P((-5.0, oy - 18, 0))], fill=(70, 28, 34))
+
 # ---- the car: a generic 1970s fastback, seen from behind ----
 CX0, CY0 = 2.1, 5.4
 def Wc(u, w, z): return (CX0 - w, CY0 + u, z)
@@ -144,8 +180,39 @@ for wu in WHEELS:
 # the ducktail spoiler across the deck's end
 v.face(7, [np.array(Wc(-L2 + 0.02, 0.95, 0.9)), np.array(Wc(-L2 + 0.02, -0.95, 0.9)), np.array(Wc(-L2 - 0.12, -0.95, 1.02)), np.array(Wc(-L2 - 0.12, 0.95, 1.02))], (0, -0.6, 0.8))
 v.face(7, [np.array(Wc(-L2 - 0.12, 0.95, 1.02)), np.array(Wc(-L2 - 0.12, -0.95, 1.02)), np.array(Wc(-L2 - 0.12, -0.95, 0.9)), np.array(Wc(-L2 - 0.12, 0.95, 0.9))], (0, -1, 0))
+# the door mirror, and the driver's elbow out on the window ledge
+v.box(7, *sorted((Wc(0.2, 0.96, 0)[0], Wc(0.2, 1.16, 0)[0])), CY0 + 0.12, CY0 + 0.24, 0.84, 0.96)
+if ARM:
+    v.boxAlong(7, Wc(-0.35, 0.82, 0.9), Wc(-0.35, 1.08, 0.9), 0.32, 0.14)
+    v.sphere(7, Wc(-0.35, 1.08, 0.9), 0.1, n=8)
 carMask = v.render_faces(); ad, gd = v.ad, v.gd
 v.halo = Image.composite(Image.new('RGB', (WS, HS)), v.halo, carMask.filter(ImageFilter.MaxFilter(9))); v.hd = ImageDraw.Draw(v.halo); hd = v.hd
+
+# the bridge's cables and hangers, the signs' lettering
+for sd in (-1, 1):
+    cp = [P((sd * BX, y_, cableZ(y_))) for y_ in np.linspace(70.0, 310.0, 160)]
+    v.tube(cp, dim(v.neon(cp[len(cp) // 2][0]), 0.95), 1.4, 7)
+    for y_ in np.arange(74.0, 306.0, 6.0):
+        if any(abs(y_ - b[0]) < 2 for b in BT): continue
+        v.line3d((sd * BX, y_, 0.4), (sd * BX, y_, cableZ(y_)), dim(v.neon(P((sd * BX, y_, 0))[0]), 0.45), 0.6, 2, steps=2, dimGlow=0.3)
+for (by_, bh) in BT:                                        # the towers' warning lights
+    for sd in (-1, 1):
+        q = P((sd * BX, by_, bh + 0.5)); gd.ellipse([q[0] - 4 * S, q[1] - 4 * S, q[0] + 4 * S, q[1] + 4 * S], fill=RED)
+        ad.ellipse([q[0] - 1.5 * S, q[1] - 1.5 * S, q[0] + 1.5 * S, q[1] + 1.5 * S], fill=(255, 190, 180))
+sf = lambda z: ImageFont.truetype(os.path.join(FONTS, 'Michroma-Regular.ttf'), max(6, int(z)))
+for (s0, s1, top, bot) in SIGNS:
+    sz = v.px(0.42, ((s0 + s1) / 2, GY, 5.5))
+    xm = s0 + (s1 - s0) * 0.42; q1 = P((xm, GY - 0.6, 5.85)); q2 = P((xm, GY - 0.6, 5.0))
+    ad.text(q1, top, font=sf(sz), fill=(255, 205, 195), anchor='mm'); gd.text(q1, top, font=sf(sz), fill=dim(mix(ORANGE, RED, 0.5), 0.6), anchor='mm')
+    ad.text(q2, bot, font=sf(sz * 0.72), fill=(255, 150, 150), anchor='mm'); gd.text(q2, bot, font=sf(sz * 0.72), fill=dim(PINK, 0.5), anchor='mm')
+    ar = [P((s1 - 0.7, GY - 0.6, 5.2)), P((s1 - 0.4, GY - 0.6, 4.8)), P((s1 - 0.1, GY - 0.6, 5.2))]
+    v.tube([P((s1 - 0.4, GY - 0.6, 5.9)), P((s1 - 0.4, GY - 0.6, 4.85))] , mix(PINK, WHITE, 0.3), 1.2, 4); v.tube(ar, mix(PINK, WHITE, 0.3), 1.2, 4)
+# the mirror's glint
+mg = P(Wc(0.2, 1.12, 0.95)); gr = v.px(0.05, Wc(0.2, 1.1, 0.95))
+for ang in (0, math.pi / 2):
+    dx, dy = math.cos(ang) * gr * 2.2, math.sin(ang) * gr * 2.2
+    ad.line([(mg[0] - dx, mg[1] - dy), (mg[0] + dx, mg[1] + dy)], fill=(255, 225, 220), width=max(1, S))
+gd.ellipse([mg[0] - gr, mg[1] - gr, mg[0] + gr, mg[1] + gr], fill=mix(PINK, WHITE, 0.4))
 
 # the tail lights across its back, the plate, the exhaust's glow
 rz0, rz1 = 0.55, 0.78; ru = -L2 - 0.045
@@ -214,6 +281,15 @@ cx0_, cx1_ = int(P(Wc(-L2, 1.0, 0.5))[0]), int(P(Wc(-L2, -1.0, 0.5))[0])
 colk = np.zeros(WS, np.float32); colk[max(0, cx0_):cx1_] = 1
 colk = np.convolve(colk, np.ones(9 * S) / (9 * S), 'same')
 oa[carBottom:carBottom + m_] += red * np.linspace(0.45, 0.0, m_)[:, None, None] * colk[None, :, None]
+out = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8))
+# rain in the air, catching the lights
+haze = out.filter(ImageFilter.GaussianBlur(36 * S)); oa = np.asarray(out, np.float32)
+rain = Image.new('L', (WS, HS)); rd2 = ImageDraw.Draw(rain); rr2 = random.Random(19)
+for _ in range(1100 if MODE == 'tall' else 1900):
+    x, y = rr2.uniform(0, WS), rr2.uniform(0, HS); L = rr2.uniform(10, 26) * S
+    rd2.line([(x, y), (x - L * 0.12, y + L)], fill=int(rr2.uniform(60, 170)), width=max(1, S // 2))
+light = np.clip(np.asarray(haze.convert('L'), np.float32) / 80, 0.12, 1.0)
+oa = oa + (np.asarray(rain, np.float32) * light)[..., None] / 255 * np.array((160, 80, 95), np.float32)
 out = Image.fromarray(np.clip(oa, 0, 255).astype(np.uint8))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
