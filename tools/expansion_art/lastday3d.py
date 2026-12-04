@@ -38,7 +38,7 @@ for _ in range(140 if MODE == 'tall' else 220):                      # stars
     ad.ellipse([x - S * (0.6 + b), y - S * (0.6 + b), x + S * (0.6 + b), y + S * (0.6 + b)], fill=mix((120, 60, 60), WHITE, 0.4 * b))
 
 # ---- the sun-disc over the city ----
-SUN = (0.0, 55.0, 41.0); sq = P(SUN); sr = v.px(6.5, SUN)
+SUN = (0.0, 55.0, 45.0); sq = P(SUN); sr = v.px(6.5, SUN)
 hd.ellipse([sq[0] - sr * 3, sq[1] - sr * 3, sq[0] + sr * 3, sq[1] + sr * 3], fill=(120, 50, 34))
 
 # ---- the real sun, rising over the world outside (the city's own sun is the disc) ----
