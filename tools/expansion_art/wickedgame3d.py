@@ -151,7 +151,13 @@ h_ = CELL / 2; c_, s_ = math.cos(1.15) * h_, math.sin(1.15) * h_
 for side in (-1, 1):                                                   # each door's two leaves swung outward
     leaf((cxm + side * h_, g0y, 0), (cxm + side * (h_ - c_), g0y - s_, 0)); leaf((cxm + side * h_, g1y, 0), (cxm + side * (h_ - c_), g1y + s_, 0))
     leaf((g0x, cym + side * h_, 0), (g0x - s_, cym + side * (h_ - c_), 0)); leaf((g1x, cym + side * h_, 0), (g1x + s_, cym + side * (h_ - c_), 0))
-v.render_faces(); ad, gd = v.ad, v.gd
+WALL_DIM, WALL_GLOW = 0.62, 0.5                                        # the maze's walls kept darker than the light in it
+before = np.asarray(v.art, np.float32); glowBefore = np.asarray(v.glow, np.float32)
+fm = v.render_faces().filter(ImageFilter.MaxFilter(4 * S + 1))
+m_ = np.asarray(fm, np.float32)[..., None] / 255
+v.art = Image.fromarray(np.clip(before * (1 - m_) + np.asarray(v.art, np.float32) * m_ * WALL_DIM, 0, 255).astype(np.uint8))
+gl_ = np.asarray(v.glow, np.float32); v.glow = Image.fromarray(np.clip(gl_ * (1 - m_) + gl_ * m_ * WALL_GLOW, 0, 255).astype(np.uint8))
+v.ad, v.gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
 
 fire = (cxm + 2, cym + 4, 0.4); fq = P(fire)
 hd.ellipse([fq[0] - v.px(20, fire), fq[1] - v.px(14, fire), fq[0] + v.px(20, fire), fq[1] + v.px(10, fire)], fill=(120, 40, 22))   # its warm glow over the clearing
