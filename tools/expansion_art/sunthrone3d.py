@@ -35,6 +35,18 @@ for y in range(HS):                                                    # dusk ov
     t = max(0.0, min(1.0, (hz - y) / max(1, hz)))
     ad.line([(0, y), (WS, y)], fill=mix((170, 50, 22), (24, 3, 8), t ** 0.55) if y < hz else (12, 3, 3))
 
+# ---- a far city of tall, gently curving towers on the horizon (behind the sun) ----
+rc = random.Random(31)
+for k in range(40):
+    x = rc.choice((-1, 1)) * rc.uniform(330, 1300 if MODE == 'wide' else 950); y = 900; hh = rc.uniform(90, 280) * (1.3 - 0.6 * abs(x) / 420); ww = rc.uniform(9, 18); bend = rc.uniform(-0.25, 0.25)
+    pts = [(x - ww, y, 0), (x - ww * 0.35 + bend * hh, y, hh), (x + bend * hh * 1.08, y, hh * 1.12), (x + ww * 0.35 + bend * hh, y, hh), (x + ww, y, 0)]
+    q = [P(p_) for p_ in pts]
+    ad.polygon(q, fill=(20, 4, 8)); gd.polygon(q, fill=(0, 0, 0))
+    v.tube(q, dim(v.neon(q[2][0]), 0.85), 1.3, 5, 0.6)
+    for zz in np.arange(6, hh - 4, 7):
+        if rc.random() < 0.5:
+            a_ = P((x - ww * (1 - 0.65 * zz / hh) * 0.6 + bend * zz, y, zz)); b_ = P((x + ww * (1 - 0.65 * zz / hh) * 0.6 + bend * zz, y, zz))
+            ad.line([a_, b_], fill=(255, 90, 60), width=S); gd.line([a_, b_], fill=(120, 24, 12), width=3 * S)
 # ---- the great sun disc, patterned like woven cloth ----
 sq = P((0, 700, 175)); sr = v.px(250, (0, 700, 0))
 hd.ellipse([sq[0] - sr * 1.8, sq[1] - sr * 1.8, sq[0] + sr * 1.8, sq[1] + sr * 1.8], fill=(130, 30, 12))
@@ -60,9 +72,14 @@ def acacia(x, y, s_):                                                  # a flat-
     ad.line([base, top], fill=(8, 2, 3), width=int(w_)); gd.line([base, top], fill=(0, 0, 0), width=int(w_) + 2); hd.line([base, top], fill=(0, 0, 0), width=int(w_))
     for bx in (-4, -1.5, 2, 4.5):
         b1 = P((x + bx * s_, y, 7 * s_)); ad.line([top, b1], fill=(8, 2, 3), width=max(1, int(w_ * 0.5)))
-    c0, c1 = P((x - 6 * s_, y, 7.6 * s_)), P((x + 6.5 * s_, y, 7.6 * s_)); ch = v.px(1.2 * s_, (x, y, 0))
-    ad.ellipse([c0[0], c0[1] - ch, c1[0], c1[1] + ch * 0.6], fill=(8, 2, 3)); gd.ellipse([c0[0], c0[1] - ch, c1[0], c1[1] + ch * 0.6], fill=(0, 0, 0)); hd.ellipse([c0[0], c0[1] - ch, c1[0], c1[1] + ch * 0.6], fill=(0, 0, 0))
-    v.tube([(c0[0] + ch, c0[1] - ch * 0.7), (c1[0] - ch, c1[1] - ch * 0.7)], dim(ORANGE, 0.55), 1, 4)
+    ra = random.Random(int(x * 7 + y))
+    top = [P((x + (-6.5 + 13 * t) * s_, y, (7.6 + 1.1 * math.sin(math.pi * t) ** 0.7 + 0.25 * ra.random()) * s_)) for t in np.linspace(0, 1, 24)]
+    bot = []
+    for t in np.linspace(1, 0, 24):                                  # an uneven underside: clumps of leaves
+        bot.append(P((x + (-6.5 + 13 * t) * s_, y, (7.0 - 0.9 * abs(math.sin(t * 9 + ra.random())) - 0.3 * ra.random()) * s_)))
+    poly = top + bot
+    ad.polygon(poly, fill=(8, 2, 3)); gd.polygon(poly, fill=(0, 0, 0)); hd.polygon(poly, fill=(0, 0, 0))
+    v.tube(top[2:-2], dim(ORANGE, 0.55), 1, 4)
 for x, y, s_ in ((-95, 130, 2.6), (100, 150, 2.8), (-170, 260, 3.4), (190, 300, 3.6), (-60, 420, 3.0), (300, 520, 4.0)): acacia(x, y, s_)
 ad, gd = v.ad, v.gd
 
@@ -73,8 +90,11 @@ v.tube([P((x, y + 1.2, z - 1.0)) for x, y, z in arc], dim(PINK, 0.4), 1, 4, 0.5)
 for i in range(0, 120, 8):                                             # its pylons
     x, y, z = arc[i]
     if z > 6: v.line3d((x, y, 0), (x, y, z - 1), dim(PINK, 0.35), 1, 3, steps=6, dimGlow=0.4)
-tr = [P(arc[i]) for i in range(30, 44)]
-v.tube(tr, mix(ORANGE, WHITE, 0.4), 6, 16)
+for i0, i1 in ((30, 44), (80, 92)):
+    v.tube([P(arc[i]) for i in range(i0 - 14, i0)], dim(ORANGE, 0.55), 2, 12, 0.9)          # the light it leaves behind
+    v.tube([P(arc[i]) for i in range(i0 - 5, i0)], ORANGE, 3, 14, 0.9)
+    v.tube([P(arc[i]) for i in range(i0, i1)], mix(ORANGE, WHITE, 0.4), 6, 16)
+for i in range(0, 118, 3): v.tube([P(arc[i]), P(arc[i + 1])], mix(PINK, WHITE, 0.2), 1, 5, 0.5)   # lights along the track
 
 # ---- the towers with flared crowns ----
 def tower(cx, cy, h, w):
@@ -97,6 +117,19 @@ def bands(view, fc, rd, rgd, nc):                                      # rows of
         rd.line([q0, q1], fill=(255, 104, 50, 255), width=max(1, S)); rgd.line([q0, q1], fill=(140, 34, 10), width=3 * S)
 TOW = ((-30, 60, 58, 3.6), (30, 60, 58, 3.6), (-56, 92, 42, 3.0), (56, 92, 42, 3.0))
 for cx, cy, h, w in TOW: tower(cx, cy, h, w)
+def weave(view, fc, rd, rgd, nc):                                       # a woven banner: rows of triangles
+    pts = fc['pts']; x0, x1 = pts[0][0], pts[1][0]; zt, zb = pts[3][2], pts[0][2]; y_ = pts[0][1] - 0.05
+    n = 9; dz = (zt - zb) / n
+    for k in range(n):
+        za = zt - k * dz; cols = ((235, 72, 44), (150, 18, 40), (255, 45, 110))
+        q = [view.proj((x0 + 0.1, y_, za - 0.15)), view.proj((x1 - 0.1, y_, za - 0.15)), view.proj(((x0 + x1) / 2, y_, za - dz + 0.15))]
+        rd.polygon(q, fill=cols[k % 3] + (255,)); rgd.polygon(q, fill=dim(cols[k % 3], 0.35))
+    q = [view.proj((x0, y_, zb)), view.proj(((x0 + x1) / 2, y_, zb - 2.0)), view.proj((x1, y_, zb))]
+    rd.polygon(q, fill=(60, 10, 16, 255)); rd.line(q, fill=(255, 104, 60, 255), width=S)
+for cx, cy, h, w in TOW[:2]:
+    bw, ytop, ybot = w * 0.45, h - 2.0, h * 0.42
+    yb = cy - w * (1 - 0.35 * 0.0) - 0.6
+    v.face(2, [(cx - bw, yb, ybot), (cx + bw, yb, ybot), (cx + bw, yb, ytop), (cx - bw, yb, ytop)], (0, -1, 0), fill=(60, 10, 16), detail=weave)
 
 # ---- the dais and its throne ----
 DY = 14.0
@@ -110,6 +143,37 @@ v.face(2, [(x, TY + 0.6, TZ + z) for x, z in back], (0, -1, 0)); v.face(2, [(x, 
 v.box(2, -2.2, 2.2, TY - 2.0, TY + 0.6, TZ, TZ + 1.4)                  # the seat
 for sx_ in (-2.2, 1.6): v.box(2, sx_, sx_ + 0.6, TY - 2.0, TY + 0.6, TZ + 1.4, TZ + 2.4)
 v.render_faces(); ad, gd = v.ad, v.gd
+
+# ---- a lane of fire bowls up to the dais ----
+for yy in (-12.0, -4.0, 3.0):
+    for sx_ in (-8.5, 8.5):
+        v.rod(3, (sx_, yy, -3.0), (sx_, yy, -0.4), 0.18)
+        v.cyl(3, (sx_, yy, -0.4), (sx_, yy, 0.25), 0.9, n=12)
+v.render_faces(); ad, gd = v.ad, v.gd
+rf = random.Random(7)
+for yy in (-12.0, -4.0, 3.0):
+    for sx_ in (-8.5, 8.5):
+        q = P((sx_, yy, 0.25)); fw = v.px(0.85, (sx_, yy, 0)); fh = v.px(2.2, (sx_, yy, 0))
+        hd.ellipse([q[0] - fw * 4, q[1] - fh * 2.2, q[0] + fw * 4, q[1] + fh], fill=(110, 26, 8))
+        for k, (col, sc_) in enumerate((((200, 34, 22), 1.0), ((255, 84, 40), 0.7), ((255, 170, 120), 0.38))):
+            pts = [(q[0] + fw * sc_ * math.sin(t) * (1 - (1 - math.cos(t)) / 2 * 0.0), q[1] - fh * sc_ * (0.5 - 0.5 * math.cos(t)) ** 0.6 * (1 if abs(math.sin(t)) > 0 else 1)) for t in np.linspace(0, 2 * math.pi, 40)]
+            pts = [(q[0] + fw * sc_ * math.sin(t) * (1 - u), q[1] - fh * sc_ * u) for t, u in ((t, (1 - math.cos(t)) / 2) for t in np.linspace(-math.pi, math.pi, 40))]
+            gd.polygon(pts, fill=dim(col, 0.6)); ad.polygon(pts, fill=col)
+# ---- big acacias framing the near corners ----
+for x, y, s_ in (((-52, 34, 2.4), (54, 40, 2.6)) if MODE == 'tall' else ((-62, 34, 2.2), (68, 34, 2.2))): acacia(x, y, s_)
+ad, gd = v.ad, v.gd
+# ---- soft beams from the sun down across the dais, embers in the air ----
+beams = Image.new('RGB', (WS, HS)); bd = ImageDraw.Draw(beams)
+for k in range(7):
+    t = -0.42 + k * 0.14; L = sr * 6.5; wd = 0.035
+    q = [sq, (sq[0] + L * math.sin(t - wd), sq[1] + L * math.cos(t - wd)), (sq[0] + L * math.sin(t + wd), sq[1] + L * math.cos(t + wd))]
+    bd.polygon(q, fill=(95, 22, 10) if k % 2 else (75, 12, 18))
+re = random.Random(55)
+for k in range(140):
+    x = re.uniform(-30, 30); y = re.uniform(-10, 40); z = re.uniform(0, 22) * re.random()
+    q = P((x, y, z)); rr = max(1.0, v.px(0.09, (x, y, z)))
+    col = (255, 120, 60) if re.random() < 0.6 else (255, 60, 90)
+    gd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=dim(col, 0.5)); ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=col)
 v.tube([P((x, TY + 0.55, TZ + z)) for x, z in back], mix(PINK, RED, 0.5), 3, 10)
 gq = P((0, TY + 0.5, TZ + 6.4)); gr = v.px(0.45, (0, TY, TZ))
 gd.ellipse([gq[0] - gr, gq[1] - gr, gq[0] + gr, gq[1] + gr], fill=WHITE); ad.ellipse([gq[0] - gr * 0.6, gq[1] - gr * 0.6, gq[0] + gr * 0.6, gq[1] + gr * 0.6], fill=mix(PINK, WHITE, 0.6))
@@ -125,6 +189,7 @@ refl = np.stack([np.roll(band[i], shift[i], axis=0) for i in range(n_)])
 fa[hzi:hzi + n_] = np.maximum(fa[hzi:hzi + n_], refl * fade)
 v.art = Image.fromarray(np.clip(fa, 0, 255).astype(np.uint8)); v.ad = ImageDraw.Draw(v.art)
 out = v.render(halo=70)
+out = ImageChops.add(out, beams.filter(ImageFilter.GaussianBlur(14 * S)))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
