@@ -82,11 +82,13 @@ for k in range(-40, -6):                                               # the sho
     v.line3d((k * 6, -25, 0.02), (k * 6, SHORE, 0.02), dim(GRIDC, 0.35), 1, 3, steps=12, dimGlow=0.35)
 z_ = -25.0
 while z_ < SHORE: v.line3d((-600, z_, 0.02), (LANDX, z_, 0.02), dim(GRIDC, 0.35), 1, 3, steps=6, dimGlow=0.35); z_ += 4 * (1 + max(0, z_) / 60)
-for k in range(9):                                                     # woodblock waves curling in the bay
-    wx, wy = 2 + k * 5 + (k % 2) * 2, 22 + (k % 3) * 5
-    pts = [(wx - 3, wy, 0.1), (wx - 1, wy, 0.9), (wx + 1, wy, 1.2)] + [(wx + 1.6 + 1.1 * math.cos(t), wy, 0.6 + 1.1 * math.sin(t)) for t in np.linspace(math.pi / 2, -math.pi * 1.1, 12)]
-    v.tube([P(p) for p in pts], dim(PINK, 0.7), 1, 4)
-    for j in range(3): gd.point(P((wx + 0.4 + j * 0.6, wy, 1.4 + j * 0.2)), fill=WHITE)
+TORII, WAVES = False, False                                            # the torii in the bay and the woodblock waves (the owner took them out)
+if WAVES:
+    for k in range(9):                                                     # woodblock waves curling in the bay
+        wx, wy = 2 + k * 5 + (k % 2) * 2, 22 + (k % 3) * 5
+        pts = [(wx - 3, wy, 0.1), (wx - 1, wy, 0.9), (wx + 1, wy, 1.2)] + [(wx + 1.6 + 1.1 * math.cos(t), wy, 0.6 + 1.1 * math.sin(t)) for t in np.linspace(math.pi / 2, -math.pi * 1.1, 12)]
+        v.tube([P(p) for p in pts], dim(PINK, 0.7), 1, 4)
+        for j in range(3): gd.point(P((wx + 0.4 + j * 0.6, wy, 1.4 + j * 0.2)), fill=WHITE)
 ad, gd = v.ad, v.gd
 
 # ---- the castle keep on its stone base ----
@@ -129,13 +131,14 @@ for row in range(6):
 
 # ---- the torii standing in the bay ----
 TX, TY = 10.0, 46.0
-for side in (-1, 1): v.cyl(1, (TX + side * 5, TY, -0.5), (TX + side * 5 * 0.94, TY, 15), 0.55, n=12)
-v.boxAlong(1, (TX - 6.5, TY, 12.4), (TX + 6.5, TY, 12.4), 0.7, 0.8)
-kas = []
-for k in range(17):                                                    # the top beam, its ends sweeping up
-    t = k / 16 - 0.5; kas.append((TX + t * 18, TY, 15.4 + 3.2 * (2 * t) ** 4))
-for i in range(16): v.boxAlong(1, kas[i], kas[i + 1], 1.1, 1.0, up=(0, 0, 1))
-v.box(1, TX - 0.4, TX + 0.4, TY - 0.3, TY + 0.3, 12.8, 15.0)
+if TORII:
+    for side in (-1, 1): v.cyl(1, (TX + side * 5, TY, -0.5), (TX + side * 5 * 0.94, TY, 15), 0.55, n=12)
+    v.boxAlong(1, (TX - 6.5, TY, 12.4), (TX + 6.5, TY, 12.4), 0.7, 0.8)
+    kas = []
+    for k in range(17):                                                    # the top beam, its ends sweeping up
+        t = k / 16 - 0.5; kas.append((TX + t * 18, TY, 15.4 + 3.2 * (2 * t) ** 4))
+    for i in range(16): v.boxAlong(1, kas[i], kas[i + 1], 1.1, 1.0, up=(0, 0, 1))
+    v.box(1, TX - 0.4, TX + 0.4, TY - 0.3, TY + 0.3, 12.8, 15.0)
 
 # ---- the foreign ship ----
 SX, SY = 36.0, 96.0
@@ -198,9 +201,10 @@ for bx, by, a_ in BOATS:
 for lx in (-9, -1, 7):                                                 # the ship's lanterns
     q = P((SX + lx, SY - 2.6, 1.6)); rr = v.px(0.5, (SX, SY, 0))
     gd.ellipse([q[0] - rr * 2.5, q[1] - rr * 2.5, q[0] + rr * 2.5, q[1] + rr * 2.5], fill=(200, 80, 30)); ad.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(255, 200, 150))
-for k in range(6):                                                     # the torii's reflection
-    y_ = TY - 1 - k * 1.2
-    v.line3d((TX - 6 + k * 0.4, y_, 0.02), (TX + 6 - k * 0.4, y_, 0.02), dim((200, 30, 30), 0.55 - 0.08 * k), 2, 4, steps=3)
+if TORII:
+    for k in range(6):                                                     # the torii's reflection
+        y_ = TY - 1 - k * 1.2
+        v.line3d((TX - 6 + k * 0.4, y_, 0.02), (TX + 6 - k * 0.4, y_, 0.02), dim((200, 30, 30), 0.55 - 0.08 * k), 2, 4, steps=3)
 
 # ---- the hill in front: a stone lantern, a windswept pine, plain war banners ----
 hill = [(4.5, -18, 0), (6.5, -8, 1.8), (9.5, -6, 2.6), (14, -5, 3.1), (19, -2, 2.9), (30, -6, 2.0), (50, -18, 0)]
