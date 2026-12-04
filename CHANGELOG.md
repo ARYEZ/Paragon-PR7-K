@@ -2,6 +2,18 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.48.0
+
+**Six more expansions have new artwork**, both the picture behind the preset list and the one on the front panel, drawn in 3D like 1.47.0's: black gloss shapes with glowing neon edges, true perspective and depth.
+
+- **DUSTFALL**: the hologram over a walkway above a hazed city, a figure in a long coat, ash and snow falling.
+- **SUPERPOSITION**: a man in the corridor of doors, copies of him peeling off either side, doors standing open down the length of it, his reflection in the glossy floor.
+- **SEVERED**: one island of desks lit in a vast empty office, a lone worker at his terminal, the way out glowing at the far wall; the title cut in half.
+- **SLINGBLADE**: the pyramid of rank in 3D, stepped, lit towards Mars, its capstone glowing, iron rain striking it in sparks; more wolves, Mars's two moons and warships in orbit.
+- **PARADOX**: the rock and its cave of rings with a figure at the mouth, pines, the cooling tower with lit windows, a moon and mist, the cave's light and rings on the lake, all mirrored in it.
+- **MELTDOWN**: the reactor hall torn open with the light rising out of it, the stack in its lattice, a cooling tower, emergency lights, smoke, power lines, a fire engine by the fence and a figure in a hazard suit.
+- Only the pictures change: no sound, preset or setting is different.
+
 ## 1.47.0
 
 **Sixteen expansions have new artwork**, both the picture behind the preset list and the one on the front panel, now drawn in 3D in the style of CHROMEFURY's chase: black gloss shapes with glowing neon edges, true perspective and depth.
