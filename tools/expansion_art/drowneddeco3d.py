@@ -30,7 +30,7 @@ else:
     v = View(g, 2840, 570, 2, CAM, TARGET, 560, 2130, 360, hue0=0.5)
 S, WS, HS = v.S, v.WS, v.HS
 P, ad, gd, hd = v.proj, v.ad, v.gd, v.hd
-for y in range(HS): ad.line([(0, y), (WS, y)], fill=mix((44, 10, 30), (6, 1, 8), (y / HS) ** 0.7))   # the water, lighter towards the surface
+for y in range(HS): ad.line([(0, y), (WS, y)], fill=mix((20, 4, 13), (3, 0, 4), (y / HS) ** 0.7))     # the water (darker at the owner's word, so the light shows), lighter towards the surface
 
 # ---- the drowned city's towers, far to near ----
 rt = random.Random(87)
@@ -66,7 +66,7 @@ for x, y, w, h, zt in TOPS:                                # their deco ribs and
     tq = P((x, y, zt + h * 0.18)); ad.ellipse([tq[0] - 2 * S, tq[1] - 2 * S, tq[0] + 2 * S, tq[1] + 2 * S], fill=(255, 170, 120)); gd.ellipse([tq[0] - 7 * S, tq[1] - 7 * S, tq[0] + 7 * S, tq[1] + 7 * S], fill=dim(ORANGE, 0.8))
 haze = Image.new('RGB', (WS, HS))                          # the murk: far things sink into the water's colour
 hz_ = np.asarray(v.art, np.float32)
-murk = np.array((40, 10, 30), np.float32)
+murk = np.array((18, 4, 12), np.float32)
 ys_ = np.arange(HS)[:, None, None]
 v.art = Image.fromarray(np.clip(hz_ * 0.72 + murk * 0.28 * (1 - ys_ / HS * 0.6), 0, 255).astype(np.uint8)); v.ad = ImageDraw.Draw(v.art); ad = v.ad
 
