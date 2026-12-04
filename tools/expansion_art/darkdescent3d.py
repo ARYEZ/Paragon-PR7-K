@@ -42,9 +42,15 @@ for rr in (23.0, 27.0):                                              # concrete 
     v.tube([P((rr * math.cos(a), rr * math.sin(a), 0)) for a in np.linspace(0, 2 * math.pi, 120)], dim(RED, 0.4), 1.0, 3)
 for k in range(36):
     a = ang(k, 36); v.line3d((20.5 * math.cos(a), 20.5 * math.sin(a), 0), (27 * math.cos(a), 27 * math.sin(a), 0), dim(RED, 0.3), 0.9, 2, steps=4)
+for k in range(16):                                                  # emergency lights on the floor round the rim
+    a = ang(k, 16) + 0.1; q = P((25 * math.cos(a), 25 * math.sin(a), 0.1))
+    gd.ellipse([q[0] - 4 * S, q[1] - 4 * S, q[0] + 4 * S, q[1] + 4 * S], fill=(220, 30, 30)); ad.ellipse([q[0] - 1.5 * S, q[1] - 1.5 * S, q[0] + 1.5 * S, q[1] + 1.5 * S], fill=(255, 120, 110))
 
 # ---- the shaft, level by level, deepest first so the nearer cover it ----
-LAMP = None
+LAMP = None; LAMPS = []; LAMPAT = {1: 2.2, 3: 4.1, 5: 0.9, 7: 5.3, 9: 3.0}
+SCREEN = (math.pi / 2 - 0.42, math.pi / 2 + 0.42)
+from PIL import ImageFont
+NUMF = os.path.join(FONTS, 'ShareTechMono-Regular.ttf')
 for lv in range(NL - 1, -1, -1):
     z0 = -lv * LV; z1 = z0 - LV; fade = max(0.08, 1 - lv / (NL - 1.5))
     for k in range(40):                                                 # the wall, its inside facing us
@@ -65,7 +71,9 @@ for lv in range(NL - 1, -1, -1):
     rw = random.Random(100 + lv)
     for k in range(24):                                                 # lit rooms in the wall
         if rw.random() < 0.35: continue
-        a = ang(k, 24) + 0.1; ca, sa = math.cos(a), math.sin(a); da = 0.06
+        a = ang(k, 24) + 0.1
+        if lv == 0 and SCREEN[0] - 0.15 < a < SCREEN[1] + 0.15: continue
+        ca, sa = math.cos(a), math.sin(a); da = 0.06
         q = [P((R * 0.995 * math.cos(a - da), R * 0.995 * math.sin(a - da), z1 + 3)), P((R * 0.995 * math.cos(a + da), R * 0.995 * math.sin(a + da), z1 + 3)),
              P((R * 0.995 * math.cos(a + da), R * 0.995 * math.sin(a + da), z1 + 6.5)), P((R * 0.995 * math.cos(a - da), R * 0.995 * math.sin(a - da), z1 + 6.5))]
         if v.depth((R * ca, R * sa, z1 + 4)) < 1: continue
@@ -73,14 +81,57 @@ for lv in range(NL - 1, -1, -1):
         ad.polygon(q, fill=dim(ORANGE, 0.15 + 0.55 * fade)); gd.polygon(q, fill=dim(ORANGE, 0.3 * fade))
     hp = [P((7.4 * math.cos(a), 7.4 * math.sin(a), z0 - LV * a / (2 * math.pi) + 1.1)) for a in np.linspace(0, 2 * math.pi, 60)]
     v.tube(hp, dim(mix(PINK, WHITE, 0.25), 0.3 + 0.7 * fade), 1.0 + 0.6 * fade, 3 + 3 * fade)   # the stair's rail
+    for pa in (1.12, 1.22, 2.05):                                      # pipes and conduits down the wall, a lit box at each level
+        v.tube([P((19.6 * math.cos(pa), 19.6 * math.sin(pa), z)) for z in (z0, z1)], dim(RED, 0.35 + 0.4 * fade), 1.0 + 0.8 * fade, 2 + 2 * fade)
+    jq = P((19.5 * math.cos(1.17), 19.5 * math.sin(1.17), z1 + 8)); jw = v.px(0.7, (0, 0, z1 + 8)) * 0 + v.px(0.7, (19.5 * math.cos(1.17), 19.5 * math.sin(1.17), z1 + 8))
+    ad.rectangle([jq[0] - jw, jq[1] - jw, jq[0] + jw, jq[1] + jw], fill=dim(ORANGE, 0.2 + 0.6 * fade)); gd.rectangle([jq[0] - jw * 2, jq[1] - jw * 2, jq[0] + jw * 2, jq[1] + jw * 2], fill=dim(ORANGE, 0.3 * fade))
+    na = math.pi / 2 + 0.75; nq = P((19.5 * math.cos(na), 19.5 * math.sin(na), z1 + 3.2))   # the level's number
+    fs = max(6, int(v.px(2.6, (19.5 * math.cos(na), 19.5 * math.sin(na), z1 + 3.2))))
+    ad.text(nq, f'{lv + 1:03d}', font=ImageFont.truetype(NUMF, fs), anchor='mm', fill=dim(mix(ORANGE, WHITE, 0.2), 0.25 + 0.75 * fade))
+    for k in range(30):                                                # warning stripes along the ledge's edge
+        a = math.pi * 0.08 + math.pi * 0.84 * k / 29
+        a0_ = P((15.05 * math.cos(a), 15.05 * math.sin(a), z1 + 0.62)); a1_ = P((15.05 * math.cos(a + 0.035), 15.05 * math.sin(a + 0.035), z1 + 0.62))
+        ad.line([a0_, a1_], fill=dim(ORANGE, 0.2 + 0.6 * fade), width=max(1, int((1 + 1.5 * fade) * S)))
+    if lv == 0:                                                        # the screen at the top level: the outside, grey dead hills
+        def Wp(u, vv): a = SCREEN[0] + (SCREEN[1] - SCREEN[0]) * u; return P((19.7 * math.cos(a), 19.7 * math.sin(a), z1 + 2.5 + 7 * vv))
+        for k in range(24):
+            u0, u1 = k / 24, (k + 1) / 24
+            for j in range(10):
+                v0, v1 = j / 10, (j + 1) / 10; c_ = mix((52, 40, 42), (110, 86, 84), v0)
+                ad.polygon([Wp(u0, v0), Wp(u1, v0), Wp(u1, v1), Wp(u0, v1)], fill=c_)
+        hills = [Wp(u, 0.18 + 0.22 * (0.5 + 0.5 * math.sin(u * 7.0 + 1.0)) * (0.6 + 0.4 * math.cos(u * 3.1))) for u in np.linspace(0, 1, 40)]
+        ad.polygon(hills + [Wp(1, 0), Wp(0, 0)], fill=(34, 24, 26)); ad.line(hills, fill=(130, 96, 92), width=max(1, S))
+        for u0 in (0.3, 0.72):                                         # a dead tree or two, a ruin far off
+            b0 = Wp(u0, 0.3); ad.line([b0, Wp(u0, 0.5)], fill=(30, 20, 22), width=max(1, S)); ad.line([Wp(u0, 0.45), Wp(u0 + 0.02, 0.52)], fill=(30, 20, 22), width=max(1, S))
+        fr = [Wp(0, 0), Wp(0.5, 0), Wp(1, 0), Wp(1, 1), Wp(0.5, 1), Wp(0, 1), Wp(0, 0)]
+        v.tube(fr, dim(PINK, 0.8), 1.6, 6)
+    if lv in LAMPAT:
+        la = LAMPAT[lv]; LAMPS.append(P((7.0 * math.cos(la), 7.0 * math.sin(la), z0 - LV * la / (2 * math.pi) + 1.6)))
     if lv == 1: LAMP = P((7.0 * math.cos(2.2), 7.0 * math.sin(2.2), z0 - LV * 2.2 / (2 * math.pi) + 1.6))
 v.tube([P((R * math.cos(a), R * math.sin(a), 0.05)) for a in np.linspace(0, 2 * math.pi, 120)], dim(ORANGE, 0.9), 2.2, 9)   # the rim
-lq = LAMP; hd.ellipse([lq[0] - 60 * S, lq[1] - 60 * S, lq[0] + 60 * S, lq[1] + 60 * S], fill=(200, 130, 70))
-gd.ellipse([lq[0] - 6 * S, lq[1] - 6 * S, lq[0] + 6 * S, lq[1] + 6 * S], fill=(255, 220, 170)); ad.ellipse([lq[0] - 3 * S, lq[1] - 3 * S, lq[0] + 3 * S, lq[1] + 3 * S], fill=(255, 235, 200))
+for i, lq in enumerate(LAMPS[::-1]):                                  # lamps carried on the stair, fainter the deeper
+    k_ = 1 / (1 + i * 0.6); hr_ = 60 * S * k_
+    hd.ellipse([lq[0] - hr_, lq[1] - hr_, lq[0] + hr_, lq[1] + hr_], fill=tuple(int(c * k_) for c in (200, 130, 70)))
+    gd.ellipse([lq[0] - 6 * S * k_, lq[1] - 6 * S * k_, lq[0] + 6 * S * k_, lq[1] + 6 * S * k_], fill=(255, 220, 170)); ad.ellipse([lq[0] - 3 * S * k_, lq[1] - 3 * S * k_, lq[0] + 3 * S * k_, lq[1] + 3 * S * k_], fill=(255, 235, 200))
+BZ = -NL * LV                                                         # the machine depths: a great gear and its glow at the bottom
+bq0 = P((0, 0, BZ)); hd.ellipse([bq0[0] - 120 * S, bq0[1] - 90 * S, bq0[0] + 120 * S, bq0[1] + 90 * S], fill=(200, 70, 24))
+gear = []
+for k in range(97):
+    a = 2 * math.pi * k / 96; rr = 11 if (k // 4) % 2 == 0 else 12.2; gear.append(P((rr * math.cos(a), rr * math.sin(a), BZ + 0.1)))
+v.tube(gear, dim(ORANGE, 0.7), 1.2, 6)
+v.tube([P((6 * math.cos(a), 6 * math.sin(a), BZ + 0.1)) for a in np.linspace(0, 2 * math.pi, 50)], dim(ORANGE, 0.5), 1.0, 4)
+for k in range(6): a = k * math.pi / 3 + 0.2; v.line3d((6 * math.cos(a), 6 * math.sin(a), BZ + 0.1), (11 * math.cos(a), 11 * math.sin(a), BZ + 0.1), dim(ORANGE, 0.5), 1.0, 3, steps=4)
 out = v.render()
+st = Image.new('L', (WS, HS)); sd_ = ImageDraw.Draw(st); rst = random.Random(14)   # steam rising from the depths, thinning as it climbs
+for _ in range(60):
+    z = rst.uniform(BZ, -10); t = (z - BZ) / (-10 - BZ); a = rst.uniform(0, 2 * math.pi); rr = rst.uniform(8, 15)
+    c3 = (rr * math.cos(a), rr * math.sin(a), z); q = P(c3); w_ = v.px(rst.uniform(3, 6), c3)
+    sd_.ellipse([q[0] - w_, q[1] - w_ * 0.5, q[0] + w_, q[1] + w_ * 0.5], fill=int(70 * (1 - t) + 10))
+st = st.filter(ImageFilter.GaussianBlur(8 * S))
+out = ImageChops.add(out, Image.merge('RGB', [st.point(lambda c, m=m: int(c * m)) for m in (0.9, 0.42, 0.42)]))
 bq = P((0, 0, -NL * LV))                                               # the dark swallowing the bottom
 yy, xx = np.mgrid[0:HS, 0:WS]; d = np.hypot(xx - bq[0], yy - bq[1]) / (v.px(R, (0, 0, -NL * LV)) * 2.2)
-dark = np.clip(0.25 + 0.75 * d, 0, 1)[..., None]
+dark = np.clip(0.4 + 0.6 * d, 0, 1)[..., None]
 out = Image.fromarray((np.asarray(out, np.float32) * dark).astype(np.uint8))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
