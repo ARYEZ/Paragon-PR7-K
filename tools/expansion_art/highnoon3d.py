@@ -110,13 +110,13 @@ for sd in (-1, 1):                                                     # monitor
             rk = random.Random(i * 7 + j * 3 + sd)
             gr = [P((xw, y0 + 0.3 + t * 2.4, z0 + 0.5 + 1.6 * rk.random())) for t in np.linspace(0, 1, 9)]
             ad.line(gr, fill=dim(WHITE, 0.4), width=max(1, S))
-for x0 in (-12, 0, 12):                                                # light strips along the ceiling
+for x0 in ((-12, 0, 12) if MODE == 'wide' else ()):                  # light strips along the ceiling (the wide picture only: in the tall one they touched the title)
     v.line3d((x0, 14, CZ - 0.05), (x0, WY - 1, CZ - 0.05), dim(mix(PINK, WHITE, 0.3), 0.75), 2.2, 6)
 for k in range(0, 13):                                                 # the floor's grid, and the window's reflection in it
     y0 = NY + k * (WY - NY) / 12; v.line3d((-RX, y0, 0.01), (RX, y0, 0.01), dim(GRIDC, 0.35 * (k / 12) ** 0.5 + 0.1), 1, 3)
 for k in range(-6, 7):
     v.line3d((k * RX / 6, NY, 0.01), (k * RX / 6, WY, 0.01), dim(GRIDC, 0.3), 1, 3)
-for x0 in (-12, 0, 12): v.line3d((x0, 14, -CZ + 0.05), (x0, WY - 1, -CZ + 0.05), dim(PINK, 0.12), 1, 4)
+for x0 in ((-12, 0, 12) if MODE == 'wide' else ()): v.line3d((x0, 14, -CZ + 0.05), (x0, WY - 1, -CZ + 0.05), dim(PINK, 0.12), 1, 4)
 TX, TY, TR, TZ = 0.0, 4.0, 8.0, 3.4                                    # the table
 v.cyl(3, (TX, TY, 0), (TX, TY, TZ - 0.6), 2.6, n=24)
 v.cyl(3, (TX, TY, 0), (TX, TY, 0.3), 4.5, n=32)
@@ -154,12 +154,12 @@ for j, t in enumerate((0.70, 0.665, 0.63, 0.595)):                     # the tra
     u, w0 = tr_at(t); wirebox(M(u, w0, 0.72), 0.22, 0.14, 0.45 if j == 0 else 0.32, WHITE if j == 0 else dim(WHITE, 0.6))
     if j == 0:
         sq = P(M(u + 0.02, w0, 1.5)); gd.ellipse([sq[0] - 4 * S, sq[1] - 4 * S, sq[0] + 4 * S, sq[1] + 4 * S], fill=dim(WHITE, 0.35))
-for k in range(6):                                                     # the street: wireframe fronts on both sides
+for k in range(4):                                                     # the street: wireframe fronts on both sides
     for side in (-1, 1):
-        u, w0 = -0.28 + k * 0.12, 0.0 + side * 0.15
+        u, w0 = -0.26 + k * 0.17, 0.0 + side * 0.15
         hgt = 1.1 + (k % 2) * 0.45; c = hue(0.25 + k * 0.1)
-        wirebox(M(u, w0, 0.74), 0.045, 0.06, hgt, c, 2)
-        ft = P(M(u, w0 - side * 0.06, 0.74 + hgt + 0.25)); fl = P(M(u - 0.045, w0 - side * 0.06, 0.74 + hgt)); fr_ = P(M(u + 0.045, w0 - side * 0.06, 0.74 + hgt))
+        wirebox(M(u, w0, 0.74), 0.065, 0.06, hgt, c, 2)
+        ft = P(M(u, w0 - side * 0.06, 0.74 + hgt + 0.25)); fl = P(M(u - 0.065, w0 - side * 0.06, 0.74 + hgt)); fr_ = P(M(u + 0.065, w0 - side * 0.06, 0.74 + hgt))
         v.tube([fl, (fl[0], ft[1]), (fr_[0], ft[1]), fr_], c, 1, 2)
 wq = P(M(0.25, 0.32, 0.7))                                             # a water tower on the edge of town
 v.tube([P(M(0.25 + 0.04 * math.cos(t), 0.32 + 0.04 * math.sin(t), 1.5)) for t in np.linspace(0, 2 * math.pi, 30)], dim(PINK, 0.8), 1, 3)
