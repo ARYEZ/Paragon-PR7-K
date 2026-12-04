@@ -55,11 +55,12 @@ for yy in range(-28, 900, 4):
     v.line3d((-260, yy, 0), (260, yy, 0), dim(GRIDC, 0.45), 1, 3, steps=6, dimGlow=0.35)
 
 # ---- a path of lit tiles up to the chest ----
-for n_, yy in enumerate(range(-24, 14, 4)):
+for n_, yy in enumerate(range(-24, 10, 4)):
+    fd = 0.25 + 0.75 * (yy + 24) / 32
     for xx in ((-2,) if n_ % 2 == 0 else (-6, 2)):
         q = [P((xx + 0.3, yy + 0.3, 0)), P((xx + 3.7, yy + 0.3, 0)), P((xx + 3.7, yy + 3.7, 0)), P((xx + 0.3, yy + 3.7, 0))]
         col = (PINK, RED, ORANGE)[n_ % 3]
-        ad.polygon(q, fill=dim(col, 0.35)); gd.polygon(q, fill=dim(col, 0.3)); ad.line(q + [q[0]], fill=mix(col, WHITE, 0.3), width=S)
+        ad.polygon(q, fill=dim(col, 0.3 * fd)); gd.polygon(q, fill=dim(col, 0.3 * fd)); ad.line(q + [q[0]], fill=dim(mix(col, WHITE, 0.3), 0.4 + 0.6 * fd), width=S)
 # ---- blocky clouds high up ----
 rc = random.Random(5)
 for cx_, cy_, cz_ in ((-62, 240, 190), (48, 280, 230), (-8, 320, 270), (-150, 300, 240)) + (((240, 320, 250),) if MODE == 'wide' else ()):
@@ -71,7 +72,7 @@ for cx_, cy_, cz_ in ((-62, 240, 190), (48, 280, 230), (-8, 320, 270), (-150, 30
 for i in range(3):
     yy = 100 - i * 22
     for x in range(-200 if MODE == 'tall' else -108, 201, 6):
-        hills = [(c_, 34 - i * 7 + 8 * ((k_ * 7 + i) % 3), 30 + 6 * ((k_ + i) % 3)) for k_, c_ in enumerate(range(-220 + i * 37, 240, 74))]
+        hills = [(c_, (34 - i * 7 + 8 * ((k_ * 7 + i) % 3)) * (1.0, 0.85, 0.5)[i], 30 + 6 * ((k_ + i) % 3)) for k_, c_ in enumerate(range(-220 + i * 37, 240, 74))]
         h = max([6.0] + [6 * round(H_ * (1 - abs(x + 3 - c_) / w_) / 6) for c_, H_, w_ in hills])
         rowc = (PINK, RED, ORANGE)[i]
         vox(0 if i == 0 else 1, x, yy, 0, 6, 8, h, fill=dim(rowc, 0.16 + 0.05 * i))
@@ -111,15 +112,20 @@ def headlights(view, fc, rd, rgd, nc):                                 # the hea
         rd.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(255, 120, 60, 255)); rgd.ellipse([q[0] - rr * 3, q[1] - rr * 3, q[0] + rr * 3, q[1] + rr * 3], fill=(150, 40, 14))
 v.faces[-4]['detail'] = headlights
 GX, GY = 15, 3
-body = ["..XX....", ".XXXX...", "XXXXXX..", "XXXXXXX.", ".XXXXXX.", "XXXXXXXX", "XXXXXXXX", ".XXXXXX.", "..XXXX.."]
-GS = 1.45
+body = ["...XXXX...", "..XXXXXX..", "..XXXXXX..", "...XXXX...", "..XXXXXX..", ".XXXXXXXX.", "XXXXXXXXXX", "XXXXXXXXXX", ".XXXXXXXX.", "..XXXXXX.."]
+GS = 1.25
 sprite(2, body, GX, GY, 0, GS, 2.4, fills={'X': (150, 22, 60)})
-vox(2, GX + 3 * GS, GY + 0.4, 9 * GS, 2 * GS, 1.4, 11 * GS, fill=(70, 22, 14))     # the neck
-vox(2, GX + 3 * GS - 0.5, GY + 0.2, 20 * GS, 2 * GS + 1.0, 1.8, 3 * GS, fill=(180, 60, 24))   # the head
-QX, QY, QZ = -6.5, 16, 10
-vox(2, QX, QY, QZ, 11, 6, 4.5, fill=(110, 30, 18)); vox(2, QX - 0.3, QY - 0.3, QZ + 4.5, 11.6, 6.6, 2.4, fill=(170, 60, 22))
+vox(2, GX + 3.2 * GS, GY - 0.35, 4.6 * GS, 3.6 * GS, 0.35, 0.9 * GS, fill=(30, 6, 12))       # a pickup
+vox(2, GX + 3.2 * GS, GY - 0.35, 2.2 * GS, 3.6 * GS, 0.35, 0.5 * GS, fill=(150, 50, 20))     # the bridge
+vox(2, GX + 4 * GS, GY + 0.4, 10 * GS, 2 * GS, 1.4, 9 * GS, fill=(70, 22, 14))     # the neck
+vox(2, GX + 4 * GS - 0.3, GY + 0.2, 19 * GS, 2 * GS + 0.6, 1.8, 3 * GS, fill=(180, 60, 24))   # the head
+for k in range(3):                                                     # tuning pegs either side
+    for sx_ in (GX + 4 * GS - 1.2, GX + 6 * GS + 0.3): vox(2, sx_, GY + 0.6, 19.4 * GS + k * 0.95 * GS, 0.9, 0.9, 0.6, fill=(200, 80, 40))
+QX, QY, QZ = -5.5, 11, 0
+vox(2, QX, QY, QZ, 11, 6, 4.5, fill=(110, 30, 18))
+v.face(2, [(QX - 0.3, QY + 6.3, 4.5), (QX + 11.3, QY + 6.3, 4.5), (QX + 11.3, QY + 8.8, 10.0), (QX - 0.3, QY + 8.8, 10.0)], (0, -0.9, 0.4), fill=(170, 60, 22))   # the lid, open
 chestFront = v.faces[-10]
-coins = [(-12 + k * 3, 14, 19 + 4 * math.sin(k / 8 * math.pi)) for k in range(9)]
+coins = [(-9 + k * 2.25, 14, 8 + 12 * math.sin(k / 8 * math.pi)) for k in range(9)]
 for c_ in coins: v.cyl(2, (c_[0], c_[1] - 0.25, c_[2]), (c_[0], c_[1] + 0.25, c_[2]), 1.0, n=12, fill=(170, 64, 30))
 heart = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."]
 for hh in range(5):
@@ -142,7 +148,7 @@ v.cyl(2, (PX_, PY_, 6.5), (PX_, PY_, 8.5), 3.0, n=16, fill=(120, 22, 50))
 rb = random.Random(9)                                                  # blocks breaking away at the edges
 BITS = []
 for k in range(16):
-    side = (-1, 1)[k % 2]; x = side * rb.uniform(34, 50); y = rb.uniform(24, 44); z = rb.uniform(14, 40); sz = rb.uniform(2.0, 3.6)
+    side = (-1, 1)[k % 2]; x = side * rb.uniform(40, 58); y = rb.uniform(30, 48); z = rb.uniform(34, 56); sz = rb.uniform(2.0, 3.6)
     BITS.append((x, y, z, sz)); vox(1, x, y, z, sz, sz, sz, fill=dim((PINK, RED, ORANGE)[k % 3], 0.3))
 v.render_faces(); ad, gd = v.ad, v.gd
 
@@ -150,11 +156,14 @@ v.render_faces(); ad, gd = v.ad, v.gd
 for wx, wz in ((CX + 16, 34), (CX + 21, 34), (CX - 6, 52), (CX + 43, 52)):
     q0, q1 = P((wx, CY - 2.1, wz)), P((wx + 2.4, CY - 2.1, wz + 4))
     ad.rectangle([q0[0], q1[1], q1[0], q0[1]], fill=(255, 120, 60)); gd.rectangle([q0[0] - 4 * S, q1[1] - 4 * S, q1[0] + 4 * S, q0[1] + 4 * S], fill=(150, 40, 14))
+q = [P((QX + 0.4, QY + 0.4, 4.5)), P((QX + 10.6, QY + 0.4, 4.5)), P((QX + 10.6, QY + 5.6, 4.5)), P((QX + 0.4, QY + 5.6, 4.5))]
+ad.polygon(q, fill=(255, 150, 100)); gd.polygon(q, fill=(220, 70, 24))
+qc = P((0, QY + 3, 6)); rr = v.px(9, (0, QY, 0)); hd.ellipse([qc[0] - rr, qc[1] - rr * 1.3, qc[0] + rr, qc[1] + rr * 0.6], fill=(170, 50, 20))
 q0, q1 = P((-0.7, QY - 0.1, QZ + 2.2)), P((0.7, QY - 0.1, QZ + 4.2))
 ad.rectangle([q0[0], q1[1], q1[0], q0[1]], fill=(255, 200, 170)); gd.rectangle([q0[0] - 6 * S, q1[1] - 6 * S, q1[0] + 6 * S, q0[1] + 6 * S], fill=(200, 60, 30))
 for k in range(4):
-    sx_ = GX + 3 * GS + 0.5 + k * 0.8
-    v.line3d((sx_, GY - 0.05, 2.5 * GS), (sx_, GY + 0.35, 20 * GS), mix(ORANGE, WHITE, 0.5), 0.6, 2.5, steps=4, dimGlow=0.5)
+    sx_ = GX + 4 * GS + 0.35 + k * 0.6
+    v.line3d((sx_, GY - 0.4, 2.7 * GS), (sx_, GY + 0.35, 19 * GS), mix(ORANGE, WHITE, 0.5), 0.6, 2.5, steps=4, dimGlow=0.5)
 q = P((PX_, PY_, 8.5)); rw = v.px(2.6, (PX_, PY_, 8.5)); rh = rw * 0.28
 gd.ellipse([q[0] - rw, q[1] - rh, q[0] + rw, q[1] + rh], fill=PINK); ad.ellipse([q[0] - rw * 0.85, q[1] - rh * 0.8, q[0] + rw * 0.85, q[1] + rh * 0.8], fill=mix(PINK, WHITE, 0.35))
 hd.ellipse([q[0] - rw * 3, q[1] - rw * 3, q[0] + rw * 3, q[1] + rw * 1.5], fill=(140, 20, 60))
@@ -173,13 +182,15 @@ for hh in range(3):
     q = P((-22 + hh * 9 + 3.85, 40, 47)); rr = v.px(4.5, (0, 40, 44))
     hd.ellipse([q[0] - rr, q[1] - rr, q[0] + rr, q[1] + rr], fill=(140, 20, 50))
 out = v.render(halo=60)
-fnt = ImageFont.truetype(os.path.join(FONTS, 'PressStart2P-Regular.ttf'), 15 * S)      # the game's readout
-od = ImageDraw.Draw(out); hg = Image.new('RGB', out.size); hgd = ImageDraw.Draw(hg)
-spots = ((90, 240, 'SCORE 004250', PINK), (930, 240, '1UP', ORANGE)) if MODE == 'tall' else ((1720, 26, 'SCORE 004250', PINK), (2600, 26, '1UP', ORANGE))
-for x, y, txt, col in spots:
-    hgd.text((x * S, y * S), txt, font=fnt, fill=col); od.text((x * S, y * S), txt, font=fnt, fill=mix(col, WHITE, 0.75))
-out = ImageChops.add(out, hg.filter(ImageFilter.GaussianBlur(5 * S)))
-out = ImageChops.add(out, hg.filter(ImageFilter.GaussianBlur(2 * S)))
+def readout(out, spots, S):
+    fnt = ImageFont.truetype(os.path.join(FONTS, 'PressStart2P-Regular.ttf'), 15 * S)      # the game's readout
+    od = ImageDraw.Draw(out); hg = Image.new('RGB', out.size); hgd = ImageDraw.Draw(hg)
+    for x, y, txt, col in spots:
+        hgd.text((x * S, y * S), txt, font=fnt, fill=col); od.text((x * S, y * S), txt, font=fnt, fill=mix(col, WHITE, 0.75))
+    out = ImageChops.add(out, hg.filter(ImageFilter.GaussianBlur(5 * S)))
+    out = ImageChops.add(out, hg.filter(ImageFilter.GaussianBlur(2 * S)))
+    return out
+if MODE == 'wide': out = readout(out, ((1720, 26, 'SCORE 004250', PINK), (2600, 26, '1UP', ORANGE)), S)
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
@@ -188,7 +199,8 @@ s, al, sh = g['title'](*TARGS, **TKW)
 if MODE == 'tall':
     flat = np.zeros((1260, 1100, 3), np.float32) + np.array(g['LIST_BG'], np.float32)
     res = g['blend'](flat, scene, s, al, sh * 0.6, 0.62)
-    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/art_GO.jpg', quality=86, optimize=True, progressive=True)
+    fin = readout(Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)), ((90, 238, 'SCORE 004250', PINK), (930, 238, '1UP', ORANGE)), 1)
+    fin.save(f'{OUT}/art_GO.jpg', quality=86, optimize=True, progressive=True)
 else:
     WIDE = os.path.join(HERE, 'wide.py')
     wsrc = open(WIDE).read(); wsrc = wsrc[:wsrc.index("for fn, code, y0, y1, hzT, withStars in SPEC:")]
