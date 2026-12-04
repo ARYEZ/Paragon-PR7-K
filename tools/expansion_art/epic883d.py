@@ -145,25 +145,6 @@ def piano(v):
         v.box(5, bx - 0.025, bx + 0.025, by - 0.025, by + 0.025, 0.0, 0.42, fill=(12, 2, 8))
     v.render_faces(); ad, gd = v.ad, v.gd
     v.line3d((1.32, 1.05, ZT), lidP(1.05, 1.0), dim(ORANGE, 0.7), 1.2, 5, steps=4)
-    # the pianist on the bench, playing: one smooth silhouette (our own), dark, rimmed in neon, the tailcoat over the bench
-    HIP = np.array((0.7, -0.72, 0.53)); hq = P(HIP); m_ = v.px(1.0, HIP)
-    FIG = [(-0.12, 0.06), (-0.18, -0.12), (-0.18, -0.32), (-0.12, -0.5), (-0.05, -0.58), (-0.01, -0.62), (-0.04, -0.68), (-0.04, -0.76),
-           (0.02, -0.83), (0.09, -0.82), (0.13, -0.75), (0.12, -0.67), (0.08, -0.62), (0.16, -0.57), (0.23, -0.49), (0.28, -0.35),
-           (0.42, -0.29), (0.49, -0.27), (0.48, -0.22), (0.31, -0.23), (0.2, -0.27), (0.14, -0.22), (0.13, -0.06), (0.34, -0.03),
-           (0.45, 0.0), (0.47, 0.38), (0.54, 0.45), (0.43, 0.47), (0.38, 0.06), (0.1, 0.09), (-0.03, 0.22), (-0.16, 0.2)]
-    def sm(pts, n=5):                                      # a closed Catmull-Rom curve through the points
-        out_ = []; L = len(pts)
-        for a in range(L):
-            p0, p1, p2, p3 = (np.array(pts[(a + d) % L]) for d in (-1, 0, 1, 2))
-            for t in np.linspace(0, 1, n, endpoint=False):
-                out_.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
-        return out_
-    fq = [(hq[0] + m_ * x, hq[1] + m_ * y) for x, y in sm(FIG)]
-    ad.polygon(fq, fill=(20, 4, 10)); gd.polygon(fq, fill=(0, 0, 0))
-    v.tube(fq + [fq[0]], mix(PINK, WHITE, 0.35), 1.6, 7)
-    v.tube([(hq[0] + m_ * x, hq[1] + m_ * y) for x, y in ((0.03, -0.8), (-0.02, -0.74), (-0.01, -0.68))], dim(PINK, 0.6), 1.0, 3)   # the hair's edge
-    v.tube([(hq[0] + m_ * x, hq[1] + m_ * y) for x, y in ((0.14, -0.55), (0.13, -0.42), (0.15, -0.3))], dim(ORANGE, 0.5), 1.0, 3)   # the coat's lapel
-    v.tube([(hq[0] + m_ * x, hq[1] + m_ * y) for x, y in ((-0.08, 0.02), (-0.12, 0.17))], dim(ORANGE, 0.5), 1.0, 3)                    # the split of the tails
     # notes rising off the strings with the light
     rn = random.Random(31)
     for k in range(9):
@@ -244,6 +225,7 @@ else:
     seats(1800 * S, WS - 90 * S, HS - 78 * S, 0.8)
 out = v.render()
 scene = out.resize((v.W, v.H), Image.LANCZOS)
+scene = Image.fromarray(np.clip(np.asarray(scene, np.float32) * 0.8, 0, 255).astype(np.uint8))   # the owner: a little less bright
 
 g['W'], g['H'] = 1100, 1260
 s, al, sh = g['title']('EPIC 88', 'AbrilFatface-Regular.ttf', 150, 100, 'carved', spacing=10)
