@@ -37,7 +37,7 @@ sky = np.zeros((HS, WS, 3), np.float32); ys = np.arange(HS)[:, None] / HZ; xs = 
 t = np.clip(ys, 0, 1) ** 1.6
 dawn = np.stack([30 + (150 - 30) * t, 10 + (70 - 10) * t, 20 + (70 - 20) * t], -1)
 hell = np.stack([20 + (190 - 20) * t, 0 + 34 * t, 2 + 6 * t], -1)
-wgt = np.clip((xs - MID) / (40 * S) + 0.5, 0, 1)[..., None]
+wgt = np.clip((xs - MID) / (5 * S) + 0.5, 0, 1)[..., None]
 sky = dawn * (1 - wgt) + hell * wgt
 sky[int(HZ):] = (14, 4, 6)
 v.art = Image.fromarray(sky.astype(np.uint8)); v.ad = ad = ImageDraw.Draw(v.art)
@@ -89,6 +89,7 @@ for k in range(9):                                                    # smoke ro
     v.tube([(q[0] + rr_ * math.cos(a), q[1] + rr_ * 0.45 * math.sin(a)) for a in np.linspace(math.pi, 2 * math.pi, 16)], dim(RED, 0.25), 1.0, 5)
 
 # ---- the farm in the dawn: a farmhouse, a windmill, a cornfield ----
+FKF = 12.0
 FX, FY = -30.0, 55.0
 v.box(2, FX - 5, FX + 5, FY - 3.5, FY + 3.5, 0, 5, fill=(20, 5, 8))
 for sd in (-1, 1):                                                    # its gable roof
@@ -98,7 +99,24 @@ v.face(2, [(FX + 5, FY + 3.5, 5), (FX + 5, FY - 3.5, 5), (FX + 5, FY, 8.6)], (1,
 WX, WY = -18.0, 62.0                                                  # the windmill's lattice tower
 for a, b in (((-1.4, -1.4), (-0.3, -0.3)), ((1.4, -1.4), (0.3, -0.3)), ((-1.4, 1.4), (-0.3, 0.3)), ((1.4, 1.4), (0.3, 0.3))):
     v.rod(2, (WX + a[0], WY + a[1], 0), (WX + b[0], WY + b[1], 14), 0.14, fill=(20, 5, 8))
+BX, BY = -44.0, 66.0                                                  # a barn with a gambrel roof
+v.box(2, BX - 5, BX + 5, BY - 4, BY + 4, 0, 6, fill=(20, 5, 8))
+prof = [(-5.4, 6), (-4.2, 9.2), (0, 11.2), (4.2, 9.2), (5.4, 6)]
+v.face(2, [(BX - 5.02, BY + a, b) for a, b in prof[::-1]], (-1, 0, 0), fill=(20, 5, 8)); v.face(2, [(BX + 5.02, BY + a, b) for a, b in prof], (1, 0, 0), fill=(20, 5, 8))
+for (a0, b0), (a1, b1) in zip(prof[:-1], prof[1:]):
+    n = (0, b1 - b0, -(a1 - a0)); n = n if (a0 + a1) * n[1] + (b0 + b1 - 14) * n[2] > 0 else (0, -n[1], -n[2])
+    v.face(2, [(BX - 5.02, BY + a0, b0), (BX + 5.02, BY + a0, b0), (BX + 5.02, BY + a1, b1), (BX - 5.02, BY + a1, b1)], n, fill=(20, 5, 8))
+TX_, TY2 = -40.0, 46.0                                                # a water tower on legs
+for a, b in ((-1.2, -1.2), (1.2, -1.2), (-1.2, 1.2), (1.2, 1.2)): v.rod(2, (TX_ + a * 1.3, TY2 + b * 1.3, 0), (TX_ + a, TY2 + b, 9), 0.13, fill=(20, 5, 8))
+v.cyl(2, (TX_, TY2, 9), (TX_, TY2, 13), 2.2, n=14, fill=(20, 5, 8))
 v.render_faces(); ad, gd = v.ad, v.gd
+bq = P((BX, BY - 4.05, 3)); bw = v.px(1.6, (BX, BY, 3)); v.tube([(bq[0] - bw, bq[1] + bw * 1.9), (bq[0] - bw, bq[1] - bw), (bq[0] + bw, bq[1] - bw), (bq[0] + bw, bq[1] + bw * 1.9)], dim(ORANGE, 0.6), 1.0, 3)
+v.tube([(bq[0] - bw, bq[1] - bw), (bq[0] + bw, bq[1] + bw * 1.9)], dim(ORANGE, 0.45), 0.9, 2); v.tube([(bq[0] + bw, bq[1] - bw), (bq[0] - bw, bq[1] + bw * 1.9)], dim(ORANGE, 0.45), 0.9, 2)
+v.tube([P((TX_ - 2.2 * math.cos(a), TY2 - 2.2 * math.sin(a) * 0 - 2.2, 13.6 - 0.6 * k)) for k, a in enumerate([0])] + [P((TX_, TY2 - 1, 15.2)), P((TX_ + 2.2, TY2 - 2.2, 13.6))], dim(PINK, 0.6), 1.0, 3)
+for k in range(9):                                                   # a fence along the farm road
+    t = k / 8; x = -1.4 - 3.0 + (-38 - (-4.4)) * t; y = FKF - 1.5 + (50 - (FKF - 1.5)) * t - 1.2
+    v.line3d((x, y, 0), (x, y, 1.3), dim(ORANGE, 0.55), 1.0, 3, steps=3)
+for z in (0.6, 1.15): v.line3d((-4.4, FKF - 2.7, z), (-38, 48.8, z), dim(ORANGE, 0.4), 0.9, 2, steps=30)
 fw = [P((FX - 2.5, FY - 3.55, 1.6)), P((FX - 0.5, FY - 3.55, 1.6)), P((FX - 0.5, FY - 3.55, 3.4)), P((FX - 2.5, FY - 3.55, 3.4))]
 ad.polygon(fw, fill=dim(ORANGE, 0.8)); gd.polygon(fw, fill=dim(ORANGE, 0.5))           # a lit window
 for zz in (4, 8, 12): v.line3d((WX - 1.1, WY - 1.1, zz), (WX + 1.1, WY - 1.1, zz), dim(PINK, 0.6), 1.0, 3)
@@ -107,8 +125,8 @@ for k in range(8):
     a = k * math.pi / 4 + 0.3; tip = (WX + 3.6 * math.cos(a), WY - 0.6, 14.2 + 3.6 * math.sin(a)); v.tube([hq, P(tip)], dim(PINK, 0.85), 1.3, 5)
 v.tube([P((WX - 0.2, WY + 0.5, 14.2)), P((WX - 0.2, WY + 3.5, 14.6)), P((WX - 0.2, WY + 3.5, 12.6))], dim(PINK, 0.6), 1.0, 3)   # its tail vane
 rc = random.Random(5)
-for yy in np.arange(4, 70, 1.8):                                    # the cornfield, row by row
-    for xx in np.arange(-60, -9, 1.6):
+for yy in np.arange(-11, 70, 1.4):                                   # the cornfield, row by row
+    for xx in np.arange(-44, -3, 1.1):
         if xx > -3.2 - max(0, yy - 12) * 0.8 or (abs(xx - FX) < 7 and abs(yy - FY) < 6): continue
         if v.depth((xx, yy, 0)) < 2: continue
         h = rc.uniform(1.4, 2.2); a, b = P((xx, yy, 0)), P((xx + rc.uniform(-0.2, 0.2), yy, h))
@@ -150,11 +168,43 @@ v.line3d((-1.4, FK, 0.02), (-34, 52, 0.02), dim(ORANGE, 0.75), 1.6, 7, steps=40)
 v.line3d((1.4, FK, 0.02), (40, 92, 0.02), dim(PINK, 0.75), 1.6, 7, steps=40); v.line3d((1.4 + 3.0, FK - 1.5, 0.02), (44, 90, 0.02), dim(PINK, 0.5), 1.2, 5, steps=40)
 v.line3d((0, FK + 2, 0.02), (0, 60, 0.02), dim(RED, 0.3), 1.0, 3, steps=20)
 rk = random.Random(21)
-for _ in range(26):                                                  # the ground cracked and glowing on hell's side
-    x, y = rk.uniform(3.5, 22), rk.uniform(-6, 40); pts = [(x, y)]
+for _ in range(40):                                                  # the ground cracked and glowing on hell's side
+    x, y = rk.uniform(3.0, 18), rk.uniform(-10, 40); pts = [(x, y)]
     for k in range(6): x += rk.uniform(-1.5, 2.5); y += rk.uniform(0.5, 2.5); pts.append((x, y))
     if v.depth((pts[0][0], pts[0][1], 0)) < 3: continue
     q = [P((a, b, 0.02)) for a, b in pts]; gd.line(q, fill=dim(RED, 0.55), width=int(5 * S)); ad.line(q, fill=dim(ORANGE, 0.8), width=max(1, int(1.3 * S)))
+SPX, SPY = 0.0, FK + 3.5                                                # a signpost at the fork, an arm each way
+v.box(4, SPX - 0.15, SPX + 0.15, SPY - 0.15, SPY + 0.15, 0, 4.2, fill=(20, 5, 8))
+v.box(4, SPX - 2.6, SPX - 0.2, SPY - 0.2, SPY, 3.2, 3.8, fill=(20, 5, 8)); v.box(4, SPX + 0.2, SPX + 2.6, SPY - 0.2, SPY, 2.4, 3.0, fill=(20, 5, 8))
+v.render_faces(); ad, gd = v.ad, v.gd
+for zc, sd, col in ((3.5, -1, ORANGE), (2.7, 1, PINK)):
+    tip = P((SPX + sd * 3.1, SPY - 0.22, zc)); a = P((SPX + sd * 2.6, SPY - 0.22, zc + 0.3)); b = P((SPX + sd * 2.6, SPY - 0.22, zc - 0.3))
+    v.tube([P((SPX + sd * 0.2, SPY - 0.22, zc + 0.3)), a, tip, b, P((SPX + sd * 0.2, SPY - 0.22, zc - 0.3))], col, 1.2, 4)
+WHX, WHY, WHZ, WHR = 52.0, 86.0, 15.0, 11.0                            # a big wheel on fire among the towers
+rim = [P((WHX + WHR * math.cos(a), WHY, WHZ + WHR * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 60)]
+v.tube(rim, dim(ORANGE, 0.9), 1.6, 7); v.tube([P((WHX + WHR * 0.93 * math.cos(a), WHY, WHZ + WHR * 0.93 * math.sin(a))) for a in np.linspace(0, 2 * math.pi, 60)], dim(RED, 0.6), 1.0, 3)
+for k in range(12):
+    a = k * math.pi / 6; v.tube([P((WHX, WHY, WHZ)), P((WHX + WHR * math.cos(a), WHY, WHZ + WHR * math.sin(a)))], dim(RED, 0.55), 0.9, 3)
+    c = P((WHX + WHR * math.cos(a), WHY, WHZ + WHR * math.sin(a) - 1.2)); cw = v.px(0.7, (WHX, WHY, WHZ))
+    ad.rectangle([c[0] - cw, c[1] - cw * 0.6, c[0] + cw, c[1] + cw * 0.9], outline=dim(ORANGE, 0.8), width=max(1, S))
+for leg in (-1, 1): v.tube([P((WHX + leg * 5, WHY, 0)), P((WHX, WHY, WHZ)), P((WHX + leg * 5, WHY + 0.1, 0))], dim(ORANGE, 0.6), 1.2, 4)
+fl = Image.new('L', (WS, HS)); fd_ = ImageDraw.Draw(fl); rf = random.Random(4)
+for k in range(16):                                                  # its flames
+    a = rf.uniform(0.1, math.pi - 0.1) if rf.random() < 0.6 else rf.uniform(0, 2 * math.pi); bq_ = P((WHX + WHR * math.cos(a), WHY - 0.2, WHZ + WHR * math.sin(a))); h_ = v.px(rf.uniform(2, 5), (WHX, WHY, WHZ)); w_ = h_ * 0.35
+    fd_.polygon([(bq_[0] - w_, bq_[1]), (bq_[0] + rf.uniform(-w_, w_), bq_[1] - h_), (bq_[0] + w_, bq_[1])], fill=200)
+fl = fl.filter(ImageFilter.GaussianBlur(2 * S))
+v.art = ImageChops.add(v.art, Image.merge('RGB', [fl.point(lambda c, m=m: int(c * m)) for m in (1.0, 0.26, 0.08)])); v.glow = ImageChops.add(v.glow, Image.merge('RGB', [fl.point(lambda c, m=m: int(c * m)) for m in (0.8, 0.1, 0.03)]))
+v.ad, v.gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
+sm = Image.new('L', (WS, HS)); smd = ImageDraw.Draw(sm); rs2 = random.Random(12)   # a column of smoke rising from the city
+for k in range(22):
+    t = k / 21; c3 = (34 + 10 * t + 4 * math.sin(t * 5), 118, 45 + 70 * t); q = P(c3); r_ = v.px(3 + 9 * t, c3)
+    smd.ellipse([q[0] - r_, q[1] - r_ * 0.8, q[0] + r_, q[1] + r_ * 0.8], fill=int(60 * (1 - 0.6 * t)))
+sm = sm.filter(ImageFilter.GaussianBlur(10 * S))
+v.art = ImageChops.add(v.art, Image.merge('RGB', [sm.point(lambda c, m=m: int(c * m)) for m in (0.55, 0.12, 0.08)])); v.ad = ad = ImageDraw.Draw(v.art)
+for dx, dy, sz in ((-60, -70, 1.0), (-20, -110, 0.8), (30, -85, 0.7), (60, -130, 0.6)):   # morning birds over the farm
+    c = (fq[0] + dx * S * 1.5, fq[1] + dy * S * 1.5); L_ = 14 * S * sz
+    wing = [(c[0] - L_, c[1] - L_ * 0.3), (c[0] - L_ * 0.45, c[1] - L_ * 0.4), (c[0], c[1]), (c[0] + L_ * 0.45, c[1] - L_ * 0.4), (c[0] + L_, c[1] - L_ * 0.3)]
+    ad.line(wing, fill=(24, 6, 10), width=max(2, int(2.4 * S * sz)), joint='curve')
 re = random.Random(7)
 for _ in range(220):                                                 # embers rising over the city
     x, y, z = re.uniform(10, 70), re.uniform(60, 120), re.uniform(1, 45); q = P((x, y, z)); b_ = re.random()
