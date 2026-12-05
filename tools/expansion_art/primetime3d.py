@@ -2,7 +2,7 @@
 # film's arena, hunters, host, logo or shot): a game-show arena at night seen from the runner's end. Tiered stands of a
 # crowd either side, a lighting truss overhead throwing spotlights onto the lone runner mid-stride on the gridded floor,
 # a camera crane leaning in, and at the far end, under a giant broadcast screen showing a reticle and a countdown, a
-# hulking hunter stepping out of a lit gate, one red visor slit. Title in Faster One (SIL OFL: speed lines in the letters).
+# hooded hunter, sword out, walking out of a lit gate, two red eyes in the hood. Title in Faster One (SIL OFL: speed lines in the letters).
 #
 #   python3 -I tools/expansion_art/primetime3d.py <fonts folder> <out folder> [tall|wide]
 import sys, os, math, random
@@ -62,38 +62,26 @@ for sd in (-1, 1):                                            # the countdown ei
 gate = [P((-7, SY - 0.05, 0)), P((7, SY - 0.05, 0)), P((7, SY - 0.05, 11)), P((-7, SY - 0.05, 11))]
 ad.polygon(gate, fill=(120, 24, 26)); gd.polygon(gate, fill=(200, 40, 30))
 v.tube(gate + [gate[0]], ORANGE, 1.8, 7)
-HY = SY - 5.0                                                 # the hunter, a step out in front of the gate
-K = 1.35
-def limb(a, b, w):
-    v.boxAlong(5, (a[0] * K, a[1], a[2] * K), (b[0] * K, b[1], b[2] * K), w * K, w * K, fill=(6, 1, 3))
-def part(x0, x1, y0, y1, z0, z1):
-    v.box(5, x0 * K, x1 * K, y0, y1, z0 * K, z1 * K, fill=(6, 1, 3))
-def plate(outline, y0, y1):                                   # an outline in x, z pushed back from y0 to y1
-    o = [(x * K, z * K) for x, z in outline]; cx = np.mean([p[0] for p in o]); cz = np.mean([p[1] for p in o])
-    v.face(5, [(x, y0, z) for x, z in o], (0, -1, 0), fill=(6, 1, 3)); v.face(5, [(x, y1, z) for x, z in o[::-1]], (0, 1, 0), fill=(6, 1, 3))
-    for k in range(len(o)):
-        (xa, za), (xb, zb) = o[k], o[(k + 1) % len(o)]
-        n = np.array((zb - za, 0, -(xb - xa)), float)
-        if n @ np.array(((xa + xb) / 2 - cx, 0, (za + zb) / 2 - cz)) < 0: n = -n
-        v.face(5, [(xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za)], n, fill=(6, 1, 3))
-limb((-1.3, HY, 0), (-1.1, HY - 0.3, 4.3), 1.0); limb((1.3, HY, 0), (1.25, HY + 0.4, 4.3), 1.0)       # legs
-plate([(-1.9, 4.2), (-2.6, 7.0), (-2.9, 8.6), (2.9, 8.6), (2.6, 7.0), (1.9, 4.2)], HY - 1.0, HY + 1.0)   # the breastplate
-plate([(-4.0, 7.9), (-4.3, 8.9), (-3.0, 9.6), (-1.4, 9.0), (-1.6, 7.9)], HY - 1.2, HY + 1.2)            # pauldrons
-plate([(4.0, 7.9), (4.3, 8.9), (3.0, 9.6), (1.4, 9.0), (1.6, 7.9)], HY - 1.2, HY + 1.2)
-plate([(-0.8, 8.8), (-1.0, 10.2), (-0.7, 11.0), (0.0, 11.7), (0.7, 11.0), (1.0, 10.2), (0.8, 8.8)], HY - 0.9, HY + 0.9)   # the helmet, crested
-limb((-3.4, HY, 8.5), (-4.4, HY - 1.0, 4.8), 0.9); limb((3.4, HY, 8.5), (4.8, HY - 1.4, 5.6), 0.9)  # arms
-limb((4.8, HY - 1.4, 5.6), (5.4, HY - 2.4, 10.4), 0.45)                                             # a spiked club, raised
-for sd in (-1, 1):                                             # spikes on the pauldrons
-    for k in range(3):
-        x = sd * (2.2 + 0.7 * k); limb((x, HY, 9.3), (x + sd * 0.5, HY, 10.4 - 0.2 * k), 0.22)
-HUNTER = v.render_faces(); ad, gd = v.ad, v.gd
-vy = HY - 0.95
-vs = [P((-0.75 * K, vy, 10.35 * K)), P((0.75 * K, vy, 10.35 * K)), P((0.6 * K, vy, 10.05 * K)), P((-0.6 * K, vy, 10.05 * K))]
-gd.polygon(vs, fill=(255, 30, 40)); ad.polygon(vs, fill=(255, 120, 110))
-vq = P((0, vy, 10.2 * K)); hd.ellipse([vq[0] - 60 * S, vq[1] - 22 * S, vq[0] + 60 * S, vq[1] + 22 * S], fill=(180, 24, 30))
-for k in range(5):                                            # the club's spikes
-    z = 7.4 + k * 0.7
-    a, b = P((5.15 * K, HY - 2.0, z * K)), P((5.9 * K, HY - 2.0, z * K + 0.2)); v.tube([a, b], dim(ORANGE, 0.8), 1.0, 3)
+HY = SY - 42.0                                                # the hunter, well out in front of the gate, closing in
+# The hunter: a hooded figure in a long coat, sword out low, walking at you; a silhouette cut from a free Pexels photo
+# (19249701; the Pexels licence allows changing it and using it in a product), black against the gate, its neon rim and
+# two red eyes in the dark of the hood added here.
+hm = Image.open(os.path.join(HERE, 'primetime_19249701.png')).convert('L')
+HXW = 4.0
+hf = P((HXW, HY, 0)); hh = v.px(11.0, (HXW, HY, 0))           # about 11 units tall: it looms over the runner
+hw = int(hh * hm.width / hm.height); hm = hm.resize((hw, int(hh)), Image.LANCZOS)
+HX0, HY0 = int(hf[0] - hw * 0.70), int(hf[1] - hh)             # its body (and head) over the gate's middle
+HUNTER = Image.new('L', (WS, HS)); HUNTER.paste(hm, (HX0, HY0))
+hedge = ImageChops.subtract(HUNTER.filter(ImageFilter.MaxFilter(7)), HUNTER)
+v.art.paste((4, 1, 3), mask=HUNTER); v.glow.paste((0, 0, 0), mask=HUNTER)
+v.art.paste((255, 150, 130), mask=hedge); v.glow.paste((255, 60, 50), mask=hedge)
+hq = P((HXW, HY + 2, 5)); hd.ellipse([hq[0] - 190 * S, hq[1] - 260 * S, hq[0] + 190 * S, hq[1] + 200 * S], fill=(120, 26, 26))   # backlit
+v.ad, v.gd = ImageDraw.Draw(v.art), ImageDraw.Draw(v.glow); ad, gd = v.ad, v.gd
+EYES = []
+for ex in (0.682, 0.728):                                      # the eyes, in the hood
+    cx, cy = HX0 + hw * ex, HY0 + hh * 0.078; ew, eh = hw * 0.018, hh * 0.006
+    EYES.append([(cx - ew, cy - eh), (cx + ew, cy - eh * 0.3), (cx + ew * 0.8, cy + eh), (cx - ew, cy + eh * 0.6)])
+vq = (HX0 + hw * 0.705, HY0 + hh * 0.078); hd.ellipse([vq[0] - 50 * S, vq[1] - 20 * S, vq[0] + 50 * S, vq[1] + 20 * S], fill=(170, 22, 28))
 
 # ---- the stands either side, a crowd on each tier ----
 CROWD = []
@@ -160,10 +148,10 @@ for m, k in ((HUNTER, 0.18), (fig, 0.3)):
     m2 = m.filter(ImageFilter.MinFilter(3))
     out = Image.composite(ImageChops.multiply(out, Image.new('RGB', out.size, (int(255 * k),) * 3)), out, m2)
 visor = Image.new('RGB', out.size); vd = ImageDraw.Draw(visor)          # the visor lit again, on top
-vd.polygon(vs, fill=(255, 40, 40))
+for e in EYES: vd.polygon(e, fill=(255, 40, 40))
 out = ImageChops.add(out, visor.filter(ImageFilter.GaussianBlur(6 * S)))
 out = ImageChops.add(out, visor.filter(ImageFilter.GaussianBlur(18 * S)))
-ImageDraw.Draw(out).polygon(vs, fill=(255, 150, 130))
+for e in EYES: ImageDraw.Draw(out).polygon(e, fill=(255, 70, 55))
 # the polished floor holds a faint reflection of the gate, the screen and the hunter
 hz = int(HZ); topc = out.crop((0, max(0, 2 * hz - HS), WS, hz)).transpose(Image.FLIP_TOP_BOTTOM).filter(ImageFilter.GaussianBlur((2 * S, 8 * S)))
 refl = ImageChops.multiply(topc, Image.new('RGB', topc.size, (38, 38, 38)))
