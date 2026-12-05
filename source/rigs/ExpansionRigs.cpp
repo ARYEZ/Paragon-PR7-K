@@ -20683,6 +20683,91 @@ namespace
         space (frost);
         gears (frost, { 3, 2, 0.45f, 0.4f, 0.35f, 0.15f, 0.25f, 1.0f });
         pkAdd (x, frost);
+
+        // (1.51.0) Zampler's Dark Modular after the bank's own: every patch as sampled (Zampler's " - raw" and " - FX"
+        // versions both kept, the FX one named so), MACRO 3 GEARWORKS resting at 0.
+        static const Patch darkModular[] {
+            { "Lead", "Fully Loaded FX", "LD Fully Loaded - FX", -1.81f },
+            { "Lead", "Fully Loaded", "LD Fully Loaded - raw", -5.42f },
+            { "Lead", "Harsh Organ FX", "LD Harsh Organ - FX", -1.60f },
+            { "Lead", "Harsh Organ", "LD Harsh Organ - raw", -3.93f },
+            { "Lead", "Just Like Silk FX", "LD Just Like Silk - FX", 3.88f },
+            { "Lead", "Just Like Silk", "LD Just Like Silk - raw", -1.93f },
+            { "Lead", "Me Digital FX", "LD Me Digital - FX", 0.50f },
+            { "Lead", "Me Digital", "LD Me Digital - raw", -1.64f },
+            { "Lead", "Metalhead FX", "LD Metalhead - FX", 3.18f },
+            { "Lead", "Metalhead", "LD Metalhead - raw", 0.46f },
+            { "Lead", "Mover FX", "LD Mover - FX", 6.70f },
+            { "Lead", "Mover", "LD Mover - raw", -1.95f },
+            { "Lead", "Pulse Of Life FX", "LD Pulse Of Life - FX", 7.45f },
+            { "Lead", "Pulse Of Life", "LD Pulse Of Life - raw", -0.56f },
+            { "Lead", "Saw You There FX", "LD Saw You There - FX", 4.58f },
+            { "Lead", "Saw You There", "LD Saw You There - raw", -1.49f },
+            { "Lead", "Swarm Lead FX", "LD Swarm Lead - FX", 6.11f },
+            { "Lead", "Swarm Lead", "LD Swarm Lead - raw", -0.68f },
+            { "Lead", "Synth Release FX", "LD Synthie Release - FX", 2.62f },
+            { "Lead", "Synth Release", "LD Synthie Release - raw", -3.34f },
+            { "Lead", "Wild Boy FX", "LD Wild Boy - FX", 2.07f },
+            { "Lead", "Wild Boy", "LD Wild Boy - raw", -0.87f },
+            { "Pad", "Does Not Compute Pad", "PD Does Not Compute - raw", -5.18f },
+            { "Pad", "Endless Dreams", "PD Endless Dreams - raw", -0.29f },
+            { "Pad", "Falling Stars Pad", "PD Falling Stars - raw", -8.93f },
+            { "Pad", "Metalhead Pad", "PD Metalhead Pad - FX", -0.85f },
+            { "Pad", "Paddow Pad", "PD Paddow - raw", -8.47f },
+            { "Pad", "Super Weird Pad", "PD Superweird - raw", -3.66f },
+            { "Pad", "Swarm Pad", "PD Swarm Pad - raw", -5.42f },
+            { "Atmos", "Acid Drone", "AT Acid Drone - raw", 3.14f },
+            { "Atmos", "La Sirena Drone", "AT La Sirena - raw", 12.00f },
+            { "Atmos", "Malicious Drone", "AT Malicious Drone - raw", 12.00f },
+            { "Atmos", "Modular Meditation", "AT Meditation - raw", 12.00f },
+            { "Atmos", "With Attitude Drone", "AT With Attitude - raw", 2.76f },
+            { "Bass", "Android Bass FX", "BS Android - FX", 2.00f },
+            { "Bass", "Android Bass", "BS Android - raw", 2.64f },
+            { "Bass", "Bass Reflex FX", "BS Bass Reflex - FX", 5.04f },
+            { "Bass", "Bass Reflex", "BS Bass Reflex - raw", 1.91f },
+            { "Bass", "Droid Bass FX", "BS Bass2D2 - FX", 7.06f },
+            { "Bass", "Droid Bass", "BS Bass2D2 - raw", 4.26f },
+            { "Bass", "Basstastic FX", "BS Basstastic - FX", -3.50f },
+            { "Bass", "Basstastic", "BS Basstastic - raw", -2.36f },
+            { "Bass", "Deep And Dark FX", "BS Deep And Dark - FX", -2.11f },
+            { "Bass", "Deep And Dark", "BS Deep And Dark - raw", -3.02f },
+            { "Bass", "Fungho Funk FX", "BS Fungho Funk - FX", 0.26f },
+            { "Bass", "Fungho Funk", "BS Fungho Funk - raw", -2.45f },
+            { "Bass", "Half Reverse FX", "BS Half Reverse - FX", 6.02f },
+            { "Bass", "Half Reverse", "BS Half Reverse - raw", 2.09f },
+            { "Bass", "High On Reso FX", "BS High On Reso - FX", -4.57f },
+            { "Bass", "High On Reso", "BS High On Reso - raw", -3.84f },
+            { "Bass", "King Of The Rumble FX", "BS King Of The Rumble - FX", 4.69f },
+            { "Bass", "King Of The Rumble", "BS King Of The Rumble - raw", 0.02f },
+            { "Bass", "Harmless Bass FX", "BS Mostly Harmless - FX", -4.94f },
+            { "Bass", "Harmless Bass", "BS Mostly Harmless - raw", -4.14f },
+            { "Bass", "Radio Active FX", "BS Radio Active - FX", 2.08f },
+            { "Bass", "Radio Active", "BS Radio Active - raw", -2.27f },
+            { "Bass", "Second Wind Bass FX", "BS Second Life - FX", 5.88f },
+            { "Bass", "Second Wind Bass", "BS Second Life - raw", 6.09f },
+            { "Bass", "Toxic Bass FX", "BS Toxic - FX", 4.97f },
+            { "Bass", "Toxic Bass", "BS Toxic - raw", 0.86f },
+            { "Bass", "Wow Bass FX", "BS Wow Base - FX", -0.85f },
+            { "Bass", "Wow Bass", "BS Wow Base - raw", -0.19f },
+            { "Keys", "Lullaby Keys FX", "SY Lullaby - FX", -3.02f },
+            { "Keys", "Lullaby Keys", "SY Lullaby - raw", -5.27f },
+            { "Keys", "Retro Attack FX", "SY Retro Attack - FX", 8.69f },
+            { "Keys", "Retro Attack", "SY Retro Attack - raw", 0.41f },
+            { "Keys", "Self Contained FX", "SY Selfcontained - FX", -0.56f },
+            { "Keys", "Self Contained", "SY Selfcontained - raw", -6.78f },
+            { "Keys", "Modular Bells FX", "SY The Bells - FX", 2.02f },
+            { "Keys", "Modular Bells", "SY The Bells - raw", -2.51f },
+        };
+        const auto gearFinish = [] (Builder& b, const juce::String& type)
+        {
+            const auto bass = type == "Bass", slow = type == "Pad" || type == "Atmos";
+            gears (b, { bass ? 1 : 0, slow ? 1 : bass ? 1 : 0, slow ? 0.5f : 0.8f, slow ? 0.3f : 0.4f,
+                        slow ? 0.2f : 0.3f, slow ? 0.4f : 0.3f, slow ? 0.3f : 0.4f, 1.0f });
+            macros (b, "ECHO", "SPACE", "GEARWORKS");
+        };
+        zamplerBank (x, libraries::zamplerDarkModular(), darkModular, "Dark Modular",
+                     "GEARWORKS (the sound caught in two meshing gears in time with the song: none at all at the left).",
+                     gearFinish, 18);
     }
 
     // ---- SEVERED (0.48.0; rebuilt from the ground up in 0.94.0 at the owner's word, round SORT). The owner's theme (a
@@ -22355,6 +22440,97 @@ namespace
         route (harp, "modWheel", ParamIDs::fltCutoff, 0.15f);
         finish (harp, { 1 }, 12.0f, 0.15f, RT::hall, 0.65f, 0.15f);
         pkAdd (x, harp);
+
+        // (1.51.0) Zampler's Enter The Overheim after the bank's own: every patch as sampled (four whose recordings other
+        // banks already play left out). MACRO 3 LINES is LEGION here: more players of the same line join, each a little
+        // late and out of tune (at the left none at all: the patch as sampled; no LIMITER, so nothing else changes).
+        static const Patch overheim[] {
+            { "Lead", "Acid Saw", "LD Acid Saw", 1.69f },
+            { "Lead", "Always In Place", "LD Always In Place", -1.21f },
+            { "Lead", "Crispee", "LD Crispee", 0.31f },
+            { "Lead", "Decent Sirena", "LD Decent Sirena", -1.84f },
+            { "Lead", "Eighties Pop", "LD Eighties Pop", 0.36f },
+            { "Lead", "Heavy Stuff", "LD Heavy Stuff", -1.68f },
+            { "Lead", "Kreissaege", "LD Kreissaege", 2.87f },
+            { "Lead", "Ladder Mood", "LD Moogy Mood", 6.18f },
+            { "Lead", "Plastic Flute", "LD Plastic Flute", -0.58f },
+            { "Lead", "Plastic Harp", "LD Plastic Harp", 2.32f },
+            { "Lead", "Pulse Lead", "LD Pulse Lead", -7.68f },
+            { "Lead", "Rusty Flute", "LD Rusty Flute", -3.27f },
+            { "Lead", "Sine Flute", "LD Sine Flute", -6.51f },
+            { "Lead", "Sub Or Leader", "LD Sub Or Leader", -1.61f },
+            { "Lead", "Super Raw", "LD Super Raw MF", -3.50f },
+            { "Lead", "Synco", "LD Synco", -2.47f },
+            { "Lead", "The Captain", "LD The Captain", -0.89f },
+            { "Lead", "The Fatness", "LD The Fatness", -6.63f },
+            { "Lead", "The Sentinel", "LD The Sentinel", -0.67f },
+            { "Lead", "Tronica", "LD Tronica", 1.34f },
+            { "Lead", "Undisputed King", "LD Undisputed King", 1.38f },
+            { "Lead", "Under Lead", "LD Unterheim", -3.04f },
+            { "Pad", "Bright Future", "PD Bright Future", -2.97f },
+            { "Pad", "Deep Pad", "PD Deep Pad", -8.37f },
+            { "Pad", "Distrance", "PD Distrance", -3.53f },
+            { "Pad", "Gentle Man", "PD Gentle Man", -2.56f },
+            { "Pad", "Icy Winds", "PD Icy Winds", -4.34f },
+            { "Pad", "Mighty Pad", "PD Mighty Pad", -7.18f },
+            { "Pad", "Moody Night", "PD Moody Night", -6.08f },
+            { "Pad", "Natural Beauty", "PD Natural Beauty", -1.00f },
+            { "Pad", "Overswell", "PD Oberswell", -1.19f },
+            { "Pad", "Phase Of Life", "PD Phase Of Life", -1.64f },
+            { "Pad", "Spooky Town", "PD Spooky Town", -4.61f },
+            { "Pad", "The Runner", "PD The Runner", -5.30f },
+            { "FX", "Another World", "FX Another World", 0.75f },
+            { "FX", "Drum Expander", "FX Drum Expander", 12.00f },
+            { "FX", "Malfunction", "FX Malfunction", -4.55f },
+            { "FX", "Random FX", "FX Random 1a", 0.75f },
+            { "Bass", "Analogos", "BS Analogos", -2.64f },
+            { "Bass", "Atlantis", "BS Atlantis", -6.75f },
+            { "Bass", "Bangin Bass", "BS Bangin Bass", -4.67f },
+            { "Bass", "Believe In Squash", "BS Believe In OTT", -7.32f },
+            { "Bass", "Big Reese", "BS Big Reese", -3.66f },
+            { "Bass", "Boxy Bass", "BS Boxy", -1.50f },
+            { "Bass", "Crawler Bass", "BS Crawler", 12.00f },
+            { "Bass", "Deep Down In Hell", "BS Deep Down In Hell", 8.26f },
+            { "Bass", "Dicker Brummer", "BS Dicker Brummer", -1.50f },
+            { "Bass", "Dynamic Bass", "BS Dynamic", 7.49f },
+            { "Bass", "Fat Filter I", "BS Fat Filter I", 12.00f },
+            { "Bass", "Fat Filter II", "BS Fat Filter II", 8.04f },
+            { "Bass", "Fatboy", "BS Fatboy", 2.61f },
+            { "Bass", "Nice And Strong", "BS Nice And Strong", -4.97f },
+            { "Bass", "No Mercy", "BS No Mercy", -1.97f },
+            { "Bass", "Passive Aggressive", "BS Passive Aggressive", 3.57f },
+            { "Bass", "Rumpelbass", "BS Rumpelbass", -4.21f },
+            { "Bass", "Sattbass", "BS Sattbass", 8.92f },
+            { "Bass", "Slap Bass", "BS Slap", -3.34f },
+            { "Bass", "Sweeper Bass", "BS Sweeper", 7.39f },
+            { "Bass", "The Dark Cult", "BS The Dark Cult", 0.74f },
+            { "Bass", "Thick Bass", "BS Thick Bass", -3.29f },
+            { "Bass", "Thin Synth Bass", "BS Thin Synth", -3.76f },
+            { "Bass", "Vintage Bass", "BS Vintage I", 8.14f },
+            { "Keys", "Accident Keys", "SY Accident", -2.67f },
+            { "Keys", "Bells With Balls", "SY Bells With Balls", -5.82f },
+            { "Keys", "Belly Keys", "SY Belly", -7.02f },
+            { "Keys", "Key Command", "SY Key Command", 0.79f },
+            { "Keys", "Klimbimbette", "SY Klimbimbette", -1.68f },
+            { "Keys", "Pearly Bells", "SY Pearly Bells", 4.76f },
+            { "Keys", "Rave Saw", "SY Rave Saw", -3.69f },
+            { "Keys", "Reso Voice", "SY Reso Voice", 5.34f },
+            { "Keys", "Roma Keys", "SY Roma", 2.53f },
+            { "Keys", "Synthz Stringz", "SY Synthz Stringz", -0.50f },
+            { "Keys", "Thick Click", "SY Thick Click", 1.20f },
+        };
+        const auto linesFinish = [] (Builder& b, const juce::String& type)
+        {
+            const auto bass = type == "Bass", slow = type == "Pad";
+            b.set (ParamIDs::legionOn, 1.0f).set (ParamIDs::legionSize, 0.0f)
+             .set (ParamIDs::legionSpread, bass ? 0.4f : 0.8f).set (ParamIDs::legionLoose, slow ? 0.5f : 0.3f)
+             .set (ParamIDs::legionDetune, slow ? 0.5f : 0.35f).set (ParamIDs::legionTone, 0.6f);
+            route (b, "macro3", ParamIDs::legionSize, bass ? 0.6f : 0.8f);
+            macros (b, "ECHO", "SPACE", "LINES");
+        };
+        zamplerBank (x, libraries::zamplerEnterTheOverheim(), overheim, "Enter The Overheim",
+                     "LINES (more players of the line joining it, each a little late and out of tune: none at all at the left).",
+                     linesFinish, 18);
     }
 
     // STEEL TITANS (0.97.0, the owner's theme: the giant transforming-robot films, the music dubstep and festival

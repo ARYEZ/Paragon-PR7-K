@@ -256,6 +256,32 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (brute == 51);
             continue;
         }
+        if (x == 37)
+        {
+            // DARK DESCENT (1.51.0): its 18 presets, then all 70 of Dark Modular.
+            REQUIRE (rigs.size() == 18 + 70);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "DK" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! rigs[i].tags.contains ("Dark Modular"));
+            }
+            continue;
+        }
+        if (x == 40)
+        {
+            // OFFWORLD (1.51.0): its 18 presets, then 73 of Enter The Overheim.
+            REQUIRE (rigs.size() == 18 + 73);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "OW" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! rigs[i].tags.contains ("Enter The Overheim"));
+            }
+            continue;
+        }
         if (x == 49)
         {
             // PRIME TIME (1.51.0): its 18 synth presets, then all of Fat Fatty and 91 of Synth Monsters.
@@ -2605,13 +2631,24 @@ TEST_CASE ("OFFWORLD: two lines in every preset, MACRO 3 LINES moving only line 
 {
     // 0.96.0: line I through FILTER 1, line II through FILTER 2 (0.96.0), each with a LOW CUT; LINES detunes line II
     // further and brings it up, and nothing else.
-    int count = 0;
+    int count = 0, overheim = 0;
     for (const auto& rig : makeExpansionRigs())
     {
         if (rig.bank != Rig::numBanks + 40)   // OFFWORLD: the forty-first expansion
             continue;
         ++count;
         INFO (rig.name);
+        if (rig.tags.contains ("Enter The Overheim"))   // (1.51.0) as sampled: MACRO 3 LINES is LEGION, at rest
+        {
+            ++overheim;
+            CHECK (rig.modulation.macroNames[2] == "LINES");
+            CHECK (rig.parameters.at (ParamIDs::legionOn) == 1.0f);
+            CHECK (rig.parameters.at (ParamIDs::legionSize) == 0.0f);
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::legionSize);
+            continue;
+        }
         const auto value = [&] (const juce::String& id, float otherwise)
         {
             const auto it = rig.parameters.find (id);
@@ -2639,7 +2676,8 @@ TEST_CASE ("OFFWORLD: two lines in every preset, MACRO 3 LINES moving only line 
             }
         CHECK (detunes);
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 73);
+    CHECK (overheim == 73);
 }
 
 TEST_CASE ("ORIGIN: pure synth in the spirit of Supersaw Lead and Unison Strings, MACRO 3 WIDTH", "[rigs][expansions]")
@@ -2755,7 +2793,7 @@ TEST_CASE ("DARK DESCENT: MACRO 3 is GEARWORKS on every preset, resting at its l
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 70);   // (1.51.0: then all of Zampler's Dark Modular)
     CHECK (sampled == 5);
     CHECK (used.size() == 5);   // the orchestra, Meatbass, VCSL, the Salamander, Black And Green Guitars
 }
@@ -3013,6 +3051,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 18, &libraries::zamplerBlackHole(), { ParamIDs::colossusOn } },      // DUSTFALL (1.51.0)
                          { 33, &libraries::zamplerElectroTitan(), { ParamIDs::jackinOn } },     // MACHINE SUPREMACY (1.51.0)
                          { 33, &libraries::zamplerBassBvrst(), { ParamIDs::jackinOn } },
+                         { 37, &libraries::zamplerDarkModular(), { ParamIDs::gearOn } },       // DARK DESCENT (1.51.0)
+                         { 40, &libraries::zamplerEnterTheOverheim(), { ParamIDs::legionOn } }, // OFFWORLD (1.51.0)
                          // (1.45.0) CYBERSHRINE, NIGHTDRIVE and GAME OVER's packs
                          { 11, &libraries::zamplerRoboTxtr(), { ParamIDs::spectreOn } },
                          { 11, &libraries::zamplerVoxifyr(), { ParamIDs::spectreOn } },
