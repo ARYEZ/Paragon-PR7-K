@@ -139,6 +139,8 @@ namespace libraries
     const Library& zamplerSynthMonsters();       // (1.51.0) PRIME TIME's
     const Library& zamplerDarkModular();         // (1.51.0) DARK DESCENT's
     const Library& zamplerEnterTheOverheim();    // (1.51.0) OFFWORLD's
+    const Library& zamplerBruteFactor();         // (1.51.0) CHROMEFURY's
+    const Library& zamplerTremorrr();            // (1.51.0) CHROMEFURY's
     const Library& zamplerBlackHole();           // (1.51.0) DUSTFALL's
     const Library& zamplerElectroTitan();        // (1.51.0) MACHINE SUPREMACY's
     const Library& zamplerBassBvrst();           // (1.51.0) MACHINE SUPREMACY's

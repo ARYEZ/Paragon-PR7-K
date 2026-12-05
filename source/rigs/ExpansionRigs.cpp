@@ -18473,6 +18473,89 @@ namespace
         space (wire);
         redline (wire, { 1, 0.5f, 0.45f, 0.25f, 0.3f, 0.55f, 0.35f, 1.0f });
         pkAdd (x, wire);
+
+        // (1.51.0) Zampler's Brute Factor and Tremorrr after the bank's own, every patch as sampled: Brute Factor's
+        // twelve filed twice (its "Bonus" pads and two basses: the same patch and recordings as a lead) once each,
+        // Tremorrr's 22 whose recordings NEUROBASS and other banks already play left out. MACRO 3 REDLINE resting at 0.
+        static const Patch bruteFactor[] {
+            { "Lead", "Backbiter Lead", "Zampler BruteFactor/LD Backbiter", -3.08f },
+            { "Lead", "Brouillette", "Zampler BruteFactor/LD Brouillette", 2.21f },
+            { "Lead", "Brute Sticks", "Zampler BruteFactor/LD Brute Sticks", 5.65f },
+            { "Lead", "Camouflage", "Zampler BruteFactor/LD Camouflage", 0.23f },
+            { "Lead", "Clean Clara", "Zampler BruteFactor/LD Clean Clara", -3.63f },
+            { "Lead", "Crumplehorn", "Zampler BruteFactor/LD Crumplehorn", -2.70f },
+            { "Lead", "Dasilva", "Zampler BruteFactor/LD Dasilva", -4.24f },
+            { "Lead", "Dem Bells", "Zampler BruteFactor/LD Dem Bells", -1.72f },
+            { "Lead", "Fully Armed Raver", "Zampler BruteFactor/LD Fully Armed Raver", -4.09f },
+            { "Lead", "High Taurus", "Zampler BruteFactor/LD High Taurus", -3.18f },
+            { "Lead", "Infinite Mover", "Zampler BruteFactor/LD Infinite Mover", 7.90f },
+            { "Lead", "Rohrbach", "Zampler BruteFactor/LD Rohrbach", -1.82f },
+            { "Lead", "Schizo Lead", "Zampler BruteFactor/LD Schizo Lead", -3.80f },
+            { "Lead", "Sharpshooter", "Zampler BruteFactor/LD Sharpshooter", -4.21f },
+            { "Lead", "Sheetz", "Zampler BruteFactor/LD Sheetz", -3.65f },
+            { "Lead", "Shiny Bird", "Zampler BruteFactor/LD Shiny Bird", -3.11f },
+            { "Lead", "Sick Lead", "Zampler BruteFactor/LD Sick Lead", -2.13f },
+            { "Lead", "Usual Suspect", "Zampler BruteFactor/LD Usual Suspect", -3.79f },
+            { "Lead", "Virgo Lead", "Zampler BruteFactor/LD Virgo", -2.95f },
+            { "Lead", "Washed And Polished", "Zampler BruteFactor/LD Washed And Polished", -5.72f },
+            { "Pad", "Brute Sticks Pad", "Zampler BruteFactor/PD Bonus - Brute Sticks", -0.76f },
+            { "FX", "Broken Brute FX", "Zampler BruteFactor/FX Broken Brute", -5.22f },
+            { "Bass", "Acid Fat Bass", "Zampler BruteFactor/BS Acid Fat", -7.93f },
+            { "Bass", "Acid Thin Bass", "Zampler BruteFactor/BS Acid Thin", -6.68f },
+            { "Bass", "Anxiety Bass", "Zampler BruteFactor/BS Anxiety", -2.51f },
+            { "Bass", "Barbarossa Bass", "Zampler BruteFactor/BS Barbarossa", -4.30f },
+            { "Bass", "Capricorn Bass", "Zampler BruteFactor/BS Capricorn", -6.50f },
+            { "Bass", "Digital Rocker", "Zampler BruteFactor/BS Digital Rocker", -6.89f },
+            { "Bass", "Even Bigger Reese", "Zampler BruteFactor/BS Even Bigger Reese", -3.75f },
+            { "Bass", "Gemini Bass", "Zampler BruteFactor/BS Gemini", -2.52f },
+            { "Bass", "Giant Reese", "Zampler BruteFactor/BS Giant Reese", -6.20f },
+            { "Bass", "Lush Bass", "Zampler BruteFactor/BS Lush Bass", -6.79f },
+            { "Bass", "Notchy Bass", "Zampler BruteFactor/BS Notchy Bass", -6.41f },
+            { "Bass", "Tube Compression", "Zampler BruteFactor/BS Tube Compression", -4.17f },
+            { "Bass", "Wuchtbrumme Bass", "Zampler BruteFactor/BS Wuchtbrumme", -4.93f },
+        };
+        static const Patch tremorrr[] {
+            { "Lead", "Robot Guitar", "LD Daft Guitar", -1.72f },
+            { "Lead", "Jigsaw Harp", "LD Jigsaw Harp", -0.83f },
+            { "Lead", "FM Fuzz Guitar", "LD Jimmy FMendrix", -3.27f },
+            { "Lead", "Multiplex Lead", "LD Multiplex", -3.93f },
+            { "Lead", "Rising Star", "LD RIsing Star", -2.12f },
+            { "Lead", "Tiny Voice Lead", "LD Smurfy", -2.90f },
+            { "Bass", "Acid Gone Wrong", "BS Acid Gone Wrong", -3.54f },
+            { "Bass", "Aggro Botanic Bass", "BS Aggro Botanic", 3.97f },
+            { "Bass", "Aspect I", "BS Aspect I", -3.24f },
+            { "Bass", "Aspect II", "BS Aspect II", -1.72f },
+            { "Bass", "Backbiter Bass", "BS Backbiter", -1.82f },
+            { "Bass", "Electro Funk Bass", "BS Bambaata", -10.39f },
+            { "Bass", "Bambo", "BS Bambo", -9.46f },
+            { "Bass", "Blazer Bass", "BS Blazer", -6.28f },
+            { "Bass", "Breathless Pipe", "BS Breathless Pipe", 3.12f },
+            { "Bass", "Conjurer Bass", "BS Conjurer", -9.42f },
+            { "Bass", "Cryptonic Bass", "BS Cryptonic", -9.49f },
+            { "Bass", "Darkside Growler", "BS Darkside Growler", -5.28f },
+            { "Bass", "Flutey Bass", "BS Flutey", -8.08f },
+            { "Bass", "Fragment Bass", "BS Fragment", -8.47f },
+            { "Bass", "Metallicum Bass", "BS Metallicum", 2.75f },
+            { "Bass", "Mover II", "BS Mover II", -9.57f },
+            { "Bass", "Neuromind Bass", "BS Neuromind", -8.69f },
+            { "Bass", "Oblivion Bass", "BS Oblivion", -7.46f },
+            { "Bass", "Playa Bass", "BS Playa", 1.79f },
+            { "Bass", "Proton Bass", "BS Proton", -1.04f },
+            { "Bass", "R-Damski", "BS R-Damski", -1.48f },
+            { "Bass", "Sad Sub", "BS Sad Sub", -1.46f },
+            { "Bass", "Tubed Bass", "BS Tubed Bass", 1.47f },
+            { "Bass", "Waterbass", "BS Waterbass", -6.77f },
+        };
+        const auto engineFinish = [] (Builder& b, const juce::String& type)
+        {
+            const auto bass = type == "Bass", slow = type == "Pad" || type == "FX";
+            redline (b, { slow ? 2 : 1, bass ? 0.7f : slow ? 0.4f : 0.6f, bass ? 0.4f : slow ? 0.3f : 0.6f, 0.2f,
+                          bass ? 0.3f : 0.4f, 0.5f, 0.5f, 1.0f });
+            macros (b, "ECHO", "SPACE", "REDLINE");
+        };
+        const juce::String engineText ("REDLINE (the sound as a revving engine in time with the song: none at all at the left).");
+        zamplerBank (x, libraries::zamplerBruteFactor(), bruteFactor, "Brute Factor", engineText, engineFinish, 18);
+        zamplerBank (x, libraries::zamplerTremorrr(), tremorrr, "Tremorrr", engineText, engineFinish, 18 + 35);
     }
 
     // PLAYGROUND (0.89.0, the owner's theme (a survival drama played as children's games) and the owner's name; no

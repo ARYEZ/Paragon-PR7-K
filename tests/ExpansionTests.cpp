@@ -269,6 +269,19 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             continue;
         }
+        if (x == 13)
+        {
+            // CHROMEFURY (1.51.0): its 18 presets, then 35 of Brute Factor and 30 of Tremorrr.
+            REQUIRE (rigs.size() == 18 + 35 + 30);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "CF" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Brute Factor") || rigs[i].tags.contains ("Tremorrr")));
+            }
+            continue;
+        }
         if (x == 40)
         {
             // OFFWORLD (1.51.0): its 18 presets, then 73 of Enter The Overheim.
@@ -2026,7 +2039,7 @@ TEST_CASE ("CHROMEFURY: MACRO 3 is REDLINE on every preset, resting at its left;
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 35 + 30);   // (1.51.0: then Brute Factor and Tremorrr)
     CHECK (sampled == 11);
     CHECK (used.size() == 4);   // the guitars, the orchestra, the organ (VCSL), the drums
 }
@@ -3008,8 +3021,16 @@ namespace
         }
         for (const auto& rig : rigs)
             for (const auto& [osc, ref] : rig.sfz)
-                folder.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false))
-                      .replaceWithText ("<region> sample=sine.wav lokey=0 hikey=127 pitch_keycenter=57\n");
+            {
+                // (1.51.0) A pack's patches can sit a folder down (Brute Factor's "Zampler BruteFactor"): the sine beside them.
+                const auto sfz = folder.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false));
+                if (! sfz.getParentDirectory().getChildFile ("sine.wav").existsAsFile())
+                {
+                    sfz.getParentDirectory().createDirectory();
+                    folder.getChildFile ("sine.wav").copyFileTo (sfz.getParentDirectory().getChildFile ("sine.wav"));
+                }
+                sfz.replaceWithText ("<region> sample=sine.wav lokey=0 hikey=127 pitch_keycenter=57\n");
+            }
     }
 }
 
@@ -3053,6 +3074,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 33, &libraries::zamplerBassBvrst(), { ParamIDs::jackinOn } },
                          { 37, &libraries::zamplerDarkModular(), { ParamIDs::gearOn } },       // DARK DESCENT (1.51.0)
                          { 40, &libraries::zamplerEnterTheOverheim(), { ParamIDs::legionOn } }, // OFFWORLD (1.51.0)
+                         { 13, &libraries::zamplerBruteFactor(), { ParamIDs::redlineOn } },    // CHROMEFURY (1.51.0)
+                         { 13, &libraries::zamplerTremorrr(), { ParamIDs::redlineOn } },
                          // (1.45.0) CYBERSHRINE, NIGHTDRIVE and GAME OVER's packs
                          { 11, &libraries::zamplerRoboTxtr(), { ParamIDs::spectreOn } },
                          { 11, &libraries::zamplerVoxifyr(), { ParamIDs::spectreOn } },
