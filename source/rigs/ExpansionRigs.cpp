@@ -18509,7 +18509,7 @@ namespace
             { "Bass", "Even Bigger Reese", "Zampler BruteFactor/BS Even Bigger Reese", -3.75f },
             { "Bass", "Gemini Bass", "Zampler BruteFactor/BS Gemini", -2.52f },
             { "Bass", "Giant Reese", "Zampler BruteFactor/BS Giant Reese", -6.20f },
-            { "Bass", "Lush Bass", "Zampler BruteFactor/BS Lush Bass", -6.79f },
+            { "Bass", "Lush Brute Bass", "Zampler BruteFactor/BS Lush Bass", -6.79f },
             { "Bass", "Notchy Bass", "Zampler BruteFactor/BS Notchy Bass", -6.41f },
             { "Bass", "Tube Compression", "Zampler BruteFactor/BS Tube Compression", -4.17f },
             { "Bass", "Wuchtbrumme Bass", "Zampler BruteFactor/BS Wuchtbrumme", -4.93f },
