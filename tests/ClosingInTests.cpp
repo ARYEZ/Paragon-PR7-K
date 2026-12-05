@@ -189,7 +189,8 @@ TEST_CASE ("CLOSING IN: the level stays near the sound's, and back at 0 it rests
     const auto inDb = dB (power (x, 2.0, 4.0));
     const auto outDb = dB (0.5 * (power (out[0], 2.0, 4.0) + power (out[1], 2.0, 4.0)));
     INFO ("the sound " << inDb << " dB, with the hunter " << outDb << " dB");
-    CHECK (std::abs (outDb - inDb) < 3.0);
+    // (The owner asked for the hunter louder: at full AMOUNT a held saw chord comes out about 3.3 dB louder overall.)
+    CHECK (std::abs (outDb - inDb) < 4.0);
     // AMOUNT back to 0 at 4 s: by 6 s untouched.
     size_t lastDiff = 0;
     for (size_t i = 0; i < x.size(); ++i)

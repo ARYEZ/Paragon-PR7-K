@@ -13466,6 +13466,518 @@ namespace
     }
 
 
+    // PRIME TIME (1.51.0, the owner's theme (a televised manhunt played as a game show, a man running for his life
+    // through an arena while hunters close in and a studio audience cheers) and the owner's name; no film, title,
+    // character, the hunters' name, place, line or music on the plugin; our own sounds). Three columns in every
+    // category: the studio (glitz, brass, the host's organ, applause), the arena (buzzsaws, smoke, voltage, the hunt)
+    // and the runner (alone, in exile, a last chance, a heartbeat). MACRO 3, CLOSING IN (1.51.0): on at AMOUNT 0 (the
+    // preset as built, bit for bit), the macro to AMOUNT; each preset its own cycle, tone, growl, strike and width.
+    // Then Zampler's Fat Fatty, as sampled (the owner's pick with Electro Riot, still to come).
+    struct Hunt
+    {
+        int length = 1;   // effects::ClosingIn::lengthNames: 1 BAR, 2 BARS, 4 BARS
+        float tone = 0.4f, growl = 0.5f, strike = 0.6f, width = 0.7f;
+    };
+    void closingIn (Builder& b, Hunt h)
+    {
+        b.set (ParamIDs::closeOn, 1.0f).set (ParamIDs::closeAmount, 0.0f).set (ParamIDs::closeLength, (float) h.length)
+         .set (ParamIDs::closeTone, h.tone).set (ParamIDs::closeGrowl, h.growl).set (ParamIDs::closeStrike, h.strike)
+         .set (ParamIDs::closeWidth, h.width);
+        route (b, "macro3", ParamIDs::closeAmount, 1.0f);   // the macro is AMOUNT: nothing else
+    }
+
+    void primeTime (Expansion x)
+    {
+        using DM = effects::Drive::Model;
+        using LW = synth::mod::LfoWave;
+        using AM = synth::arp::Mode;
+        constexpr int bar1 = 0, bars2 = 1, bars4 = 2;
+        const auto unison = [] (Builder& b, int o, int voices, float mix, float detune, float spread)
+        {
+            b.osc (o, "UniVoices", (float) voices).osc (o, "UniMix", mix).osc (o, "UniDetune", detune).osc (o, "UniSpread", spread);
+        };
+        const auto on = [] (Builder& b, int o, float wave, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        };
+        const auto lfo = [] (Builder& b, int l, LW wave, float hz)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), hz)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
+        {
+            for (const auto o : oscs)
+                b.osc (o, "Arp", 1.0f);
+            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
+             .set (ParamIDs::arp (0, "Gate"), gate);
+        };
+        const auto fm = [] (Builder& b, int o, float ratio, float amount)
+        {
+            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        const auto finish = [] (Builder& b, RT room, float size, float mix)
+        {
+            macros (b, "BRIGHT", "SPACE", "CLOSING IN");
+            reverb (b, room, size, mix, 15.0f, 5.0f);
+            space (b);
+        };
+
+        // ---- LEADS -------------------------------------------------------------------------------------------
+        auto brass = x.make ("Prime Time Brass", 1, { "Lead", "Studio", "Brass", "Fanfare" },
+            "The show's opening fanfare: three saws a few cents apart and a square an octave down, the filter swelling "
+            "open on every note like a brass section's blat, a bright chorus, a big studio plate. Turn up CLOSING IN and "
+            "a hunter's copy of the line creeps in behind it over two bars and strikes on the bar line. MOD WHEEL: "
+            "vibrato. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        brass.osc (0, "Wave", saw).osc (0, "Volume", 0.42f);
+        unison (brass, 0, 3, 0.7f, 0.12f, 0.6f);
+        on (brass, 1, pulse, 0.22f);
+        brass.osc (1, "Width", 0.5f).osc (1, "Transpose", -12.0f);
+        brass.filter (FilterType::lp24, 900.0f, 0.15f, 0.2f).filterEnvelope (60.0f, 500.0f, 0.55f, 250.0f).set (ParamIDs::fltEnv, 0.6f)
+             .set (ParamIDs::fltKey, 0.5f)
+             .ampEnvelope (20.0f, 400.0f, 0.85f, 260.0f)
+             .mono (25.0f);
+        pkVelocity (brass, 0.6f, 0.2f, 0.4f);
+        brass.osc (0, "VibAmount", 0.0f).osc (0, "VibRate", 5.4f);
+        route (brass, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (brass, "macro1", ParamIDs::fltCutoff, 0.2f);
+        chorus (brass, ParamIDs::modIds, MT::chorus, 0.6f, 0.35f, 0.3f);
+        delay (brass, "1/8 dotted", 0.25f, 0.1f, false, 5.0f);
+        finish (brass, RT::plate, 0.55f, 0.16f);
+        closingIn (brass, { bars2, 0.45f, 0.45f, 0.6f, 0.8f });
+        brass.set (ParamIDs::patchLevel, -5.0f);
+        x.add (brass);
+
+        auto buzzsaw = x.make ("Buzzsaw Lead", 2, { "Lead", "Arena", "Sync", "Drive" },
+            "A blade spinning up in the arena: a saw hard-synced to itself, its sync sweeping up the moment you strike, "
+            "torn through a growling drive on its own bus, a pitch kick at the start of every note, a tight metal room. "
+            "CLOSING IN sends the hunter's own buzz after it, one bar at a time. MOD WHEEL: more sync. MACROS: BRIGHT, "
+            "SPACE, CLOSING IN.");
+        buzzsaw.osc (0, "Wave", saw).osc (0, "Volume", 0.45f).osc (0, "Insert", 1.0f).osc (0, "SyncAmount", 0.3f)
+               .osc (0, "SyncEnv", -0.3f).osc (0, "SyncEnvTime", 400.0f).osc (0, "SyncEnvCurve", 0.4f);
+        on (buzzsaw, 1, saw, 0.2f);
+        buzzsaw.osc (1, "Transpose", 7.0f).osc (1, "Fine", 6.0f).osc (1, "Insert", 1.0f);
+        pkBend (buzzsaw, -2.0f, 0.06f, -0.6f);
+        buzzsaw.filter (FilterType::lp18, 3800.0f, 0.3f, 0.3f).set (ParamIDs::fltKey, 0.4f)
+               .ampEnvelope (1.0f, 300.0f, 0.85f, 120.0f)
+               .mono (12.0f);
+        drive (buzzsaw, 0, DM::chimera, 5.5f, 6.0f, -4.0f, 0.2f, 0.2f);
+        pkVelocity (buzzsaw, 0.3f, 0.2f, 0.4f);
+        route (buzzsaw, "modWheel", ParamIDs::osc (0, "SyncAmount"), 0.35f);
+        route (buzzsaw, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (buzzsaw, "1/16", 0.2f, 0.1f, true, 4.0f);
+        finish (buzzsaw, RT::room, 0.3f, 0.08f);
+        closingIn (buzzsaw, { bar1, 0.3f, 0.8f, 0.8f, 0.6f });
+        buzzsaw.set (ParamIDs::patchLevel, -2.0f);
+        x.add (buzzsaw);
+
+        auto lone = x.make ("Lone Runner", 3, { "Lead", "Runner", "Triangle", "Glide" },
+            "One man running, nobody watching for a moment: a triangle and a sine an octave up, long glides between the "
+            "notes, a vibrato that only comes in late, a soft echo off the empty concourse. Play it slow, and turn up "
+            "CLOSING IN to hear someone following, four bars at a time. MOD WHEEL: deeper vibrato. MACROS: BRIGHT, "
+            "SPACE, CLOSING IN.");
+        lone.osc (0, "Wave", triangle).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f)
+            .osc (0, "VibAmount", 10.0f).osc (0, "VibRate", 5.0f).osc (0, "VibFade", 1100.0f).osc (0, "VibCurve", 0.6f);
+        on (lone, 1, sine, 0.18f);
+        lone.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f).osc (1, "VibAmount", 10.0f).osc (1, "VibRate", 5.0f).osc (1, "VibFade", 1100.0f);
+        lone.filter (FilterType::lp12, 2800.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.5f)
+            .ampEnvelope (35.0f, 500.0f, 0.9f, 500.0f)
+            .mono (140.0f).set (ParamIDs::glideMode, 1.0f);   // LEGATO
+        route (lone, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (lone, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.3f);
+        route (lone, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (lone, "1/4 dotted", 0.4f, 0.16f, true, 3.5f);
+        finish (lone, RT::hall, 0.75f, 0.2f);
+        closingIn (lone, { bars4, 0.35f, 0.35f, 0.45f, 0.9f });
+        lone.set (ParamIDs::patchLevel, -6.0f);
+        x.add (lone);
+
+        // ---- PADS --------------------------------------------------------------------------------------------
+        auto glitz = x.make ("Studio Glitz", 4, { "Pad", "Studio", "Phaser", "Shine" },
+            "The set lit up for the cameras: a wide stack of saws under a sine three octaves up struck by FM at 4 for the "
+            "glitter, a slow phaser sweeping the whole thing, a sheen of brightness every time a chord lands, a big hall. "
+            "CLOSING IN brings the hunter into the lights. MOD WHEEL: more glitter. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        glitz.osc (0, "Wave", saw).osc (0, "Volume", 0.38f);
+        unison (glitz, 0, 6, 0.8f, 0.2f, 1.0f);
+        on (glitz, 1, sine, 0.06f);
+        glitz.osc (1, "Transpose", 36.0f).osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        fm (glitz, 1, 4.0f, 0.05f);
+        glitz.filter (FilterType::lp12, 3000.0f, 0.15f, 0.1f).filterEnvelope (200.0f, 1500.0f, 0.6f, 1500.0f).set (ParamIDs::fltEnv, 0.35f)
+             .set (ParamIDs::fltKey, 0.3f)
+             .ampEnvelope (300.0f, 1200.0f, 0.9f, 1800.0f);
+        chorus (glitz, ParamIDs::modIds, MT::phaser, 0.12f, 0.6f, 0.5f);
+        route (glitz, "modWheel", ParamIDs::osc (1, "Volume"), 0.12f);
+        route (glitz, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (glitz, RT::hall, 0.8f, 0.28f);
+        closingIn (glitz, { bars2, 0.5f, 0.3f, 0.5f, 0.9f });
+        glitz.set (ParamIDs::patchLevel, -9.0f);
+        x.add (glitz);
+
+        auto smoke = x.make ("Arena Smoke", 5, { "Pad", "Arena", "Wavetable", "Dark" },
+            "Smoke rolling across the arena floor under the searchlights: a dark wavetable drifting through its frames, "
+            "breathy noise behind it, the filter breathing on a slow random wave, a cathedral of concrete. Hold chords; "
+            "CLOSING IN is something moving in the smoke. MOD WHEEL: more breath. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        smoke.osc (0, "Wave", wavetable).osc (0, "Table", table ("Comb Sweep")).osc (0, "WtIndex", 0.55f).osc (0, "Volume", 0.45f);
+        unison (smoke, 0, 4, 0.7f, 0.12f, 1.0f);
+        smoke.osc (1, "On", 1.0f).osc (1, "Gain", 0.0f).osc (1, "Noise", 0.5f).osc (1, "NoiseColour", 0.15f)
+             .osc (1, "NoiseWidth", 2.0f).osc (1, "Volume", 0.08f);
+        smoke.filter (FilterType::lp24, 1400.0f, 0.25f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+             .set (ParamIDs::fltLowCut, 80.0f)
+             .ampEnvelope (900.0f, 2000.0f, 0.9f, 2500.0f);
+        lfo (smoke, 0, LW::smoothRandom, 0.18f);
+        route (smoke, "lfo1", ParamIDs::fltCutoff, 0.18f);
+        lfo (smoke, 1, LW::sine, 0.05f);
+        route (smoke, "lfo2", ParamIDs::osc (0, "WtIndex"), 0.3f);
+        route (smoke, "modWheel", ParamIDs::osc (1, "Volume"), 0.12f);
+        route (smoke, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (smoke, RT::cathedral, 0.85f, 0.3f);
+        closingIn (smoke, { bars4, 0.25f, 0.6f, 0.55f, 1.0f });
+        smoke.set (ParamIDs::patchLevel, -8.0f);
+        x.add (smoke);
+
+        auto exile = x.make ("Exile Haze", 6, { "Pad", "Runner", "Strings", "Tape" },
+            "Far from home with nowhere left to go: soft string-machine saws, each player drifting on his own vibrato, a "
+            "triangle an octave down, the whole thing on a worn cassette that wavers, a long hall. CLOSING IN is the "
+            "past catching up. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        exile.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        pkSection (exile, 0, 5, 0.15f, 9.0f, 4.6f, 600.0f);
+        on (exile, 1, triangle, 0.2f);
+        exile.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f);
+        exile.filter (FilterType::lp12, 1700.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (500.0f, 1500.0f, 0.9f, 2000.0f);
+        exile.set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::cassette)
+             .set (ParamIDs::lofiAmount, 4.0f).set (ParamIDs::lofiNoise, 0.0f).set (ParamIDs::lofiMix, 0.55f);
+        route (exile, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (exile, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (exile, RT::hall, 0.85f, 0.26f);
+        closingIn (exile, { bars2, 0.35f, 0.25f, 0.4f, 0.8f });
+        exile.set (ParamIDs::patchLevel, -6.0f);
+        x.add (exile);
+
+        // ---- BASSES ------------------------------------------------------------------------------------------
+        auto showtime = x.make ("Showtime Bass", 7, { "Bass", "Studio", "Pulse", "Funk" },
+            "The house band's bass under the host: a square with a filter that pops open and shuts on every note like a "
+            "thumb on the string, a sine underneath for the weight, a touch of chorus. CLOSING IN creeps a hunter's "
+            "copy in under the band. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        showtime.osc (0, "Wave", pulse).osc (0, "Width", 0.45f).osc (0, "Volume", 0.5f);
+        on (showtime, 1, sine, 0.35f);
+        showtime.osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        showtime.filter (FilterType::lp24, 500.0f, 0.45f, 0.3f).filterEnvelope (0.0f, 110.0f, 0.15f, 80.0f).set (ParamIDs::fltEnv, 0.7f)
+                .set (ParamIDs::fltKey, 0.5f)
+                .ampEnvelope (1.0f, 250.0f, 0.7f, 90.0f)
+                .mono (0.0f);
+        pkVelocity (showtime, 0.5f, 0.2f, 0.5f);
+        chorus (showtime, ParamIDs::modIds, MT::chorus, 0.5f, 0.25f, 0.15f);
+        route (showtime, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (showtime, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (showtime, RT::room, 0.3f, 0.04f);
+        closingIn (showtime, { bars2, 0.55f, 0.6f, 0.7f, 0.4f });
+        showtime.set (ParamIDs::patchLevel, -2.0f);
+        x.add (showtime);
+
+        auto chainsaw = x.make ("Chainsaw Bass", 8, { "Bass", "Arena", "Saw", "Distortion" },
+            "A chainsaw revving in the dark: three saws an octave apart smeared out of tune, a hard clipper, a resonant "
+            "filter grinding up and down on a sixteenth-note wave, a growling drive on its bus. Hold the root; CLOSING "
+            "IN brings a second saw for you, bar by bar. MOD WHEEL: the grind deeper. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        chainsaw.osc (0, "Wave", saw).osc (0, "Volume", 0.45f).osc (0, "Insert", 1.0f);
+        unison (chainsaw, 0, 3, 0.8f, 0.25f, 0.5f);
+        on (chainsaw, 1, saw, 0.3f);
+        chainsaw.osc (1, "Transpose", -12.0f).osc (1, "Insert", 1.0f);
+        chainsaw.filter (FilterType::lp24, 700.0f, 0.5f, 0.6f).set (ParamIDs::fltKey, 0.4f)
+                .ampEnvelope (1.0f, 300.0f, 0.85f, 120.0f)
+                .shaper (0, synth::ShaperModel::hard, 0.35f)
+                .mono (0.0f);
+        drive (chainsaw, 0, DM::rabid, 4.5f, 5.0f, -3.0f, 0.1f, 0.1f);
+        lfo (chainsaw, 0, LW::triangle, 6.0f);
+        route (chainsaw, "lfo1", ParamIDs::fltCutoff, 0.12f);
+        route (chainsaw, "modWheel", ParamIDs::fltCutoff, 0.15f);
+        route (chainsaw, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (chainsaw, RT::room, 0.25f, 0.0f);
+        closingIn (chainsaw, { bar1, 0.3f, 0.9f, 0.85f, 0.5f });
+        chainsaw.set (ParamIDs::patchLevel, -5.0f);
+        x.add (chainsaw);
+
+        auto fugitive = x.make ("Fugitive Bass", 9, { "Bass", "Runner", "Octave", "Pump" },
+            "On the run all night: a pulse bass bouncing between the root and its octave in eighths, ducking on every "
+            "beat as if the whole city were pumping, a sine holding the floor up. Hold the root; CLOSING IN is the "
+            "footsteps behind. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        fugitive.osc (0, "Wave", pulse).osc (0, "Width", 0.3f).osc (0, "Volume", 0.45f);
+        arpOn (fugitive, { 0 }, AM::up, "1/8", 2.0f, 0.6f);
+        on (fugitive, 1, sine, 0.35f);
+        fugitive.osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        fugitive.filter (FilterType::lp24, 800.0f, 0.3f, 0.3f).filterEnvelope (1.0f, 160.0f, 0.2f, 100.0f).set (ParamIDs::fltKey, 0.5f)
+                .ampEnvelope (1.0f, 250.0f, 0.75f, 100.0f);
+        fugitive.set (ParamIDs::seqOn, 1.0f).set (ParamIDs::seqMode, (float) synth::seq::Mode::mono)
+                .set (ParamIDs::seqVolMix, 0.6f).set (ParamIDs::seqGate, 1.0f).set (ParamIDs::seqContour, 0.5f)
+                .set (ParamIDs::seqDivision, division ("1/16")).set (ParamIDs::seqLength, 4.0f);
+        for (int k = 0; k < synth::seq::maxSteps; ++k)   // a pump each beat, as a bass ducking under a kick
+        {
+            auto& step = fugitive.rig.modulation.stepPattern.rows[0][(size_t) k];
+            step.on = true;
+            step.level = std::array<float, 4> { 0.1f, 0.55f, 0.85f, 1.0f }[(size_t) (k % 4)];
+        }
+        route (fugitive, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (fugitive, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (fugitive, "1/8 dotted", 0.2f, 0.06f, false, 4.0f);
+        finish (fugitive, RT::room, 0.3f, 0.0f);
+        closingIn (fugitive, { bars2, 0.4f, 0.5f, 0.6f, 0.5f });
+        fugitive.set (ParamIDs::patchLevel, -3.0f);
+        x.add (fugitive);
+
+        // ---- KEYS --------------------------------------------------------------------------------------------
+        auto organ = x.make ("Game Show Organ", 10, { "Keys", "Studio", "Organ", "Drawbar" },
+            "The host's organ between the rounds: sine drawbars at 16', 8', 4' and 2', a percussive 2 2/3' that clicks "
+            "and dies on every chord, a slow chorus-vibrato wobbling the whole console. CLOSING IN plays the hunter's "
+            "theme under the cheers. MOD WHEEL: the vibrato deeper. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        organ.osc (0, "Wave", sine).osc (0, "Volume", 0.35f).osc (0, "PhaseRand", 0.0f);
+        on (organ, 1, sine, 0.25f);
+        organ.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f);
+        on (organ, 2, sine, 0.18f);
+        organ.osc (2, "Transpose", 12.0f).osc (2, "PhaseRand", 0.0f);
+        on (organ, 3, sine, 0.12f);
+        organ.osc (3, "Transpose", 24.0f).osc (3, "PhaseRand", 0.0f);
+        on (organ, 4, sine, 0.0f);
+        organ.osc (4, "Transpose", 19.0f).osc (4, "PhaseRand", 0.0f);
+        pkPartial (organ, 4, 0, 0.3f, 0.35f);
+        organ.filter (FilterType::lp12, 6000.0f, 0.05f, 0.0f).set (ParamIDs::fltKey, 0.2f)
+             .ampEnvelope (3.0f, 300.0f, 0.95f, 70.0f);
+        chorus (organ, ParamIDs::modIds, MT::vibrato, 0.5f, 0.35f, 0.6f);
+        route (organ, "modWheel", ParamIDs::modIds.depth, 0.4f);
+        route (organ, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (organ, RT::room, 0.45f, 0.14f);
+        closingIn (organ, { bars2, 0.5f, 0.4f, 0.55f, 0.7f });
+        organ.set (ParamIDs::patchLevel, -7.0f);
+        x.add (organ);
+
+        auto voltage = x.make ("Voltage Keys", 11, { "Keys", "Arena", "Clav", "Band-pass" },
+            "Keys wired to the electric fence: a narrow pulse struck through a resonant band-pass that snaps shut, like a "
+            "clav with live current in it, a buzzing fold shaper, a short crackle on every key. CLOSING IN sparks a "
+            "hunter's copy across the arena. MOD WHEEL: more fold. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        voltage.osc (0, "Wave", pulse).osc (0, "Width", 0.15f).osc (0, "Volume", 0.55f);
+        pkStrike (voltage, 1, 0, 0.18f, 8.0f, 0.0f);
+        voltage.filter (FilterType::bp12, 1200.0f, 0.45f, 0.0f).filterEnvelope (0.0f, 220.0f, 0.15f, 120.0f).set (ParamIDs::fltEnv, 0.5f)
+               .set (ParamIDs::fltKey, 0.8f)
+               .ampEnvelope (1.0f, 500.0f, 0.4f, 160.0f).set (ParamIDs::ampDecayCurve, -0.5f)
+               .shaper (0, synth::ShaperModel::sineFold, 0.2f);
+        pkVelocity (voltage, 0.5f, 0.2f, 0.5f);
+        route (voltage, "modWheel", ParamIDs::shp (0, "Drive"), 0.3f);
+        route (voltage, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (voltage, "1/16 dotted", 0.25f, 0.1f, true, 5.0f);
+        finish (voltage, RT::plate, 0.35f, 0.1f);
+        closingIn (voltage, { bar1, 0.45f, 0.75f, 0.7f, 0.7f });
+        voltage.set (ParamIDs::patchLevel, -4.0f);
+        x.add (voltage);
+
+        auto chance = x.make ("Last Chance Piano", 12, { "Keys", "Runner", "Piano", "Felt" },
+            "A piano left in a back room of the studio, the runner's last chance: a sine struck by FM at 1 that softens "
+            "as it rings, a triangle an octave up fading on its own, a felt thump, a quiet room. Play chords and let "
+            "them ring; CLOSING IN is the knock at the door. MOD WHEEL: harder hammers. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        chance.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f);
+        fm (chance, 0, 1.0f, 0.06f);
+        pkShot (chance, 0, { PK { 0.0f, 1.0f, -0.5f }, PK { 0.6f, 0.0f, 0.0f } });
+        route (chance, "env1", ParamIDs::osc (0, "FmAmount"), 0.25f);
+        on (chance, 1, triangle, 0.0f);
+        chance.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f).osc (1, "Fine", 3.0f);
+        pkPartial (chance, 1, 1, 0.22f, 1.4f);
+        pkStrike (chance, 2, 2, 0.12f, 18.0f, 0.8f);
+        chance.filter (FilterType::lp12, 3200.0f, 0.05f, 0.1f).set (ParamIDs::fltKey, 0.6f)
+              .ampEnvelope (1.0f, 2600.0f, 0.25f, 600.0f).set (ParamIDs::ampDecayCurve, -0.5f);
+        pkVelocity (chance, 0.0f, 0.35f, 0.6f);
+        route (chance, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (chance, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (chance, RT::room, 0.55f, 0.2f);
+        closingIn (chance, { bars4, 0.35f, 0.3f, 0.5f, 0.8f });
+        chance.set (ParamIDs::patchLevel, -6.0f);
+        x.add (chance);
+
+        // ---- ARPS --------------------------------------------------------------------------------------------
+        auto applause = x.make ("Applause Sequence", 13, { "Arp", "Studio", "Pulse", "Bright" },
+            "The audience on its feet: bright pulse blips running up the chord over three octaves in sixteenths, each "
+            "one sparkling with a sine two octaves up, a ping-pong echo, and a warm saw pad holding the chord on the "
+            "keys under them. CLOSING IN creeps up behind the cheering. MOD WHEEL: opens the filter. MACROS: BRIGHT, "
+            "SPACE, CLOSING IN.");
+        applause.osc (0, "Wave", pulse).osc (0, "Width", 0.35f).osc (0, "Volume", 0.35f);
+        on (applause, 1, sine, 0.08f);
+        applause.osc (1, "Transpose", 24.0f).osc (1, "PhaseRand", 0.0f);
+        arpOn (applause, { 0, 1 }, AM::up, "1/16", 3.0f, 0.4f);
+        on (applause, 2, saw, 0.22f);
+        unison (applause, 2, 4, 0.7f, 0.15f, 0.9f);
+        applause.osc (2, "Filter", 0.0f).osc (2, "Transpose", -12.0f);
+        applause.filter (FilterType::lp12, 4500.0f, 0.15f, 0.2f).set (ParamIDs::fltKey, 0.3f)
+                .ampEnvelope (1.0f, 250.0f, 0.55f, 200.0f);
+        route (applause, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (applause, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (applause, "1/8", 0.3f, 0.14f, true, 6.0f);
+        finish (applause, RT::hall, 0.55f, 0.16f);
+        closingIn (applause, { bars2, 0.5f, 0.4f, 0.55f, 0.8f });
+        applause.set (ParamIDs::patchLevel, -5.0f);
+        x.add (applause);
+
+        auto huntSeq = x.make ("Hunt Sequence", 14, { "Arp", "Arena", "Square", "Random" },
+            "The hunters spreading out across the arena: dark square notes leaping at random over two octaves in "
+            "sixteenths, each one ring-struck at 1.5 into a metallic tick, a low drone holding the root on the keys. "
+            "CLOSING IN is them finding you. MOD WHEEL: more metal. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        huntSeq.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.35f)
+               .osc (0, "AmAmount", 0.3f).osc (0, "AmShape", 0.0f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.5f + std::log2 (1.5f) / 8.0f);
+        arpOn (huntSeq, { 0 }, AM::random, "1/16", 2.0f, 0.3f);
+        on (huntSeq, 1, saw, 0.25f);
+        huntSeq.osc (1, "Transpose", -24.0f).osc (1, "Filter", 0.0f);
+        huntSeq.filter (FilterType::lp24, 1600.0f, 0.4f, 0.4f).filterEnvelope (1.0f, 120.0f, 0.15f, 80.0f).set (ParamIDs::fltKey, 0.4f)
+               .ampEnvelope (1.0f, 200.0f, 0.5f, 120.0f);
+        route (huntSeq, "modWheel", ParamIDs::osc (0, "AmAmount"), 0.5f);
+        route (huntSeq, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (huntSeq, "1/8 dotted", 0.35f, 0.14f, true, 4.0f);
+        finish (huntSeq, RT::cathedral, 0.6f, 0.14f);
+        closingIn (huntSeq, { bar1, 0.3f, 0.7f, 0.75f, 0.9f });
+        huntSeq.set (ParamIDs::patchLevel, -4.0f);
+        x.add (huntSeq);
+
+        auto escape = x.make ("Escape Arp", 15, { "Arp", "Runner", "Saw", "Triplet" },
+            "A way out at last: saws running up and down the chord in eighth-note triplets, the filter opening as you go, "
+            "an echo racing beside them, and a soft triangle pad on the keys. CLOSING IN is the door slamming behind. "
+            "MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        escape.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        unison (escape, 0, 2, 0.5f, 0.08f, 0.6f);
+        arpOn (escape, { 0 }, AM::upDown, "1/8", 2.0f, 0.55f);
+        escape.set (ParamIDs::arp (0, "Timing"), 1.0f);   // triplets
+        on (escape, 1, triangle, 0.22f);
+        escape.osc (1, "Filter", 0.0f);
+        unison (escape, 1, 3, 0.6f, 0.1f, 0.9f);
+        escape.filter (FilterType::lp24, 1500.0f, 0.25f, 0.4f).filterEnvelope (1.0f, 200.0f, 0.3f, 120.0f).set (ParamIDs::fltKey, 0.4f)
+              .ampEnvelope (1.0f, 250.0f, 0.6f, 150.0f);
+        lfo (escape, 0, LW::triangle, 0.1f);
+        route (escape, "lfo1", ParamIDs::fltCutoff, 0.15f);
+        route (escape, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (escape, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (escape, "1/4", 0.35f, 0.14f, true, 4.5f);
+        finish (escape, RT::room, 0.5f, 0.12f);
+        closingIn (escape, { bars2, 0.4f, 0.5f, 0.6f, 0.7f });
+        escape.set (ParamIDs::patchLevel, -5.0f);
+        x.add (escape);
+
+        // ---- PLUCKS ------------------------------------------------------------------------------------------
+        auto stinger = x.make ("Stinger Hit", 16, { "Pluck", "Studio", "Hit", "Chord" },
+            "The show's stinger when a hunter is announced: a chord of saws and a square stacked a fifth and an octave "
+            "on every key, a burst of noise on the hit, the pitch falling a semitone, everything dying in a moment in a "
+            "big plate. CLOSING IN answers it with the hunter's own. MOD WHEEL: a bigger hit. MACROS: BRIGHT, SPACE, "
+            "CLOSING IN.");
+        stinger.osc (0, "Wave", saw).osc (0, "Volume", 0.35f);
+        stinger.osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.7f)
+               .osc (0, "Ch2On", 1.0f).osc (0, "Ch2Coarse", 12.0f).osc (0, "Ch2Vol", 0.6f);
+        on (stinger, 1, pulse, 0.2f);
+        stinger.osc (1, "Width", 0.5f).osc (1, "Transpose", -12.0f);
+        pkStrike (stinger, 2, 0, 0.3f, 30.0f, 0.3f);
+        pkBend (stinger, 1.0f, 0.25f, 0.3f);
+        stinger.filter (FilterType::lp24, 2500.0f, 0.2f, 0.4f).filterEnvelope (1.0f, 300.0f, 0.1f, 200.0f).set (ParamIDs::fltKey, 0.4f)
+               .ampEnvelope (1.0f, 450.0f, 0.1f, 250.0f).set (ParamIDs::ampDecayCurve, -0.6f);
+        pkVelocity (stinger);
+        route (stinger, "modWheel", ParamIDs::osc (2, "Volume"), 0.25f);
+        route (stinger, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (stinger, RT::plate, 0.6f, 0.2f);
+        closingIn (stinger, { bar1, 0.45f, 0.5f, 0.7f, 0.7f });
+        stinger.set (ParamIDs::patchLevel, -9.0f);
+        x.add (stinger);
+
+        auto flare = x.make ("Flare Pluck", 17, { "Pluck", "Arena", "Noise", "Chirp" },
+            "A signal flare fired over the arena: a sine chirping up an octave into the note, a hiss of bright noise "
+            "through a resonant band-pass that sings on the pitch, a quick fizz, an echo scattering across the stands. "
+            "CLOSING IN sends a hunter after the light. MOD WHEEL: a longer chirp. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        flare.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f);
+        pkBend (flare, -12.0f, 0.05f, -0.4f);
+        flare.osc (1, "On", 1.0f).osc (1, "Gain", 0.0f).osc (1, "Noise", 0.5f).osc (1, "NoiseColour", 0.0f)
+             .osc (1, "NoiseWidth", 2.0f).osc (1, "Volume", 0.25f);
+        flare.filter (FilterType::bp12, 600.0f, 0.6f, 0.0f).filterEnvelope (1.0f, 250.0f, 0.1f, 150.0f).set (ParamIDs::fltEnv, 0.4f)
+             .set (ParamIDs::fltKey, 1.0f)
+             .ampEnvelope (1.0f, 400.0f, 0.1f, 220.0f).set (ParamIDs::ampDecayCurve, -0.6f);
+        pkVelocity (flare);
+        route (flare, "modWheel", ParamIDs::pitchEnvRange, 0.3f);
+        route (flare, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (flare, "1/8", 0.3f, 0.16f, true, 6.0f);
+        finish (flare, RT::hall, 0.5f, 0.12f);
+        closingIn (flare, { bar1, 0.5f, 0.45f, 0.6f, 0.9f });
+        flare.set (ParamIDs::patchLevel, -2.0f);
+        x.add (flare);
+
+        auto heartbeat = x.make ("Heartbeat Pluck", 18, { "Pluck", "Runner", "Sine", "Thump" },
+            "The runner's heart in his ears: a soft sine struck twice, once hard and once softer just after, like a "
+            "heartbeat, a body thump under it, a dark close room. CLOSING IN makes it race. MOD WHEEL: a harder "
+            "thump. MACROS: BRIGHT, SPACE, CLOSING IN.");
+        heartbeat.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f);
+        pkShot (heartbeat, 0, { PK { 0.0f, 1.0f, -0.5f }, PK { 0.12f, 0.25f, 0.0f }, PK { 0.16f, 0.85f, -0.5f }, PK { 0.45f, 0.0f, 0.0f } });
+        heartbeat.osc (0, "Volume", 0.15f);
+        route (heartbeat, "env1", ParamIDs::osc (0, "Volume"), 0.45f);
+        on (heartbeat, 1, triangle, 0.15f);
+        heartbeat.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        pkStrike (heartbeat, 2, 1, 0.2f, 25.0f, 0.9f);
+        pkBend (heartbeat, 0.5f, 0.04f, -0.6f);
+        heartbeat.filter (FilterType::lp12, 1200.0f, 0.1f, 0.3f).filterEnvelope (1.0f, 300.0f, 0.1f, 200.0f).set (ParamIDs::fltKey, 0.5f)
+                 .ampEnvelope (1.0f, 600.0f, 0.15f, 300.0f).set (ParamIDs::ampDecayCurve, -0.5f);
+        pkVelocity (heartbeat);
+        route (heartbeat, "modWheel", ParamIDs::osc (2, "Volume"), 0.25f);
+        route (heartbeat, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (heartbeat, RT::room, 0.35f, 0.1f);
+        closingIn (heartbeat, { bars2, 0.3f, 0.35f, 0.5f, 0.6f });
+        heartbeat.set (ParamIDs::patchLevel, -3.0f);
+        x.add (heartbeat);
+
+        // Then Zampler's Fat Fatty (the owner's pick with Electro Riot), all 32 as sampled: none of its recordings is
+        // in another pack. MACRO 3 CLOSING IN as the synth presets: on at AMOUNT 0 (the patch untouched bit for bit);
+        // leads and synths 2 bars, basses 1 bar with more growl, effects 4 bars. Renamed on the plugin (a game's
+        // fighter, a synth's brand, a fairy tale's princess, an arcade game): Green Beast, Viral Bass, Snowdrop Lead,
+        // Total Mayhem.
+        const auto fattyFinish = [] (Builder& b, const juce::String& type)
+        {
+            Hunt h;
+            if (type == "Bass")
+                h = { 0, 0.4f, 0.7f, 0.7f, 0.5f };
+            else if (type == "FX")
+                h = { 2, 0.3f, 0.4f, 0.5f, 1.0f };
+            else
+                h = { 1, 0.45f, 0.5f, 0.6f, 0.75f };
+            closingIn (b, h);
+            macros (b, "ECHO", "SPACE", "CLOSING IN");
+        };
+        static const Patch fatFatty[] {
+            { "Lead", "Awitchi", "LD Awitchi", -6.19f },
+            { "Lead", "Green Beast", "LD Blanka", -5.17f },
+            { "Lead", "Collateral Damage", "LD Collateral Damage", -5.98f },
+            { "Lead", "Crystallin", "LD Crystallin", -7.89f },
+            { "Lead", "Dirty Hippie", "LD Dirty Hippie", -7.49f },
+            { "Lead", "Pressurizer", "LD Pressurizer", -8.27f },
+            { "Lead", "Radioplay", "LD Radioplay", -6.96f },
+            { "Lead", "Ravehupe", "LD Ravehupe", -5.25f },
+            { "Lead", "Snowdrop Lead", "LD Snow White", -4.45f },
+            { "Lead", "Zulu Rocker", "LD Zulu Rocker", -8.85f },
+            { "FX", "Defect Bassdrum", "FX Defect Bassdrum", -10.84f },
+            { "FX", "Retro Trauma", "FX Retro Trauma", 1.99f },
+            { "FX", "Total Mayhem", "FX Total Carnage", -10.49f },
+            { "Bass", "12-Bit King", "BS 12-bit King", -10.92f },
+            { "Bass", "Boing", "BS Boing", -5.83f },
+            { "Bass", "Fatty Saw", "BS Fatty Saw", -6.64f },
+            { "Bass", "Gladiator", "BS Gladiator", -10.38f },
+            { "Bass", "Interceptor", "BS Interceptor", -9.58f },
+            { "Bass", "Nomad", "BS Nomad", -11.12f },
+            { "Bass", "Positive Feedback", "BS Positive Feedback", -5.17f },
+            { "Bass", "Roughneck", "BS Roughneck", -4.24f },
+            { "Bass", "Terence", "BS Terence", -9.52f },
+            { "Bass", "Viral Bass", "BS Virus", -8.22f },
+            { "Keys", "Bells Of Justice", "SY Bells Of Justice", -4.18f },
+            { "Keys", "Big Cans", "SY Big Cans", -7.54f },
+            { "Keys", "Bomber Bells", "SY Bomber Bells", -7.28f },
+            { "Keys", "Fatalized", "SY Fatalized", -13.66f },
+            { "Keys", "Laughing Bells", "SY Laughing Bells", -11.86f },
+            { "Keys", "Organic Side", "SY Organic Side", -8.48f },
+            { "Keys", "Sick Sucker", "SY Sick Sucker", -12.52f },
+            { "Keys", "Sweetheart", "SY Sweetheart", -9.31f },
+            { "Keys", "They Attack", "SY They Attack", -18.68f },
+        };
+        zamplerBank (x, libraries::zamplerFatFatty(), fatFatty, "Fat Fatty",
+                     "CLOSING IN (a hunter's copy of what you play creeping nearer bar by bar and striking on the bar line: none at all at its left).",
+                     fattyFinish, 18);
+    }
+
     // NIGHT REIGN (1.6.0, the owner's theme and name: a vampire's castle, played as symphonic metal, a huge gothic
     // choir at its heart). Three columns in every category: the cathedral (the choir, the organ, the bells), the
     // ballroom (the violin, the strings, the harpsichord, a masked dance), the crypt (the guitars, the requiem, the
@@ -22472,6 +22984,7 @@ std::vector<Rig> makeExpansionRigs()
     gameOver ({ Rig::numBanks + 46, rigs });
     sanctum ({ Rig::numBanks + 47, rigs });
     cyberdyne ({ Rig::numBanks + 48, rigs });
+    primeTime ({ Rig::numBanks + 49, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
     return rigs;

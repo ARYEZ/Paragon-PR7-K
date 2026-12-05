@@ -256,6 +256,22 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (brute == 51);
             continue;
         }
+        if (x == 49)
+        {
+            // PRIME TIME (1.51.0): its 18 synth presets, then all of Fat Fatty (Electro Riot to come).
+            REQUIRE (rigs.size() == 18 + 32);
+            int fatty = 0;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "PT" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                fatty += rigs[i].tags.contains ("Fat Fatty") ? 1 : 0;
+                CHECK ((i < 18) == ! rigs[i].tags.contains ("Fat Fatty"));
+            }
+            CHECK (fatty == 32);
+            continue;
+        }
         if (x == 8)
         {
             // NEGATIVE SPACE (1.44.0): the 7 presets the owner kept, then the 38 of Model 1978 the owner kept.
@@ -2252,6 +2268,57 @@ TEST_CASE ("WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to b
     CHECK (count == 18);
 }
 
+TEST_CASE ("PRIME TIME: MACRO 3 is CLOSING IN on every preset and nothing else", "[rigs][expansions][closingin]")
+{
+    // 1.51.0: CLOSING IN on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
+    // nothing else; every cycle length used across the synth presets; an arp keeps an oscillator on the keys.
+    int count = 0, fatty = 0;
+    std::set<int> lengths;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 49)   // PRIME TIME: the fiftieth expansion
+            continue;
+        INFO (rig.name);
+        const auto value = [&] (const juce::String& id, float otherwise)
+        {
+            const auto it = rig.parameters.find (id);
+            return it == rig.parameters.end() ? otherwise : it->second;
+        };
+        CHECK (value (ParamIDs::closeOn, 0.0f) == 1.0f);
+        CHECK (value (ParamIDs::closeAmount, 1.0f) == 0.0f);
+        CHECK (rig.modulation.macroNames[2] == "CLOSING IN");
+        CHECK (rig.notes.contains ("CLOSING IN"));
+        int toAmount = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::closeAmount);
+                CHECK (r.amount == 1.0f);
+                ++toAmount;
+            }
+        CHECK (toAmount == 1);
+        if (rig.number > 18)   // then Zampler's Fat Fatty, as sampled
+        {
+            ++fatty;
+            CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Fat Fatty}/"));
+            continue;
+        }
+        ++count;
+        lengths.insert (juce::roundToInt (value (ParamIDs::closeLength, 1.0f)));
+        CHECK (rig.sampled == nullptr);
+        if (value (ParamIDs::arp (0, "On"), 0.0f) > 0.5f)
+        {
+            auto keys = false;
+            for (int o = 0; o < synth::numOscillators; ++o)
+                keys = keys || (value (ParamIDs::osc (o, "On"), o == 0 ? 1.0f : 0.0f) > 0.5f && value (ParamIDs::osc (o, "Arp"), 0.0f) < 0.5f);
+            CHECK (keys);
+        }
+    }
+    CHECK (count == 18);
+    CHECK (fatty == 32);
+    CHECK (lengths.size() == 3);
+}
+
 TEST_CASE ("CYBERDYNE: MACRO 3 is RELENTLESS on every preset, both rhythms used, every note able to be struck", "[rigs][expansions][relentless]")
 {
     // 1.42.0: RELENTLESS on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
@@ -2891,6 +2958,7 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 6, &libraries::zamplerTrnstr(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
                          { 8, &libraries::zamplerModel1978(), { ParamIDs::proximityOn } },   // NEGATIVE SPACE (1.43.0)
                          { 48, &libraries::zamplerBruteMatrix(), { ParamIDs::relentlessOn } },   // CYBERDYNE (1.43.0)
+                         { 49, &libraries::zamplerFatFatty(), { ParamIDs::closeOn } },          // PRIME TIME (1.51.0)
                          // (1.45.0) CYBERSHRINE, NIGHTDRIVE and GAME OVER's packs
                          { 11, &libraries::zamplerRoboTxtr(), { ParamIDs::spectreOn } },
                          { 11, &libraries::zamplerVoxifyr(), { ParamIDs::spectreOn } },
@@ -3149,7 +3217,7 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         const auto reign = rig.bank == Rig::numBanks + 44;     // NIGHT REIGN: 112 BPM in D harmonic minor, Dm Bb Gm A
         const auto sun = rig.bank == Rig::numBanks + 45;       // SUNTHRONE: 100 BPM in E minor, Em C Am B, call and response
         const auto game = rig.bank == Rig::numBanks + 46;      // GAME OVER: 150 BPM in A minor, Am F C G (chords held for CARTRIDGE's turns)
-        const auto cyber = rig.bank == Rig::numBanks + 48;     // CYBERDYNE: 95 BPM in F minor, Fm Db Bbm C (held, for RELENTLESS)
+        const auto cyber = rig.bank == Rig::numBanks + 48 || rig.bank == Rig::numBanks + 49;   // CYBERDYNE and PRIME TIME (1.51.0): 95 BPM in F minor, Fm Db Bbm C (held, for RELENTLESS)
         p.song.bpm = hell ? 140.0 : star ? 100.0 : sand ? 90.0 : data ? 120.0 : last ? 70.0 : sim ? 130.0 : dream ? 80.0
                    : night ? 100.0 : unspoken ? 70.0 : shrine ? 72.0 : stowaway ? 60.0 : fury ? 140.0 : ascent ? 80.0 : refract ? 75.0 : psi ? 120.0 : blood ? 120.0 : dust ? 70.0 : super ? 90.0 : sev ? 96.0 : sling ? 110.0 : para ? 80.0 : melt ? 66.0 : atomic ? 116.0 : hyper ? 104.0 : cinema ? 72.0 : maestro ? 90.0 : twin ? 95.0 : stolen ? 72.0 : drowned ? 92.0 : eden ? 108.0 : gun ? 96.0 : machine ? 128.0 : lastday ? 100.0 : play ? 108.0 : divide ? 84.0 : descent ? 96.0 : noon ? 96.0 : steel ? 140.0 : wicked ? 128.0 : ronin ? 84.0 : reign ? 112.0 : sun ? 100.0 : game ? 150.0 : cyber ? 95.0 : 85.0;
         const auto beat = 60.0 / p.song.bpm;
@@ -5915,8 +5983,8 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
                           "ATOMIC AGE", "HYPERDRIVE", "EPIC 88", "MAESTRO", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
                           "GUNSLINGER", "MACHINE SUPREMACY", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",
                           "OFFWORLD", "STEEL TITANS", "WICKED GAME", "RONIN", "NIGHT REIGN", "SUNTHRONE", "GAME OVER", "SANCTUM",
-                          "CYBERDYNE" };
-    for (int k = 0; k < 49; ++k)
+                          "CYBERDYNE", "PRIME TIME" };
+    for (int k = 0; k < 50; ++k)
     {
         const auto bank = Rig::numBanks + k;
         INFO (Rig::bankName (bank));
@@ -5932,9 +6000,9 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
         CHECK (wide.getHeight() == 428);
     }
     CHECK_FALSE (RigBrowser::wideArtworkFor (0).isValid());
-    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 49).isValid());
+    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 50).isValid());
     CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
-    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 49).isValid());   // nor a bank past the last expansion
+    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 50).isValid());   // nor a bank past the last expansion
     CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());
 
     ParagonX1AudioProcessor processor;

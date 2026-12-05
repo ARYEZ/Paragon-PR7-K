@@ -145,7 +145,7 @@ namespace effects
                 const auto angle = (pos + 1.0f) * juce::MathConstants<float>::pi * 0.25f;
                 fallPan[0] = std::cos (angle) * juce::MathConstants<float>::sqrt2;
                 fallPan[1] = std::sin (angle) * juce::MathConstants<float>::sqrt2;
-                fallGain = amountNow * 0.9f * std::pow (lastNear, 1.5f);
+                fallGain = amountNow * hunterLevel * std::pow (lastNear, 1.5f);
                 fallLow[0] = low[0];
                 fallLow[1] = low[1];
                 low[0] = low[1] = 0.0f;
@@ -169,7 +169,7 @@ namespace effects
             auto out = 0.0f;
             auto outL = 0.0f, outR = 0.0f;
 
-            const auto hunterGain = amountNow * 0.9f * std::pow (nearNow, 1.5f);
+            const auto hunterGain = amountNow * hunterLevel * std::pow (nearNow, 1.5f);
             if (hunterGain > 0.0f || low[0] != 0.0f || low[1] != 0.0f)
             {
                 auto h = readLine (reach * (1.0 - nearNow) + 2.0);
@@ -218,7 +218,7 @@ namespace effects
                 strikeAge += (float) boomStep;
             }
 
-            const auto duckTarget = 1.0f - 0.29f * nearNow * amountNow;
+            const auto duckTarget = 1.0f - duckDepth * nearNow * amountNow;
             duckNow += (duckTarget - duckNow) * duckCoef;
             if (target == 0.0f && amountNow == 0.0f && std::abs (duckNow - 1.0f) < 1.0e-4f)   // a float glide stalls short of 1
                 duckNow = 1.0f;

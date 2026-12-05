@@ -17,8 +17,8 @@ namespace effects
     //    rises a hair in pitch as it comes: the delay shrinking is a Doppler), darkened far off (two one-poles from TONE's
     //    far cutoff, 250 Hz-1.5 kHz, up to 14 kHz near, on a log scale), driven by GROWL (tanh up to x7, scaled so 0.3
     //    stays 0.3) more as it nears, coming in from one side by WIDTH (each cycle the other side) to the middle, and as
-    //    loud as AMOUNT x its nearness^1.5;
-    //  - your sound ducks under it as it nears (down to -3 dB at full), so the hunter takes over the space;
+    //    loud as `hunterLevel` x AMOUNT x its nearness^1.5;
+    //  - your sound ducks under it as it nears (down to -4.4 dB at full), so the hunter takes over the space;
     //  - THE STRIKE on the cycle's end: the hunter, full and dry, falls away over 120 ms, with a boom (a sine 85 to 38 Hz
     //    over 0.3 s) and a crack (8 ms of noise through 1-5 kHz) at STRIKE x AMOUNT x how loud the music is (a follower
     //    10 ms up, 0.4 s down; none in silence); then the hunter starts far off again.
@@ -30,6 +30,8 @@ namespace effects
         static inline const juce::StringArray lengthNames { "1 BAR", "2 BARS", "4 BARS" };
         static constexpr std::array<double, 3> lengthBeats { 4.0, 8.0, 16.0 };
         static constexpr double reachSeconds = 0.18;   // the hunter's delay when far off
+        static constexpr float hunterLevel = 1.6f;     // the hunter at full nearness (the owner: louder; was 0.9)
+        static constexpr float duckDepth = 0.4f;       // your sound under it at full: -4.4 dB (was 0.29, -3 dB)
 
         struct Settings
         {

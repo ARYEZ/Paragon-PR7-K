@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 49> list
+    inline constexpr std::array<Expansion, 50> list
     {{
         { "NEON RAIN", "NR",
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
@@ -331,5 +331,13 @@ namespace expansions
           "servo, a string by the fire and flying shrapnel. Three columns: the machines, the resistance and the chase. "
           "Built round RELENTLESS (1.42.0) and MACRO 3, RELENTLESS: the notes you hold struck again in a limping march "
           "locked to the bar, coming in by thirds. Our own sounds. Then Zampler's Brute Matrix, as sampled (your own copy)." },
+        { "PRIME TIME", "PT",
+          "Inspired by a televised manhunt played as a game show: the studio (a fanfare of brass, the glitter of the "
+          "set, a showtime bass, the game show's organ, applause in sequence, a stinger), the arena (a buzzsaw lead, "
+          "smoke and searchlights, a chainsaw bass, keys crackling with voltage, the hunt's sequence, a flare) and the "
+          "runner (a lone melody, a haze in exile, a fugitive's bass, a last-chance piano, an escape, a heartbeat). "
+          "Built round CLOSING IN (1.51.0) and MACRO 3, CLOSING IN: a hunter's copy of what you play creeps nearer bar "
+          "by bar, louder, closer and darker, then strikes on the bar line. Our own sounds. Then Zampler's Fat Fatty, "
+          "as sampled (your own copy)." },
     }};
 }
