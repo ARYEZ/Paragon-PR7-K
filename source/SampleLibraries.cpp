@@ -654,6 +654,23 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerBlackHole()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Black Hole";
+            l.folder = "Zampler Black Hole";
+            l.sfz = "PD Europa.sfz";
+            l.credit = "Black Hole by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BLACK HOLE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     const Library& zamplerFatFatty()
     {
         static const Library library = []
@@ -781,7 +798,7 @@ namespace libraries
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
                  &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
-                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty() };
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole() };
     }
 
     juce::String refFor (const Library& library)

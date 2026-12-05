@@ -6577,6 +6577,107 @@ namespace
         reverb (pkHolo, RT::hall, 0.75f, 0.28f);
         space (pkHolo);
         pkAdd (x, pkHolo);
+
+        // Then Zampler's Black Hole (1.51.0, the owner's plan: DUSTFALL's pack), as sampled: its 80 patches less the 14
+        // whose recordings a built bank already plays (Voxifyr's four choirs, Patched Grand's five pianos, Trance
+        // Future's and Oasis Of Percussion's); copies of patches no bank uses stay. Renamed on the plugin: Violet Rain (a
+        // song), Radiant Trance Bass (a synth), Bomb Runner (a game), Analogue Star; the " - MA" / " - SE" endings left
+        // off. MACRO 3 WEIGHT: a sampled patch can't take DUSTFALL's own sub sine without changing, so here it is
+        // COLOSSUS (an octave under, a little drive, the hall and boom kept low), on at SIZE 0: the patch untouched.
+        static const Patch blackHole[] {
+            { "Lead", "Birds Flying", "LD Birds Flying", -1.10f },
+            { "Lead", "Jabbaneeeese", "LD Jabbaneeeese", 1.25f },
+            { "Lead", "Molly And Shoulder", "LD Molly And Shoulder", -9.59f },
+            { "Lead", "Noodles", "LD Noodles", 2.76f },
+            { "Lead", "Punch Boy", "LD Punch Boy", -3.07f },
+            { "Lead", "Punchbag", "LD Punchbag", 2.73f },
+            { "Lead", "The Lost One", "LD The Lost One", -4.59f },
+            { "Lead", "Underwater", "LD Underwater", -2.24f },
+            { "Lead", "Video Kills", "LD Video Kills", 0.30f },
+            { "Pad", "Attackless", "PD Attackless", -9.96f },
+            { "Pad", "Believe", "PD Believe - SE", -0.74f },
+            { "Pad", "Chord Me", "PD Chord Me", -3.75f },
+            { "Pad", "Clystronic", "PD Clystronic - MA", -1.57f },
+            { "Pad", "Come Closer", "PD Come Closer", -9.55f },
+            { "Pad", "Crawling Doom", "PD Crawling Doom - SE", -3.64f },
+            { "Pad", "Digital Choir", "PD Digital Choir", -5.77f },
+            { "Pad", "Dimension Hoppers", "PD Dimension Hoppers", -3.15f },
+            { "Pad", "Dog Whistler", "PD Dog Whistler", -12.66f },
+            { "Pad", "Drift II", "PD Drift II", 9.84f },
+            { "Pad", "Europa", "PD Europa", -1.44f },
+            { "Pad", "Falling", "PD Falling - SE", -7.88f },
+            { "Pad", "Funk Ensemble", "PD Funk Ensemble", -9.18f },
+            { "Pad", "Heavenly Drift", "PD Heavenly Drift", 5.45f },
+            { "Pad", "Hidden Monks", "PD Hidden Monks", -7.11f },
+            { "Pad", "Ice Fairy Pad", "PD Ice Fairy - MA", 2.65f },
+            { "Pad", "Mega Clean Pad", "PD Mega Clean Pad", -0.88f },
+            { "Pad", "Monky Business", "PD Monky Business", -9.02f },
+            { "Pad", "Movie Time", "PD Movie Time - MA", -1.72f },
+            { "Pad", "Moving On", "PD Moving On", -3.91f },
+            { "Pad", "Moving Vox", "PD Moving Vox", -7.30f },
+            { "Pad", "Otherworld Pad", "PD Otherworld", 3.31f },
+            { "Pad", "Plastic Choir", "PD Plastic Choir", 0.77f },
+            { "Pad", "Violet Rain", "PD Purple Rain", 8.90f },
+            { "Pad", "Put Me Into Movies", "PD Put Me Into Movies", -7.87f },
+            { "Pad", "Shimmering Stars", "PD Shimmering Stars", -7.10f },
+            { "Pad", "Spectral Journey", "PD Spectral Journey", -8.16f },
+            { "Pad", "Splitter", "PD Splitter", -4.67f },
+            { "Pad", "Stereo Monk Pad", "PD Stereo Monk Pad", -4.55f },
+            { "Pad", "String Section", "PD String Section", -4.75f },
+            { "Pad", "Sync Pad", "PD Sync Pad", -9.52f },
+            { "Pad", "Unreal Pad", "PD Unreal Pad", -2.96f },
+            { "Pad", "Water Games", "PD Water Games", -6.08f },
+            { "Pad", "Widerness", "PD Widerness - MA", 6.06f },
+            { "FX", "They Speak To Us", "FX They Speak To Us", -1.26f },
+            { "Bass", "Analogue Star", "BS Analog Star - MA", -0.95f },
+            { "Bass", "Bam Bam", "BS Bam Bam", -4.50f },
+            { "Bass", "Bass In Your Face", "BS Bass In Your Face", -7.51f },
+            { "Bass", "Bass Organ", "BS Bass Organ", -3.63f },
+            { "Bass", "Bigs Little Sister", "BS Bigs Little Sister", -3.43f },
+            { "Bass", "Bomb Runner", "BS Bomberman", -9.51f },
+            { "Bass", "Drumazon", "BS Drumazon", -1.49f },
+            { "Bass", "Floating Bass", "BS Floating", -5.07f },
+            { "Bass", "Glass Bass", "BS Glass Bass", -4.48f },
+            { "Bass", "Huge Sub", "BS Huge Sub", 0.53f },
+            { "Bass", "Paraglider Bass", "BS Paraglider", -6.74f },
+            { "Bass", "Pluggo", "BS Pluggo", -8.11f },
+            { "Bass", "Pure Joy", "BS Pure Joy", -4.74f },
+            { "Bass", "Radiant Trance Bass", "BS Radias Trance", -4.55f },
+            { "Keys", "Bowing", "PI Bowing", 0.62f },
+            { "Keys", "Distuned", "PI Distuned", 3.57f },
+            { "Keys", "Nature Piano", "PI Nature", 8.41f },
+            { "Keys", "Blackwhite Movie", "SY Blackwhite Movie", -5.29f },
+            { "Keys", "Doctor House", "SY Doctor House", 4.60f },
+            { "Keys", "Fading Strings", "SY Fading Strings", -1.99f },
+            { "Keys", "Organ Bass", "SY Organ Bass", 4.96f },
+            { "Keys", "Popper", "SY Popper", 1.59f },
+            { "Keys", "Soft Pearls", "SY Soft Pearls", 9.16f },
+            { "Keys", "Sphere", "SY Sphere", -6.70f },
+            { "Keys", "Valve Glass", "SY Valve Glass", -8.28f },
+            { "Arp", "Acoustic Arp", "AR Acoustic Arp", 9.91f },
+            { "Arp", "Airgan", "AR Airgan", 12.00f },
+            { "Arp", "Crystals On Crystal", "AR Crystals On Crystal", 11.89f },
+            { "Arp", "Dem Strings", "AR Dem Strings", 9.99f },
+            { "Arp", "Gravitation", "AR Gravitation", 11.44f },
+            { "Arp", "Konichiwha", "AR Konichiwha", 0.64f },
+            { "Arp", "Little One", "AR Little One", 12.00f },
+            { "Arp", "Looney Spoons", "AR Looney Spoons", 12.00f },
+            { "Arp", "Pulses", "AR Pulses", 12.00f },
+            { "Arp", "Ringing", "AR Ringing", 1.23f },
+            { "Arp", "Trans Historic", "AR Trans Historic", 12.00f },
+        };
+        const auto weightFinish = [] (Builder& b, const juce::String& type)
+        {
+            const auto pad = type == "Pad" || type == "FX", bass = type == "Bass";
+            b.set (ParamIDs::colossusOn, 1.0f).set (ParamIDs::colossusSize, 0.0f)
+             .set (ParamIDs::colossusDepth, bass ? 0.35f : 0.6f).set (ParamIDs::colossusWeight, bass ? 0.3f : 0.2f)
+             .set (ParamIDs::colossusHall, pad ? 0.35f : 0.2f).set (ParamIDs::colossusBoom, 0.0f)
+             .set (ParamIDs::colossusTone, 0.45f).set (ParamIDs::colossusWidth, 0.7f);
+            route (b, "macro3", ParamIDs::colossusSize, 1.0f);
+            macros (b, "ECHO", "SPACE", "WEIGHT");
+        };
+        zamplerBank (x, libraries::zamplerBlackHole(), blackHole, "Black Hole",
+                     "WEIGHT (an octave under the sound, a little drive and hall: none at all at the left).", weightFinish, 18);
     }
 
     // SUPERPOSITION: inspired by the score of a 2024 science-fiction series about a physicist thrown into other versions

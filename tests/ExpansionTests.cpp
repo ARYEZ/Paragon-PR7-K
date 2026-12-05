@@ -272,6 +272,30 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (fatty == 32);
             continue;
         }
+        if (x == 18)
+        {
+            // DUSTFALL (1.51.0): its 18 presets, then 80 of Black Hole (14 left out: built banks play them already).
+            REQUIRE (rigs.size() == 18 + 80);
+            int blackHole = 0;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "DF" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                blackHole += rigs[i].tags.contains ("Black Hole") ? 1 : 0;
+                CHECK ((i < 18) == ! rigs[i].tags.contains ("Black Hole"));
+                if (i >= 18)
+                {
+                    CHECK (rigs[i].sfz.at (0).startsWith ("{sfz:Zampler Black Hole}/"));
+                    CHECK (rigs[i].modulation.macroNames[2] == "WEIGHT");
+                    for (const auto& r : rigs[i].modulation.routes)
+                        if (r.source == "macro3")
+                            CHECK (r.destination == ParamIDs::colossusSize);
+                }
+            }
+            CHECK (blackHole == 80);
+            continue;
+        }
         if (x == 8)
         {
             // NEGATIVE SPACE (1.44.0): the 7 presets the owner kept, then the 38 of Model 1978 the owner kept.
@@ -2959,6 +2983,7 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 8, &libraries::zamplerModel1978(), { ParamIDs::proximityOn } },   // NEGATIVE SPACE (1.43.0)
                          { 48, &libraries::zamplerBruteMatrix(), { ParamIDs::relentlessOn } },   // CYBERDYNE (1.43.0)
                          { 49, &libraries::zamplerFatFatty(), { ParamIDs::closeOn } },          // PRIME TIME (1.51.0)
+                         { 18, &libraries::zamplerBlackHole(), { ParamIDs::colossusOn } },      // DUSTFALL (1.51.0)
                          // (1.45.0) CYBERSHRINE, NIGHTDRIVE and GAME OVER's packs
                          { 11, &libraries::zamplerRoboTxtr(), { ParamIDs::spectreOn } },
                          { 11, &libraries::zamplerVoxifyr(), { ParamIDs::spectreOn } },
