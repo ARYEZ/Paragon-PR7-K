@@ -258,8 +258,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 49)
         {
-            // PRIME TIME (1.51.0): its 18 synth presets, then all of Fat Fatty (Electro Riot to come).
-            REQUIRE (rigs.size() == 18 + 32);
+            // PRIME TIME (1.51.0): its 18 synth presets, then all of Fat Fatty and 91 of Synth Monsters.
+            REQUIRE (rigs.size() == 18 + 32 + 91);
             int fatty = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -267,7 +267,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].getSlotName() == "PT" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 fatty += rigs[i].tags.contains ("Fat Fatty") ? 1 : 0;
-                CHECK ((i < 18) == ! rigs[i].tags.contains ("Fat Fatty"));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Fat Fatty") || rigs[i].tags.contains ("Synth Monsters")));
             }
             CHECK (fatty == 32);
             continue;
@@ -2347,10 +2347,10 @@ TEST_CASE ("PRIME TIME: MACRO 3 is CLOSING IN on every preset and nothing else",
                 ++toAmount;
             }
         CHECK (toAmount == 1);
-        if (rig.number > 18)   // then Zampler's Fat Fatty, as sampled
+        if (rig.number > 18)   // then Zampler's Fat Fatty and Synth Monsters, as sampled
         {
             ++fatty;
-            CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Fat Fatty}/"));
+            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Fat Fatty}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Synth Monsters}/")));
             continue;
         }
         ++count;
@@ -2365,7 +2365,7 @@ TEST_CASE ("PRIME TIME: MACRO 3 is CLOSING IN on every preset and nothing else",
         }
     }
     CHECK (count == 18);
-    CHECK (fatty == 32);
+    CHECK (fatty == 32 + 91);
     CHECK (lengths.size() == 3);
 }
 
@@ -3009,6 +3009,7 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 8, &libraries::zamplerModel1978(), { ParamIDs::proximityOn } },   // NEGATIVE SPACE (1.43.0)
                          { 48, &libraries::zamplerBruteMatrix(), { ParamIDs::relentlessOn } },   // CYBERDYNE (1.43.0)
                          { 49, &libraries::zamplerFatFatty(), { ParamIDs::closeOn } },          // PRIME TIME (1.51.0)
+                         { 49, &libraries::zamplerSynthMonsters(), { ParamIDs::closeOn } },
                          { 18, &libraries::zamplerBlackHole(), { ParamIDs::colossusOn } },      // DUSTFALL (1.51.0)
                          { 33, &libraries::zamplerElectroTitan(), { ParamIDs::jackinOn } },     // MACHINE SUPREMACY (1.51.0)
                          { 33, &libraries::zamplerBassBvrst(), { ParamIDs::jackinOn } },

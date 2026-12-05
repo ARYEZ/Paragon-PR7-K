@@ -705,6 +705,23 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerSynthMonsters()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Synth Monsters";
+            l.folder = "Zampler Synth Monsters";
+            l.sfz = "XW Heaven.sfz";
+            l.credit = "Synth Monsters by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "SYNTH MONSTERS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     const Library& zamplerFatFatty()
     {
         static const Library library = []
@@ -832,7 +849,7 @@ namespace libraries
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
                  &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
-                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst() };
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters() };
     }
 
     juce::String refFor (const Library& library)

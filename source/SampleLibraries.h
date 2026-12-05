@@ -136,6 +136,7 @@ namespace libraries
     const Library& zamplerModel1978();           // (1.43.0) NEGATIVE SPACE's
     const Library& zamplerBruteMatrix();         // (1.43.0) CYBERDYNE's
     const Library& zamplerFatFatty();            // (1.51.0) PRIME TIME's
+    const Library& zamplerSynthMonsters();       // (1.51.0) PRIME TIME's
     const Library& zamplerBlackHole();           // (1.51.0) DUSTFALL's
     const Library& zamplerElectroTitan();        // (1.51.0) MACHINE SUPREMACY's
     const Library& zamplerBassBvrst();           // (1.51.0) MACHINE SUPREMACY's
