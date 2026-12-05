@@ -68,7 +68,7 @@ HY = SY - 42.0                                                # the hunter, well
 # two red eyes in the dark of the hood added here.
 hm = Image.open(os.path.join(HERE, 'primetime_19249701.png')).convert('L')
 HXW = 4.0
-hf = P((HXW, HY, 0)); hh = v.px(11.0, (HXW, HY, 0))           # about 11 units tall: it looms over the runner
+hf = P((HXW, HY, 0)); hh = v.px(7.5, (HXW, HY, 0))            # about 7.5 units tall: a head and more over the runner
 hw = int(hh * hm.width / hm.height); hm = hm.resize((hw, int(hh)), Image.LANCZOS)
 HX0, HY0 = int(hf[0] - hw * 0.70), int(hf[1] - hh)             # its body (and head) over the gate's middle
 HUNTER = Image.new('L', (WS, HS)); HUNTER.paste(hm, (HX0, HY0))
