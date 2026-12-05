@@ -13547,7 +13547,7 @@ namespace
         delay (brass, "1/8 dotted", 0.25f, 0.1f, false, 5.0f);
         finish (brass, RT::plate, 0.55f, 0.16f);
         closingIn (brass, { bars2, 0.45f, 0.45f, 0.6f, 0.8f });
-        brass.set (ParamIDs::patchLevel, -5.0f);
+        brass.set (ParamIDs::patchLevel, -3.1f);
         x.add (brass);
 
         auto buzzsaw = x.make ("Buzzsaw Lead", 2, { "Lead", "Arena", "Sync", "Drive" },
@@ -13569,8 +13569,9 @@ namespace
         route (buzzsaw, "macro1", ParamIDs::fltCutoff, 0.2f);
         delay (buzzsaw, "1/16", 0.2f, 0.1f, true, 4.0f);
         finish (buzzsaw, RT::room, 0.3f, 0.08f);
-        closingIn (buzzsaw, { bar1, 0.3f, 0.8f, 0.8f, 0.6f });
-        buzzsaw.set (ParamIDs::patchLevel, -2.0f);
+        closingIn (buzzsaw, { bar1, 0.3f, 0.25f, 0.4f, 0.6f });
+        buzzsaw.set (ParamIDs::patchLevel, 4.0f);
+        buzzsaw.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for CLOSING IN's strike
         x.add (buzzsaw);
 
         auto lone = x.make ("Lone Runner", 3, { "Lead", "Runner", "Triangle", "Glide" },
@@ -13591,7 +13592,7 @@ namespace
         delay (lone, "1/4 dotted", 0.4f, 0.16f, true, 3.5f);
         finish (lone, RT::hall, 0.75f, 0.2f);
         closingIn (lone, { bars4, 0.35f, 0.35f, 0.45f, 0.9f });
-        lone.set (ParamIDs::patchLevel, -6.0f);
+        lone.set (ParamIDs::patchLevel, -3.2f);
         x.add (lone);
 
         // ---- PADS --------------------------------------------------------------------------------------------
@@ -13612,7 +13613,7 @@ namespace
         route (glitz, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (glitz, RT::hall, 0.8f, 0.28f);
         closingIn (glitz, { bars2, 0.5f, 0.3f, 0.5f, 0.9f });
-        glitz.set (ParamIDs::patchLevel, -9.0f);
+        glitz.set (ParamIDs::patchLevel, -7.1f);
         x.add (glitz);
 
         auto smoke = x.make ("Arena Smoke", 5, { "Pad", "Arena", "Wavetable", "Dark" },
@@ -13634,7 +13635,7 @@ namespace
         route (smoke, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (smoke, RT::cathedral, 0.85f, 0.3f);
         closingIn (smoke, { bars4, 0.25f, 0.6f, 0.55f, 1.0f });
-        smoke.set (ParamIDs::patchLevel, -8.0f);
+        smoke.set (ParamIDs::patchLevel, -3.0f);
         x.add (smoke);
 
         auto exile = x.make ("Exile Haze", 6, { "Pad", "Runner", "Strings", "Tape" },
@@ -13653,7 +13654,7 @@ namespace
         route (exile, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (exile, RT::hall, 0.85f, 0.26f);
         closingIn (exile, { bars2, 0.35f, 0.25f, 0.4f, 0.8f });
-        exile.set (ParamIDs::patchLevel, -6.0f);
+        exile.set (ParamIDs::patchLevel, -5.4f);
         x.add (exile);
 
         // ---- BASSES ------------------------------------------------------------------------------------------
@@ -13674,7 +13675,7 @@ namespace
         route (showtime, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (showtime, RT::room, 0.3f, 0.04f);
         closingIn (showtime, { bars2, 0.55f, 0.6f, 0.7f, 0.4f });
-        showtime.set (ParamIDs::patchLevel, -2.0f);
+        showtime.set (ParamIDs::patchLevel, -4.0f);
         x.add (showtime);
 
         auto chainsaw = x.make ("Chainsaw Bass", 8, { "Bass", "Arena", "Saw", "Distortion" },
@@ -13695,8 +13696,9 @@ namespace
         route (chainsaw, "modWheel", ParamIDs::fltCutoff, 0.15f);
         route (chainsaw, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (chainsaw, RT::room, 0.25f, 0.0f);
-        closingIn (chainsaw, { bar1, 0.3f, 0.9f, 0.85f, 0.5f });
-        chainsaw.set (ParamIDs::patchLevel, -5.0f);
+        closingIn (chainsaw, { bar1, 0.3f, 0.3f, 0.4f, 0.5f });
+        chainsaw.set (ParamIDs::patchLevel, 5.0f);
+        chainsaw.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for CLOSING IN's strike
         x.add (chainsaw);
 
         auto fugitive = x.make ("Fugitive Bass", 9, { "Bass", "Runner", "Octave", "Pump" },
@@ -13722,8 +13724,8 @@ namespace
         route (fugitive, "macro1", ParamIDs::fltCutoff, 0.2f);
         delay (fugitive, "1/8 dotted", 0.2f, 0.06f, false, 4.0f);
         finish (fugitive, RT::room, 0.3f, 0.0f);
-        closingIn (fugitive, { bars2, 0.4f, 0.5f, 0.6f, 0.5f });
-        fugitive.set (ParamIDs::patchLevel, -3.0f);
+        closingIn (fugitive, { bars2, 0.4f, 0.5f, 0.45f, 0.5f });
+        fugitive.set (ParamIDs::patchLevel, 0.0f);
         x.add (fugitive);
 
         // ---- KEYS --------------------------------------------------------------------------------------------
@@ -13748,7 +13750,7 @@ namespace
         route (organ, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (organ, RT::room, 0.45f, 0.14f);
         closingIn (organ, { bars2, 0.5f, 0.4f, 0.55f, 0.7f });
-        organ.set (ParamIDs::patchLevel, -7.0f);
+        organ.set (ParamIDs::patchLevel, -6.6f);
         x.add (organ);
 
         auto voltage = x.make ("Voltage Keys", 11, { "Keys", "Arena", "Clav", "Band-pass" },
@@ -13757,7 +13759,7 @@ namespace
             "hunter's copy across the arena. MOD WHEEL: more fold. MACROS: BRIGHT, SPACE, CLOSING IN.");
         voltage.osc (0, "Wave", pulse).osc (0, "Width", 0.15f).osc (0, "Volume", 0.55f);
         pkStrike (voltage, 1, 0, 0.18f, 8.0f, 0.0f);
-        voltage.filter (FilterType::bp12, 1200.0f, 0.45f, 0.0f).filterEnvelope (0.0f, 220.0f, 0.15f, 120.0f).set (ParamIDs::fltEnv, 0.5f)
+        voltage.filter (FilterType::bp12, 500.0f, 0.45f, 0.0f).filterEnvelope (0.0f, 220.0f, 0.15f, 120.0f).set (ParamIDs::fltEnv, 0.5f)
                .set (ParamIDs::fltKey, 0.8f)
                .ampEnvelope (1.0f, 500.0f, 0.4f, 160.0f).set (ParamIDs::ampDecayCurve, -0.5f)
                .shaper (0, synth::ShaperModel::sineFold, 0.2f);
@@ -13766,8 +13768,9 @@ namespace
         route (voltage, "macro1", ParamIDs::fltCutoff, 0.2f);
         delay (voltage, "1/16 dotted", 0.25f, 0.1f, true, 5.0f);
         finish (voltage, RT::plate, 0.35f, 0.1f);
-        closingIn (voltage, { bar1, 0.45f, 0.75f, 0.7f, 0.7f });
-        voltage.set (ParamIDs::patchLevel, -4.0f);
+        closingIn (voltage, { bar1, 0.45f, 0.5f, 0.35f, 0.7f });
+        voltage.set (ParamIDs::patchLevel, 4.0f);
+        voltage.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for CLOSING IN's strike
         x.add (voltage);
 
         auto chance = x.make ("Last Chance Piano", 12, { "Keys", "Runner", "Piano", "Felt" },
@@ -13789,7 +13792,7 @@ namespace
         route (chance, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (chance, RT::room, 0.55f, 0.2f);
         closingIn (chance, { bars4, 0.35f, 0.3f, 0.5f, 0.8f });
-        chance.set (ParamIDs::patchLevel, -6.0f);
+        chance.set (ParamIDs::patchLevel, -7.5f);
         x.add (chance);
 
         // ---- ARPS --------------------------------------------------------------------------------------------
@@ -13812,7 +13815,7 @@ namespace
         delay (applause, "1/8", 0.3f, 0.14f, true, 6.0f);
         finish (applause, RT::hall, 0.55f, 0.16f);
         closingIn (applause, { bars2, 0.5f, 0.4f, 0.55f, 0.8f });
-        applause.set (ParamIDs::patchLevel, -5.0f);
+        applause.set (ParamIDs::patchLevel, -1.6f);
         x.add (applause);
 
         auto huntSeq = x.make ("Hunt Sequence", 14, { "Arp", "Arena", "Square", "Random" },
@@ -13830,8 +13833,9 @@ namespace
         route (huntSeq, "macro1", ParamIDs::fltCutoff, 0.2f);
         delay (huntSeq, "1/8 dotted", 0.35f, 0.14f, true, 4.0f);
         finish (huntSeq, RT::cathedral, 0.6f, 0.14f);
-        closingIn (huntSeq, { bar1, 0.3f, 0.7f, 0.75f, 0.9f });
-        huntSeq.set (ParamIDs::patchLevel, -4.0f);
+        closingIn (huntSeq, { bar1, 0.3f, 0.35f, 0.35f, 0.9f });
+        huntSeq.set (ParamIDs::patchLevel, 2.0f);
+        huntSeq.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for CLOSING IN's strike
         x.add (huntSeq);
 
         auto escape = x.make ("Escape Arp", 15, { "Arp", "Runner", "Saw", "Triplet" },
@@ -13854,7 +13858,7 @@ namespace
         delay (escape, "1/4", 0.35f, 0.14f, true, 4.5f);
         finish (escape, RT::room, 0.5f, 0.12f);
         closingIn (escape, { bars2, 0.4f, 0.5f, 0.6f, 0.7f });
-        escape.set (ParamIDs::patchLevel, -5.0f);
+        escape.set (ParamIDs::patchLevel, -0.6f);
         x.add (escape);
 
         // ---- PLUCKS ------------------------------------------------------------------------------------------
@@ -13877,14 +13881,14 @@ namespace
         route (stinger, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (stinger, RT::plate, 0.6f, 0.2f);
         closingIn (stinger, { bar1, 0.45f, 0.5f, 0.7f, 0.7f });
-        stinger.set (ParamIDs::patchLevel, -9.0f);
+        stinger.set (ParamIDs::patchLevel, -1.4f);
         x.add (stinger);
 
         auto flare = x.make ("Flare Pluck", 17, { "Pluck", "Arena", "Noise", "Chirp" },
             "A signal flare fired over the arena: a sine chirping up an octave into the note, a hiss of bright noise "
             "through a resonant band-pass that sings on the pitch, a quick fizz, an echo scattering across the stands. "
             "CLOSING IN sends a hunter after the light. MOD WHEEL: a longer chirp. MACROS: BRIGHT, SPACE, CLOSING IN.");
-        flare.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f);
+        flare.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f).osc (0, "Filter", 0.0f);   // the band-pass is the noise's
         pkBend (flare, -12.0f, 0.05f, -0.4f);
         flare.osc (1, "On", 1.0f).osc (1, "Gain", 0.0f).osc (1, "Noise", 0.5f).osc (1, "NoiseColour", 0.0f)
              .osc (1, "NoiseWidth", 2.0f).osc (1, "Volume", 0.25f);
@@ -13897,7 +13901,8 @@ namespace
         delay (flare, "1/8", 0.3f, 0.16f, true, 6.0f);
         finish (flare, RT::hall, 0.5f, 0.12f);
         closingIn (flare, { bar1, 0.5f, 0.45f, 0.6f, 0.9f });
-        flare.set (ParamIDs::patchLevel, -2.0f);
+        flare.set (ParamIDs::patchLevel, -1.0f);
+        flare.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for CLOSING IN's strike
         x.add (flare);
 
         auto heartbeat = x.make ("Heartbeat Pluck", 18, { "Pluck", "Runner", "Sine", "Thump" },
@@ -13919,7 +13924,7 @@ namespace
         route (heartbeat, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (heartbeat, RT::room, 0.35f, 0.1f);
         closingIn (heartbeat, { bars2, 0.3f, 0.35f, 0.5f, 0.6f });
-        heartbeat.set (ParamIDs::patchLevel, -3.0f);
+        heartbeat.set (ParamIDs::patchLevel, -3.7f);
         x.add (heartbeat);
 
         // Then Zampler's Fat Fatty (the owner's pick with Electro Riot), all 32 as sampled: none of its recordings is
@@ -13960,7 +13965,7 @@ namespace
             { "Bass", "Interceptor", "BS Interceptor", -9.58f },
             { "Bass", "Nomad", "BS Nomad", -11.12f },
             { "Bass", "Positive Feedback", "BS Positive Feedback", -5.17f },
-            { "Bass", "Roughneck", "BS Roughneck", -4.24f },
+            { "Bass", "Roughneck Bass", "BS Roughneck", -4.24f },   // LAST LIGHT has a Roughneck
             { "Bass", "Terence", "BS Terence", -9.52f },
             { "Bass", "Viral Bass", "BS Virus", -8.22f },
             { "Keys", "Bells Of Justice", "SY Bells Of Justice", -4.18f },
