@@ -137,6 +137,8 @@ namespace libraries
     const Library& zamplerBruteMatrix();         // (1.43.0) CYBERDYNE's
     const Library& zamplerFatFatty();            // (1.51.0) PRIME TIME's
     const Library& zamplerBlackHole();           // (1.51.0) DUSTFALL's
+    const Library& zamplerElectroTitan();        // (1.51.0) MACHINE SUPREMACY's
+    const Library& zamplerBassBvrst();           // (1.51.0) MACHINE SUPREMACY's
     const Library& zamplerRoboTxtr();              // (1.45.0) CYBERSHRINE's
     const Library& zamplerVoxifyr();               // (1.45.0) CYBERSHRINE's
     const Library& zamplerWaveRunner();            // (1.45.0) NIGHTDRIVE's

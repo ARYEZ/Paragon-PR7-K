@@ -671,6 +671,40 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerElectroTitan()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Electro Titan";
+            l.folder = "Zampler Electro Titan";
+            l.sfz = "LD Retrolead.sfz";
+            l.credit = "Electro Titan by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ELECTRO TITAN";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerBassBvrst()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Bass Bvrst";
+            l.folder = "Zampler Bass Bvrst";
+            l.sfz = "BS Reese.sfz";
+            l.credit = "Bass Bvrst by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BASS BVRST";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     const Library& zamplerFatFatty()
     {
         static const Library library = []
@@ -798,7 +832,7 @@ namespace libraries
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
                  &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
-                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole() };
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst() };
     }
 
     juce::String refFor (const Library& library)

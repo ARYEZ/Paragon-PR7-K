@@ -272,6 +272,19 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (fatty == 32);
             continue;
         }
+        if (x == 33)
+        {
+            // MACHINE SUPREMACY (1.51.0): its 18 presets, then 120 of Electro Titan and 99 of Bass Bvrst.
+            REQUIRE (rigs.size() == 18 + 120 + 99);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "MS" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Electro Titan") || rigs[i].tags.contains ("Bass Bvrst")));
+            }
+            continue;
+        }
         if (x == 18)
         {
             // DUSTFALL (1.51.0): its 18 presets, then 80 of Black Hole (14 left out: built banks play them already).
@@ -1784,14 +1797,26 @@ TEST_CASE ("GUNSLINGER: MACRO 3 is CANYON on every preset, resting at its left; 
 TEST_CASE ("MACHINE SUPREMACY: MACRO 3 is JACK-IN on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][jackin]")
 {
     ParagonX1AudioProcessor processor;
-    int count = 0, sampled = 0;
+    int count = 0, sampled = 0, zampler = 0;
     std::set<const libraries::Library*> used;
     for (const auto& rig : makeExpansionRigs())
     {
         if (rig.bank != Rig::numBanks + 33)   // MACHINE SUPREMACY: the thirty-fourth expansion
             continue;
-        ++count;
         INFO (rig.name);
+        if (rig.number > 18)   // (1.51.0) then Electro Titan and Bass Bvrst, as sampled, JACK-IN at 0 on the macro
+        {
+            ++zampler;
+            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Electro Titan}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Bass Bvrst}/")));
+            CHECK (rig.parameters.at (ParamIDs::jackinOn) == 1.0f);
+            CHECK (rig.parameters.at (ParamIDs::jackinAmount) == 0.0f);
+            CHECK (rig.modulation.macroNames[2] == "JACK-IN");
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::jackinAmount);
+            continue;
+        }
+        ++count;
         for (const auto* version : { &rig, rig.sampled.get() })
         {
             if (version == nullptr)
@@ -1843,6 +1868,7 @@ TEST_CASE ("MACHINE SUPREMACY: MACRO 3 is JACK-IN on every preset, resting at it
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
     CHECK (count == 18);
+    CHECK (zampler == 120 + 99);
     CHECK (sampled == 3);   // the choir, the guitar and the beat
     CHECK (used.size() == 3);   // the orchestra, the guitars and the drums
 }
@@ -2984,6 +3010,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 48, &libraries::zamplerBruteMatrix(), { ParamIDs::relentlessOn } },   // CYBERDYNE (1.43.0)
                          { 49, &libraries::zamplerFatFatty(), { ParamIDs::closeOn } },          // PRIME TIME (1.51.0)
                          { 18, &libraries::zamplerBlackHole(), { ParamIDs::colossusOn } },      // DUSTFALL (1.51.0)
+                         { 33, &libraries::zamplerElectroTitan(), { ParamIDs::jackinOn } },     // MACHINE SUPREMACY (1.51.0)
+                         { 33, &libraries::zamplerBassBvrst(), { ParamIDs::jackinOn } },
                          // (1.45.0) CYBERSHRINE, NIGHTDRIVE and GAME OVER's packs
                          { 11, &libraries::zamplerRoboTxtr(), { ParamIDs::spectreOn } },
                          { 11, &libraries::zamplerVoxifyr(), { ParamIDs::spectreOn } },
