@@ -221,3 +221,99 @@ TEST_CASE ("CLOSING IN in the plugin: its parameters, the matrix, the SIGNATURE 
     CHECK (page.getShownControls().size() == 7);
     CHECK (page.getDisplay().getWidth() > 600);
 }
+
+// Demo clips for the owner (PARAGON_RENDER the folder): a bank A lead and pad over 8 bars at 95 BPM in F minor, the song
+// running, with CLOSING IN off, at HUNT (0.6) and at KILL (1.0), 2-bar cycles.
+TEST_CASE ("CLOSING IN demo clips", "[.closingindemo]")
+{
+    const juce::File folder (juce::SystemStats::getEnvironmentVariable ("PARAGON_RENDER", {}));
+    REQUIRE (folder.getFullPathName().isNotEmpty());
+    folder.createDirectory();
+    struct Song final : juce::AudioPlayHead
+    {
+        double bpm = 95.0, ppq = 0.0;
+        juce::Optional<PositionInfo> getPosition() const override
+        {
+            PositionInfo info;
+            info.setBpm (bpm);
+            info.setPpqPosition (ppq);
+            info.setIsPlaying (true);
+            info.setTimeSignature (juce::AudioPlayHead::TimeSignature { 4, 4 });
+            return info;
+        }
+    };
+    const auto beat = 60.0 / 95.0;
+    using Events = std::vector<std::pair<double, juce::MidiMessage>>;
+    const auto note = [] (Events& e, double at, double length, int n, float velocity)
+    {
+        e.push_back ({ at, juce::MidiMessage::noteOn (1, n, velocity) });
+        e.push_back ({ at + length, juce::MidiMessage::noteOff (1, n) });
+    };
+    Events chords, lead;
+    const int progression[4][3] = { { 53, 56, 60 }, { 49, 53, 56 }, { 46, 49, 53 }, { 48, 52, 55 } };   // Fm Db Bbm C
+    for (int bar = 0; bar < 8; ++bar)
+        for (int n : progression[(bar / 2) % 4])
+            if (bar % 2 == 0)
+                note (chords, bar * 4 * beat, 8 * beat - 0.05, n, 0.8f);
+    // A lead line, held notes so the hunter has something to copy: (beat, length in beats, note).
+    const double line[][3] = { { 0, 2, 72 }, { 2, 1, 75 }, { 3, 1, 77 }, { 4, 3, 79 }, { 7, 1, 77 },
+                               { 8, 2, 77 }, { 10, 2, 73 }, { 12, 4, 72 },
+                               { 16, 2, 70 }, { 18, 1, 72 }, { 19, 1, 73 }, { 20, 4, 75 }, { 24, 2, 76 }, { 26, 2, 79 }, { 28, 4, 84 } };
+    for (const auto& n : line)
+        note (lead, n[0] * beat, n[1] * beat - 0.04, (int) n[2], 0.85f);
+
+    for (const auto& [preset, events] : { std::pair<juce::String, Events> { "Unison Strings", chords }, { "Supersaw Lead", lead } })
+        for (const auto& [label, amount] : { std::pair<const char*, float> { "off", 0.0f }, { "hunt", 0.6f }, { "kill", 1.0f } })
+        {
+            ParagonX1AudioProcessor processor;
+            Song song;
+            processor.setPlayConfigDetails (0, 2, 48000.0, 512);
+            processor.setPlayHead (&song);
+            const RigLibrary::Entry* entry = nullptr;
+            for (const auto& e : processor.getRigLibrary().getEntries())
+                if (e.rig.name == preset)
+                    entry = &e;
+            REQUIRE (entry != nullptr);
+            processor.loadRig (*entry);
+            for (const auto& [id, value] : { std::pair<const char*, float> { ParamIDs::closeOn, 1.0f }, { ParamIDs::closeAmount, amount },
+                                             { ParamIDs::closeLength, 1.0f } })
+            {
+                auto* parameter = processor.getParameters().getParameter (id);
+                parameter->setValueNotifyingHost (parameter->convertTo0to1 (value));
+            }
+            processor.prepareToPlay (48000.0, 512);
+            processor.finishTableBuilds();
+            processor.seedRandomForTest (1);
+
+            auto sorted = events;
+            std::stable_sort (sorted.begin(), sorted.end(), [] (const auto& a, const auto& b) { return a.first < b.first; });
+            const auto seconds = 32 * beat + 2.5;
+            const auto blocks = (int) std::ceil (seconds * 48000.0 / 512);
+            juce::AudioBuffer<float> all (2, blocks * 512), buffer (2, 512);
+            juce::MidiBuffer midi;
+            size_t next = 0;
+            for (int b = 0; b < blocks; ++b)
+            {
+                midi.clear();
+                const auto start = (juce::int64) b * 512;
+                while (next < sorted.size() && std::llround (sorted[next].first * 48000.0) < start + 512)
+                {
+                    midi.addEvent (sorted[next].second, (int) juce::jlimit<juce::int64> (0, 511, std::llround (sorted[next].first * 48000.0) - start));
+                    ++next;
+                }
+                buffer.clear();
+                processor.processBlock (buffer, midi);
+                song.ppq += 512.0 / 48000.0 * song.bpm / 60.0;
+                for (int c = 0; c < 2; ++c)
+                    all.copyFrom (c, b * 512, buffer, c, 0, 512);
+            }
+            INFO (preset << " " << label << ": peak " << juce::Decibels::gainToDecibels (all.getMagnitude (0, all.getNumSamples())) << " dBFS");
+            CHECK (all.getMagnitude (0, all.getNumSamples()) < 1.0f);
+            const auto file = folder.getChildFile (preset.replaceCharacter (' ', '-') + "-" + label + ".wav");
+            file.deleteFile();
+            juce::WavAudioFormat wav;
+            std::unique_ptr<juce::OutputStream> out (file.createOutputStream().release());
+            auto writer = wav.createWriterFor (out, juce::AudioFormatWriterOptions{}.withSampleRate (48000.0).withNumChannels (2).withBitsPerSample (24));
+            writer->writeFromAudioSampleBuffer (all, 0, all.getNumSamples());
+        }
+}
