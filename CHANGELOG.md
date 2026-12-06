@@ -2,6 +2,52 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.51.0
+
+**A new expansion, PRIME TIME, with its own signature effect CLOSING IN; and 43 more of your Zampler packs added to the expansions they suit.**
+
+- **CLOSING IN** (in the SIGNATURE slot): a hunter's copy of what you play creeps nearer through each cycle of 1, 2 or 4 bars, in time with the song. Far off, it's quiet, muffled and to one side. As it nears, it grows loud, clear, driven and centred, while your sound ducks a little under it. On the cycle's bar line it strikes, a boom and a crack, then starts again from the other side. There's no strike in silence. Its rack unit has STALK / HUNT / KILL keys, and its page shows an arena from above, the hunter coming in towards YOU. AMOUNT, GROWL and STRIKE can be moved by the mod matrix. At AMOUNT 0 it leaves the sound exactly as it was.
+- **PRIME TIME** (PT01-PT141), inspired by a televised manhunt played as a game show. It has three columns: the studio (brass fanfare, the set's glitter, a showtime bass, the game show's organ, applause in sequence, a stinger), the arena (a buzzsaw lead, smoke and searchlights, a chainsaw bass, voltage keys, the hunt's sequence, a flare) and the runner (a lone melody, a haze in exile, a fugitive's bass, a last-chance piano, an escape, a heartbeat). These 18 are our own sounds. After them come all 32 of Zampler's Fat Fatty and 91 of Synth Monsters, played as sampled. **MACRO 3 is CLOSING IN** on every preset, and the bank has its own artwork.
+- **Your Zampler packs in the expansions** (each patch plays as sampled, after the bank's own presets, with the bank's MACRO 3 effect sitting at its left, where the recording is heard exactly as it is):
+
+| Expansion | Packs added | Presets added | MACRO 3 effect |
+|---|---|---|---|
+| ASCENSION | Mystic Voices, Hyper Vox | 66 + 55 | LEGION |
+| ATOMIC AGE | Mellotron Orchestra | 51 | NUCLEARSPRING |
+| CHROMEFURY | Brute Factor, Tremorrr | 35 + 30 | REDLINE |
+| CYBERDYNE | Magnificent Seven | 99 | RELENTLESS |
+| DARK DESCENT | Dark Modular, Matriark | 70 + 67 | GEARWORKS |
+| DREAMSTATE | The Analogon | 66 | REMNANT |
+| DROWNED DECO | Bass Thrill | 67 | SUBMERGE |
+| DUSTFALL | Black Hole, Game Of Drones | 80 + 50 | COLOSSUS (as WEIGHT) |
+| FINAL DIVIDE | Glamour | 15 | CROSSROADS |
+| GAME OVER | LoFi EDM | 42 | CARTRIDGE |
+| HIGHNOON | Electric Prophet | 80 | RAGTIME |
+| LAST DAY | Pro-8, Prophet-12 | 52 + 1 | SWEEP |
+| MACHINE SUPREMACY | Electro Titan, Bass Bvrst | 120 + 99 | JACK-IN |
+| MAESTRO | Trap Orchestra, Trap Empire | 99 + 34 | LEGION |
+| MELTDOWN | FXplosion II | 48 | INFERNAL (as CORRODE) |
+| NEON RAIN | Synth Classics II | 15 | BLACKHOLE (GRAVITY) |
+| NIGHT REIGN | Fractured Symphony | 74 | ORNAMENT |
+| OFFWORLD | Enter The Overheim, Explorer | 73 + 28 | LEGION |
+| PARADOX | Tape Synths | 66 | ECHOES |
+| PLAYGROUND | ZA2600 | 62 | FREEZE TAG |
+| RONIN | Nordic Nature | 63 | PRESS |
+| SEVERED | Ensoniq SQ-1 | 65 | SORT |
+| STARCOURT | Synth Classics | 47 | AFTERGLOW (GLOW) |
+| STEEL TITANS | Big Room Synths, EDM Blaster | 92 + 49 | WOBBLE |
+| STOLEN SKY | Solar Eclipse | 51 | AFTERMATH |
+| STOWAWAY | Voices From The Dark, Electro Encounter | 58 + 26 | DILATION |
+| SUNTHRONE | Earthen Rituals, House Ignition | 78 + 12 | TALKBACK |
+| SUPERPOSITION | Space Trip, Morphologies | 42 + 60 | LEGION |
+| UNSPOKEN | Loco Voco Bass | 60 | LEVIATHAN |
+| WICKED GAME | Layerz | 69 | RUNNER |
+
+- **No sound twice.** A patch whose recordings another expansion already plays is left out, found by comparing the recordings themselves, so each recording lives in one bank.
+- **Names:** patches named after real synths, products, songs, films or characters got names of their own (for example "Telstar" is Satellite Lead), and names another bank already uses got a type word added, so every preset name is unique.
+- Each of these packs is your own copy, never shipped with PR7-K: a preset waiting for its folder says NEEDS and the pack's name, and plays once you copy the folder into Libraries.
+- **Also in this release, from 1.36.1 and 1.36.2** (made on another branch and missing from every release since): CHECK FOR UPDATES reads GitHub's web pages when GitHub's API says it's been asked too often, and the header shows the PR7-K mark alone where the word PARAGON was.
+
 ## 1.50.0
 
 **The last two expansions have their new artwork**, both the picture behind the preset list and the one on the front panel, in 3D like the rest: black gloss shapes with glowing neon edges, true perspective and depth. Every expansion's pictures are now in this style.
@@ -141,6 +187,14 @@ The new way for every bank (your choice): the presets you kept from the bank fir
 - **DUSTFALL**: the hologram is much stronger: harder scan lines, a wider pink-and-orange colour split, two echoes, a see-through wash of light filling her, a beam rising into her from below, more sparkles and glitches (kept off her face so it stays readable).
 - **NEON RAIN**: a new picture, more cyberpunk: the megacity from above at night, towers rising out of a sea of lit windows, flare stacks bursting fire into the smoke, searchlights, hovercars streaking past, all under sheets of rain. On the faceplate the rain falls behind the title. The title is unchanged.
 - HARDWIRED was looked at and kept as it was.
+
+## 1.36.2
+
+- **The header shows the PR7-K mark alone**, at the left where the word PARAGON was: PARAGON is off every family app's header (the owner's choice). The plug-in's name (how DAWs find it) and the pedal's badge are unchanged.
+
+## 1.36.1
+
+- **CHECK FOR UPDATES works when GitHub is asked too often.** GitHub answers its update address only 60 times an hour per internet connection, and every Paragon app and plug-in on the computer (and PR7-U, which asks for all of them at once) counts against the same 60, so the check stopped at "GitHub answered 403 (asked too often)". When GitHub's API says no, the newest release is now read from GitHub's web pages instead (its page, its files list, and every newer version's notes from its CHANGELOG.md), which that limit doesn't cover (`Updates.cpp`, the family's copy).
 
 ## 1.36.0
 
