@@ -15930,14 +15930,62 @@ namespace
             { "Keys", "The Icon", "SY The Icon", 0.60f },
             { "Keys", "Wood Plucker", "SY Wood Plucker", 3.25f },
         };
-        zamplerBank (x, libraries::zamplerAmigaFlashback(), amiga, "Amiga Flashback",
-                     "CARTRIDGE (the sound forced through an old console's sound chip, a limit at a time; none at the left).",
-                     [] (Builder& b, const juce::String& type)
+        const auto chipFinish = [] (Builder& b, const juce::String& type)
         {
             const auto pad = type == "Pad" || type == "Vox" || type == "Atmos";
             cartridge (b, { 1, pad ? 4 : 3, pad ? 0.5f : 0.6f, pad ? 0.3f : 0.4f });
             macros (b, "ECHO", "SPACE", "CARTRIDGE");
-        }, 18);
+        };
+        const juce::String chipText ("CARTRIDGE (the sound forced through an old console's sound chip, a limit at a time; none at the left).");
+        zamplerBank (x, libraries::zamplerAmigaFlashback(), amiga, "Amiga Flashback", chipText, chipFinish, 18);
+
+        // (1.51.0) Zampler's LoFi EDM after Amiga Flashback, every patch as sampled: 66 of its 108 left out, the same
+        // recordings PRIME TIME (Synth Monsters' Venom set), UNSPOKEN, STEEL TITANS and others already play.
+        static const Patch lofiEdm[] {
+            { "Lead", "Are You Kidding", "LD Are You Kidding", -1.55f },
+            { "Lead", "Bad Day Lead", "LD Arnies Bad Day", 1.89f },
+            { "Lead", "Cooking So Hot", "LD Cooking So Hot", -0.31f },
+            { "Lead", "Daviinchii", "LD Daviinchii", 12.00f },
+            { "Lead", "Defect Operator", "LD Defect Operator", -1.82f },
+            { "Lead", "Dry Rock", "LD Dry Rock", 1.20f },
+            { "Lead", "Shred Lead", "LD Guitar Hero", -1.41f },
+            { "Lead", "In Sync With Life", "LD In Sync With Life", 4.83f },
+            { "Lead", "Late Bird", "LD Late Bird", 5.01f },
+            { "Lead", "Lead Organ", "LD Lead Organ", 2.97f },
+            { "Lead", "Nothing To Add", "LD Nothing To Add", 1.61f },
+            { "Lead", "Lead Of Steel", "LD Of Steel", -3.87f },
+            { "Lead", "Superpresent", "LD Superpresent", -3.84f },
+            { "Lead", "The Day After", "LD The Day After", 3.90f },
+            { "Lead", "Trumpetition", "LD Trumpetition", -0.51f },
+            { "Lead", "Wet Dreams", "LD Wet Dreams", 2.37f },
+            { "Lead", "Yo Jimbo", "LD Yo Jimbo", -3.82f },
+            { "FX", "Hooverize", "FX Hooverize", 3.91f },
+            { "Bass", "Activator", "BS Activator", -11.24f },
+            { "Bass", "Ask Eric", "BS Ask Eric", -4.73f },
+            { "Bass", "Berserker", "BS Berserker", -7.45f },
+            { "Bass", "Deep Base 9", "BS Deep Base 9", -9.90f },
+            { "Bass", "Elektronic", "BS Elektronic", -0.37f },
+            { "Bass", "Funkdigger", "BS Funkdigger", -2.02f },
+            { "Bass", "Him Here", "BS Him Here", -3.34f },
+            { "Bass", "Bass Of Steel", "BS Of Steel", -8.96f },
+            { "Bass", "Ooomph", "BS Ooomph", -4.40f },
+            { "Bass", "Overkilled", "BS Overkilled", -11.28f },
+            { "Bass", "Reversor", "BS Reversor", 2.56f },
+            { "Bass", "Tube Machine", "BS Tube Machine", 1.11f },
+            { "Bass", "Wobblomatic", "BS Wobbl-o-matic", -6.08f },
+            { "Bass", "X0X Machine Bass", "BS X0X Machine", 2.50f },
+            { "Keys", "Brass Maniac", "SY Brass Maniac", -1.16f },
+            { "Keys", "Digital Harp", "SY Digital Harp", 6.36f },
+            { "Keys", "Digital Harp Delay", "SY Digital Harp Delay", 4.36f },
+            { "Keys", "Into The Wild", "SY Into The Wild", -2.58f },
+            { "Keys", "Sickness", "SY Sickness", -12.08f },
+            { "Keys", "Tower Trap", "SY Tower Trap", -3.21f },
+            { "Arp", "Kasumi", "AR Kasumi", 1.64f },
+            { "Arp", "Phunk Punk", "AR Phunk Punk", -2.75f },
+            { "Arp", "X0X Machine Arp", "AR X0X Machine", -6.25f },
+            { "Drums", "Percussor", "DR Percussor", 1.29f },
+        };
+        zamplerBank (x, libraries::zamplerLofiEdm(), lofiEdm, "LoFi EDM", chipText, chipFinish, 18 + 66);
     }
 
     void nightReign (Expansion x)

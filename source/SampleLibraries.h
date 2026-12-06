@@ -143,6 +143,7 @@ namespace libraries
     const Library& zamplerTremorrr();            // (1.51.0) CHROMEFURY's
     const Library& zamplerBigRoomSynths();       // (1.51.0) STEEL TITANS'
     const Library& zamplerEdmBlaster();          // (1.51.0) STEEL TITANS'
+    const Library& zamplerLofiEdm();             // (1.51.0) GAME OVER's
     const Library& zamplerBlackHole();           // (1.51.0) DUSTFALL's
     const Library& zamplerElectroTitan();        // (1.51.0) MACHINE SUPREMACY's
     const Library& zamplerBassBvrst();           // (1.51.0) MACHINE SUPREMACY's

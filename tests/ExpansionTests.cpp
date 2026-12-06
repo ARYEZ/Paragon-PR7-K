@@ -698,7 +698,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             continue;
         }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
-        const auto packs = x == 9 ? 72 + 60 : x == 11 ? 34 + 44 : x == 46 ? 66 : 0;
+        const auto packs = x == 9 ? 72 + 60 : x == 11 ? 34 + 44 : x == 46 ? 66 + 42 : 0;
         REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -2605,7 +2605,7 @@ TEST_CASE ("GAME OVER: MACRO 3 is CARTRIDGE on every preset, its versions too", 
             CHECK (toAmount == 1);
         }
     }
-    CHECK (count == 18 + 66);   // (1.45.0) the 18, then Amiga Flashback
+    CHECK (count == 18 + 66 + 42);   // (1.45.0) the 18, then Amiga Flashback; (1.51.0) then LoFi EDM
     CHECK (versions == 2);   // Fuzz Hook, Garage Pluck
 }
 
@@ -3091,6 +3091,7 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 13, &libraries::zamplerTremorrr(), { ParamIDs::redlineOn } },
                          { 41, &libraries::zamplerBigRoomSynths(), { ParamIDs::wobbleOn } },  // STEEL TITANS (1.51.0)
                          { 41, &libraries::zamplerEdmBlaster(), { ParamIDs::wobbleOn } },
+                         { 46, &libraries::zamplerLofiEdm(), { ParamIDs::cartOn } },          // GAME OVER (1.51.0)
                          // (1.45.0) CYBERSHRINE, NIGHTDRIVE and GAME OVER's packs
                          { 11, &libraries::zamplerRoboTxtr(), { ParamIDs::spectreOn } },
                          { 11, &libraries::zamplerVoxifyr(), { ParamIDs::spectreOn } },
