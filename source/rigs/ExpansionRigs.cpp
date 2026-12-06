@@ -9697,13 +9697,65 @@ namespace
             { "Keys", "Thing Supermodel", "SY Thing Supermodel", -2.32f },
             { "Keys", "Warm Blanket", "SY Warm Blanket", -0.32f },
         };
-        zamplerBank (x, libraries::zamplerStringTheory(), patches, "String Theory",
-                     "GLOW (an old polysynth's glow: each note a little its own, drifting, through an ensemble and onto tape; none "
-                     "at all at the left).", [] (Builder& b, const juce::String&)
+        const auto packFinish = [] (Builder& b, const juce::String&)
         {
             afterglow (b, Glow::keep());
             macros (b, "ECHO", "SPACE", "GLOW");
-        }, 5);
+        };
+        const juce::String packText ("GLOW (an old polysynth's glow: each note a little its own, drifting, through an ensemble and onto tape; none "
+                     "at all at the left).");
+        zamplerBank (x, libraries::zamplerStringTheory(), patches, "String Theory", packText, packFinish, 5);
+        // (1.51.0) Zampler's Synth Classics after the rest, every patch as sampled (the ones other banks already play left out).
+        static const Patch synthClassics[] {
+            { "Lead", "Classic Bell Lead", "LD Bell Lead", -0.43f },
+            { "Lead", "House Party Lead", "LD DX HouseParty", 0.14f },
+            { "Lead", "Hyp Fuzz Lead", "LD DX Hyp Fuzz", 0.13f },
+            { "Lead", "Nosebleed Lead", "LD DX Nosebleed", -2.36f },
+            { "Lead", "Pfeifen Lead", "LD DX Pfeifen", -4.17f },
+            { "Lead", "Quid Lead", "LD DX Quid", 3.63f },
+            { "Lead", "Satellite Lead", "LD Telstar", -8.04f },
+            { "Lead", "Messer Lead", "LD XT Messer", -3.23f },
+            { "Lead", "Rotzgidda Lead", "LD XT Rotzgidda", -3.39f },
+            { "Pad", "Avalanche Pad", "PD Avalanche", -6.12f },
+            { "Pad", "Bubble Pad", "PD Bubble Pad", -0.35f },
+            { "Pad", "Classic Choir Pad", "PD Choir", 0.57f },
+            { "Pad", "Hybrid Atmosphere Pad", "PD Hybrid Atmosphere", -0.68f },
+            { "Pad", "Morgan Pad", "PD Morgan", -5.08f },
+            { "Pad", "OuterPlanet Pad", "PD OuterPlanet", -9.36f },
+            { "Pad", "Rich Pad", "PD Rich Pad", 1.04f },
+            { "Pad", "Soft Digital Pad", "PD Soft Digital Pad", 0.99f },
+            { "Pad", "Stonehench Pad", "PD Stonehench", -5.34f },
+            { "FX", "Spooky FX", "FX DX Spooky", 5.69f },
+            { "FX", "Noizz FX", "FX XT Noizz", 8.85f },
+            { "Bass", "Amazing Bass", "BS Amazing", -6.55f },
+            { "Bass", "Bass City", "BS Bass City", 0.74f },
+            { "Bass", "CombiDance Bass", "BS CombiDance", -3.36f },
+            { "Bass", "Artificial Bass", "BS DX Artificial", 2.54f },
+            { "Bass", "Depressed Bass", "BS Depressed", 8.44f },
+            { "Bass", "Destroyer Bass", "BS Destroyer", 3.53f },
+            { "Bass", "Phat Split Bass", "BS Phat Split", -0.50f },
+            { "Bass", "Earthbound Bass", "BS Planet Earth", -4.50f },
+            { "Bass", "Ringmod Bass", "BS Ringmod Bass", 6.16f },
+            { "Bass", "Wet Bass", "BS Wet Bass", 5.26f },
+            { "Keys", "Blechpiano Keys", "SY Blechpiano", 0.92f },
+            { "Keys", "Wire Keys", "SY DX Wire SP", 1.28f },
+            { "Keys", "Desolation Sea Keys", "SY Desolation Sea", -4.24f },
+            { "Keys", "Down Keys", "SY Down", -5.82f },
+            { "Keys", "Filmscore Keys", "SY Filmscore", -5.27f },
+            { "Keys", "Northern Monk", "SY Nord Monk", -3.19f },
+            { "Keys", "Out of Pitch", "SY Out of Pitch", -0.71f },
+            { "Keys", "Digi Groove Keys", "SY RM1x Digi", 6.75f },
+            { "Keys", "Reyn Phaser Keys", "SY Reyn Phaser", -0.16f },
+            { "Keys", "Robodog Keys", "SY Robodog", 2.94f },
+            { "Keys", "Shapemax Keys", "SY Shapemax", -10.76f },
+            { "Keys", "Softy Keys", "SY Softy", -4.25f },
+            { "Keys", "StereoMaker Keys", "SY StereoMaker", 12.00f },
+            { "Keys", "Word Keys", "SY Word", -0.86f },
+            { "Keys", "Dunno Keys", "SY XT Dunno", -4.73f },
+            { "Keys", "Modelled Bell", "SY Z1 Vpm Bell", -3.66f },
+            { "Keys", "ZerrerB Keys", "SY ZerrerB", -2.00f },
+        };
+        zamplerBank (x, libraries::zamplerSynthClassics(), synthClassics, "Synth Classics", packText, packFinish, 5 + 45);
     }
 
     // SANCTUM (1.18.0, a new expansion: bank Rig::numBanks + 47, SN01-SN36; the owner's name, "Aenigma" itself echoing a
@@ -10955,6 +11007,44 @@ namespace
         };
         const juce::String zText ("LEGION (one player to a whole section round it; none at all at the left).");
         zamplerBank (x, libraries::zamplerTrapOrchestra(), trapOrchestra, "Trap Orchestra", zText, zFinish, 18);
+        // (1.51.0) Zampler's Trap Empire after the rest, every patch as sampled (the ones other banks already play left out).
+        static const Patch trapEmpire[] {
+            { "Lead", "Ballet Fusion Lead", "LD Ballet Fusion", -0.47f },
+            { "Lead", "The Detuned Beast", "LD Detuned - The Beast", -0.89f },
+            { "Lead", "Fanbrasstic Lead", "LD Fanbrasstic", 0.69f },
+            { "Lead", "Shorty Trap Lead", "LD Shorty", 9.76f },
+            { "Lead", "Soft Egg Lead", "LD Soft Egg - SE", 1.39f },
+            { "Pad", "Dark Horns Pad", "PD Dark Horns", -3.47f },
+            { "Bass", "Big Section Bass", "BS Big Section", 0.28f },
+            { "Bass", "Bottom Feeder Bass", "BS Bottom Feeder", -9.75f },
+            { "Bass", "Bummer Bass", "BS Bummer", -3.64f },
+            { "Bass", "C-Bass Legato", "BS C-Bass Legato", 5.09f },
+            { "Bass", "Classic Speck Bass", "BS Classic Speck", -8.66f },
+            { "Bass", "Funky City Bass", "BS Funkytown", -3.33f },
+            { "Bass", "Mother Of Bass", "BS Mother Of Bass", -10.10f },
+            { "Bass", "Overdone Bass", "BS Overdone", -3.06f },
+            { "Bass", "Plack Bass", "BS Plack", -5.18f },
+            { "Bass", "Reesig Bass", "BS Reesig", -6.98f },
+            { "Bass", "Staccato Trap Bass", "BS Staccato Trap", -5.09f },
+            { "Bass", "Substandard Bass", "BS Substandard", 1.34f },
+            { "Bass", "Triple Saw Bass", "BS Triple Saw", -4.64f },
+            { "Keys", "Trap Double Harp", "KY Double Harp", -1.22f },
+            { "Keys", "Trap Ethno Band", "KY Ethno Band", -5.09f },
+            { "Keys", "Frequential Keys", "SY Frequential", -11.21f },
+            { "Keys", "Gamelan Prism", "SY Gamelan - Prism", 4.10f },
+            { "Keys", "Harp Insects Keys", "SY Harp Insects", -1.97f },
+            { "Keys", "Illness Keys", "SY Illness", -4.21f },
+            { "Keys", "Luxembourg Keys", "SY Luxembourg", -2.39f },
+            { "Keys", "Malletius Keys", "SY Malletius", 1.62f },
+            { "Keys", "Synth Pick Keys", "SY Synth Pick", -10.31f },
+            { "Instrument", "Trap Acoustic Guitar", "GT Acoustic Guitar", 8.46f },
+            { "Instrument", "Trap Bells", "IN Bells", 7.57f },
+            { "Instrument", "Trap English Horn", "IN English Horn", -6.53f },
+            { "Instrument", "Trap French Horn I", "IN French Horn I", -3.46f },
+            { "Instrument", "Trap French Horn II", "IN French Horn II", -7.97f },
+            { "Instrument", "Trap Harp", "IN Harp", -4.23f },
+        };
+        zamplerBank (x, libraries::zamplerTrapEmpire(), trapEmpire, "Trap Empire", zText, zFinish, 18 + 99);
     }
     // TWIN SPIRES (0.77.0, the owner's name and theme: an animated series about two sister cities, a gilded one above
     // and a grimy one below; no titles, characters, places, terms or music from it on the plugin). Three columns in
@@ -21134,9 +21224,7 @@ namespace
             { "Keys", "Poly Mood", "SY Poly Mood", -3.00f },
             { "Keys", "Reso Stab", "SY Reso Stab", -1.84f },
         };
-        zamplerBank (x, libraries::zamplerAlphaJuno(), patches, "Alpha Juno",
-                     "GRAVITY (the sound frozen into a haze behind you, slowly sinking; none at all at the left).",
-                     [] (Builder& b, const juce::String& type)
+        const auto packFinish = [] (Builder& b, const juce::String& type)
         {
             const auto slow = type == "Pad" || type == "FX", bass = type == "Bass";
             Haze h;
@@ -21149,7 +21237,28 @@ namespace
             gravity (b, "GRAVITY (the sound frozen into a haze behind you, slowly sinking; none at all at the left).",
                      "GRAVITY (the sound frozen into a haze behind you, slowly sinking; none at all at the left).", h);
             macros (b, "ECHO", "SPACE", "GRAVITY");
-        }, 7);
+        };
+        const juce::String packText ("GRAVITY (the sound frozen into a haze behind you, slowly sinking; none at all at the left).");
+        zamplerBank (x, libraries::zamplerAlphaJuno(), patches, "Alpha Juno", packText, packFinish, 7);
+        // (1.51.0) Zampler's Synth Classics II after the rest, every patch as sampled (the ones other banks already play left out).
+        static const Patch synthClassics2[] {
+            { "Lead", "Filteria Lead", "LD Filteria", -0.17f },
+            { "Lead", "Sharp Leader", "LD Sharp Leader", -1.88f },
+            { "Lead", "Tension Lead", "LD Tension", -0.99f },
+            { "Lead", "Ecstatic Lead", "LD XTC", -3.13f },
+            { "Pad", "Calm Down Pad", "PD Calm Down", -14.04f },
+            { "Pad", "Dantes Pad", "PD Dantes Pad", -9.36f },
+            { "Pad", "Moving Shadows Pad", "PD Moving Shadows", -4.02f },
+            { "Pad", "Rumbling Space Pad", "PD Rumbling Space", -13.52f },
+            { "Pad", "Smoothness Pad", "PD Smoothness", -9.23f },
+            { "Bass", "Popper Bass", "BS Popper", -6.72f },
+            { "Keys", "Aquaria Keys", "SY Aquaria", -7.23f },
+            { "Keys", "Kopenhamn Keys", "SY Kopenhamn", -7.85f },
+            { "Keys", "Lonely Isle Keys", "SY Lonely Island", 0.75f },
+            { "Keys", "Lovely Keys", "SY Lovely", -1.39f },
+            { "Keys", "Plucky Classic", "SY Plucky", 2.60f },
+        };
+        zamplerBank (x, libraries::zamplerSynthClassics2(), synthClassics2, "Synth Classics II", packText, packFinish, 7 + 38);
     }
 
     // LAST DAY (1.19.0, rebuilt: bank Rig::numBanks + 34, LD01-LD34; the owner's ask: "the combination of presets from
@@ -22456,9 +22565,79 @@ namespace
                         slow ? 0.2f : 0.3f, slow ? 0.4f : 0.3f, slow ? 0.3f : 0.4f, 1.0f });
             macros (b, "ECHO", "SPACE", "GEARWORKS");
         };
-        zamplerBank (x, libraries::zamplerDarkModular(), darkModular, "Dark Modular",
-                     "GEARWORKS (the sound caught in two meshing gears in time with the song: none at all at the left).",
-                     gearFinish, 18);
+        const juce::String packText ("GEARWORKS (the sound caught in two meshing gears in time with the song: none at all at the left).");
+        zamplerBank (x, libraries::zamplerDarkModular(), darkModular, "Dark Modular", packText, gearFinish, 18);
+        // (1.51.0) Zampler's Matriark after the rest, every patch as sampled (the ones other banks already play left out).
+        static const Patch matriark[] {
+            { "Lead", "Collateral Lead", "LD Collateral", -3.98f },
+            { "Lead", "Constant Instability Lead", "LD Constant Instability", 2.13f },
+            { "Lead", "Crystal Rocker Lead", "LD Crystal Rocker", 0.08f },
+            { "Lead", "Deep To Raw", "LD Deep To Raw", 3.41f },
+            { "Lead", "Dirty Hippie Lead", "LD Dirty Hippie", -6.04f },
+            { "Lead", "Disharmonica Lead", "LD Disharmonica", 2.09f },
+            { "Lead", "Doubtless Lead", "LD Doubtless", 0.66f },
+            { "Lead", "Ear Candy Lead", "LD Ear Candy", 0.07f },
+            { "Lead", "Everydays Sound Lead", "LD Everydays Sound", 1.37f },
+            { "Lead", "Fonker Lead", "LD Fonker", -0.31f },
+            { "Lead", "Frog Hop Lead", "LD Frogger", 3.48f },
+            { "Lead", "Generica Lead", "LD Generica", 2.60f },
+            { "Lead", "Heavy Pressure Lead", "LD Heavy Pressure", -6.27f },
+            { "Lead", "Hold The Line", "LD Hold The Line", 1.18f },
+            { "Lead", "Itchy Lead", "LD Itchy Scratchy", -1.73f },
+            { "Lead", "Knorke Lead", "LD Knorke", -0.96f },
+            { "Lead", "Little Raver Lead", "LD Little Raver", -3.25f },
+            { "Lead", "Ladder Organ Lead", "LD Moog Organ", 0.59f },
+            { "Lead", "Ping Pong Lead", "LD Ping Pong", -2.62f },
+            { "Lead", "Pulse Control Lead", "LD Pulse Control", 0.57f },
+            { "Lead", "Quickstarter Lead", "LD Quickstarter", 0.25f },
+            { "Lead", "Radiant Lead", "LD Radiant", -4.96f },
+            { "Lead", "Ratchet Lead", "LD Ratchet", -1.28f },
+            { "Lead", "Resonant Bird Lead", "LD Resonant Bird", 3.96f },
+            { "Lead", "Retro Power Lead", "LD Retro Power", 1.46f },
+            { "Lead", "Rough Stuff Lead", "LD Rough Stuff", -0.03f },
+            { "Lead", "Royal Concert Lead", "LD Royal Concert", -1.11f },
+            { "Lead", "Snow Lead", "LD Snow White", -3.00f },
+            { "Lead", "Speckig Lead", "LD Speckig", -0.54f },
+            { "Lead", "Strong Softy Lead", "LD Strong Softy", 0.42f },
+            { "Lead", "Zulu Rocker Lead", "LD Zulu Rocker", -7.40f },
+            { "Bass", "Big And Juicy", "BS Big And Juicy", -5.23f },
+            { "Bass", "Brett Bass", "BS Brett", -1.30f },
+            { "Bass", "Dirty Silk Bass", "BS Dirty Silk", -3.52f },
+            { "Bass", "Fat Sausage Bass", "BS Fat Sausage", -3.18f },
+            { "Bass", "Fat Saw Bass", "BS Fat Saw", -5.64f },
+            { "Bass", "Flat Ladder Bass", "BS Flat Moog", -1.94f },
+            { "Bass", "Full Contact Bass", "BS Full Contact", -3.64f },
+            { "Bass", "Fundament Bass", "BS Fundament", -1.71f },
+            { "Bass", "Furrrr Bass", "BS Furrrr", -3.61f },
+            { "Bass", "Going Viral Bass", "BS Going Viral", -7.22f },
+            { "Bass", "Into The Sub", "BS Into The Sub", -2.25f },
+            { "Bass", "Kernig Bass", "BS Kernig", -5.19f },
+            { "Bass", "Pinball Bass", "BS Pinball", -2.48f },
+            { "Bass", "Ping Bass", "BS Ping", -4.86f },
+            { "Bass", "Power Bass", "BS Power Bass", -3.09f },
+            { "Bass", "Roughnecker Bass", "BS Roughnecker", -3.24f },
+            { "Bass", "Little Blue Bass", "BS Smurf", -2.67f },
+            { "Bass", "Sub Wub Bass", "BS Sub Wub", 0.55f },
+            { "Bass", "The Future Bass", "BS The Future", -6.70f },
+            { "Bass", "Threshold Bass", "BS Threshold", -2.17f },
+            { "Bass", "Whopping Bass", "BS Whopper", -4.93f },
+            { "Keys", "Big Bottleneck Keys", "SY Big Bottleneck", -5.54f },
+            { "Keys", "Bomber Keys", "SY Bomberman", -5.28f },
+            { "Keys", "Exotic Organ Keys", "SY Exotic Organ", 1.08f },
+            { "Keys", "Hugger Keys", "SY Hugger", 10.04f },
+            { "Keys", "Ladder Up Keys", "SY Ladder Up", -3.96f },
+            { "Keys", "Laughing Bells Keys", "SY Laughing Bells", -10.41f },
+            { "Keys", "Over And Over", "SY Over And Over", -8.56f },
+            { "Keys", "Sad Trumpet Keys", "SY Sad Trumpet", 0.44f },
+            { "Keys", "Storyteller Keys", "SY Storyteller", -4.21f },
+            { "Keys", "Strong Movement Keys", "SY Strong Movement", -3.18f },
+            { "Keys", "Sweetie Keys", "SY Sweetie", -7.31f },
+            { "Keys", "The Medic Keys", "SY The Medic", -2.41f },
+            { "Keys", "They Attack Keys", "SY They Attack", -17.23f },
+            { "Keys", "Top Flopper Keys", "SY Top Flopper", -2.30f },
+            { "Keys", "Twitches Keys", "SY Twitches", -2.95f },
+        };
+        zamplerBank (x, libraries::zamplerMatriark(), matriark, "Matriark", packText, gearFinish, 18 + 70);
     }
 
     // ---- SEVERED (0.48.0; rebuilt from the ground up in 0.94.0 at the owner's word, round SORT). The owner's theme (a

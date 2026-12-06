@@ -258,14 +258,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 37)
         {
-            // DARK DESCENT (1.51.0): its 18 presets, then all 70 of Dark Modular.
-            REQUIRE (rigs.size() == 18 + 70);
+            // DARK DESCENT (1.51.0): its 18 presets, then all 70 of Dark Modular and 67 of Matriark.
+            REQUIRE (rigs.size() == 18 + 70 + 67);
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "DK" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! rigs[i].tags.contains ("Dark Modular"));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Dark Modular") || rigs[i].tags.contains ("Matriark")));
             }
             continue;
         }
@@ -375,14 +375,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 27)
         {
-            // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra.
-            REQUIRE (rigs.size() == 117);
+            // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra and Trap Empire.
+            REQUIRE (rigs.size() == 117 + 34);
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "MA" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Trap Orchestra")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Trap Orchestra") || rigs[i].tags.contains ("Trap Empire")));
             }
             continue;
         }
@@ -757,7 +757,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 0)
         {
             // NEON RAIN (1.22.0): the seven kept presets, then the 38 Alpha Juno patches the owner chose.
-            REQUIRE (rigs.size() == 45);
+            REQUIRE (rigs.size() == 45 + 15);   // (1.51.0) and Synth Classics II's 15
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -766,11 +766,11 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("NEON RAIN"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 8);
-            CHECK (perType["Pad"] == 16);
+            CHECK (perType["Lead"] == 8 + 4);
+            CHECK (perType["Pad"] == 16 + 5);
             CHECK (perType["FX"] == 2);
-            CHECK (perType["Bass"] == 10);
-            CHECK (perType["Keys"] == 8);
+            CHECK (perType["Bass"] == 10 + 1);
+            CHECK (perType["Keys"] == 8 + 5);
             CHECK (perType["Arp"] == 1);
             continue;
         }
@@ -821,7 +821,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 2)
         {
             // STARCOURT (1.17.0): the five kept presets, then the 45 String Theory patches the owner chose.
-            REQUIRE (rigs.size() == 50);
+            REQUIRE (rigs.size() == 50 + 47);   // (1.51.0) and Synth Classics' 47
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -835,9 +835,11 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (rigs[2].name == "Polysynth Dream");
             CHECK (rigs[3].name == "Lantern Keys");
             CHECK (rigs[4].name == "Rising Arp");
-            CHECK (perType["Lead"] == 1);
-            CHECK (perType["Pad"] == 40);
-            CHECK (perType["Keys"] == 8);
+            CHECK (perType["Lead"] == 1 + 9);
+            CHECK (perType["Pad"] == 40 + 9);
+            CHECK (perType["Keys"] == 8 + 17);
+            CHECK (perType["FX"] == 2);
+            CHECK (perType["Bass"] == 10);
             CHECK (perType["Arp"] == 1);
             continue;
         }
@@ -1011,9 +1013,8 @@ TEST_CASE ("NEON RAIN: seven kept presets, then the owner's Alpha Juno patches a
 {
     // (1.22.0) Rebuilt: STORM (DOWNPOUR) replaced by GRAVITY (BLACKHOLE at MIX 0) on every preset, the owner's word.
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
-    const auto bank = libraries.getChildFile (libraries::zamplerAlphaJuno().folder);
     const auto rigs = expansionRigs (0);
-    REQUIRE (rigs.size() == 45);
+    REQUIRE (rigs.size() == 45 + 15);
     const char* kept[] { "Brass Requiem", "Smoke And Reeds", "Ion Mist", "Memory Strings", "Distant Thunder",
                          "Night Shift Keys", "Skyline Sequence" };
     for (size_t i = 0; i < rigs.size(); ++i)
@@ -1058,8 +1059,10 @@ TEST_CASE ("NEON RAIN: seven kept presets, then the owner's Alpha Juno patches a
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
-        CHECK (libraries::libraryFor (ref) == &libraries::zamplerAlphaJuno());
-        if (bank.isDirectory())
+        const auto* library = libraries::libraryFor (ref);
+        CHECK ((library == &libraries::zamplerAlphaJuno() || library == &libraries::zamplerSynthClassics2()));   // (1.51.0) and zamplerSynthClassics2
+        const auto bank = libraries.getChildFile (library != nullptr ? library->folder : juce::String());
+        if (library != nullptr && bank.isDirectory())
             CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
         CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
         CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
@@ -1496,9 +1499,8 @@ TEST_CASE ("LAST DAY: seven kept presets, then the owner's Castor patches as sam
 TEST_CASE ("STARCOURT: five kept presets, then the owner's String Theory patches as sampled, MACRO 3 GLOW resting at its left", "[rigs][expansions][afterglow]")
 {
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
-    const auto bank = libraries.getChildFile (libraries::zamplerStringTheory().folder);
     const auto rigs = expansionRigs (2);
-    REQUIRE (rigs.size() == 50);
+    REQUIRE (rigs.size() == 50 + 47);
     for (size_t i = 0; i < rigs.size(); ++i)
     {
         const auto& rig = rigs[i];
@@ -1514,8 +1516,10 @@ TEST_CASE ("STARCOURT: five kept presets, then the owner's String Theory patches
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
-        CHECK (libraries::libraryFor (ref) == &libraries::zamplerStringTheory());
-        if (bank.isDirectory())
+        const auto* library = libraries::libraryFor (ref);
+        CHECK ((library == &libraries::zamplerStringTheory() || library == &libraries::zamplerSynthClassics()));   // (1.51.0) and zamplerSynthClassics
+        const auto bank = libraries.getChildFile (library != nullptr ? library->folder : juce::String());
+        if (library != nullptr && bank.isDirectory())
             CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
         CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
         CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
@@ -1592,7 +1596,7 @@ TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; eve
         }
         if (rig.number > 18)   // (1.51.0) Trap Orchestra's patches play as sampled: no wheel dynamics or orchestra version
         {
-            CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Trap Orchestra}/"));
+            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Trap Orchestra}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Trap Empire}/")));
             continue;
         }
         CHECK (rig.notes.contains ("MOD WHEEL: dynamics"));
@@ -1640,7 +1644,7 @@ TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; eve
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 99);   // (1.51.0) the bank's own, then Trap Orchestra's 99
+    CHECK (count == 18 + 99 + 34);   // (1.51.0) the bank's own, then Trap Orchestra's 99 and Trap Empire's 34
     CHECK (sampled == 18);
 }
 
@@ -3321,6 +3325,10 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 41, &libraries::zamplerEdmBlaster(), { ParamIDs::wobbleOn } },
                          { 46, &libraries::zamplerLofiEdm(), { ParamIDs::cartOn } },          // GAME OVER (1.51.0)
                          { 43, &libraries::zamplerNordicNature(), { ParamIDs::pressOn } },    // RONIN (1.51.0)
+                         { 27, &libraries::zamplerTrapEmpire(), { ParamIDs::legionOn } },
+                         { 37, &libraries::zamplerMatriark(), { ParamIDs::gearOn } },
+                         { 2, &libraries::zamplerSynthClassics(), { ParamIDs::afterglowOn } },
+                         { 0, &libraries::zamplerSynthClassics2(), { ParamIDs::blackholeOn } },
                          { 35, &libraries::zamplerZa2600(), { ParamIDs::freezeOn } },
                          { 34, &libraries::zamplerProphet12(), { ParamIDs::sweepOn } },
                          { 34, &libraries::zamplerPro8(), { ParamIDs::sweepOn } },
