@@ -909,6 +909,125 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerSpaceTrip()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Space Trip";
+            l.folder = "Zampler Space Trip";
+            l.sfz = "LD Bottle Lead.sfz";
+            l.credit = "Space Trip by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "SPACE TRIP";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerMorphologies()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Morphologies";
+            l.folder = "Zampler Morphologies";
+            l.sfz = "LD Chippy.sfz";
+            l.credit = "Morphologies by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "MORPHOLOGIES";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerEnsoniqSq1()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Ensoniq SQ-1";
+            l.folder = "Zampler Ensoniq SQ-1";
+            l.sfz = "LD Analog Power.sfz";
+            l.credit = "Ensoniq SQ-1 by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ENSONIQ SQ-1";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerTapeSynths()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Tape Synths";
+            l.folder = "Zampler Tape Synths";
+            l.sfz = "LD Frontier.sfz";
+            l.credit = "Tape Synths by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TAPE SYNTHS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerMellotronOrchestra()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Tape Orchestra";
+            l.folder = "Zampler Mellotron Orchestra";
+            l.sfz = "LD Flute.sfz";
+            l.credit = "Tape Orchestra by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TAPE ORCHESTRA";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerTrapOrchestra()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Trap Orchestra";
+            l.folder = "Zampler Trap Orchestra";
+            l.sfz = "IN Fluto.sfz";
+            l.credit = "Trap Orchestra by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TRAP ORCHESTRA";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerSolarEclipse()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Solar Eclipse";
+            l.folder = "Zampler Solar Eclipse";
+            l.sfz = "PD Spacetime.sfz";
+            l.credit = "Solar Eclipse by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "SOLAR ECLIPSE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     const Library& zamplerSynthMonsters()
     {
         static const Library library = []
@@ -1053,7 +1172,7 @@ namespace libraries
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
                  &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
-                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster(), &zamplerLofiEdm(), &zamplerNordicNature(), &zamplerVoicesFromTheDark(), &zamplerElectroEncounter(), &zamplerTheAnalogon(), &zamplerMysticVoices() };
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster(), &zamplerLofiEdm(), &zamplerNordicNature(), &zamplerVoicesFromTheDark(), &zamplerElectroEncounter(), &zamplerTheAnalogon(), &zamplerMysticVoices(), &zamplerSpaceTrip(), &zamplerMorphologies(), &zamplerEnsoniqSq1(), &zamplerTapeSynths(), &zamplerMellotronOrchestra(), &zamplerTrapOrchestra(), &zamplerSolarEclipse() };
     }
 
     juce::String refFor (const Library& library)

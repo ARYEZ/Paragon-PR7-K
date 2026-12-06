@@ -321,6 +321,84 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             continue;
         }
+        if (x == 19)
+        {
+            // SUPERPOSITION (1.51.0): its 18 presets, then Space Trip and Morphologies.
+            REQUIRE (rigs.size() == 120);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SP" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Space Trip") || rigs[i].tags.contains ("Morphologies")));
+            }
+            continue;
+        }
+        if (x == 20)
+        {
+            // SEVERED (1.51.0): its 18 presets, then Ensoniq SQ-1.
+            REQUIRE (rigs.size() == 83);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SV" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Ensoniq SQ-1")));
+            }
+            continue;
+        }
+        if (x == 22)
+        {
+            // PARADOX (1.51.0): its 18 presets, then Tape Synths.
+            REQUIRE (rigs.size() == 84);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "PX" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Tape Synths")));
+            }
+            continue;
+        }
+        if (x == 24)
+        {
+            // ATOMIC AGE (1.51.0): its 18 presets, then Tape Orchestra.
+            REQUIRE (rigs.size() == 69);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "AA" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Tape Orchestra")));
+            }
+            continue;
+        }
+        if (x == 27)
+        {
+            // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra.
+            REQUIRE (rigs.size() == 117);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "MA" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Trap Orchestra")));
+            }
+            continue;
+        }
+        if (x == 29)
+        {
+            // STOLEN SKY (1.51.0): its 18 presets, then Solar Eclipse.
+            REQUIRE (rigs.size() == 69);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SK" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Solar Eclipse")));
+            }
+            continue;
+        }
         if (x == 43)
         {
             // RONIN (1.51.0): its 18 presets, then 63 of Nordic Nature.
@@ -1248,7 +1326,7 @@ TEST_CASE ("ATOMIC AGE: MACRO 3 is SPRING on every preset, the tank brought in b
                                          { return r.source == "macro3" && r.destination == ParamIDs::springMix && r.amount >= 0.3f; });
         CHECK (routed);
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 51);   // (1.51.0) the bank's own, then the tape-replay orchestra's 51
 }
 
 TEST_CASE ("SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO 3 SPECTRE resting at its left", "[rigs][expansions][spectre]")
@@ -1420,6 +1498,11 @@ TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; eve
             CHECK (std::any_of (version->modulation.routes.begin(), version->modulation.routes.end(), [] (const auto& r)
                                 { return r.source == "macro3" && r.destination == ParamIDs::legionSize && r.amount >= 0.5f; }));
         }
+        if (rig.number > 18)   // (1.51.0) Trap Orchestra's patches play as sampled: no wheel dynamics or orchestra version
+        {
+            CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Trap Orchestra}/"));
+            continue;
+        }
         CHECK (rig.notes.contains ("MOD WHEEL: dynamics"));
         CHECK (std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
                             { return r.source == "modWheel" && r.destination == ParamIDs::ampVolume; }));
@@ -1465,7 +1548,7 @@ TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; eve
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 99);   // (1.51.0) the bank's own, then Trap Orchestra's 99
     CHECK (sampled == 18);
 }
 
@@ -1667,7 +1750,7 @@ TEST_CASE ("STOLEN SKY: MACRO 3 is AFTERMATH on every preset, resting at its lef
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 51);   // (1.51.0) the bank's own, then Solar Eclipse's 51
     CHECK (sampled == 9);   // five pianos on the Salamander, four on the orchestra
 }
 
@@ -2303,7 +2386,7 @@ TEST_CASE ("SEVERED (rebuilt in 0.94.0): MACRO 3 is SORT on every preset, restin
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 65);   // (1.51.0) the bank's own, then Ensoniq SQ-1's 65
     CHECK (sampled == 11);
     CHECK (used.size() == 4);   // the orchestra, Meatbass, the Salamander, VCSL
 }
@@ -3146,6 +3229,13 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 41, &libraries::zamplerEdmBlaster(), { ParamIDs::wobbleOn } },
                          { 46, &libraries::zamplerLofiEdm(), { ParamIDs::cartOn } },          // GAME OVER (1.51.0)
                          { 43, &libraries::zamplerNordicNature(), { ParamIDs::pressOn } },    // RONIN (1.51.0)
+                         { 29, &libraries::zamplerSolarEclipse(), { ParamIDs::aftermathOn } },
+                         { 27, &libraries::zamplerTrapOrchestra(), { ParamIDs::legionOn } },
+                         { 24, &libraries::zamplerMellotronOrchestra(), { ParamIDs::springOn } },
+                         { 22, &libraries::zamplerTapeSynths(), { ParamIDs::echoOn } },
+                         { 20, &libraries::zamplerEnsoniqSq1(), { ParamIDs::sortOn } },
+                         { 19, &libraries::zamplerSpaceTrip(), { ParamIDs::legionOn } },
+                         { 19, &libraries::zamplerMorphologies(), { ParamIDs::legionOn } },
                          { 14, &libraries::zamplerMysticVoices(), { ParamIDs::legionOn } },
                          { 7, &libraries::zamplerTheAnalogon(), { ParamIDs::remnantOn } },
                          { 12, &libraries::zamplerVoicesFromTheDark(), { ParamIDs::dilationOn } },

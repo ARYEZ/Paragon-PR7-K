@@ -137,6 +137,13 @@ namespace libraries
     const Library& zamplerBruteMatrix();         // (1.43.0) CYBERDYNE's
     const Library& zamplerFatFatty();            // (1.51.0) PRIME TIME's
     const Library& zamplerSynthMonsters();       // (1.51.0) PRIME TIME's
+    const Library& zamplerSolarEclipse();        // (1.51.0) STOLEN SKY's
+    const Library& zamplerTrapOrchestra();       // (1.51.0) MAESTRO's
+    const Library& zamplerMellotronOrchestra();  // (1.51.0) ATOMIC AGE's
+    const Library& zamplerTapeSynths();          // (1.51.0) PARADOX's
+    const Library& zamplerEnsoniqSq1();          // (1.51.0) SEVERED's
+    const Library& zamplerMorphologies();        // (1.51.0) SUPERPOSITION's
+    const Library& zamplerSpaceTrip();           // (1.51.0) SUPERPOSITION's
     const Library& zamplerMysticVoices();        // (1.51.0) ASCENSION's
     const Library& zamplerTheAnalogon();         // (1.51.0) DREAMSTATE's
     const Library& zamplerElectroEncounter();    // (1.51.0) STOWAWAY's
