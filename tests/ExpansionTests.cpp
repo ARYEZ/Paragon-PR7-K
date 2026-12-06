@@ -243,7 +243,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 48)
         {
             // CYBERDYNE (1.43.0): its 18 synth presets, then all of Brute Matrix (Analog Titans is Analog Warrior's copy).
-            REQUIRE (rigs.size() == 18 + 51);
+            REQUIRE (rigs.size() == 18 + 51 + 99);   // (1.51.0) and Magnificent Seven's 99
             int brute = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -251,7 +251,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].getSlotName() == "CY" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 brute += rigs[i].tags.contains ("Brute Matrix") ? 1 : 0;
-                CHECK ((i < 18) == ! rigs[i].tags.contains ("Brute Matrix"));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Brute Matrix") || rigs[i].tags.contains ("Magnificent Seven")));
             }
             CHECK (brute == 51);
             continue;
@@ -477,6 +477,19 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             continue;
         }
+        if (x == 35)
+        {
+            // PLAYGROUND (1.51.0): its 18 presets, then ZA2600.
+            REQUIRE (rigs.size() == 80);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "PG" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("ZA2600")));
+            }
+            continue;
+        }
         if (x == 43)
         {
             // RONIN (1.51.0): its 18 presets, then 63 of Nordic Nature.
@@ -683,7 +696,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // UNSPOKEN (1.34.0): the twelve kept presets, then the 34 Titanium patches the owner chose
             // (Warmpad left in 1.38.0: LIGHTCYCLE has the same recording).
-            REQUIRE (rigs.size() == 46);
+            REQUIRE (rigs.size() == 46 + 60);   // (1.51.0) and Loco Voco Bass's 60
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -692,9 +705,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("UNSPOKEN"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 14);
+            CHECK (perType["Lead"] == 14 + 16);
             CHECK (perType["Pad"] == 11);
-            CHECK (perType["Bass"] == 12);
+            CHECK (perType["Bass"] == 12 + 44);
             CHECK (perType["Keys"] == 6);
             CHECK (perType["Arp"] == 2);
             CHECK (perType["Pluck"] == 1);
@@ -783,7 +796,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 34)
         {
             // LAST DAY (1.19.0): the seven kept presets, then the 27 Castor patches the owner chose.
-            REQUIRE (rigs.size() == 34);
+            REQUIRE (rigs.size() == 34 + 53);   // (1.51.0) and Pro-8's 52 and Prophet-12's one left
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -796,12 +809,12 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                                  "Sample And Hold", "Berlin Run" };
             for (int i = 0; i < 7; ++i)
                 CHECK (rigs[(size_t) i].name == kept[i]);
-            CHECK (perType["Lead"] == 4);
-            CHECK (perType["Pad"] == 9);
+            CHECK (perType["Lead"] == 4 + 17);
+            CHECK (perType["Pad"] == 9 + 11);
             CHECK (perType["FX"] == 1);
             CHECK (perType["Atmos"] == 2);
-            CHECK (perType["Bass"] == 10);
-            CHECK (perType["Keys"] == 6);
+            CHECK (perType["Bass"] == 10 + 19);
+            CHECK (perType["Keys"] == 6 + 6);
             CHECK (perType["Arp"] == 2);
             continue;
         }
@@ -1304,7 +1317,7 @@ TEST_CASE ("UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left
             CHECK (rig.notes.contains ("LEVIATHAN"));
             CHECK (rig.sampled == nullptr);
             REQUIRE (rig.sfz.size() == 1);
-            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerTitanium());
+            CHECK ((libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerTitanium() || libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerLocoVocoBass()));
             for (const auto& r : rig.modulation.routes)
                 if (r.source == "macro3")
                     CHECK ((r.destination == ParamIDs::leviathanMix || r.destination == ParamIDs::leviathanGrowl));
@@ -1321,7 +1334,7 @@ TEST_CASE ("UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left
         if (count <= 12)
             CHECK (rig.name == kept[count - 1]);
     }
-    CHECK (count == 46);
+    CHECK (count == 46 + 60);   // (1.51.0) and Loco Voco Bass's 60
 }
 
 TEST_CASE ("BLOODWAVE: the eleven kept presets as approved, then Synthia's patches with MACRO 3 RAGE", "[rigs][expansions]")
@@ -2200,7 +2213,7 @@ TEST_CASE ("LAST DAY: MACRO 3 is SWEEP on every preset, resting at its left; the
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 34);   // 1.19.0: seven kept, then 27 Castor patches
+    CHECK (count == 34 + 53);   // 1.19.0: seven kept, then 27 Castor patches; (1.51.0) Pro-8 52, Prophet-12 1
     CHECK (sampled == 0);   // the strings, the choir and the harp went with the 1.19.0 rebuild
     CHECK (used.empty());
 }
@@ -2332,7 +2345,7 @@ TEST_CASE ("PLAYGROUND: MACRO 3 is FREEZE TAG on every preset, resting at its le
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 62);   // (1.51.0) and ZA2600's 62
     CHECK (sampled == 11);
     CHECK (used.size() == 3);   // VCSL, the orchestra, the Salamander
 }
@@ -2655,7 +2668,7 @@ TEST_CASE ("CYBERDYNE: MACRO 3 is RELENTLESS on every preset, both rhythms used,
         if (rig.number > 18)   // 1.43.0: then Zampler's Brute Matrix, as sampled, RELENTLESS at 0 on the macro
         {
             ++brute;
-            CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Brute Matrix}/"));
+            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Brute Matrix}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Magnificent Seven}/")));
             CHECK (value (ParamIDs::relentlessOn, 0.0f) == 1.0f);
             CHECK (value (ParamIDs::relentlessAmount, 1.0f) == 0.0f);
             CHECK (rig.modulation.macroNames[2] == "RELENTLESS");
@@ -2690,7 +2703,7 @@ TEST_CASE ("CYBERDYNE: MACRO 3 is RELENTLESS on every preset, both rhythms used,
         }
     }
     CHECK (count == 18);
-    CHECK (brute == 51);
+    CHECK (brute == 51 + 99);   // Brute Matrix, then (1.51.0) Magnificent Seven
     CHECK (patterns == std::set<int> { 0, 1 });
 }
 
@@ -3307,6 +3320,11 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 41, &libraries::zamplerEdmBlaster(), { ParamIDs::wobbleOn } },
                          { 46, &libraries::zamplerLofiEdm(), { ParamIDs::cartOn } },          // GAME OVER (1.51.0)
                          { 43, &libraries::zamplerNordicNature(), { ParamIDs::pressOn } },    // RONIN (1.51.0)
+                         { 35, &libraries::zamplerZa2600(), { ParamIDs::freezeOn } },
+                         { 34, &libraries::zamplerProphet12(), { ParamIDs::sweepOn } },
+                         { 34, &libraries::zamplerPro8(), { ParamIDs::sweepOn } },
+                         { 10, &libraries::zamplerLocoVocoBass(), { ParamIDs::leviathanOn } },
+                         { 48, &libraries::zamplerMagnificentSeven(), { ParamIDs::relentlessOn } },
                          { 23, &libraries::zamplerFxplosion2(), { ParamIDs::infernalOn } },
                          { 40, &libraries::zamplerExplorer(), { ParamIDs::legionOn } },
                          { 18, &libraries::zamplerGameOfDrones(), { ParamIDs::colossusOn } },

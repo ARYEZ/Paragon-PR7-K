@@ -137,6 +137,11 @@ namespace libraries
     const Library& zamplerBruteMatrix();         // (1.43.0) CYBERDYNE's
     const Library& zamplerFatFatty();            // (1.51.0) PRIME TIME's
     const Library& zamplerSynthMonsters();       // (1.51.0) PRIME TIME's
+    const Library& zamplerZa2600();              // (1.51.0) PLAYGROUND's
+    const Library& zamplerProphet12();           // (1.51.0)
+    const Library& zamplerPro8();                // (1.51.0)
+    const Library& zamplerLocoVocoBass();        // (1.51.0)
+    const Library& zamplerMagnificentSeven();    // (1.51.0)
     const Library& zamplerFxplosion2();          // (1.51.0) MELTDOWN's
     const Library& zamplerExplorer();            // (1.51.0)
     const Library& zamplerGameOfDrones();        // (1.51.0)
