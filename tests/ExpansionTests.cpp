@@ -3051,7 +3051,7 @@ TEST_CASE ("DARK DESCENT: MACRO 3 is GEARWORKS on every preset, resting at its l
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 70);   // (1.51.0: then all of Zampler's Dark Modular)
+    CHECK (count == 18 + 70 + 67);   // (1.51.0: then all of Zampler's Dark Modular, and Matriark)
     CHECK (sampled == 5);
     CHECK (used.size() == 5);   // the orchestra, Meatbass, VCSL, the Salamander, Black And Green Guitars
 }
