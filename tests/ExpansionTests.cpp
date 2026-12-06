@@ -1286,7 +1286,7 @@ TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at 
         if (rig.number <= 7)
             CHECK (rig.notes.contains ("CLOSER (the sound of playing, up close, plus "));
         else
-            CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Model 1978}/"));
+            CHECK (fromAny (rig.sfz.at (0), { &libraries::zamplerModel1978(), &libraries::zamplerExplorer() }));   // (1.52.0) Explorer too
         CHECK (rig.parameters.at (ParamIDs::proximityOn) == 1.0f);
         for (const auto* id : { ParamIDs::proximityNoise, ParamIDs::proximityRoom, ParamIDs::proximityClose })
         {
@@ -1448,7 +1448,7 @@ TEST_CASE ("SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto bank = libraries.getChildFile (libraries::zamplerAenigma().folder);
     const auto rigs = expansionRigs (47);
-    REQUIRE (rigs.size() == 36);
+    REQUIRE (rigs.size() == 36 + 71);   // (1.52.0) and Harmony Of Realms, from SANDSEA
     for (const auto& rig : rigs)
     {
         INFO (rig.name);
