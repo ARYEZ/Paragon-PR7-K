@@ -23841,6 +23841,83 @@ namespace
                            "The ship's small bell: real hand chimes (VCSL's), struck and left to ring.",
                            0.0f, 3000.0f, 1.0f, 900.0f, -1.0f, {} });
         pkAdd (x, bell);
+
+        // (1.51.0) Zampler's Nordic Nature after the bank's own, every patch as sampled (its eight whose recordings
+        // MACHINE SUPREMACY plays from Bass Bvrst left out; it holds nearly all of Deep Horizons too), MACRO 3 PRESS
+        // resting at AMOUNT 0, in D "in" as the rest of the bank: the hand pressing notes up the scale.
+        static const Patch nordicNature[] {
+            { "Lead", "Brass Drop", "LD Brass Drop", -1.97f },
+            { "Lead", "Chaos Days", "LD Chaos Days", 0.89f },
+            { "Lead", "Chirping Funk", "LD Chirping Funk", 1.88f },
+            { "Lead", "Dark Pop Lead", "LD Depechig", 3.28f },
+            { "Lead", "Lead Piano", "LD Lead Piano", -0.38f },
+            { "Lead", "Mountain Chords", "LD Mountain Chords", 4.62f },
+            { "Lead", "Poly Canadia", "LD Poly Canadia", 0.93f },
+            { "Lead", "Shami Zen", "LD Shami Zen", 2.66f },
+            { "Lead", "Solo Stringz", "LD Solo Stringz", -0.80f },
+            { "Pad", "Ah Choir Pad", "PD Ah Choir", -3.39f },
+            { "Pad", "Broken Bell Pad", "PD Broken Bell Pad", -4.03f },
+            { "Pad", "Coming Storm", "PD Coming Storm", -6.16f },
+            { "Pad", "English Horn Pad", "PD English Horn", -2.06f },
+            { "Pad", "Falling Bell Pad", "PD Falling Bell Pad", -3.11f },
+            { "Pad", "Fluctuation", "PD Fluctuation", 2.84f },
+            { "Pad", "Glider", "PD Glider", -0.01f },
+            { "Pad", "Hangar Choir", "PD Hangar Choir", -4.56f },
+            { "Pad", "Horny Saws", "PD Horny Saws", -1.78f },
+            { "Pad", "Jam Jarr Pad", "PD Jam Jarr Pad", -2.45f },
+            { "Pad", "Pan Pad", "PD Pan Pad", -6.42f },
+            { "Pad", "Droid Pad", "PD R2DBro", 1.30f },
+            { "Pad", "Rebellish", "PD Rebellish", 2.16f },
+            { "Pad", "Reflections", "PD Reflections", -1.78f },
+            { "Pad", "Release Yourself", "PD Release Yourself", 3.96f },
+            { "Pad", "String Quartet", "PD String Quartet", -2.44f },
+            { "Pad", "Tradi Trio", "PD Tradi Trio", -4.20f },
+            { "Pad", "Tragedy", "PD Tragedy", -1.79f },
+            { "Pad", "Ultra Wide Pad", "PD Ultra Wide Pad", -0.16f },
+            { "Pad", "Uranus", "PD Uranus", -1.42f },
+            { "Pad", "Wallis Dream", "PD Wallis Dream", 3.16f },
+            { "FX", "Neural Network", "FX Neural Network", 2.78f },
+            { "FX", "Rise Of The Downer", "FX Rise Of The Downer", 2.69f },
+            { "Bass", "Alienated Bass I", "BS Alienated Bass I", 4.94f },
+            { "Bass", "Alienated Bass II", "BS Alienated Bass II", 5.37f },
+            { "Bass", "Choppy Bass", "BS Choppy Bass", 4.03f },
+            { "Bass", "Classic Friends", "BS Classic Friends", 4.23f },
+            { "Bass", "Dirtbass", "BS Dirtbass", 0.30f },
+            { "Bass", "House Party", "BS House Party", -0.75f },
+            { "Bass", "Lowender", "BS Lowender", -0.27f },
+            { "Bass", "Mini Bass", "BS Mini M-Bass", -0.88f },
+            { "Bass", "Old Brass Vibes", "BS OB Vibes", -2.66f },
+            { "Bass", "Running Man", "BS Running Man", 1.09f },
+            { "Bass", "Screambass", "BS Screambass", 0.83f },
+            { "Bass", "Smooth Operator", "BS Smooth Operator", 2.08f },
+            { "Bass", "Timmy Freaks", "BS Timmy Freaks", 1.24f },
+            { "Bass", "Wooden Chest II", "BS Wooden Chest II", -1.77f },
+            { "Keys", "Belly Ensemble", "SY Belly Ensemble", -4.29f },
+            { "Keys", "Eastern Style", "SY Eastern Style", 5.02f },
+            { "Keys", "Fret Bells", "SY Fret Bells", 2.26f },
+            { "Keys", "Helicopter Harp", "SY Helicopter Harp", 2.91f },
+            { "Keys", "Hyperborea", "SY Hyperborea", -7.31f },
+            { "Keys", "Malletrition", "SY Malletrition", -4.62f },
+            { "Keys", "Otherworld Keys", "SY Otherworld", 2.55f },
+            { "Keys", "Retro Leader", "SY Retro Leader", 0.24f },
+            { "Keys", "Stellar Harps", "SY Stellar Harps", -3.18f },
+            { "Keys", "Synthasia", "SY Synthasia", 9.31f },
+            { "Keys", "Whistle Hustler", "SY Whistle Hustler", -2.85f },
+            { "Keys", "Yellow River", "SY Yellow River", 5.05f },
+            { "Instrument", "Ethnica", "IN Ethnica", 6.22f },
+            { "Instrument", "Flute Rocker", "IN Flute Rocker", -7.82f },
+            { "Instrument", "Honky", "IN Honky", -2.76f },
+            { "Instrument", "Soft Guitar", "IN Soft Guitar", -5.09f },
+            { "Instrument", "Woods And Synths", "IN Woods And Synths", 9.15f },
+        };
+        zamplerBank (x, libraries::zamplerNordicNature(), nordicNature, "Nordic Nature",
+                     "PRESS (a hand pressing notes up the scale, as on a koto's strings: none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            const auto slow = type == "Pad" || type == "FX";
+            press (b, { synth::press::mixed, slow ? 2 : 1, 0, slow ? 0.6f : 0.4f });
+            macros (b, "ECHO", "SPACE", "PRESS");
+        }, 18);
     }
 
 std::vector<Rig> makeExpansionRigs()
