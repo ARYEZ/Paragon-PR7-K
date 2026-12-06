@@ -23,6 +23,12 @@
 
 namespace
 {
+    // (1.52.0) A bank's Zampler presets come from any of these packs (a pack moved or shared by the balancing).
+    bool fromAny (const juce::String& ref, std::initializer_list<const libraries::Library*> packs)
+    {
+        const auto* library = libraries::libraryFor (ref);
+        return std::find (packs.begin(), packs.end(), library) != packs.end();
+    }
     constexpr double rate = 48000.0;
     constexpr int block = 256;
 
@@ -189,8 +195,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         INFO (expansions::list[(size_t) x].name);
         if (x == 1)
         {
-            // HELLFORGE (1.13.0): the 27 Viral Injection patches the owner chose, not the 18-preset shape.
-            REQUIRE (rigs.size() == 27);
+            // HELLFORGE (1.13.0): the 27 Viral Injection patches the owner chose, not the 18-preset shape; (1.52.0)
+            // then Bass Bvrst's basses and its pad.
+            REQUIRE (rigs.size() == 27 + 66);
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -200,9 +207,10 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 ++perType[typeOf (rigs[i])];
             }
             CHECK (perType["Lead"] == 13);
-            CHECK (perType["Pad"] == 4);
+            CHECK (perType["Pad"] == 4 + 1);
             CHECK (perType["FX"] == 2);
             CHECK (perType["Keys"] == 8);
+            CHECK (perType["Bass"] == 65);
             continue;
         }
         if (x == 30)
@@ -245,7 +253,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 48)
         {
             // CYBERDYNE (1.43.0): its 18 synth presets, then all of Brute Matrix (Analog Titans is Analog Warrior's copy).
-            REQUIRE (rigs.size() == 18 + 51 + 99);   // (1.51.0) and Magnificent Seven's 99
+            REQUIRE (rigs.size() == 18 + 51 + 39);   // (1.51.0) and Magnificent Seven (its pads and keys since 1.52.0)
             int brute = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -260,8 +268,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 37)
         {
-            // DARK DESCENT (1.51.0): its 18 presets, then all 70 of Dark Modular and 67 of Matriark.
-            REQUIRE (rigs.size() == 18 + 70 + 67);
+            // DARK DESCENT (1.51.0): its 18 presets, then all 70 of Dark Modular and Matriark's 21 basses (its leads
+            // and keys went to HEXTECH in 1.52.0).
+            REQUIRE (rigs.size() == 18 + 70 + 21);
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -313,7 +322,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 14)
         {
             // ASCENSION (1.51.0): its 18 presets, then Mystic Voices and Hyper Vox.
-            REQUIRE (rigs.size() == 84 + 55);
+            REQUIRE (rigs.size() == 18 + 24 + 55);   // (1.52.0) Mystic Voices less its pads and FX (NEW EDEN's)
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -378,7 +387,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 27)
         {
             // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra and Trap Empire.
-            REQUIRE (rigs.size() == 117 + 34);
+            REQUIRE (rigs.size() == 117);   // (1.52.0) Trap Empire NEW EDEN's
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -469,13 +478,13 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 23)
         {
             // MELTDOWN (1.51.0): its 18 presets, then FXplosion II.
-            REQUIRE (rigs.size() == 66);
+            REQUIRE (rigs.size() == 66 + 23);   // (1.52.0) and Synth Monsters' effects
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "MD" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("FXplosion II")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("FXplosion II") || rigs[i].tags.contains ("Synth Monsters")));
             }
             continue;
         }
@@ -508,7 +517,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 41)
         {
             // STEEL TITANS (1.51.0): its 18 presets, then 92 of Big Room Synths and 49 of EDM Blaster.
-            REQUIRE (rigs.size() == 18 + 92 + 49);
+            REQUIRE (rigs.size() == 18 + 92);   // (1.52.0) EDM Blaster PSI STORM's
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -521,7 +530,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 40)
         {
             // OFFWORLD (1.51.0): its 18 presets, then 73 of Enter The Overheim.
-            REQUIRE (rigs.size() == 18 + 73 + 28);   // (1.51.0) and Explorer's 28
+            REQUIRE (rigs.size() == 18 + 73);   // (Explorer NEGATIVE SPACE's since 1.52.0)
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -534,7 +543,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 49)
         {
             // PRIME TIME (1.51.0): its 18 synth presets, then all of Fat Fatty and 91 of Synth Monsters.
-            REQUIRE (rigs.size() == 18 + 32 + 91);
+            REQUIRE (rigs.size() == 18 + 32 + 91 - 23);   // (1.52.0) Synth Monsters' effects MELTDOWN's
             int fatty = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -550,7 +559,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 33)
         {
             // MACHINE SUPREMACY (1.51.0): its 18 presets, then 120 of Electro Titan and 99 of Bass Bvrst.
-            REQUIRE (rigs.size() == 18 + 120 + 99);
+            REQUIRE (rigs.size() == 18 + 120 - 26);   // (1.52.0) Electro Titan less its keys and instruments; Bass Bvrst moved
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -563,7 +572,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 18)
         {
             // DUSTFALL (1.51.0): its 18 presets, then 80 of Black Hole (14 left out: built banks play them already).
-            REQUIRE (rigs.size() == 18 + 80 + 50);   // (1.51.0) and Game Of Drones' 50
+            REQUIRE (rigs.size() == 18 + 80);   // (Game Of Drones REFRACTION's since 1.52.0)
             int blackHole = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -587,7 +596,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 8)
         {
             // NEGATIVE SPACE (1.44.0): the 7 presets the owner kept, then the 38 of Model 1978 the owner kept.
-            REQUIRE (rigs.size() == 7 + 38);
+            REQUIRE (rigs.size() == 7 + 38 + 28);   // (1.52.0) and Explorer
             int model = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -598,15 +607,16 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 if (rigs[i].sampled != nullptr)
                     CHECK (rigs[i].sampled->number == rigs[i].number);
                 model += rigs[i].tags.contains ("Model 1978") ? 1 : 0;
-                CHECK ((i < 7) == ! rigs[i].tags.contains ("Model 1978"));
+                CHECK ((i < 7) == ! (rigs[i].tags.contains ("Model 1978") || rigs[i].tags.contains ("Explorer")));
             }
             CHECK (model == 38);
             continue;
         }
         if (x == 6)
         {
-            // HARDWIRED (1.41.0): the kept presets, then all of Analog Warrior (less its 20 copies), Corrosive and TRNSTR.
-            REQUIRE (rigs.size() == hardwiredKept + 92 + 32 + 31);
+            // HARDWIRED (1.41.0): the kept presets, then all of Analog Warrior (less its 20 copies); Corrosive and TRNSTR
+            // went to HYPERDRIVE in 1.52.0.
+            REQUIRE (rigs.size() == hardwiredKept + 92);
             int warrior = 0, corrosive = 0, trnstr = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -621,8 +631,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 trnstr += rigs[i].tags.contains ("TRNSTR") ? 1 : 0;
             }
             CHECK (warrior == 92);
-            CHECK (corrosive == 32);
-            CHECK (trnstr == 31);
+            CHECK (corrosive == 0);
+            CHECK (trnstr == 0);
             for (const auto* copy : { "Atlantis", "Warmpad", "Swarm", "Pure Saw", "Moodmaker" })
                 for (const auto& rig : rigs)
                     CHECK (rig.name != copy);
@@ -632,7 +642,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // SANDSEA (1.40.0): the eight kept presets, then all of Harmony Of Realms (less its ten patches filed twice)
             // and Oasis Of Percussion.
-            REQUIRE (rigs.size() == 185);
+            REQUIRE (rigs.size() == 8 + 106);   // (1.52.0) Harmony Of Realms SANCTUM's
             int harmony = 0, oasis = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -643,7 +653,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 harmony += rigs[i].tags.contains ("Harmony Of Realms") ? 1 : 0;
                 oasis += rigs[i].tags.contains ("Oasis Of Percussion") ? 1 : 0;
             }
-            CHECK (harmony == 71);
+            CHECK (harmony == 0);
             CHECK (oasis == 106);
             CHECK (rigs[0].name == "Desert Cry");
             CHECK (rigs[7].name == "Fretless Slide");
@@ -678,7 +688,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 17)
         {
             // BLOODWAVE (1.35.0): the eleven kept presets, then the 25 Synthia patches the owner chose.
-            REQUIRE (rigs.size() == 36);
+            REQUIRE (rigs.size() == 36 + 60);   // (1.52.0) and Wave Runner II
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -687,11 +697,12 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("BLOODWAVE"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 14);
-            CHECK (perType["Pad"] == 9);
-            CHECK (perType["Bass"] == 8);
-            CHECK (perType["Keys"] == 3);
+            CHECK (perType["Lead"] == 14 + 5);
+            CHECK (perType["Pad"] == 9 + 35);
+            CHECK (perType["Bass"] == 8 + 10);
+            CHECK (perType["Keys"] == 3 + 7);
             CHECK (perType["Arp"] == 2);
+            CHECK (perType["Atmos"] == 3);
             continue;
         }
         if (x == 10)
@@ -718,7 +729,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 15)
         {
             // REFRACTION (1.33.0): the eight kept presets, then the 25 Alchemist patches the owner chose.
-            REQUIRE (rigs.size() == 33);
+            REQUIRE (rigs.size() == 33 + 50);   // (1.52.0) and Game Of Drones
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -728,18 +739,19 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 ++perType[typeOf (rigs[i])];
             }
             CHECK (perType["Lead"] == 7);
-            CHECK (perType["Pad"] == 14);
-            CHECK (perType["FX"] == 1);
-            CHECK (perType["Bass"] == 3);
+            CHECK (perType["Pad"] == 14 + 13);
+            CHECK (perType["FX"] == 1 + 19);
+            CHECK (perType["Bass"] == 3 + 4);
             CHECK (perType["Keys"] == 6);
             CHECK (perType["Pluck"] == 2);
+            CHECK (perType["Atmos"] == 14);
             continue;
         }
         if (x == 28)
         {
             // HEXTECH (1.23.0, TWIN SPIRES' place): the seven kept presets, then the 40 Trickster patches the owner chose
             // (three left in 1.38.0: LAST DAY has the same recordings).
-            REQUIRE (rigs.size() == 47);
+            REQUIRE (rigs.size() == 47 + 46);   // (1.52.0) and Matriark's leads and keys
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -748,11 +760,11 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("HEXTECH"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 18);
+            CHECK (perType["Lead"] == 18 + 31);
             CHECK (perType["Pad"] == 7);
             CHECK (perType["FX"] == 1);
             CHECK (perType["Bass"] == 10);
-            CHECK (perType["Keys"] == 10);
+            CHECK (perType["Keys"] == 10 + 15);
             CHECK (perType["Pluck"] == 1);
             continue;
         }
@@ -779,7 +791,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 47)
         {
             // SANCTUM (1.18.0): the 36 Aenigma patches the owner chose, not the 18-preset shape.
-            REQUIRE (rigs.size() == 36);
+            REQUIRE (rigs.size() == 36 + 71);   // (1.52.0) and Harmony Of Realms
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -788,11 +800,15 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("SANCTUM"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 4);
-            CHECK (perType["Pad"] == 23);
+            CHECK (perType["Lead"] == 4 + 7);
+            CHECK (perType["Pad"] == 23 + 3);
             CHECK (perType["Atmos"] == 3);
-            CHECK (perType["Bass"] == 4);
-            CHECK (perType["Keys"] == 2);
+            CHECK (perType["Bass"] == 4 + 1);
+            CHECK (perType["Keys"] == 2 + 9);
+            CHECK (perType["Vox"] == 15);
+            CHECK (perType["FX"] == 10);
+            CHECK (perType["Instrument"] == 24);
+            CHECK (perType["Drums"] == 2);
             continue;
         }
         if (x == 34)
@@ -849,7 +865,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // HYPERDRIVE (1.16.0): the 36 Trance Future patches the owner chose, not the 18-preset shape
             // (four left in 1.38.0: LIGHTCYCLE and STARCOURT have the same recordings).
-            REQUIRE (rigs.size() == 36);
+            REQUIRE (rigs.size() == 36 + 32 + 31);   // (1.52.0) and Corrosive and TRNSTR
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -860,14 +876,15 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             CHECK (perType["Lead"] == 20);
             CHECK (perType["Pad"] == 4);
-            CHECK (perType["Bass"] == 10);
+            CHECK (perType["Bass"] == 10 + 32 + 20);
             CHECK (perType["Keys"] == 2);
+            CHECK (perType["Drums"] == 11);
             continue;
         }
         if (x == 21)
         {
             // SLINGBLADE (1.15.0): the 54 Death To The Kore patches the owner chose, not the 18-preset shape.
-            REQUIRE (rigs.size() == 54);
+            REQUIRE (rigs.size() == 54 + 33);   // (1.52.0) and Bass Bvrst's leads
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -876,7 +893,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("SLINGBLADE"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 12);
+            CHECK (perType["Lead"] == 12 + 33);
             CHECK (perType["Pad"] == 3);
             CHECK (perType["FX"] == 9);
             CHECK (perType["Pluck"] == 6);
@@ -889,7 +906,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 16)
         {
             // PSI STORM (1.14.0): the 28 Polar Fox patches the owner chose, not the 18-preset shape.
-            REQUIRE (rigs.size() == 28);
+            REQUIRE (rigs.size() == 28 + 26 + 49);   // (1.52.0) Electro Titan's keys and instruments, EDM Blaster
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -898,16 +915,17 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("PSI STORM"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 11);
-            CHECK (perType["Pad"] == 5);
-            CHECK (perType["Bass"] == 5);
-            CHECK (perType["Keys"] == 7);
+            CHECK (perType["Lead"] == 11 + 13);
+            CHECK (perType["Pad"] == 5 + 2);
+            CHECK (perType["Bass"] == 5 + 24);
+            CHECK (perType["Keys"] == 7 + 24 + 10);
+            CHECK (perType["Instrument"] == 2);
             continue;
         }
         if (x == 4)
         {
             // LIGHTCYCLE (1.12.0): the 34 Starwave patches the owner chose, not the 18-preset shape.
-            REQUIRE (rigs.size() == 34);
+            REQUIRE (rigs.size() == 34 + 60);   // (1.52.0) and Magnificent Seven's leads and basses
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -916,14 +934,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("LIGHTCYCLE"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 16);
+            CHECK (perType["Lead"] == 16 + 30);
             CHECK (perType["Pad"] == 8);
-            CHECK (perType["Bass"] == 7);
+            CHECK (perType["Bass"] == 7 + 30);
             CHECK (perType["Keys"] == 3);
             continue;
         }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
-        const auto packs = x == 9 ? 72 + 60 : x == 11 ? 34 + 44 : x == 46 ? 66 + 42 : 0;
+        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 46 ? 66 + 42 : x == 31 ? 34 + 42 : 0;   // (1.52.0: NEW EDEN's two)
         REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -1159,7 +1177,7 @@ TEST_CASE ("SANDSEA: MACRO 3 is POLYMETER on every preset, resting at its left; 
             CHECK (ModDestinations::find (r.destination) != nullptr);
         }
     }
-    CHECK (count == 185);       // (1.40.0) eight kept presets, then Harmony Of Realms and Oasis Of Percussion
+    CHECK (count == 8 + 106);   // (1.40.0) eight kept presets, then Oasis Of Percussion (Harmony Of Realms: SANCTUM's since 1.52.0)
     CHECK (sampled == 2);       // Herald Pipes, Resonator Plate
     CHECK (used.size() == 2);   // Squidpipes and VCSL
 }
@@ -1225,7 +1243,7 @@ TEST_CASE ("HARDWIRED: MACRO 3 is SCRATCH on the sounds that hit, FLIP on those 
     }
     CHECK (kept == hardwiredKept);
     CHECK (keptScratches == hardwiredKeptScratches);
-    CHECK (count == hardwiredKept + 155);   // (1.41.0) the kept presets, Analog Warrior 92, Corrosive 32, TRNSTR 31
+    CHECK (count == hardwiredKept + 92);   // the kept presets, Analog Warrior 92 (Corrosive and TRNSTR went to HYPERDRIVE in 1.52.0)
     CHECK (scratches == hardwiredKeptScratches + 30);   // Analog Warrior's 22 leads and 8 effects
     CHECK (flips == count - scratches);
     CHECK (versions == hardwiredVersions);
@@ -1278,7 +1296,7 @@ TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at 
             CHECK (routed);
         }
     }
-    CHECK (count == 7 + 38);   // (1.44.0) the 7 the owner kept, then the 38 of Model 1978 the owner kept
+    CHECK (count == 7 + 38 + 28);   // (1.44.0) the 7 the owner kept, then the 38 of Model 1978 the owner kept; (1.52.0) Explorer
 }
 
 TEST_CASE ("NIGHTDRIVE: MACRO 3 is HAZE on every preset, no movement at its left", "[rigs][expansions][haze]")
@@ -1301,7 +1319,7 @@ TEST_CASE ("NIGHTDRIVE: MACRO 3 is HAZE on every preset, no movement at its left
                                          { return r.source == "macro3" && r.destination == ParamIDs::hazeDepth && r.amount >= 0.25f; });
         CHECK (routed);
     }
-    CHECK (count == 18 + 72 + 60);   // (1.45.0) the 18, then Wave Runner less its 10 copies, then Wave Runner II
+    CHECK (count == 18 + 72);   // (1.45.0) the 18, then Wave Runner less its 10 copies (Wave Runner II: BLOODWAVE's since 1.52.0)
 }
 
 TEST_CASE ("UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left", "[rigs][expansions][leviathan]")
@@ -1364,7 +1382,7 @@ TEST_CASE ("BLOODWAVE: the eleven kept presets as approved, then Synthia's patch
         }
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
-        CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerSynthia());
+        CHECK (fromAny (rig.sfz.at (0), { &libraries::zamplerSynthia(), &libraries::zamplerWaveRunner2() }));
         CHECK (rig.parameters.at (ParamIDs::infernalOn) == 1.0f);
         CHECK (rig.parameters.at (ParamIDs::infernalMix) == 0.0f);
         bool routed = false;
@@ -1379,7 +1397,7 @@ TEST_CASE ("BLOODWAVE: the eleven kept presets as approved, then Synthia's patch
         for (const auto* word : { "LD ", "PD ", "BS ", "SY " })
             CHECK_FALSE (rig.name.contains (word));
     }
-    CHECK (count == 36);
+    CHECK (count == 36 + 60);   // (1.52.0) and Wave Runner II, from NIGHTDRIVE
 }
 
 TEST_CASE ("CYBERSHRINE: MACRO 3 is SPECTRE on every preset, no ghost at its left", "[rigs][expansions][spectre]")
@@ -1437,9 +1455,9 @@ TEST_CASE ("SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
-        CHECK (libraries::libraryFor (ref) == &libraries::zamplerAenigma());
+        CHECK (fromAny (ref, { &libraries::zamplerAenigma(), &libraries::zamplerHarmonyOfRealms() }));
         if (bank.isDirectory())
-            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+            CHECK (libraries.getChildFile (libraries::libraryFor (ref)->folder).getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
         const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
         CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
         CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
@@ -1547,16 +1565,16 @@ TEST_CASE ("HYPERDRIVE: the owner's Trance Future patches as sampled, no stand-i
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto bank = libraries.getChildFile (libraries::zamplerTranceFuture().folder);
     const auto rigs = expansionRigs (25);
-    REQUIRE (rigs.size() == 36);
+    REQUIRE (rigs.size() == 36 + 32 + 31);   // (1.52.0) and Corrosive and TRNSTR, from HARDWIRED
     for (const auto& rig : rigs)
     {
         INFO (rig.name);
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
-        CHECK (libraries::libraryFor (ref) == &libraries::zamplerTranceFuture());
+        CHECK (fromAny (ref, { &libraries::zamplerTranceFuture(), &libraries::zamplerCorrosive(), &libraries::zamplerTrnstr() }));
         if (bank.isDirectory())
-            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+            CHECK (libraries.getChildFile (libraries::libraryFor (ref)->folder).getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
         const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
         CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
         CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
@@ -1646,7 +1664,7 @@ TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; eve
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 99 + 34);   // (1.51.0) the bank's own, then Trap Orchestra's 99 and Trap Empire's 34
+    CHECK (count == 18 + 99);   // (1.51.0) the bank's own, then Trap Orchestra's 99 (Trap Empire: NEW EDEN's since 1.52.0)
     CHECK (sampled == 18);
 }
 
@@ -1673,7 +1691,7 @@ TEST_CASE ("REFRACTION: eight kept presets, then the owner's Alchemist patches a
         }
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
-        CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerAlchemist());
+        CHECK (fromAny (rig.sfz.at (0), { &libraries::zamplerAlchemist(), &libraries::zamplerGameOfDrones() }));
         CHECK (rig.parameters.at (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
         CHECK (rig.modulation.macroNames[2] == "PRISM");
         CHECK (rig.notes.contains ("PRISM"));
@@ -1686,7 +1704,7 @@ TEST_CASE ("REFRACTION: eight kept presets, then the owner's Alchemist patches a
         for (const auto* word : { "LD ", "PD ", "BS ", "SY ", "FX " })
             CHECK_FALSE (rig.name.startsWith (word));
     }
-    CHECK (count == 33);
+    CHECK (count == 33 + 50);   // (1.52.0) and Game Of Drones, from DUSTFALL
 }
 
 TEST_CASE ("HEXTECH: seven kept presets, then the owner's Trickster patches as sampled; MACRO 3 OVERCHARGE resting at its left; the orchestra's versions are real", "[rigs][expansions][overcharge]")
@@ -1727,7 +1745,7 @@ TEST_CASE ("HEXTECH: seven kept presets, then the owner's Trickster patches as s
             // A Trickster patch as sampled: no stand-in, MACRO 3 reaching only CHARGE, no maker's names left.
             CHECK (rig.sampled == nullptr);
             REQUIRE (rig.sfz.size() == 1);
-            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerTrickster());
+            CHECK (fromAny (rig.sfz.at (0), { &libraries::zamplerTrickster(), &libraries::zamplerMatriark() }));
             CHECK (rig.parameters.at (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
             for (const auto& r : rig.modulation.routes)
                 if (r.source == "macro3")
@@ -1785,7 +1803,7 @@ TEST_CASE ("HEXTECH: seven kept presets, then the owner's Trickster patches as s
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 47);
+    CHECK (count == 47 + 46);   // (1.52.0) and Matriark's leads and keys, from DARK DESCENT
     CHECK (sampled == 3);   // Spire Fanfare, Salon Harpsichord, Heartbreak Piano
 }
 
@@ -2009,7 +2027,7 @@ TEST_CASE ("NEW EDEN: MACRO 3 is LOCKSTEP on every preset, resting at its left; 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 34 + 42);   // (1.52.0) and Trap Empire, and Mystic Voices' pads and FX
     CHECK (sampled == 13);   // (Glass Prayer has none: VCSL's glasses start at D5, under it a chord found nothing)
     CHECK (used.size() == 4);   // VCSL, Sam's Sonor, the orchestra and the Salamander
 }
@@ -2154,7 +2172,7 @@ TEST_CASE ("MACHINE SUPREMACY: MACRO 3 is JACK-IN on every preset, resting at it
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
     CHECK (count == 18);
-    CHECK (zampler == 120 + 99);
+    CHECK (zampler == 120 - 26);   // (1.52.0) Electro Titan less its keys and instruments (PSI STORM's); Bass Bvrst moved too
     CHECK (sampled == 3);   // the choir, the guitar and the beat
     CHECK (used.size() == 3);   // the orchestra, the guitars and the drums
 }
@@ -2494,16 +2512,16 @@ TEST_CASE ("SLINGBLADE: the owner's Death To The Kore patches as sampled, no sta
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto bank = libraries.getChildFile (libraries::zamplerDeathToTheKore().folder);
     const auto rigs = expansionRigs (21);
-    REQUIRE (rigs.size() == 54);
+    REQUIRE (rigs.size() == 54 + 33);   // (1.52.0) and Bass Bvrst's leads
     for (const auto& rig : rigs)
     {
         INFO (rig.name);
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
-        CHECK (libraries::libraryFor (ref) == &libraries::zamplerDeathToTheKore());
+        CHECK (fromAny (ref, { &libraries::zamplerDeathToTheKore(), &libraries::zamplerBassBvrst() }));
         if (bank.isDirectory())
-            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+            CHECK (libraries.getChildFile (libraries::libraryFor (ref)->folder).getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
         const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
         CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
         CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
@@ -2554,7 +2572,7 @@ TEST_CASE ("STEEL TITANS: MACRO 3 is WOBBLE on every preset, resting at its left
             }
         CHECK (toAmount);
     }
-    CHECK (count == 18 + 92 + 49);   // (1.51.0: then Big Room Synths and EDM Blaster)
+    CHECK (count == 18 + 92);   // (1.51.0: then Big Room Synths; EDM Blaster PSI STORM's since 1.52.0)
 }
 
 TEST_CASE ("WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to be struck again", "[rigs][expansions][runner]")
@@ -2651,7 +2669,7 @@ TEST_CASE ("PRIME TIME: MACRO 3 is CLOSING IN on every preset and nothing else",
         }
     }
     CHECK (count == 18);
-    CHECK (fatty == 32 + 91);
+    CHECK (fatty == 32 + 91 - 23);   // (1.52.0) Synth Monsters' FX went to MELTDOWN
     CHECK (lengths.size() == 3);
 }
 
@@ -2710,7 +2728,7 @@ TEST_CASE ("CYBERDYNE: MACRO 3 is RELENTLESS on every preset, both rhythms used,
         }
     }
     CHECK (count == 18);
-    CHECK (brute == 51 + 99);   // Brute Matrix, then (1.51.0) Magnificent Seven
+    CHECK (brute == 51 + 39);   // Brute Matrix, then (1.51.0) Magnificent Seven (its pads and keys; its leads and basses LIGHTCYCLE's since 1.52.0)
     CHECK (patterns == std::set<int> { 0, 1 });
 }
 
@@ -2936,8 +2954,8 @@ TEST_CASE ("OFFWORLD: two lines in every preset, MACRO 3 LINES moving only line 
             }
         CHECK (detunes);
     }
-    CHECK (count == 18 + 73 + 28);
-    CHECK (overheim == 73 + 28);   // Enter The Overheim and Explorer
+    CHECK (count == 18 + 73);   // (Explorer: NEGATIVE SPACE's since 1.52.0)
+    CHECK (overheim == 73);   // Enter The Overheim (Explorer NEGATIVE SPACE's since 1.52.0)
 }
 
 TEST_CASE ("ORIGIN: pure synth in the spirit of Supersaw Lead and Unison Strings, MACRO 3 WIDTH", "[rigs][expansions]")
@@ -3053,7 +3071,7 @@ TEST_CASE ("DARK DESCENT: MACRO 3 is GEARWORKS on every preset, resting at its l
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 70 + 67);   // (1.51.0: then all of Zampler's Dark Modular, and Matriark)
+    CHECK (count == 18 + 70 + 21);   // (1.51.0: then all of Zampler's Dark Modular, and Matriark's basses: 1.52.0)
     CHECK (sampled == 5);
     CHECK (used.size() == 5);   // the orchestra, Meatbass, VCSL, the Salamander, Black And Green Guitars
 }
@@ -3218,16 +3236,16 @@ TEST_CASE ("HELLFORGE: the owner's Viral Injection patches as sampled, no stand-
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto bank = libraries.getChildFile (libraries::zamplerViralInjection().folder);
     const auto rigs = expansionRigs (1);
-    REQUIRE (rigs.size() == 27);
+    REQUIRE (rigs.size() == 27 + 66);   // (1.52.0) and Bass Bvrst's basses and pad
     for (const auto& rig : rigs)
     {
         INFO (rig.name);
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
-        CHECK (libraries::libraryFor (ref) == &libraries::zamplerViralInjection());
+        CHECK (fromAny (ref, { &libraries::zamplerViralInjection(), &libraries::zamplerBassBvrst() }));
         if (bank.isDirectory())
-            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+            CHECK (libraries.getChildFile (libraries::libraryFor (ref)->folder).getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
         const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
         CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
         CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
@@ -3253,10 +3271,10 @@ namespace
     // isn't in the repository). Not written when the real one is linked in from PARAGON_LIBRARIES.
     void writeStandInBank (const juce::File& libraries, const libraries::Library& library, const std::vector<Rig>& rigs)
     {
+        // (1.52.0) A pack can be shared by two expansions (by type): called once for each, it adds the second's.
         const auto folder = libraries.getChildFile (library.folder);
-        if (folder.exists())
-            return;
         folder.createDirectory();
+        if (! folder.getChildFile ("sine.wav").existsAsFile())
         {
             juce::WavAudioFormat wav;
             std::unique_ptr<juce::OutputStream> out (folder.getChildFile ("sine.wav").createOutputStream().release());
@@ -3269,6 +3287,8 @@ namespace
         for (const auto& rig : rigs)
             for (const auto& [osc, ref] : rig.sfz)
             {
+                if (! ref.startsWith ("{sfz:" + juce::String (library.folder) + "}"))
+                    continue;   // another pack's patch in the same bank
                 // (1.51.0) A pack's patches can sit a folder down (Brute Factor's "Zampler BruteFactor"): the sine beside them.
                 const auto sfz = folder.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false));
                 if (! sfz.getParentDirectory().getChildFile ("sine.wav").existsAsFile())
@@ -3306,29 +3326,33 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 17, &libraries::zamplerSynthia(), { ParamIDs::infernalOn } },
                          { 5, &libraries::zamplerTheLegend(), { ParamIDs::blackholeOn } },       // LAST LIGHT (1.40.0): two packs
                          { 5, &libraries::zamplerEternalDrones(), { ParamIDs::blackholeOn } },
-                         { 3, &libraries::zamplerHarmonyOfRealms(), { ParamIDs::polyOn } },      // SANDSEA (1.40.0): two packs
+                         { 47, &libraries::zamplerHarmonyOfRealms(), { ParamIDs::spectreOn } },  // SANCTUM (1.52.0; SANDSEA's until then)
                          { 3, &libraries::zamplerOasisOfPercussion(), { ParamIDs::polyOn } },
                          // HARDWIRED (1.41.0): three packs, SCRATCH or FLIP (switching off the one that isn't on changes nothing)
                          { 6, &libraries::zamplerAnalogWarrior(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
-                         { 6, &libraries::zamplerCorrosive(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
-                         { 6, &libraries::zamplerTrnstr(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
+                         { 25, &libraries::zamplerCorrosive(), { ParamIDs::echoOn } },   // HYPERDRIVE (1.52.0; HARDWIRED's until then)
+                         { 25, &libraries::zamplerTrnstr(), { ParamIDs::echoOn } },
                          { 8, &libraries::zamplerModel1978(), { ParamIDs::proximityOn } },   // NEGATIVE SPACE (1.43.0)
                          { 48, &libraries::zamplerBruteMatrix(), { ParamIDs::relentlessOn } },   // CYBERDYNE (1.43.0)
                          { 49, &libraries::zamplerFatFatty(), { ParamIDs::closeOn } },          // PRIME TIME (1.51.0)
                          { 49, &libraries::zamplerSynthMonsters(), { ParamIDs::closeOn } },
+                         { 23, &libraries::zamplerSynthMonsters(), { ParamIDs::infernalOn } },   // its FX: MELTDOWN (1.52.0)
                          { 18, &libraries::zamplerBlackHole(), { ParamIDs::colossusOn } },      // DUSTFALL (1.51.0)
                          { 33, &libraries::zamplerElectroTitan(), { ParamIDs::jackinOn } },     // MACHINE SUPREMACY (1.51.0)
-                         { 33, &libraries::zamplerBassBvrst(), { ParamIDs::jackinOn } },
+                         { 16, &libraries::zamplerElectroTitan(), { ParamIDs::overchargeOn } },  // its keys: PSI STORM (1.52.0)
+                         { 1, &libraries::zamplerBassBvrst(), { ParamIDs::infernalOn } },      // its basses: HELLFORGE (1.52.0)
+                         { 21, &libraries::zamplerBassBvrst(), { ParamIDs::osc (0, "Insert"), ParamIDs::ins (0, "WahOn") } },   // its leads: SLINGBLADE
                          { 37, &libraries::zamplerDarkModular(), { ParamIDs::gearOn } },       // DARK DESCENT (1.51.0)
                          { 40, &libraries::zamplerEnterTheOverheim(), { ParamIDs::legionOn } }, // OFFWORLD (1.51.0)
                          { 13, &libraries::zamplerBruteFactor(), { ParamIDs::redlineOn } },    // CHROMEFURY (1.51.0)
                          { 13, &libraries::zamplerTremorrr(), { ParamIDs::redlineOn } },
                          { 41, &libraries::zamplerBigRoomSynths(), { ParamIDs::wobbleOn } },  // STEEL TITANS (1.51.0)
-                         { 41, &libraries::zamplerEdmBlaster(), { ParamIDs::wobbleOn } },
+                         { 16, &libraries::zamplerEdmBlaster(), { ParamIDs::overchargeOn } },  // PSI STORM (1.52.0)
                          { 46, &libraries::zamplerLofiEdm(), { ParamIDs::cartOn } },          // GAME OVER (1.51.0)
                          { 43, &libraries::zamplerNordicNature(), { ParamIDs::pressOn } },    // RONIN (1.51.0)
-                         { 27, &libraries::zamplerTrapEmpire(), { ParamIDs::legionOn } },
+                         { 31, &libraries::zamplerTrapEmpire(), { ParamIDs::lockstepOn } },  // NEW EDEN (1.52.0)
                          { 37, &libraries::zamplerMatriark(), { ParamIDs::gearOn } },
+                         { 28, &libraries::zamplerMatriark(), { ParamIDs::overchargeOn } },   // its leads and keys: HEXTECH (1.52.0)
                          { 2, &libraries::zamplerSynthClassics(), { ParamIDs::afterglowOn } },
                          { 0, &libraries::zamplerSynthClassics2(), { ParamIDs::blackholeOn } },
                          { 35, &libraries::zamplerZa2600(), { ParamIDs::freezeOn } },
@@ -3336,9 +3360,10 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 34, &libraries::zamplerPro8(), { ParamIDs::sweepOn } },
                          { 10, &libraries::zamplerLocoVocoBass(), { ParamIDs::leviathanOn } },
                          { 48, &libraries::zamplerMagnificentSeven(), { ParamIDs::relentlessOn } },
+                         { 4, &libraries::zamplerMagnificentSeven(), { ParamIDs::trailOn } },   // its leads and basses: LIGHTCYCLE (1.52.0)
                          { 23, &libraries::zamplerFxplosion2(), { ParamIDs::infernalOn } },
-                         { 40, &libraries::zamplerExplorer(), { ParamIDs::legionOn } },
-                         { 18, &libraries::zamplerGameOfDrones(), { ParamIDs::colossusOn } },
+                         { 8, &libraries::zamplerExplorer(), { ParamIDs::proximityOn } },   // NEGATIVE SPACE (1.52.0)
+                         { 15, &libraries::zamplerGameOfDrones(), { ParamIDs::trailOn } },   // REFRACTION (1.52.0)
                          { 30, &libraries::zamplerBassThrill(), { ParamIDs::submergeOn } },
                          { 14, &libraries::zamplerHyperVox(), { ParamIDs::legionOn } },
                          { 45, &libraries::zamplerEarthenRituals(), { ParamIDs::talkOn } },
@@ -3355,6 +3380,7 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 19, &libraries::zamplerSpaceTrip(), { ParamIDs::legionOn } },
                          { 19, &libraries::zamplerMorphologies(), { ParamIDs::legionOn } },
                          { 14, &libraries::zamplerMysticVoices(), { ParamIDs::legionOn } },
+                         { 31, &libraries::zamplerMysticVoices(), { ParamIDs::lockstepOn } },   // its pads and FX: NEW EDEN (1.52.0)
                          { 7, &libraries::zamplerTheAnalogon(), { ParamIDs::remnantOn } },
                          { 12, &libraries::zamplerVoicesFromTheDark(), { ParamIDs::dilationOn } },
                          { 12, &libraries::zamplerElectroEncounter(), { ParamIDs::dilationOn } },
@@ -3362,7 +3388,7 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 11, &libraries::zamplerRoboTxtr(), { ParamIDs::spectreOn } },
                          { 11, &libraries::zamplerVoxifyr(), { ParamIDs::spectreOn } },
                          { 9, &libraries::zamplerWaveRunner(), { ParamIDs::hazeOn } },
-                         { 9, &libraries::zamplerWaveRunner2(), { ParamIDs::hazeOn } },
+                         { 17, &libraries::zamplerWaveRunner2(), { ParamIDs::infernalOn } },   // BLOODWAVE (1.52.0)
                          { 46, &libraries::zamplerAmigaFlashback(), { ParamIDs::cartOn } } };
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
@@ -3408,16 +3434,16 @@ TEST_CASE ("PSI STORM: the owner's Polar Fox patches as sampled, no stand-ins, M
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto bank = libraries.getChildFile (libraries::zamplerPolarFox().folder);
     const auto rigs = expansionRigs (16);
-    REQUIRE (rigs.size() == 28);
+    REQUIRE (rigs.size() == 28 + 26 + 49);   // (1.52.0) and Electro Titan's keys and instruments, and EDM Blaster
     for (const auto& rig : rigs)
     {
         INFO (rig.name);
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
-        CHECK (libraries::libraryFor (ref) == &libraries::zamplerPolarFox());
+        CHECK (fromAny (ref, { &libraries::zamplerPolarFox(), &libraries::zamplerElectroTitan(), &libraries::zamplerEdmBlaster() }));
         if (bank.isDirectory())
-            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+            CHECK (libraries.getChildFile (libraries::libraryFor (ref)->folder).getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
         const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
         CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
         CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);
@@ -3443,16 +3469,16 @@ TEST_CASE ("LIGHTCYCLE: the owner's Starwave patches as sampled, no stand-ins, M
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto bank = libraries.getChildFile (libraries::zamplerStarwave().folder);
     const auto rigs = expansionRigs (4);
-    REQUIRE (rigs.size() == 34);
+    REQUIRE (rigs.size() == 34 + 60);   // (1.52.0) and Magnificent Seven's leads and basses
     for (const auto& rig : rigs)
     {
         INFO (rig.name);
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
-        CHECK (libraries::libraryFor (ref) == &libraries::zamplerStarwave());
+        CHECK (fromAny (ref, { &libraries::zamplerStarwave(), &libraries::zamplerMagnificentSeven() }));
         if (bank.isDirectory())
-            CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
+            CHECK (libraries.getChildFile (libraries::libraryFor (ref)->folder).getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
         const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
         CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
         CHECK (value (ParamIDs::osc (0, "Filter")) == 0.0f);

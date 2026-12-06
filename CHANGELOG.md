@@ -2,6 +2,33 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.52.0
+
+**The expansions balanced: about 100 presets each where the sounds fit.** Some expansions had grown far past the rest (MACHINE SUPREMACY had 237, SANDSEA 185) while others had barely any. Fourteen of the Zampler packs (or, where a pack suits two places, its presets of some types) have moved from the expansions with the most to ones with few, chosen by theme. No expansion with fewer than 55 presets gave any away.
+
+| Moved | From | To |
+|---|---|---|
+| Bass Bvrst's basses (66) | MACHINE SUPREMACY | HELLFORGE |
+| Bass Bvrst's leads (33) | MACHINE SUPREMACY | SLINGBLADE |
+| Electro Titan's keys and instruments (26) | MACHINE SUPREMACY | PSI STORM |
+| EDM Blaster (49) | STEEL TITANS | PSI STORM |
+| Harmony Of Realms (71) | SANDSEA | SANCTUM |
+| Magnificent Seven's leads and basses (60) | CYBERDYNE | LIGHTCYCLE |
+| Corrosive (32) and TRNSTR (31) | HARDWIRED | HYPERDRIVE |
+| Matriark's leads and keys (46) | DARK DESCENT | HEXTECH |
+| Trap Empire (34) | MAESTRO | NEW EDEN |
+| Mystic Voices' choir pads and effects (42) | ASCENSION | NEW EDEN |
+| Wave Runner II (60) | NIGHTDRIVE | BLOODWAVE |
+| Game Of Drones (50) | DUSTFALL | REFRACTION |
+| Synth Monsters' effects (23) | PRIME TIME | MELTDOWN |
+| Explorer (28) | OFFWORLD | NEGATIVE SPACE |
+
+Now: MACHINE SUPREMACY 112, SANDSEA 114, CYBERDYNE 108, HARDWIRED 103, STEEL TITANS 110, DARK DESCENT 109, MAESTRO 117, NIGHTDRIVE 90, DUSTFALL 98, PRIME TIME 118, ASCENSION 97, OFFWORLD 91; PSI STORM 103, SANCTUM 107, HYPERDRIVE 99, BLOODWAVE 96, NEW EDEN 94, LIGHTCYCLE 94, HELLFORGE 93, HEXTECH 93, MELTDOWN 89, SLINGBLADE 87, REFRACTION 83, NEGATIVE SPACE 73.
+
+- **A moved preset keeps its name**, so your projects, favourites and renames still find it. Its slot number changes, and it now has its new expansion's MACRO 3 (Bass Bvrst's basses have DESTROY in HELLFORGE, for example). At the macro's left each still plays exactly as sampled (tested bit for bit).
+- **NEW EDEN** gains its first Zampler presets, with MACRO 3 LOCKSTEP: the brass and leads march in eighths, the choirs and slow sounds in gentle quarters.
+- GUNSLINGER, EPIC 88, FINAL DIVIDE and ORIGIN stay as they are: none of the packs here suits a western, a piano bank or FINAL DIVIDE's two sides, and ORIGIN is plain synth waves by design. They'll grow from new packs.
+
 ## 1.51.0
 
 **A new expansion, PRIME TIME, with its own signature effect CLOSING IN; and 43 more of your Zampler packs added to the expansions they suit.**
