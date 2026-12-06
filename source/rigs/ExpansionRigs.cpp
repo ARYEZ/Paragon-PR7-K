@@ -1722,6 +1722,88 @@ namespace
         space (foldGuitar);
         dream (foldGuitar, "TWANG (a brighter pick)", { 2, 0, 0.5f, 0.35f, 0.45f, 0.7f, 0.55f });
         pkAdd (x, foldGuitar);
+
+        // (1.51.0) Zampler's The Analogon after the bank's own, every patch as sampled. MACRO 3 is DREAM as REMNANT here, resting at
+        // MIX 0: layers beneath the sound, each deeper one slower (basses one layer a fourth down, so it doesn't turn to mud).
+        static const Patch theAnalogon[] {
+            { "Lead", "Abdomen", "LD Abdomen", -5.20f },
+            { "Lead", "Aye Aye", "LD Aye Aye", -5.60f },
+            { "Lead", "Baby Monster", "LD Baby Monster", 7.53f },
+            { "Lead", "Bass Horn", "LD Bass Horn", -4.90f },
+            { "Lead", "Beneath Surface", "LD Beneath Surface", 4.06f },
+            { "Lead", "Bite Lead", "LD Bite", -4.32f },
+            { "Lead", "Cautchuk", "LD Cautchuk", -3.32f },
+            { "Lead", "Corrosive", "LD Corrosive", -6.19f },
+            { "Lead", "Ear-Pleaser", "LD Ear-Pleaser", -1.39f },
+            { "Lead", "Fire Five", "LD Fire Five", -0.19f },
+            { "Lead", "Flash Sync", "LD Flash Sync", -6.79f },
+            { "Lead", "Frequency Rate", "LD Frequency Rate", -0.72f },
+            { "Lead", "In The House", "LD In The House", 3.39f },
+            { "Lead", "Instant House", "LD Instant House", -1.97f },
+            { "Lead", "It Got Soul", "LD It Got Soul", -4.94f },
+            { "Lead", "Lasers And Unicorns", "LD Lasers And Unicorns", 0.18f },
+            { "Lead", "Lost Keys", "LD Lost Keys", 4.03f },
+            { "Lead", "Non Physical", "LD Non Physical", -6.78f },
+            { "Lead", "Plastic Guitar", "LD Plastic Guitar", -4.42f },
+            { "Lead", "Powerline", "LD Powerline", -5.36f },
+            { "Lead", "Prodigious Lead", "LD Prodigious", -0.81f },
+            { "Lead", "Retro Powder", "LD Retro Powder", -1.64f },
+            { "Lead", "Sauber Sach", "LD Sauber Sach", -2.23f },
+            { "Lead", "Serious Ant", "LD Serious Ant", -1.84f },
+            { "Lead", "Smooth Like Silk", "LD Smooth Like Silk", -3.00f },
+            { "Lead", "Statement", "LD Statement", -3.98f },
+            { "Lead", "Stringer Lead", "LD Stringer", -3.75f },
+            { "Lead", "The Viper", "LD The Viper", 3.52f },
+            { "Lead", "Tube Pipe", "LD Tube Pipe", -7.73f },
+            { "Lead", "Vintage Acid", "LD Vintage Acid", -4.25f },
+            { "Lead", "Weird Lead", "LD Weird", -3.19f },
+            { "Lead", "Whistler Lead", "LD Whistler", -1.58f },
+            { "FX", "Creaker", "FX Creaker", -0.11f },
+            { "FX", "Experimenta", "FX Experimenta", -4.87f },
+            { "FX", "Kitty Cat", "FX Kitty Cat", 2.81f },
+            { "FX", "Randomator", "FX Randomator", -0.85f },
+            { "Bass", "Aggression Deluxe", "BS Aggression Deluxe", -5.05f },
+            { "Bass", "Badass Bass", "BS Badass", -4.29f },
+            { "Bass", "Captain Bass", "BS Captain", -5.99f },
+            { "Bass", "Chaser Bass", "BS Chaser", -4.70f },
+            { "Bass", "Analog Classic Bass", "BS Classic", 0.69f },
+            { "Bass", "Conductor Bass", "BS Conductor", -4.77f },
+            { "Bass", "Crystal Bass", "BS Crystal", -3.70f },
+            { "Bass", "Decent Sub", "BS Decent Sub", -5.30f },
+            { "Bass", "Deep Dub Bass", "BS DubBass", -3.26f },
+            { "Bass", "Funk Minister", "BS Funk Minister", -4.57f },
+            { "Bass", "Generic Bass", "BS Generic", -2.99f },
+            { "Bass", "Glassy Classic Bass", "BS Glassy Classic", -10.48f },
+            { "Bass", "Glider Bass", "BS Glider", -9.11f },
+            { "Bass", "Gnarly Test Bass", "BS Gnarly Testbass", -0.22f },
+            { "Bass", "Heart Flutter Bass", "BS Heart Flutter", -6.92f },
+            { "Bass", "Low End Bass", "BS Low End Theory", -4.58f },
+            { "Bass", "Mojo Bass", "BS Mojo Bass", 4.61f },
+            { "Bass", "Orator Bass", "BS Orator", 2.39f },
+            { "Bass", "Oscillating Saw", "BS Oscillating Saw", -2.56f },
+            { "Bass", "Pulsation", "BS Pulsation", -7.87f },
+            { "Bass", "Real Thing", "BS Real Thing", -2.55f },
+            { "Bass", "Rumpel Bass", "BS Rumpelbass", -4.21f },
+            { "Bass", "Self Control", "BS Self Control", -4.76f },
+            { "Bass", "Way Out Cool", "BS Way Out Cool", 1.88f },
+            { "Keys", "Hypnotic Arp", "SY Hypnotic Arp", 8.89f },
+            { "Keys", "Mallet Keys", "SY Mallet", -4.99f },
+            { "Keys", "Organ Nick", "SY Organ Nick", 1.47f },
+            { "Keys", "Orlogin", "SY Orlogin", -9.72f },
+            { "Keys", "Pots Keys", "SY Pots", 9.55f },
+            { "Keys", "Techno Stab", "SY Techno Stab", 1.63f },
+        };
+        const auto zFinish = [] (Builder& b, const juce::String& type)
+        {
+            const auto bass = type == "Bass";
+            b.set (ParamIDs::remnantOn, 1.0f).set (ParamIDs::remnantLayers, bass ? 0.0f : 1.0f).set (ParamIDs::remnantStep, bass ? 2.0f : 0.0f)
+             .set (ParamIDs::remnantLength, 0.5f).set (ParamIDs::remnantTaper, 0.3f).set (ParamIDs::remnantTone, 0.45f)
+             .set (ParamIDs::remnantWidth, 0.7f).set (ParamIDs::remnantMix, 0.0f);
+            route (b, "macro3", ParamIDs::remnantMix, bass ? 0.3f : 0.5f);
+            macros (b, "ECHO", "SPACE", "DREAM");
+        };
+        const juce::String zText ("DREAM (layers beneath, each deeper one slower; none at all at the left).");
+        zamplerBank (x, libraries::zamplerTheAnalogon(), theAnalogon, "The Analogon", zText, zFinish, 18);
     }
 
     // The soft piano (NEGATIVE SPACE): additive, unlike LAST LIGHT's FM felt piano. A real string's harmonics fade at
@@ -5165,6 +5247,87 @@ namespace
         reverb (monastery, RT::cathedral, 0.8f, 0.28f, 30.0f, 4.0f);
         space (monastery);
         pkAdd (x, monastery);
+
+        // (1.51.0) Zampler's Mystic Voices after the bank's own, every patch as sampled. MACRO 3 is CHOIR as LEGION here, resting at
+        // SIZE 0 (untouched): turning it up takes one voice to a whole choir round it, each singer a little late and out of tune.
+        static const Patch mysticVoices[] {
+            { "Lead", "Almighty Voice", "LD Almighty Voice", -4.52f },
+            { "Lead", "Bouncing Mystic", "LD Bouncing Mystic", 5.72f },
+            { "Lead", "Cricket Tribe", "LD Cricket Tribe", 9.06f },
+            { "Lead", "Elven Singer", "LD Elven Singer", -3.74f },
+            { "Lead", "Guitaresque Lead", "LD Guitaresque", 5.54f },
+            { "Lead", "La Chorda", "LD La Chorda", -1.06f },
+            { "Lead", "Mad Mouth Lead", "LD Mouth Of Madness", 0.73f },
+            { "Lead", "Organs And Peace", "LD Organs And Peace", 8.68f },
+            { "Lead", "Pam Lead", "LD Pam", 7.65f },
+            { "Lead", "Phonky Spirit", "LD Phonky Spirit", 1.78f },
+            { "Lead", "Sasa Lead", "LD Sasa", 5.33f },
+            { "Lead", "Grand Vox Lead", "LD Ultravox", -0.13f },
+            { "Pad", "Bo Bap Meditation", "PD Bo Bap Meditation", -1.15f },
+            { "Pad", "Bruh Force", "PD Bruh Force", -2.69f },
+            { "Pad", "Ca Na No", "PD Ca Na No", 4.75f },
+            { "Pad", "Changing Attitude", "PD Changing Attitude", -4.97f },
+            { "Pad", "Dawn Of The Day", "PD Dawn Of The Day", 3.42f },
+            { "Pad", "Desert Tribe", "PD Desert Tribe", -1.25f },
+            { "Pad", "Distinct Atmosphere", "PD Distinct Atmosphere", 2.48f },
+            { "Pad", "Dramaturgy Pad", "PD Dramaturgy", -8.06f },
+            { "Pad", "Elf Chorus Pad", "PD Elven Smurfs", -1.06f },
+            { "Pad", "Flat Earth", "PD Flat Earth", 1.94f },
+            { "Pad", "Forest Ghosts", "PD Forest Ghosts", 5.61f },
+            { "Pad", "Guru Meditation", "PD Guru Meditation", -4.61f },
+            { "Pad", "Hibernation Pad", "PD Hibernation", -3.59f },
+            { "Pad", "Hidden Voices", "PD Hidden Voices", -4.97f },
+            { "Pad", "Higher Conversation", "PD Higher Conversation", -4.02f },
+            { "Pad", "Infinite Nature", "PD Infinite Nature", -8.15f },
+            { "Pad", "Longhouse Pad", "PD Iroquai", -1.73f },
+            { "Pad", "Liquid Pad", "PD Liquide", 2.40f },
+            { "Pad", "Lotta Glitta", "PD Lotta Glitta", -2.95f },
+            { "Pad", "Mantra Of Sssh", "PD Mantra Of Sssh", 0.04f },
+            { "Pad", "Mystic Moons", "PD Mystic Moons", 1.41f },
+            { "Pad", "Other World", "PD Other World", -2.21f },
+            { "Pad", "Positive Energy", "PD Positive Energy", -7.27f },
+            { "Pad", "Pulsating Trees", "PD Pulsating Trees", -0.19f },
+            { "Pad", "Rhythmic Mess", "PD Rhythmic Mess", -4.54f },
+            { "Pad", "Scary Gary", "PD Scary Gary", -1.04f },
+            { "Pad", "Sizzling Forest", "PD Sizzling Forest", 0.08f },
+            { "Pad", "Spirit Of Voices", "PD Spirit Of Voices", -2.56f },
+            { "Pad", "Spirits At Work", "PD Spirits At Work", -6.12f },
+            { "Pad", "System Bleu", "PD System Bleu", -1.32f },
+            { "Pad", "Throat Choir", "PD Throat Choir", -1.31f },
+            { "Pad", "Tiger Forest Pad", "PD Tiger Woods", -7.98f },
+            { "Pad", "Twice Raindrops", "PD Twiceradrops", -3.49f },
+            { "Pad", "Voiced Strings", "PD Voiced Strings", -1.92f },
+            { "Pad", "Wild Tribe", "PD WIld Tribe", 8.59f },
+            { "Pad", "Widen Your Senses", "PD Widen Your Senses", -2.69f },
+            { "Pad", "Wobbly Bubbly", "PD Wobbly Bubbly", -4.46f },
+            { "Pad", "Yehooo Pad", "PD Yehooo", -0.84f },
+            { "Pad", "Your Inner Shrine", "PD Your Inner Shrine", 0.48f },
+            { "FX", "Calling For Help", "FX Calling For Help", 5.87f },
+            { "FX", "Hoover Your Mind", "FX Hoover Your Mind", -0.02f },
+            { "FX", "Super Soft Downer", "FX Super Soft Downer", 1.61f },
+            { "Bass", "Bomba Totale", "BS Bomba Totale", -1.53f },
+            { "Bass", "Bro Bleu", "BS Bro Bleu", 4.08f },
+            { "Bass", "Desperate Bottom", "BS Desperate Bottom", 3.41f },
+            { "Bass", "Fair Light Bass", "BS Fair Light", -0.98f },
+            { "Bass", "Jungle Apes", "BS Jungle Apes", 3.12f },
+            { "Bass", "Natural Goom", "BS Natural Goom", -5.83f },
+            { "Bass", "Blue Elf Bass", "BS Smurf Bass", 5.49f },
+            { "Keys", "Bella Famosa", "SY Bella Famosa", -3.62f },
+            { "Keys", "Doi Yourself", "SY Doi Yourself", 1.98f },
+            { "Keys", "Release Me Keys", "SY Release Me", 2.12f },
+            { "Keys", "Throating Bells", "SY Throating Bells", -3.94f },
+            { "Keys", "Woodmosphere", "SY Woodmosphere", -0.55f },
+        };
+        const auto zFinish = [] (Builder& b, const juce::String& type)
+        {
+            const auto bass = type == "Bass";
+            b.set (ParamIDs::legionOn, 1.0f).set (ParamIDs::legionSize, 0.0f).set (ParamIDs::legionSpread, 0.8f)
+             .set (ParamIDs::legionLoose, 0.4f).set (ParamIDs::legionDetune, bass ? 0.2f : 0.4f).set (ParamIDs::legionTone, 0.6f);
+            route (b, "macro3", ParamIDs::legionSize, bass ? 0.6f : 0.9f);
+            macros (b, "ECHO", "SPACE", "CHOIR");
+        };
+        const juce::String zText ("CHOIR (one voice to a whole choir round it; none at all at the left).");
+        zamplerBank (x, libraries::zamplerMysticVoices(), mysticVoices, "Mystic Voices", zText, zFinish, 18);
     }
 
     // REFRACTION: inspired by the score of a 2018 science-fiction film about an expedition into a zone where

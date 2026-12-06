@@ -295,6 +295,32 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             continue;
         }
+        if (x == 7)
+        {
+            // DREAMSTATE (1.51.0): its 18 presets, then The Analogon.
+            REQUIRE (rigs.size() == 84);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "DR" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("The Analogon")));
+            }
+            continue;
+        }
+        if (x == 14)
+        {
+            // ASCENSION (1.51.0): its 18 presets, then Mystic Voices.
+            REQUIRE (rigs.size() == 84);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "AS" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Mystic Voices")));
+            }
+            continue;
+        }
         if (x == 43)
         {
             // RONIN (1.51.0): its 18 presets, then 63 of Nordic Nature.
@@ -1043,14 +1069,15 @@ TEST_CASE ("DREAMSTATE: MACRO 3 is DREAM on every preset, no layers at its left"
         ++count;
         INFO (rig.name);
         CHECK (rig.modulation.macroNames[2] == "DREAM");
-        CHECK (rig.notes.contains ("DREAM (layers beneath, each deeper one slower, plus "));
+        if (rig.number <= 18)   // the bank's own keep their old MACRO 3 job alongside; The Analogon's have DREAM alone
+            CHECK (rig.notes.contains ("DREAM (layers beneath, each deeper one slower, plus "));
         CHECK (rig.parameters.at (ParamIDs::remnantOn) == 1.0f);
         CHECK (rig.parameters.at (ParamIDs::remnantMix) == 0.0f);   // no layers until the macro: the sound as approved
         const auto routed = std::any_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
                                          { return r.source == "macro3" && r.destination == ParamIDs::remnantMix && r.amount >= 0.2f; });
         CHECK (routed);
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 66);   // (1.51.0) the bank's own, then The Analogon's 66
 }
 
 TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at its left", "[rigs][expansions][proximity]")
@@ -3119,6 +3146,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 41, &libraries::zamplerEdmBlaster(), { ParamIDs::wobbleOn } },
                          { 46, &libraries::zamplerLofiEdm(), { ParamIDs::cartOn } },          // GAME OVER (1.51.0)
                          { 43, &libraries::zamplerNordicNature(), { ParamIDs::pressOn } },    // RONIN (1.51.0)
+                         { 14, &libraries::zamplerMysticVoices(), { ParamIDs::legionOn } },
+                         { 7, &libraries::zamplerTheAnalogon(), { ParamIDs::remnantOn } },
                          { 12, &libraries::zamplerVoicesFromTheDark(), { ParamIDs::dilationOn } },
                          { 12, &libraries::zamplerElectroEncounter(), { ParamIDs::dilationOn } },
                          // (1.45.0) CYBERSHRINE, NIGHTDRIVE and GAME OVER's packs
