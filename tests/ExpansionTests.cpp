@@ -399,6 +399,71 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             continue;
         }
+        if (x == 36)
+        {
+            // FINAL DIVIDE (1.51.0): its 18 presets, then Glamour.
+            REQUIRE (rigs.size() == 33);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "FD" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Glamour")));
+            }
+            continue;
+        }
+        if (x == 38)
+        {
+            // HIGHNOON (1.51.0): its 18 presets, then Electric Prophet.
+            REQUIRE (rigs.size() == 98);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "HN" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Electric Prophet")));
+            }
+            continue;
+        }
+        if (x == 42)
+        {
+            // WICKED GAME (1.51.0): its 18 presets, then Layerz.
+            REQUIRE (rigs.size() == 87);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "WG" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Layerz")));
+            }
+            continue;
+        }
+        if (x == 44)
+        {
+            // NIGHT REIGN (1.51.0): its 18 presets, then Fractured Symphony.
+            REQUIRE (rigs.size() == 92);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "NG" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Fractured Symphony")));
+            }
+            continue;
+        }
+        if (x == 45)
+        {
+            // SUNTHRONE (1.51.0): its 18 presets, then Earthen Rituals and House Ignition.
+            REQUIRE (rigs.size() == 108);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "SU" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Earthen Rituals") || rigs[i].tags.contains ("House Ignition")));
+            }
+            continue;
+        }
         if (x == 43)
         {
             // RONIN (1.51.0): its 18 presets, then 63 of Nordic Nature.
@@ -2320,7 +2385,7 @@ TEST_CASE ("HIGHNOON: MACRO 3 is RAGTIME on every preset, resting at its left; t
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 80);   // (1.51.0) the bank's own, then Electric Prophet's 80
     CHECK (sampled == 10);
     CHECK (used.size() == 6);   // the orchestra, Meatbass, the Salamander, the Kay banjo, Shinyguitar, VCSL
 }
@@ -2503,7 +2568,7 @@ TEST_CASE ("WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to b
             }
         }
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 69);   // (1.51.0) the bank's own, then Layerz's 69
 }
 
 TEST_CASE ("PRIME TIME: MACRO 3 is CLOSING IN on every preset and nothing else", "[rigs][expansions][closingin]")
@@ -2660,7 +2725,7 @@ TEST_CASE ("NIGHT REIGN: MACRO 3 is ORNAMENT on every preset, in D harmonic mino
                 }
         }
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 74);   // (1.51.0) the bank's own, then Fractured Symphony's 74
     CHECK (choir == 10);   // Cathedral Choir 4, Crypt Requiem 2, Basso Profondo 1, Choir Ostinato 3
     CHECK (held == 7);     // all but the ostinato's short notes
 }
@@ -2701,7 +2766,7 @@ TEST_CASE ("SUNTHRONE: MACRO 3 is TALKBACK on every preset, its versions too", "
             CHECK (toAmount == 1);
         }
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 78 + 12);   // (1.51.0) the bank's own, then Earthen Rituals 78 and House Ignition 12
     CHECK (versions == 3);   // Throne Room, Court Drum Bass, Kora Court
 }
 
@@ -3022,7 +3087,7 @@ TEST_CASE ("FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 15);   // (1.51.0) the bank's own, then Glamour's 15
     CHECK (sampled == 5);
     CHECK (used.size() == 5);   // Shinyguitar, the orchestra, Meatbass, VCSL, the Kay banjo
 }
@@ -3229,6 +3294,12 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 41, &libraries::zamplerEdmBlaster(), { ParamIDs::wobbleOn } },
                          { 46, &libraries::zamplerLofiEdm(), { ParamIDs::cartOn } },          // GAME OVER (1.51.0)
                          { 43, &libraries::zamplerNordicNature(), { ParamIDs::pressOn } },    // RONIN (1.51.0)
+                         { 45, &libraries::zamplerEarthenRituals(), { ParamIDs::talkOn } },
+                         { 45, &libraries::zamplerHouseIgnition(), { ParamIDs::talkOn } },
+                         { 44, &libraries::zamplerFracturedSymphony(), { ParamIDs::ornOn } },
+                         { 42, &libraries::zamplerLayerz(), { ParamIDs::runnerOn } },
+                         { 38, &libraries::zamplerElectricProphet(), { ParamIDs::ragtimeOn } },
+                         { 36, &libraries::zamplerGlamour(), { ParamIDs::crossOn } },
                          { 29, &libraries::zamplerSolarEclipse(), { ParamIDs::aftermathOn } },
                          { 27, &libraries::zamplerTrapOrchestra(), { ParamIDs::legionOn } },
                          { 24, &libraries::zamplerMellotronOrchestra(), { ParamIDs::springOn } },
