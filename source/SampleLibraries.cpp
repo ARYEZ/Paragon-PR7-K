@@ -518,12 +518,1001 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerTheLegend()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "The Legend";
+            l.folder = "Zampler The Legend";
+            l.sfz = "LD Got Five.sfz";
+            l.credit = "The Legend by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "THE LEGEND";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerEternalDrones()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Eternal Drones";
+            l.folder = "Zampler Eternal Drones";
+            l.sfz = "PD Evermelody.sfz";
+            l.credit = "Eternal Drones by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ETERNAL DRONES";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerHarmonyOfRealms()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Harmony Of Realms";
+            l.folder = "Zampler Harmony Of Realms";
+            l.sfz = "IN Duduk.sfz";
+            l.credit = "Harmony Of Realms by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "HARMONY OF REALMS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerOasisOfPercussion()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Oasis Of Percussion";
+            l.folder = "Zampler Oasis Of Percussion";
+            l.sfz = "DR Tabla.sfz";
+            l.credit = "Oasis Of Percussion by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "OASIS OF PERCUSSION";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerAnalogWarrior()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Analog Warrior";
+            l.folder = "Zampler Analog Warrior";
+            l.sfz = "LD Big Lead.sfz";
+            l.credit = "Analog Warrior by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ANALOG WARRIOR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerCorrosive()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Corrosive";
+            l.folder = "Zampler Corrosive";
+            l.sfz = "BS AcidBass.sfz";
+            l.credit = "Corrosive by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "CORROSIVE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerTrnstr()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "TRNSTR";
+            l.folder = "Zampler TRNSTR";
+            l.sfz = "BS Clean x0x.sfz";
+            l.credit = "TRNSTR by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TRNSTR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerModel1978()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Model 1978";
+            l.folder = "Zampler Model 1978";
+            l.sfz = "LD Big Mama.sfz";
+            l.credit = "Model 1978 by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "MODEL 1978";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerBlackHole()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Black Hole";
+            l.folder = "Zampler Black Hole";
+            l.sfz = "PD Europa.sfz";
+            l.credit = "Black Hole by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BLACK HOLE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerElectroTitan()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Electro Titan";
+            l.folder = "Zampler Electro Titan";
+            l.sfz = "LD Retrolead.sfz";
+            l.credit = "Electro Titan by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ELECTRO TITAN";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerBassBvrst()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Bass Bvrst";
+            l.folder = "Zampler Bass Bvrst";
+            l.sfz = "BS Reese.sfz";
+            l.credit = "Bass Bvrst by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BASS BVRST";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerDarkModular()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Dark Modular";
+            l.folder = "Zampler Dark Modular";
+            l.sfz = "AT Acid Drone - raw.sfz";
+            l.credit = "Dark Modular by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "DARK MODULAR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerEnterTheOverheim()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Enter The Overheim";
+            l.folder = "Zampler Enter The Overheim";
+            l.sfz = "LD Acid Saw.sfz";
+            l.credit = "Enter The Overheim by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ENTER THE OVERHEIM";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerBruteFactor()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Brute Factor";
+            l.folder = "Zampler Brute Factor";
+            l.sfz = "Zampler BruteFactor/LD Virgo.sfz";
+            l.credit = "Brute Factor by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BRUTE FACTOR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerTremorrr()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Tremorrr";
+            l.folder = "Zampler Tremorrr";
+            l.sfz = "BS Proton.sfz";
+            l.credit = "Tremorrr by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TREMORRR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerBigRoomSynths()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Big Room Synths";
+            l.folder = "Zampler Big Room Synths";
+            l.sfz = "LD Avantus.sfz";
+            l.credit = "Big Room Synths by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BIG ROOM SYNTHS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerEdmBlaster()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "EDM Blaster";
+            l.folder = "Zampler EDM Blaster";
+            l.sfz = "LD Magnetic.sfz";
+            l.credit = "EDM Blaster by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "EDM BLASTER";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerLofiEdm()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "LoFi EDM";
+            l.folder = "Zampler LoFi EDM";
+            l.sfz = "AR Kasumi.sfz";
+            l.credit = "LoFi EDM by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "LOFI EDM";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerNordicNature()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Nordic Nature";
+            l.folder = "Zampler Nordic Nature";
+            l.sfz = "PD Glider.sfz";
+            l.credit = "Nordic Nature by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "NORDIC NATURE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerVoicesFromTheDark()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Voices From The Dark";
+            l.folder = "Zampler Voices From The Dark";
+            l.sfz = "PD Vargor.sfz";
+            l.credit = "Voices From The Dark by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "VOICES FROM THE DARK";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerElectroEncounter()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Electro Encounter";
+            l.folder = "Zampler Electro Encounter";
+            l.sfz = "LD Hackbrett.sfz";
+            l.credit = "Electro Encounter by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ELECTRO ENCOUNTER";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerTheAnalogon()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "The Analogon";
+            l.folder = "Zampler The Analogon";
+            l.sfz = "LD Bite.sfz";
+            l.credit = "The Analogon by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "THE ANALOGON";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerMysticVoices()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Mystic Voices";
+            l.folder = "Zampler Mystic Voices";
+            l.sfz = "LD Almighty Voice.sfz";
+            l.credit = "Mystic Voices by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "MYSTIC VOICES";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerSpaceTrip()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Space Trip";
+            l.folder = "Zampler Space Trip";
+            l.sfz = "LD Bottle Lead.sfz";
+            l.credit = "Space Trip by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "SPACE TRIP";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerMorphologies()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Morphologies";
+            l.folder = "Zampler Morphologies";
+            l.sfz = "LD Chippy.sfz";
+            l.credit = "Morphologies by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "MORPHOLOGIES";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerEnsoniqSq1()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Ensoniq SQ-1";
+            l.folder = "Zampler Ensoniq SQ-1";
+            l.sfz = "LD Analog Power.sfz";
+            l.credit = "Ensoniq SQ-1 by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ENSONIQ SQ-1";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerTapeSynths()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Tape Synths";
+            l.folder = "Zampler Tape Synths";
+            l.sfz = "LD Frontier.sfz";
+            l.credit = "Tape Synths by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TAPE SYNTHS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerMellotronOrchestra()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Tape Orchestra";
+            l.folder = "Zampler Mellotron Orchestra";
+            l.sfz = "LD Flute.sfz";
+            l.credit = "Tape Orchestra by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TAPE ORCHESTRA";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerTrapOrchestra()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Trap Orchestra";
+            l.folder = "Zampler Trap Orchestra";
+            l.sfz = "IN Fluto.sfz";
+            l.credit = "Trap Orchestra by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TRAP ORCHESTRA";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerSolarEclipse()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Solar Eclipse";
+            l.folder = "Zampler Solar Eclipse";
+            l.sfz = "PD Spacetime.sfz";
+            l.credit = "Solar Eclipse by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "SOLAR ECLIPSE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerGlamour()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Glamour";
+            l.folder = "Zampler Glamour";
+            l.sfz = "BS A Welcome To You.sfz";
+            l.credit = "Glamour by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "GLAMOUR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerElectricProphet()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Electric Prophet";
+            l.folder = "Zampler Electric Prophet";
+            l.sfz = "BA Basstastic.sfz";
+            l.credit = "Electric Prophet by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ELECTRIC PROPHET";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerLayerz()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Layerz";
+            l.folder = "Zampler Layerz";
+            l.sfz = "AT Alien Ship.sfz";
+            l.credit = "Layerz by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "LAYERZ";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerFracturedSymphony()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Fractured Symphony";
+            l.folder = "Zampler Fractured Symphony";
+            l.sfz = "CH Cloud Nine.sfz";
+            l.credit = "Fractured Symphony by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "FRACTURED SYMPHONY";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerEarthenRituals()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Earthen Rituals";
+            l.folder = "Zampler Earthen Rituals";
+            l.sfz = "CMB Asia Snack.sfz";
+            l.credit = "Earthen Rituals by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "EARTHEN RITUALS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerHouseIgnition()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "House Ignition";
+            l.folder = "Zampler House Ignition";
+            l.sfz = "BS All About The Bass.sfz";
+            l.credit = "House Ignition by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "HOUSE IGNITION";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerHyperVox()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Hyper Vox";
+            l.folder = "Zampler Hyper Vox";
+            l.sfz = "LD Horus.sfz";
+            l.credit = "Hyper Vox by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "HYPER VOX";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerBassThrill()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Bass Thrill";
+            l.folder = "Zampler Bass Thrill";
+            l.sfz = "BS Vintage - Bass 1.sfz";
+            l.credit = "Bass Thrill by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BASS THRILL";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerGameOfDrones()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Game Of Drones";
+            l.folder = "Zampler Game Of Drones";
+            l.sfz = "PD Eternity.sfz";
+            l.credit = "Game Of Drones by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "GAME OF DRONES";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerExplorer()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Explorer";
+            l.folder = "Zampler Explorer";
+            l.sfz = "LD Borealis.sfz";
+            l.credit = "Explorer by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "EXPLORER";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerFxplosion2()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "FXplosion II";
+            l.folder = "Zampler FXplosion II";
+            l.sfz = "FX Trauma.sfz";
+            l.credit = "FXplosion II by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "FXPLOSION II";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerMagnificentSeven()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Magnificent Seven";
+            l.folder = "Zampler Magnificent Seven";
+            l.sfz = "SY Gort _ JT4k.sfz";
+            l.credit = "Magnificent Seven by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "MAGNIFICENT SEVEN";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerLocoVocoBass()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Loco Voco Bass";
+            l.folder = "Zampler Loco Voco Bass";
+            l.sfz = "BS Godlike.sfz";
+            l.credit = "Loco Voco Bass by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "LOCO VOCO BASS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerPro8()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Pro-8";
+            l.folder = "Zampler Pro-8";
+            l.sfz = "LD Falcon.sfz";
+            l.credit = "Pro-8 by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "PRO-8";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerProphet12()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Prophet-12";
+            l.folder = "Zampler Prophet-12";
+            l.sfz = "BS Sloppy.sfz";
+            l.credit = "Prophet-12 by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "PROPHET-12";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerZa2600()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "ZA2600";
+            l.folder = "Zampler ZA2600";
+            l.sfz = "LD Hypa Hypa.sfz";
+            l.credit = "ZA2600 by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ZA2600";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerSynthClassics2()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Synth Classics II";
+            l.folder = "Zampler Synth Classics II";
+            l.sfz = "BS Almost Acid.sfz";
+            l.credit = "Synth Classics II by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "SYNTH CLASSICS II";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerSynthClassics()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Synth Classics";
+            l.folder = "Zampler Synth Classics";
+            l.sfz = "BS 1OscBass.sfz";
+            l.credit = "Synth Classics by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "SYNTH CLASSICS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerMatriark()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Matriark";
+            l.folder = "Zampler Matriark";
+            l.sfz = "BS Big And Juicy.sfz";
+            l.credit = "Matriark by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "MATRIARK";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerTrapEmpire()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Trap Empire";
+            l.folder = "Zampler Trap Empire";
+            l.sfz = "BS Addendum - Lazerbass.sfz";
+            l.credit = "Trap Empire by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "TRAP EMPIRE";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerSynthMonsters()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Synth Monsters";
+            l.folder = "Zampler Synth Monsters";
+            l.sfz = "XW Heaven.sfz";
+            l.credit = "Synth Monsters by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "SYNTH MONSTERS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerFatFatty()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Fat Fatty";
+            l.folder = "Zampler Fat Fatty";
+            l.sfz = "BS Boing.sfz";
+            l.credit = "Fat Fatty by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "FAT FATTY";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerBruteMatrix()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Brute Matrix";
+            l.folder = "Zampler Brute Matrix";
+            l.sfz = "BS All In.sfz";
+            l.credit = "Brute Matrix by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BRUTE MATRIX";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerRoboTxtr()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "RoboTxtr";
+            l.folder = "Zampler RoboTxtr";
+            l.sfz = "PD Vader.sfz";
+            l.credit = "RoboTxtr by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ROBOTXTR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerVoxifyr()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Voxifyr";
+            l.folder = "Zampler Voxifyr";
+            l.sfz = "PD Basic Choir.sfz";
+            l.credit = "Voxifyr by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "VOXIFYR";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerWaveRunner()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Wave Runner";
+            l.folder = "Zampler Wave Runner";
+            l.sfz = "PD Up.sfz";
+            l.credit = "Wave Runner by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "WAVE RUNNER";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerWaveRunner2()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Wave Runner II";
+            l.folder = "Zampler Wave Runner II";
+            l.sfz = "PD Day Ends.sfz";
+            l.credit = "Wave Runner II by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "WAVE RUNNER II";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerAmigaFlashback()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Amiga Flashback";
+            l.folder = "Zampler Amiga Flashback";
+            l.sfz = "LD Flute.sfz";
+            l.credit = "Amiga Flashback by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "AMIGA FLASHBACK";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> personal()
     {
         return { &zamplerStarwave(), &zamplerViralInjection(), &zamplerPolarFox(), &zamplerDeathToTheKore(), &zamplerTranceFuture(),
                  &zamplerStringTheory(), &zamplerAenigma(),
                  &zamplerCastor(), &zamplerAlphaJuno(), &zamplerTrickster(), &zamplerPatchedGrand(), &zamplerNeurobass(),
-                 &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia() };
+                 &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
+                 &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
+                 &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster(), &zamplerLofiEdm(), &zamplerNordicNature(), &zamplerVoicesFromTheDark(), &zamplerElectroEncounter(), &zamplerTheAnalogon(), &zamplerMysticVoices(), &zamplerSpaceTrip(), &zamplerMorphologies(), &zamplerEnsoniqSq1(), &zamplerTapeSynths(), &zamplerMellotronOrchestra(), &zamplerTrapOrchestra(), &zamplerSolarEclipse(), &zamplerGlamour(), &zamplerElectricProphet(), &zamplerLayerz(), &zamplerFracturedSymphony(), &zamplerEarthenRituals(), &zamplerHouseIgnition(), &zamplerHyperVox(), &zamplerBassThrill(), &zamplerGameOfDrones(), &zamplerExplorer(), &zamplerFxplosion2(), &zamplerMagnificentSeven(), &zamplerLocoVocoBass(), &zamplerPro8(), &zamplerProphet12(), &zamplerZa2600(), &zamplerSynthClassics2(), &zamplerSynthClassics(), &zamplerMatriark(), &zamplerTrapEmpire() };
     }
 
     juce::String refFor (const Library& library)

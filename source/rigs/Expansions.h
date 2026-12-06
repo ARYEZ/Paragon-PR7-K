@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 48> list
+    inline constexpr std::array<Expansion, 50> list
     {{
         { "NEON RAIN", "NR",
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
@@ -46,7 +46,9 @@ namespace expansions
         { "LAST LIGHT", "LL",
           "Inspired by the score of a film about space, time and leaving the people you love: a soft cinematic felt "
           "piano, an enormous church organ, aching strings, a ticking clock and vast cold spaces. Sad and longing. "
-          "Built round BLACKHOLE (0.62.0), the last moments stretched into a haze, and MACRO 3, GRAVITY. Our own sounds." },
+          "Built round BLACKHOLE (0.62.0), the last moments stretched into a haze, and MACRO 3, GRAVITY. Since 1.40.0 "
+          "also all of Zampler's The Legend and Eternal Drones, each patch as sampled (needs your own copies in PR7-K's "
+          "Libraries folder)." },
         { "HARDWIRED", "HW",
           "Late-'90s cyberpunk as its records sounded: rave breakbeat punk (sirens, hoovers, reese basses, chord "
           "stabs), big beat (acid lines, fuzz-funk basses, phased loops, dusty keys) and industrial rock (crunchy "
@@ -60,7 +62,8 @@ namespace expansions
         { "NEGATIVE SPACE", "NS",
           "Inspired by the modern dark-ambient film and TV scores of the 2010s: a fragile, intimate felt piano close up "
           "over cold, rumbling electronics, hypnotic analog pulses, glitchy broken textures and buzzing grit. Built round "
-          "PROXIMITY (0.65.0), the sound of playing heard up close, and MACRO 3, CLOSER. Our own sounds." },
+          "PROXIMITY (0.65.0), the sound of playing heard up close, and MACRO 3, CLOSER. Then Zampler's Model 1978, as sampled "
+          "(your own copy)." },
         { "NIGHTDRIVE", "ND",
           "Inspired by the score and soundtrack of a 2011 neo-noir film about a getaway driver: late-night retro "
           "synthwave, all the way up: lush chorused polysynths, glassy '80s keys, pulsing octave basses, "
@@ -319,5 +322,22 @@ namespace expansions
           "dark atmospheres, basses and bells, each exactly as it was sampled, with echoes and reverb. Needs your own copy "
           "of Aenigma in PR7-K's Libraries folder (silent without it). MACRO 3, SPECTRE: a whispered ghost following the "
           "sound, none at all at its left." },
+        { "CYBERDYNE", "CY",
+          "Inspired by a story of a machine sent back in time to hunt one woman, the war it came from and the people who "
+          "fight it: a hard-synced lead with a servo's settle, one lonely melody left in the ruins and a driving chase "
+          "lead; a field of chrome machines at dawn, a lullaby in a bunker and the night the sky caught fire; a hydraulic "
+          "press, the bombardment overhead and a freeway sequencer bass; a steel-framed piano, an electric piano by the "
+          "fire and a motel bar's organ; a red eye scanning, a dying radio and the chase through the city; a twitching "
+          "servo, a string by the fire and flying shrapnel. Three columns: the machines, the resistance and the chase. "
+          "Built round RELENTLESS (1.42.0) and MACRO 3, RELENTLESS: the notes you hold struck again in a limping march "
+          "locked to the bar, coming in by thirds. Our own sounds. Then Zampler's Brute Matrix, as sampled (your own copy)." },
+        { "PRIME TIME", "PT",
+          "Inspired by a televised manhunt played as a game show: the studio (a fanfare of brass, the glitter of the "
+          "set, a showtime bass, the game show's organ, applause in sequence, a stinger), the arena (a buzzsaw lead, "
+          "smoke and searchlights, a chainsaw bass, keys crackling with voltage, the hunt's sequence, a flare) and the "
+          "runner (a lone melody, a haze in exile, a fugitive's bass, a last-chance piano, an escape, a heartbeat). "
+          "Built round CLOSING IN (1.51.0) and MACRO 3, CLOSING IN: a hunter's copy of what you play creeps nearer bar "
+          "by bar, louder, closer and darker, then strikes on the bar line. Our own sounds. Then Zampler's Fat Fatty, "
+          "as sampled (your own copy)." },
     }};
 }

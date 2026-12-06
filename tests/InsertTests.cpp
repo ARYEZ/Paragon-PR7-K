@@ -282,10 +282,10 @@ TEST_CASE ("The FX page's INSERTS view: the bus strip, each bus's units and page
     std::vector<juce::Component*> shown { &page.getInsertsTab(), &page.getSendsTab(), &page.getModFxTab(), &page.getMasterTab(), &strip };
     const juce::String names[] = { "DRIVE", "GLITCH", "MOD", "LO-FI" };
     for (int i = 0; i < 4; ++i)
-    {
         CHECK (page.getInsertUnit (0, i).getSpec().name == names[i]);
-        shown.push_back (&page.getInsertUnit (0, i));
-    }
+    // (1.40.0) The units in a view of their own, sized as four would be: the WAH, DRIVE, GLITCH and MOD in view,
+    // LO-FI below it, reached by scrolling.
+    shown.push_back (&page.getInsertView());
     for (size_t i = 0; i < shown.size(); ++i)
     {
         INFO (shown[i]->getBounds().toString());
@@ -294,6 +294,24 @@ TEST_CASE ("The FX page's INSERTS view: the bus strip, each bus's units and page
         for (size_t j = i + 1; j < shown.size(); ++j)
             CHECK_FALSE (shown[i]->getBounds().intersects (shown[j]->getBounds()));
     }
+    auto& insertView = page.getInsertView();
+    const auto inView = [&insertView] (juce::Component& unit)
+    {
+        return insertView.getViewArea().contains (unit.getBounds());
+    };
+    CHECK (inView (page.getInsertUnit (0, 4)));
+    for (int i = 0; i < 3; ++i)
+        CHECK (inView (page.getInsertUnit (0, i)));
+    CHECK_FALSE (inView (page.getInsertUnit (0, 3)));
+    CHECK (insertView.getVerticalScrollBar().isVisible());
+    // Each unit as tall as a quarter of the view (less the gaps), not a fifth.
+    CHECK (page.getInsertUnit (0, 0).getHeight() >= (insertView.getHeight() - 3 * 6) / 4 - 2);
+    insertView.setViewPosition (0, insertView.getViewedComponent()->getHeight());   // scrolled to the bottom
+    CHECK (inView (page.getInsertUnit (0, 3)));
+    insertView.setViewPosition (0, 0);
+    for (int i = 0; i < 5; ++i)
+        for (int j = i + 1; j < 5; ++j)
+            CHECK_FALSE (page.getInsertUnit (0, i).getBounds().intersects (page.getInsertUnit (0, j).getBounds()));
     CHECK_FALSE (page.getInsertUnit (1, 0).isVisible());
 
     // Routing from the strip: oscillator 3's button puts it on the bus shown, again takes it off.

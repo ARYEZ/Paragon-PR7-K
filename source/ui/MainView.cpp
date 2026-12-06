@@ -275,7 +275,7 @@ void MainView::refreshRig()
     screen.modified = audioProcessor.isRigModified();
     int faceBank = -1;   // (1.32.0) the bank whose wide picture the faceplate shows, -1 none
     for (const auto& entry : audioProcessor.getRigLibrary().getEntries())
-        if ((rig.isUserRig() && entry.file == rig.file) || (! rig.isUserRig() && entry.isFactory && entry.rig.name == rig.factoryName))
+        if ((rig.isUserRig() && entry.file == rig.file) || (! rig.isUserRig() && entry.isFactory && entry.factoryKey == rig.factoryName))
         {
             screen.slot = entry.rig.getSlotName();
             screen.bank = Rig::bankName (entry.rig.bank);

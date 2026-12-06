@@ -962,59 +962,9 @@ def stowaway():
     compose(17, sc.render(), s, a, sh, 'stowaway', 'SW')
 
 def chromefury():
-    # A war truck tearing across the desert under a lightning-lit sandstorm, flames from its stacks, dust behind.
-    sc = Scene(); r = random.Random(56); hz = 720
-    sc.sky(hz, low=(140, 50, 20), high=(30, 6, 4), power=1.2)
-    for _ in range(6):                 # the storm's lightning
-        x = r.randint(100, W - 100); y = 160; pts = [(x, y)]
-        while y < hz - 60:
-            y += r.randint(30, 70); x += r.randint(-50, 50); pts.append((x, y))
-        sc.g.line(pts, fill=PINK, width=7); sc.d.line(pts, fill=(255, 190, 200), width=2)
-    for y in range(hz, H): sc.d.line([(0, y), (W, y)], fill=mix((60, 18, 8), (12, 3, 2), (y - hz) / (H - hz)))
-    for k in range(-18, 19): sc.d.line([(W // 2 + k * 6, hz), (W // 2 + k * 140, H)], fill=dim(ORANGE, 0.25), width=2)
-    tx, ty = 560, 1000                 # the war rig, side-on, charging right: long-nosed cab, a tanker, big wheels
-    def wheel(wx, R):
-        sc.d.ellipse([wx - R, ty - R, wx + R, ty + R], fill=(6, 1, 1))
-        sc.tube([(wx + R * math.cos(a / 10), ty + R * math.sin(a / 10)) for a in range(64)], RED, 2, 7)
-        sc.tube([(wx + R * 0.45 * math.cos(a / 6), ty + R * 0.45 * math.sin(a / 6)) for a in range(39)], dim(ORANGE, 0.8), 2, 5)
-        for k in range(6):
-            a = k * math.pi / 3; sc.d.line([(wx, ty), (wx + R * 0.45 * math.cos(a), ty + R * 0.45 * math.sin(a))], fill=dim(ORANGE, 0.6), width=2)
-    # the tanker: a long cylinder on a frame, end caps, a walkway and spikes on top
-    sc.d.rounded_rectangle([tx - 520, ty - 210, tx - 10, ty - 70], 70, fill=(14, 2, 2))
-    sc.g.rounded_rectangle([tx - 520, ty - 210, tx - 10, ty - 70], 70, outline=RED, width=8)
-    sc.d.rounded_rectangle([tx - 520, ty - 210, tx - 10, ty - 70], 70, outline=(255, 120, 80), width=3)
-    for k in range(5): sc.d.line([(tx - 430 + k * 95, ty - 208), (tx - 430 + k * 95, ty - 72)], fill=dim(RED, 0.5), width=2)   # bands
-    sc.tube([(tx - 500, ty - 240), (tx - 30, ty - 240)], dim(ORANGE, 0.7), 2, 5)
-    for k in range(10):
-        x = tx - 480 + k * 48; sc.tube([(x, ty - 240), (x + 4, ty - 270)], dim(RED, 0.9), 2, 5)
-    sc.tube([(tx - 540, ty - 50), (tx + 60, ty - 50)], dim(ORANGE, 0.7), 3, 7)                                                  # the frame
-    # the cab: sleeper, windscreen, a long bonnet, a grille, a ram with spikes on the front
-    cab = [(tx + 20, ty - 40), (tx + 20, ty - 250), (tx + 150, ty - 250), (tx + 185, ty - 165), (tx + 330, ty - 150),
-           (tx + 345, ty - 120), (tx + 345, ty - 40)]
-    sc.d.polygon(cab, fill=(12, 2, 2)); sc.tube(cab, ORANGE, 3, 10, closed=True)
-    sc.tube([(tx + 105, ty - 240), (tx + 145, ty - 240), (tx + 172, ty - 172), (tx + 105, ty - 172)], dim(PINK, 0.9), 2, 6, closed=True)   # window
-    for k in range(5): sc.d.line([(tx + 330 + k * 3, ty - 140), (tx + 330 + k * 3, ty - 50)], fill=dim(ORANGE, 0.7), width=1)       # grille
-    ram = [(tx + 345, ty - 110), (tx + 400, ty - 100), (tx + 400, ty - 30), (tx + 345, ty - 30)]
-    sc.d.polygon(ram, fill=(10, 1, 1)); sc.tube(ram, RED, 2, 7, closed=True)
-    for k in range(4):
-        y = ty - 96 + k * 20; sc.tube([(tx + 400, y), (tx + 440, y + 6), (tx + 400, y + 12)], dim(RED, 0.9), 2, 5)
-    sc.g.ellipse([tx + 318, ty - 132, tx + 338, ty - 112], fill=(255, 200, 150))                                             # a headlamp
-    for sx in (tx + 30, tx + 52):      # twin stacks behind the cab, throwing fire
-        sc.tube([(sx, ty - 250), (sx, ty - 330)], ORANGE, 3, 8)
-        for _ in range(110):
-            a = -math.pi / 2 - 0.65 + r.uniform(-0.35, 0.3); L = r.uniform(40, 260)
-            sc.g.line([(sx, ty - 332), (sx + math.cos(a) * L, ty - 332 + math.sin(a) * L)], fill=mix(RED, ORANGE, r.random()), width=5)
-        sc.g.ellipse([sx - 14, ty - 346, sx + 14, ty - 318], fill=(255, 170, 110))
-    for wx in (tx - 440, tx - 340, tx - 120, tx + 90, tx + 270): wheel(wx, 52 if wx > tx else 48)
-    for _ in range(40):                # dust thrown up behind
-        x, y = r.randint(int(tx - 900), int(tx - 300)), r.randint(ty - 160, ty + 40)
-        sc.h.ellipse([x - 70, y - 30, x + 70, y + 30], fill=(70, 26, 12))
-    for _ in range(600):               # dust and sand
-        x, y = r.randint(0, W), r.randint(300, H); L = r.randint(8, 40)
-        sc.t.line([(x, y), (x - L, y + L * 0.1)], fill=dim(ORANGE, r.uniform(0.1, 0.4)))
-    s, a, sh = title('CHROMEFURY', 'RubikDirt-Regular.ttf', 140, 120, 'metal')
-    compose(18, sc.render(), s, a, sh, 'chromefury', 'CF')
-
+    # (1.46.0) drawn by chase_tall.py: the truck in 3D, neon edges, the chase
+    import subprocess
+    subprocess.run([sys.executable, '-I', _os.path.join(HERE, 'chase_tall.py'), FONTS, OUT], check=True)
 
 def ascension():
     # Ancient alien spires on a cliff, a beam of light rising from the tallest into the sky, rays fanning like a
@@ -2987,12 +2937,132 @@ def sanctum():
     compose(52, sc.render(), s, a, sh, 'sanctum', 'SN')
 
 
+def cyberdyne():
+    # The war to come, at night: a ruined skyline burning on the horizon, laser fire crossing a smoke-red sky, a gunship
+    # sweeping the ground with its searchlight, a tracked war machine with twin guns and red sensors on the left, rubble
+    # on the grid, and in front a chrome machine in line art, red eyes lit. All our own shapes (no film's designs). The
+    # title in a very wide geometric face, chrome stripes.
+    sc = Scene(); r = random.Random(109); hz = 860; cx = W // 2
+    sc.sky(hz, low=(110, 14, 22), high=(10, 1, 4), power=1.8)
+    for k in range(9):                                 # smoke drifting across the sky
+        y = 260 + k * 60 + r.randint(-20, 20)
+        sc.h.ellipse([r.randint(-300, 600), y - 40, r.randint(700, 1500), y + 40], fill=(26, 6, 8))
+    sc.h.rectangle([0, hz - 160, W, hz + 20], fill=(150, 40, 20))   # the fires along the horizon
+    x = -20                                            # the ruined skyline: broken towers, a few windows still burning
+    while x < W + 20:
+        w = r.randint(36, 90); h = r.randint(70, 260)
+        top = [(x, hz - h + r.randint(-20, 30)), (x + w * 0.4, hz - h - r.randint(0, 30)), (x + w * 0.7, hz - h + r.randint(10, 60)), (x + w, hz - h + r.randint(-10, 40))]
+        sc.d.polygon([(x, hz)] + top + [(x + w, hz)], fill=(14, 3, 6))
+        sc.tube(top, dim(hue(x / W), 0.45), 1, 4)
+        for _ in range(r.randint(0, 5)):
+            wx_, wy_ = x + r.randint(6, max(7, w - 10)), hz - r.randint(12, max(13, h - 30))
+            sc.d.rectangle([wx_, wy_, wx_ + 4, wy_ + 6], fill=(255, 120, 50)); sc.g.rectangle([wx_ - 2, wy_ - 2, wx_ + 6, wy_ + 8], fill=(160, 40, 10))
+        x += w + r.randint(-6, 14)
+    for (x0, y0, x1, y1, col) in ((1100, 250, 640, 520, PINK), (1100, 330, 700, 560, RED),                                   (60, 300, 520, 470, PINK), (900, 180, 560, 360, RED)):   # laser fire
+        sc.tube([(x0, y0), (x1, y1)], col, 2, 7)
+        sc.g.ellipse([x1 - 10, y1 - 10, x1 + 10, y1 + 10], fill=mix(col, WHITE, 0.4))
+    gx, gy = 790, 430                                  # the gunship: a wedge, two engine pods, a searchlight down
+    sc.h.polygon([(gx - 18, gy + 20), (gx + 18, gy + 20), (gx + 170, hz + 120), (gx - 120, hz + 120)], fill=(70, 30, 30))
+    body = [(gx - 120, gy), (gx - 40, gy - 26), (gx + 60, gy - 30), (gx + 130, gy - 8), (gx + 60, gy + 18), (gx - 60, gy + 16)]
+    sc.d.polygon(body, fill=(10, 2, 5)); sc.tube(body, dim(RED, 0.8), 2, 6, closed=True)
+    for px_ in (gx - 70, gx + 70):
+        pod = [(px_ - 34, gy - 6), (px_ + 34, gy - 6), (px_ + 30, gy + 26), (px_ - 30, gy + 26)]
+        sc.d.polygon(pod, fill=(14, 3, 6)); sc.tube(pod, dim(PINK, 0.8), 2, 6, closed=True)
+        sc.g.ellipse([px_ - 24, gy + 20, px_ + 24, gy + 40], fill=(255, 80, 40))
+    sc.g.ellipse([gx - 10, gy + 10, gx + 10, gy + 26], fill=WHITE)
+    tx, ty = 70, 700                                   # the tracked war machine
+    hull = [(tx, ty), (tx + 60, ty - 70), (tx + 330, ty - 80), (tx + 400, ty - 10), (tx + 410, ty + 60), (tx - 10, ty + 60)]
+    sc.d.polygon(hull, fill=(12, 2, 5)); sc.tube(hull, dim(ORANGE, 0.85), 2, 7, closed=True)
+    for tr in (0, 1):                                  # its treads
+        y0 = ty + 60 + tr * 6
+        track = [(tx - 30, y0), (tx + 440, y0), (tx + 470, y0 + 50), (tx + 440, y0 + 100), (tx - 30, y0 + 100), (tx - 60, y0 + 50)]
+        if tr == 0:
+            sc.d.polygon(track, fill=(8, 2, 4)); sc.tube(track, dim(RED, 0.9), 2, 7, closed=True)
+            for k in range(8):
+                wx_ = tx - 10 + k * 60; sc.d.ellipse([wx_ - 22, y0 + 28, wx_ + 22, y0 + 72], outline=dim(PINK, 0.7), width=2)
+    tur = [(tx + 130, ty - 80), (tx + 160, ty - 140), (tx + 290, ty - 140), (tx + 310, ty - 80)]
+    sc.d.polygon(tur, fill=(14, 3, 6)); sc.tube(tur, dim(PINK, 0.85), 2, 7)
+    for k in (0, 1):                                   # twin guns, firing
+        y = ty - 122 + k * 20
+        sc.tube([(tx + 300, y), (tx + 390, y - 22)], dim(ORANGE, 0.9), 3, 8)
+        sc.g.ellipse([tx + 384, y - 34, tx + 408, y - 10], fill=(255, 200, 120))
+    for k in range(3):
+        ex = tx + 180 + k * 34; sc.d.ellipse([ex - 6, ty - 116, ex + 6, ty - 104], fill=(255, 40, 40)); sc.g.ellipse([ex - 12, ty - 122, ex + 12, ty - 98], fill=(255, 20, 30))
+    sc.h.polygon([(tx + 360, ty - 20), (tx + 380, ty), (tx + 700, hz + 260), (tx + 520, hz + 260)], fill=(60, 26, 26))
+    sc.floor(hz, rows=22, spread=120)
+    for _ in range(26):                                # rubble on the grid
+        x0 = r.randint(-40, W); y0 = r.randint(hz + 30, H); s = r.randint(14, 50) * (0.6 + (y0 - hz) / 400)
+        pts = [(x0 + s * math.cos(t) * r.uniform(0.6, 1.2), y0 - abs(s * math.sin(t)) * r.uniform(0.3, 0.8)) for t in np.linspace(0, math.pi, 6)]
+        sc.d.polygon(pts, fill=(10, 2, 4)); sc.tube(pts, dim(hue(x0 / W), 0.5), 1, 4)
+    # The march: ranks of machines coming on across the grid toward you, dark shapes with a neon rim and red eyes,
+    # bigger as they come; a targeting reticle locked on the nearest.
+    def bot(x, y, k, stride):
+        # a machine standing y (its feet), k its size; stride swings the legs. Each part blots out what's behind it
+        # (the glow layers too), then gets its rim.
+        def P(pts): return [(x + a * k, y + b * k) for a, b in pts]
+        s_ = stride
+        parts = [
+            P([(-18, -108), (-6, -108), (-7 - s_, -60), (-17 - s_, -60)]),                    # left thigh
+            P([(-17 - s_, -56), (-7 - s_, -56), (-6 - 2 * s_, -6), (-18 - 2 * s_, -6)]),      # left shin
+            P([(-22 - 2 * s_, -6), (-2 - 2 * s_, -6), (-2 - 2 * s_, 0), (-24 - 2 * s_, 0)]),  # left foot
+            P([(6, -108), (18, -108), (17 + s_, -60), (7 + s_, -60)]),
+            P([(7 + s_, -56), (17 + s_, -56), (18 + 2 * s_, -6), (6 + 2 * s_, -6)]),
+            P([(2 + 2 * s_, -6), (22 + 2 * s_, -6), (24 + 2 * s_, 0), (2 + 2 * s_, 0)]),
+            P([(-24, -124), (24, -124), (19, -106), (-19, -106)]),                              # pelvis
+            P([(-11, -142), (11, -142), (10, -124), (-10, -124)]),                              # waist
+            P([(-44, -198), (44, -198), (38, -166), (24, -142), (-24, -142), (-38, -166)]),     # chest
+            P([(-56, -196), (-46, -198), (-50, -152), (-58, -152)]), P([(-58, -148), (-50, -148), (-48, -102), (-56, -102)]),   # left arm
+            P([(46, -198), (56, -196), (58, -152), (50, -152)]), P([(50, -148), (58, -148), (56, -102), (48, -102)]),           # right arm
+            P([(-5, -206), (5, -206), (5, -198), (-5, -198)]),                                  # neck
+            P([(-14, -208), (-17, -226), (-12, -242), (0, -246), (12, -242), (17, -226), (14, -208), (6, -203), (-6, -203)]),   # head
+        ]
+        rim = dim(hue((x / W) * 0.8 + 0.1), 0.6 + 0.3 * min(1, k))
+        w, gw = (1, 3) if k < 0.9 else (2, 5)
+        for part in parts:
+            sc.d.polygon(part, fill=(5, 1, 3)); sc.g.polygon(part, fill=(0, 0, 0)); sc.h.polygon(part, fill=(0, 0, 0))
+        for part in parts:
+            sc.tube(part, rim, w, gw, closed=True)
+        for row_ in range(3):                          # the chest's ribs
+            yy = y - (188 - row_ * 14) * k
+            sc.d.line([(x - (30 - row_ * 5) * k, yy), (x + (30 - row_ * 5) * k, yy)], fill=dim(rim, 0.6), width=1)
+        ey = y - 226 * k
+        sc.d.rectangle([x - 12 * k, ey - 3 * k, x + 12 * k, ey + 3 * k], fill=(40, 0, 6))
+        for ex in (-6, 6):
+            sc.d.ellipse([x + (ex - 3) * k, ey - 2 * k, x + (ex + 3) * k, ey + 2 * k], fill=(255, 70, 60))
+            sc.g.ellipse([x + (ex - 6) * k, ey - 5 * k, x + (ex + 6) * k, ey + 5 * k], fill=(255, 20, 30))
+    ranks = [(hz + 30, 0.38, 11), (hz + 95, 0.55, 9), (hz + 195, 0.82, 7), (hz + 350, 1.3, 5)]
+    nearest = None
+    for row, (y, k, n) in enumerate(ranks):
+        span = W * (0.55 + 0.12 * row)
+        for i in range(n):
+            x = cx - span / 2 + span * (i + 0.5) / n + r.uniform(-8, 8) * k + (row % 2) * 18
+            bot(x, y, k, (6 if (i + row) % 2 else -6))
+            if row == len(ranks) - 1 and i == n // 2: nearest = (x, y - 228 * k, k)
+    if nearest:                                        # the reticle: a ring and four brackets on the nearest one's eyes
+        x, y, k = nearest; R = 52 * k
+        sc.tube([(x + R * math.cos(t), y + R * math.sin(t)) for t in np.linspace(0, 2 * math.pi, 60)], RED, 2, 6)
+        for qx, qy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+            c0 = (x + qx * R * 1.4, y + qy * R * 1.4)
+            sc.tube([(c0[0], c0[1] - qy * R * 0.35), c0, (c0[0] - qx * R * 0.35, c0[1])], RED, 2, 6)
+        sc.tube([(x - R * 1.8, y), (x - R * 0.6, y)], dim(RED, 0.8), 1, 4); sc.tube([(x + R * 0.6, y), (x + R * 1.8, y)], dim(RED, 0.8), 1, 4)
+    s, a, sh = title('CYBERDYNE', 'LexendZetta%5Bwght%5D.ttf', 74, 92, 'stripe', spacing=4, variation=[800])
+    compose(53, sc.render(), s, a, sh, 'cyberdyne', 'CY')
+
+
+
 BATCH5 = [('gunslinger', gunslinger), ('machinesupremacy', machinesupremacy), ('lastday', lastday), ('playground', playground),
           ('finaldivide', finaldivide), ('darkdescent', darkdescent), ('highnoon', highnoon), ('origin', origin)]
 BATCH6 = [('offworld', offworld), ('steeltitans', steeltitans), ('wickedgame', wickedgame), ('ronin', ronin),
           ('nightreign', nightreign), ('sunthrone', sunthrone), ('gameover', gameover), ('sanctum', sanctum)]
-for name, fn in BATCH6 + BATCH5 + BATCH4 + BATCH3 + BATCH2 + [('neonrain', neonrain), ('hellforge', hellforge), ('starcourt', starcourt), ('sandsea', sandsea), ('lightcycle', lightcycle),
+BATCH7 = [('cyberdyne', cyberdyne)]
+for name, fn in BATCH6 + BATCH7 + BATCH5 + BATCH4 + BATCH3 + BATCH2 + [('neonrain', neonrain), ('hellforge', hellforge), ('starcourt', starcourt), ('sandsea', sandsea), ('lightcycle', lightcycle),
                  ('lastlight', lastlight), ('hardwired', hardwired), ('dreamstate', dreamstate)]:
     if only is None or (only is not None and (name in only or ('batch2' in only and (name, fn) in BATCH2)
-            or ('batch3' in only and (name, fn) in BATCH3) or ('batch4' in only and (name, fn) in BATCH4) or ('batch5' in only and (name, fn) in BATCH5) or ('batch6' in only and (name, fn) in BATCH6))):
-        fn(); print('done', name)
+            or ('batch3' in only and (name, fn) in BATCH3) or ('batch4' in only and (name, fn) in BATCH4) or ('batch5' in only and (name, fn) in BATCH5) or ('batch6' in only and (name, fn) in BATCH6) or ('batch7' in only and (name, fn) in BATCH7))):
+        three = _os.path.join(HERE, name + '3d.py')                # a bank redrawn in 3D (1.47.0) is drawn by its own script
+        if _os.path.exists(three):
+            import subprocess
+            subprocess.run([sys.executable, '-I', three, FONTS, OUT, 'tall'], check=True)
+        else:
+            fn()
+        print('done', name)

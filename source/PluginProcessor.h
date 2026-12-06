@@ -102,6 +102,9 @@ public:
 
     // Rename, re-file or re-tag a user preset from the browser.
     bool updateRigDetails (const RigLibrary::Entry& entry, const Rig& newDetails);
+    // (1.40.0) Renames a factory preset as shown (its built-in name `factoryKey` stays its identity); empty puts the
+    // built-in name back.
+    bool renameFactoryRig (const juce::String& factoryKey, const juce::String& newName);
     bool deleteRig (const RigLibrary::Entry& entry);
 
     CurrentRig getCurrentRig() const { return currentRig; }
@@ -339,6 +342,7 @@ public:
         rack->talkBack.seedRandom ((std::uint32_t) seed);
         rack->cartridge.seedRandom ((std::uint32_t) seed);
         rack->scratch.seedRandom ((std::uint32_t) seed);
+        rack->closingIn.seedRandom ((std::uint32_t) seed);
         for (auto& bus : rack->buses)
             bus.loFi.seedRandom (seed);
     }
@@ -505,6 +509,8 @@ public:
     const effects::Scratch& getScratch() const noexcept { return rack->scratch; }
     effects::Flip::Settings getFlipSettings() const noexcept;                    // FLIP (HARDWIRED)
     const effects::Flip& getFlip() const noexcept { return rack->flip; }
+    effects::ClosingIn::Settings getClosingInSettings() const noexcept;          // CLOSING IN (1.51.0)
+    const effects::ClosingIn& getClosingIn() const noexcept { return rack->closingIn; }
     // NAVICOMPUTER (0.86.0): its settings as the engine has them, and the step it is on (-1: not moving).
     int getAmpSpark() const noexcept { return engine.getAmpSpark(); }       // THE GRID's spark (0.98.0): Engine::getAmpSpark
     int getFilterSpark() const noexcept { return engine.getFilterSpark(); }
@@ -512,6 +518,7 @@ public:
     int getRagtimeStep() const noexcept { return engine.getRagtimeStep(); }
     int getRagtimeStrikes() const noexcept { return engine.getRagtimeStrikes(); }
     synth::runner::Settings getRunnerSettings() const noexcept;                  // RUNNER (1.0.0)
+    synth::relentless::Settings getRelentlessSettings() const noexcept;          // RELENTLESS (1.42.0)
     synth::press::Settings getPressSettings() const noexcept;                    // PRESS (1.3.0)
     synth::ornament::Settings getOrnamentSettings() const noexcept;              // ORNAMENT (1.6.0)
     synth::cartridge::Settings getCartridgeSettings() const noexcept;            // CARTRIDGE (1.10.0)
@@ -530,6 +537,8 @@ public:
     int getPolyMeterNote (int meter) const noexcept { return engine.getPolyMeterNote (meter); }
     int getRunnerStrikes() const noexcept { return engine.getRunnerStrikes(); }
     int getRunnerBeatPosition() const noexcept { return engine.getRunnerBeatPosition(); }
+    int getRelentlessStrikes() const noexcept { return engine.getRelentlessStrikes(); }
+    int getRelentlessStep() const noexcept { return engine.getRelentlessStep(); }
     const effects::Lockstep& getLockstep() const noexcept { return rack->lockstep; }
     const effects::Colossus& getColossus() const noexcept { return rack->colossus; }
     // SIROCCO (0.58.0): each MIDI note sounding now, 0 none, 1 played (keys or arps), 2 one of SIROCCO's answers (both: 3).

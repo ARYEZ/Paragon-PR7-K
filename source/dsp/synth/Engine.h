@@ -594,6 +594,13 @@ namespace synth
         std::int64_t runLastStrike = std::numeric_limits<std::int64_t>::min();
         int runLastSpeed = 0;
         SharedInt runStrikeCount {}, runBeatShown {};
+        // RELENTLESS (1.42.0): each interval's strike (bit 1 struck, bit 2 a landing) and lift, its own count while the
+        // song is stopped, the step last struck (never twice), and for the page: strikes so far, the step in the cycle.
+        std::array<std::uint8_t, maxIntervals> relStrikes {}, relLifts {};
+        double relClock = 0.0;
+        bool relPlaying = false;
+        std::int64_t relLastStep = std::numeric_limits<std::int64_t>::min();
+        SharedInt relStrikeCount {}, relStepShown {};
         // POLYMETER (1.4.0): each interval's strikes (bits 0-3 by meter, bits 4-7 that meter's own beat or the cycle's
         // start) and lifts (bits by meter), its own count while stopped, the beat each meter last struck (never twice),
         // and for the page: where in the cycle, each meter's strikes so far and its lowest note.
@@ -631,6 +638,8 @@ namespace synth
         // RUNNER: strikes made so far (0 until the first), and where in the beat the last one was (0 on the beat, -1 still).
         int getRunnerStrikes() const noexcept { return runStrikeCount.load() + 1; }
         int getRunnerBeatPosition() const noexcept { return runBeatShown.load(); }
+        int getRelentlessStrikes() const noexcept { return relStrikeCount.load() + 1; }
+        int getRelentlessStep() const noexcept { return relStepShown.load(); }   // 0-15 in the cycle, -1 resting
         // POLYMETER: where in the cycle (0-9999; -1 still), strikes made so far (0 until the first), each meter's
         // strikes so far, and the lowest note on each meter (-1 none).
         int getPolyPhase() const noexcept { return polyPhaseShown.load(); }

@@ -350,6 +350,7 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->cartridge.prepare (sampleRate, preparedBlockSize);
     rack->scratch.prepare (sampleRate, preparedBlockSize);
     rack->flip.prepare (sampleRate, preparedBlockSize);
+    rack->closingIn.prepare (sampleRate, preparedBlockSize);
     rack->infernalBefore.setSize (2, preparedBlockSize);
     for (auto& bus : rack->buses)
     {
@@ -1118,6 +1119,7 @@ synth::Settings ParagonX1AudioProcessor::getSynthSettings() const noexcept
         // RAGTIME (0.92.0): AMOUNT, SWING and ACCENT as the matrix moves them.
         s.ragtime = getRagtimeSettings();
         s.runner = getRunnerSettings();
+        s.relentless = getRelentlessSettings();
         s.press = getPressSettings();
         s.ornament = getOrnamentSettings();
         s.cartridge = getCartridgeSettings();
@@ -1551,6 +1553,19 @@ effects::Flip::Settings ParagonX1AudioProcessor::getFlipSettings() const noexcep
     return s;
 }
 
+effects::ClosingIn::Settings ParagonX1AudioProcessor::getClosingInSettings() const noexcept
+{
+    effects::ClosingIn::Settings s;
+    s.on = isOn (ParamIDs::closeOn);
+    s.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("closeAmount"), ParamIDs::closeAmount));
+    s.length = juce::roundToInt (param (ParamIDs::closeLength));
+    s.tone = param (ParamIDs::closeTone);
+    s.growl = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("closeGrowl"), ParamIDs::closeGrowl));
+    s.strike = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("closeStrike"), ParamIDs::closeStrike));
+    s.width = param (ParamIDs::closeWidth);
+    return s;
+}
+
 effects::TranceGate::Settings ParagonX1AudioProcessor::getTranceGateSettings() const noexcept
 {
     using T = effects::TranceGate;
@@ -1623,6 +1638,18 @@ synth::runner::Settings ParagonX1AudioProcessor::getRunnerSettings() const noexc
     r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("runnerAmount"), ParamIDs::runnerAmount));
     r.accent = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("runnerAccent"), ParamIDs::runnerAccent));
     r.lift = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("runnerLift"), ParamIDs::runnerLift));
+    return r;
+}
+
+synth::relentless::Settings ParagonX1AudioProcessor::getRelentlessSettings() const noexcept
+{
+    synth::relentless::Settings r;
+    r.on = isOn (ParamIDs::relentlessOn);
+    r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("relentlessAmount"), ParamIDs::relentlessAmount));
+    r.pattern = juce::jlimit (0, synth::relentless::patternNames.size() - 1, juce::roundToInt (param (ParamIDs::relentlessPattern)));
+    r.division = juce::jlimit (0, synth::relentless::divisionNames.size() - 1, juce::roundToInt (param (ParamIDs::relentlessDivision)));
+    r.accent = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("relentlessAccent"), ParamIDs::relentlessAccent));
+    r.lift = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("relentlessLift"), ParamIDs::relentlessLift));
     return r;
 }
 
@@ -2094,6 +2121,7 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
         rack->cartridge.process (block, getCartridgeSettings());   // 1.10.0: the chip's crunch and glitches
         rack->scratch.process (block, getScratchSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // the DJ's cuts
         rack->flip.process (block, getFlipSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);         // the sampler's flips
+        rack->closingIn.process (block, getClosingInSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 1.51.0: the hunter
         rack->crackle.process (block, getCrackleSettings());   // 0.56.0: a counter's clicks
         rack->downpour.addTo (block);                          // 0.57.0: the rain
         // 1.7.0: the trance gate, last, so the reverb, echoes and signature effects are chopped with the sound.
@@ -3024,7 +3052,8 @@ void ParagonX1AudioProcessor::loadRig (const RigLibrary::Entry& entry)
     const auto playsSampled = entry.rig.sampled != nullptr && libraryOf (*entry.rig.sampled) != nullptr
                            && missingLibraryOf (*entry.rig.sampled) == nullptr;
     const auto rig = playsSampled ? *entry.rig.sampled : entry.rig;
-    currentRig = { rig.name, entry.file, entry.isFactory ? rig.name : juce::String() };
+    // (1.40.0) A factory preset is known by its built-in name and shown by the owner's, if renamed.
+    currentRig = { entry.rig.name, entry.file, entry.isFactory ? entry.factoryKey : juce::String() };
     applyRig (rig);
     requestCheckpoint();
     rigBroadcaster.sendChangeMessage();
@@ -3101,6 +3130,17 @@ void ParagonX1AudioProcessor::stepRigBank (int direction)
 {
     if (const auto* next = rigLibrary->stepBank (findCurrentRigEntry(), direction))
         loadRig (*next);
+}
+
+bool ParagonX1AudioProcessor::renameFactoryRig (const juce::String& factoryKey, const juce::String& newName)
+{
+    if (! rigLibrary->renameFactory (factoryKey, newName))
+        return false;
+    if (currentRig.factoryName == factoryKey)
+        if (const auto* entry = rigLibrary->findFactory (factoryKey))
+            currentRig.name = entry->rig.name;
+    rigBroadcaster.sendChangeMessage();
+    return true;
 }
 
 bool ParagonX1AudioProcessor::updateRigDetails (const RigLibrary::Entry& entry, const Rig& newDetails)
@@ -3308,6 +3348,9 @@ void ParagonX1AudioProcessor::setStateInformation (const void* data, int sizeInB
     currentRig = { state.getProperty (rigNameKey, "Init").toString(),
                    rigFile.isNotEmpty() ? juce::File (rigFile) : juce::File(),
                    state[rigFactoryKey].toString() };
+    if (currentRig.factoryName.isNotEmpty())   // (1.40.0) its name as shown now (renamed since the project was saved)
+        if (const auto* entry = rigLibrary->findFactory (currentRig.factoryName))
+            currentRig = { entry->rig.name, {}, entry->factoryKey };
     rigModified = (bool) state.getProperty (rigModifiedKey, false);
 
     // A different project or preset: start the undo history afresh from it.

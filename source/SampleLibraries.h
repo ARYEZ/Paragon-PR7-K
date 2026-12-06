@@ -126,6 +126,64 @@ namespace libraries
     const Library& zamplerAlchemist();   // (1.33.0) REFRACTION's
     const Library& zamplerTitanium();   // (1.34.0) UNSPOKEN's
     const Library& zamplerSynthia();    // (1.35.0) BLOODWAVE's
+    const Library& zamplerTheLegend();      // (1.40.0) LAST LIGHT's
+    const Library& zamplerEternalDrones();  // (1.40.0) LAST LIGHT's
+    const Library& zamplerHarmonyOfRealms();     // (1.40.0) SANDSEA's
+    const Library& zamplerOasisOfPercussion();   // (1.40.0) SANDSEA's
+    const Library& zamplerAnalogWarrior();       // (1.41.0) HARDWIRED's
+    const Library& zamplerCorrosive();           // (1.41.0) HARDWIRED's
+    const Library& zamplerTrnstr();              // (1.41.0) HARDWIRED's
+    const Library& zamplerModel1978();           // (1.43.0) NEGATIVE SPACE's
+    const Library& zamplerBruteMatrix();         // (1.43.0) CYBERDYNE's
+    const Library& zamplerFatFatty();            // (1.51.0) PRIME TIME's
+    const Library& zamplerSynthMonsters();       // (1.51.0) PRIME TIME's
+    const Library& zamplerTrapEmpire();          // (1.51.0)
+    const Library& zamplerMatriark();            // (1.51.0)
+    const Library& zamplerSynthClassics();       // (1.51.0)
+    const Library& zamplerSynthClassics2();      // (1.51.0)
+    const Library& zamplerZa2600();              // (1.51.0) PLAYGROUND's
+    const Library& zamplerProphet12();           // (1.51.0)
+    const Library& zamplerPro8();                // (1.51.0)
+    const Library& zamplerLocoVocoBass();        // (1.51.0)
+    const Library& zamplerMagnificentSeven();    // (1.51.0)
+    const Library& zamplerFxplosion2();          // (1.51.0) MELTDOWN's
+    const Library& zamplerExplorer();            // (1.51.0)
+    const Library& zamplerGameOfDrones();        // (1.51.0)
+    const Library& zamplerBassThrill();          // (1.51.0)
+    const Library& zamplerHyperVox();            // (1.51.0)
+    const Library& zamplerHouseIgnition();       // (1.51.0) SUNTHRONE's
+    const Library& zamplerEarthenRituals();      // (1.51.0) SUNTHRONE's
+    const Library& zamplerFracturedSymphony();   // (1.51.0) NIGHT REIGN's
+    const Library& zamplerLayerz();              // (1.51.0) WICKED GAME's
+    const Library& zamplerElectricProphet();     // (1.51.0) HIGHNOON's
+    const Library& zamplerGlamour();             // (1.51.0) FINAL DIVIDE's
+    const Library& zamplerSolarEclipse();        // (1.51.0) STOLEN SKY's
+    const Library& zamplerTrapOrchestra();       // (1.51.0) MAESTRO's
+    const Library& zamplerMellotronOrchestra();  // (1.51.0) ATOMIC AGE's
+    const Library& zamplerTapeSynths();          // (1.51.0) PARADOX's
+    const Library& zamplerEnsoniqSq1();          // (1.51.0) SEVERED's
+    const Library& zamplerMorphologies();        // (1.51.0) SUPERPOSITION's
+    const Library& zamplerSpaceTrip();           // (1.51.0) SUPERPOSITION's
+    const Library& zamplerMysticVoices();        // (1.51.0) ASCENSION's
+    const Library& zamplerTheAnalogon();         // (1.51.0) DREAMSTATE's
+    const Library& zamplerElectroEncounter();    // (1.51.0) STOWAWAY's
+    const Library& zamplerVoicesFromTheDark();   // (1.51.0) STOWAWAY's
+    const Library& zamplerDarkModular();         // (1.51.0) DARK DESCENT's
+    const Library& zamplerEnterTheOverheim();    // (1.51.0) OFFWORLD's
+    const Library& zamplerBruteFactor();         // (1.51.0) CHROMEFURY's
+    const Library& zamplerTremorrr();            // (1.51.0) CHROMEFURY's
+    const Library& zamplerBigRoomSynths();       // (1.51.0) STEEL TITANS'
+    const Library& zamplerEdmBlaster();          // (1.51.0) STEEL TITANS'
+    const Library& zamplerLofiEdm();             // (1.51.0) GAME OVER's
+    const Library& zamplerNordicNature();        // (1.51.0) RONIN's
+    const Library& zamplerBlackHole();           // (1.51.0) DUSTFALL's
+    const Library& zamplerElectroTitan();        // (1.51.0) MACHINE SUPREMACY's
+    const Library& zamplerBassBvrst();           // (1.51.0) MACHINE SUPREMACY's
+    const Library& zamplerRoboTxtr();              // (1.45.0) CYBERSHRINE's
+    const Library& zamplerVoxifyr();               // (1.45.0) CYBERSHRINE's
+    const Library& zamplerWaveRunner();            // (1.45.0) NIGHTDRIVE's
+    const Library& zamplerWaveRunner2();           // (1.45.0) NIGHTDRIVE's
+    const Library& zamplerAmigaFlashback();        // (1.45.0) GAME OVER's
     // Every library a preset can need that PR7-K doesn't download (personal ones).
     std::vector<const Library*> personal();
 

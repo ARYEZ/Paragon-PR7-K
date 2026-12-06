@@ -11,6 +11,7 @@
 #include "Crossroads.h"
 #include "Ragtime.h"
 #include "Runner.h"
+#include "Relentless.h"
 #include "Press.h"
 #include "Ornament.h"
 #include "Cartridge.h"
@@ -319,6 +320,7 @@ namespace synth
         crossroads::Settings cross;  // 0.90.0: CROSSROADS, every note pulled down the scale on the dark side
         ragtime::Settings ragtime;   // 0.92.0: RAGTIME, every held note re-struck on a player-piano roll, in time
         runner::Settings runner;     // 1.0.0: RUNNER, every held note struck again, faster by fifths of the knob
+        relentless::Settings relentless;   // 1.42.0: RELENTLESS, the held notes struck in a limping march, locked to the bar
         press::Settings press;       // 1.3.0: PRESS, notes pressed up the scale after the strike, in time with the song
         ornament::Settings ornament; // 1.6.0: ORNAMENT, trills, mordents and turns in key, in time with the song
         cartridge::Settings cartridge;   // 1.10.0: CARTRIDGE, the chip's limits (this half: what's played)

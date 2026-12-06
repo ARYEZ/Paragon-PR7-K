@@ -1,5 +1,6 @@
 #include "PluginUpdater.h"
 
+#include "ElevatedStart.h"
 #include "ui/Finish.h"
 
 using namespace paragon::updates;
@@ -241,18 +242,44 @@ void PluginUpdater::install (const juce::File& unpackedFolder, const juce::Strin
         setPhase (Phase::installFailed);
         return;
     }
-    if (! canWriteTo (bundle))
+    const auto folder = source().downloadFolder;
+    const auto plan = installPlan (newBundle, bundle, pidForTest != 0 ? pidForTest : currentProcessId(),
+                                   folder.getChildFile ("update log.txt"));
+    if (notWritableForTest || ! canWriteTo (bundle))
     {
-        // C:\Program Files\Common Files\VST3 without admin rights.
-        message = "PR7-K'S FOLDER (" + bundle.getParentDirectory().getFullPathName() + ") CAN'T BE WRITTEN WITHOUT ADMIN RIGHTS. "
-                  "CLOSE " + hostName() + ", THEN COPY " + product.toUpperCase() + " FROM THE FOLDER JUST OPENED OVER THE OLD ONE.";
+        // C:\Program Files\Common Files\VST3 without admin rights. (1.39.0, the owner's ask: updates install by
+        // themselves) The same helper, started with administrator rights: Windows asks once (UAC), here, and the
+        // helper then waits for the DAW as ever. Said no to, or not Windows: copied by hand, as before.
+        juce::String why;
+        if (startElevated != nullptr || (startHelperForReal && thisPlatform() == Platform::windows))
+        {
+            const auto script = folder.getChildFile (helperFileName());
+            if (! folder.createDirectory() || ! script.replaceWithText (helperScript (plan), false, false,
+                                                                        thisPlatform() == Platform::windows ? "\r\n" : "\n"))
+                why = "couldn't write " + script.getFullPathName();
+            else
+            {
+                const juce::File shell (juce::SystemStats::getEnvironmentVariable ("ComSpec", "C:\\Windows\\System32\\cmd.exe"));
+                why = startElevated != nullptr ? startElevated (script)
+                                               : juce::String (elevated::start (shell.getFullPathName().toStdString(),
+                                                                                helperCommandLine (script.getFullPathName()).toStdString()));
+                if (why.isEmpty())
+                {
+                    store.set ("updatePending", v);
+                    message = "THE UPDATE INSTALLS WHEN YOU CLOSE " + hostName() + ".";
+                    setPhase (Phase::waiting);
+                    return;
+                }
+            }
+        }
+        message = "PR7-K'S FOLDER (" + bundle.getParentDirectory().getFullPathName() + ") CAN'T BE WRITTEN WITHOUT ADMIN RIGHTS"
+                  + juce::String (why == "declined" ? ", AND WINDOWS WASN'T GIVEN PERMISSION. PRESS UPDATE AGAIN AND CHOOSE YES, OR "
+                                                    : ". ")
+                  + "CLOSE " + hostName() + ", THEN COPY " + product.toUpperCase() + " FROM THE FOLDER JUST OPENED OVER THE OLD ONE.";
         if (inHost) newBundle.getParentDirectory().revealToUser();
         setPhase (Phase::notWritable);
         return;
     }
-    const auto folder = source().downloadFolder;
-    const auto plan = installPlan (newBundle, bundle, pidForTest != 0 ? pidForTest : currentProcessId(),
-                                   folder.getChildFile ("update log.txt"));
     juce::String error;
     bool started = false;
     if (startHelperForReal)

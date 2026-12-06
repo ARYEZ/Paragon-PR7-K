@@ -709,6 +709,14 @@ namespace ParamIDs
     inline constexpr auto polyDensity = "polyDensity";   // synth::polymeter::densityNames
     inline constexpr auto polyAccent  = "polyAccent";    // 0 to 1: the subdivisions softer
     inline constexpr auto polyLift    = "polyLift";      // 0 to 1: the damper's lift before each strike
+    // RELENTLESS (1.42.0, version hint 74, synth::relentless): CYBERDYNE's signature: the held notes struck again in a
+    // limping march locked to the bar. In presets.
+    inline constexpr auto relentlessOn       = "relentlessOn";
+    inline constexpr auto relentlessAmount   = "relentlessAmount";     // 0 to 1: the strikes in by tier (the macro's)
+    inline constexpr auto relentlessPattern  = "relentlessPattern";    // synth::relentless::patternNames
+    inline constexpr auto relentlessDivision = "relentlessDivision";   // synth::relentless::divisionNames
+    inline constexpr auto relentlessAccent   = "relentlessAccent";     // 0 to 1: strikes off the landings softer
+    inline constexpr auto relentlessLift     = "relentlessLift";       // 0 to 1: the damper's lift before each strike
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";
@@ -755,6 +763,15 @@ namespace ParamIDs
     inline constexpr auto flipCrunch = "flipCrunch";   // 0 clean, 0.5 12 bits at 26.04 kHz, 1 8 bits at 13 kHz
     inline constexpr auto flipPump   = "flipPump";     // 0 to 1
     inline constexpr auto flipMix    = "flipMix";      // 0 over the sound to 1 replacing it
+    // CLOSING IN (1.51.0, version hint 75, effects::ClosingIn): PRIME TIME's signature: a hunter's copy of the sound
+    // creeping nearer through each cycle and striking on the bar line. In presets.
+    inline constexpr auto closeOn     = "closeOn";
+    inline constexpr auto closeAmount = "closeAmount";   // 0 to 1 (MACRO 3)
+    inline constexpr auto closeLength = "closeLength";   // effects::ClosingIn::lengthNames
+    inline constexpr auto closeTone   = "closeTone";     // 0 dark far off to 1 clearer
+    inline constexpr auto closeGrowl  = "closeGrowl";    // 0 to 1: the hunter's drive
+    inline constexpr auto closeStrike = "closeStrike";   // 0 to 1: the hit on the bar line
+    inline constexpr auto closeWidth  = "closeWidth";    // 0 to 1: how far to the side it starts
     inline constexpr auto tgOn       = "tgOn";
     inline constexpr auto tgMix      = "tgMix";        // 0 to 1: how deep it cuts
     inline constexpr auto tgDivision = "tgDivision";   // effects::TranceGate::divisionNames: each step's length
@@ -894,4 +911,5 @@ void addTranceGateParameters (juce::AudioProcessorValueTreeState::ParameterLayou
 void addTalkBackParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);    // RackParameters.cpp (1.9.0)
 void addScratchParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);     // RackParameters.cpp (HARDWIRED)
 void addFlipParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);        // RackParameters.cpp (HARDWIRED)
+void addClosingInParameters (juce::AudioProcessorValueTreeState::ParameterLayout&);   // RackParameters.cpp (1.51.0)
    // RackParameters.cpp (0.53.0)   // RackParameters.cpp (stage 7d)

@@ -254,6 +254,57 @@ TEST_CASE ("1.36.0: UPDATE: the helper set up, the message names the DAW; nowher
    #endif
 }
 
+TEST_CASE ("1.39.0: UPDATE into a protected VST3 folder asks Windows for permission, then installs by itself", "[updates]")
+{
+    const juce::TemporaryFile temp;
+    const auto folder = temp.getFile();
+    const auto unpacked = folder.getChildFile ("Updates").getChildFile ("9.0.1");
+    makeBundle (unpacked.getChildFile ("Paragon PR7-K.vst3"), "new");
+    const auto loaded = folder.getChildFile ("VST3").getChildFile ("Paragon PR7-K.vst3");
+    makeBundle (loaded, "old");
+    auto memory = std::make_shared<std::map<juce::String, juce::String>>();
+
+    // Given permission (Windows' prompt, stood in for): the same helper, waiting for the DAW.
+    juce::File asked;
+    PluginUpdater given (memoryStore (memory), false);
+    given.downloadFolderForTest = folder.getChildFile ("Updates");
+    given.startHelperForReal = false;
+    given.notWritableForTest = true;
+    given.pidForTest = 4321;
+    given.startElevated = [&] (const juce::File& script) { asked = script; return juce::String(); };
+    given.install (unpacked, "9.0.1", loaded);
+    INFO (given.getMessage());
+    CHECK (given.getPhase() == PluginUpdater::Phase::waiting);
+    CHECK (given.getMessage() == "THE UPDATE INSTALLS WHEN YOU CLOSE " + PluginUpdater::hostName() + ".");
+    CHECK ((*memory)["updatePending"] == "9.0.1");
+    REQUIRE (asked == folder.getChildFile ("Updates").getChildFile (helperFileName()));
+    const auto script = asked.loadFileAsString();
+    CHECK (script.contains ("4321"));
+    CHECK (script.contains (loaded.getFullPathName().replace ("%", "%%")));
+    CHECK (script.contains (unpacked.getChildFile ("Paragon PR7-K.vst3").getFullPathName().replace ("%", "%%")));
+
+    // Said no to: copied by hand, as before, and told to press UPDATE again and say yes.
+    PluginUpdater refused (memoryStore (memory), false);
+    refused.downloadFolderForTest = folder.getChildFile ("Updates");
+    refused.startHelperForReal = false;
+    refused.notWritableForTest = true;
+    refused.startElevated = [] (const juce::File&) { return juce::String ("declined"); };
+    refused.install (unpacked, "9.0.1", loaded);
+    CHECK (refused.getPhase() == PluginUpdater::Phase::notWritable);
+    CHECK (refused.getMessage().contains ("PRESS UPDATE AGAIN"));
+    CHECK (refused.getMessage().contains ("ADMIN"));
+
+    // No permission to ask for (not Windows, nothing stood in): copied by hand, the message as in 1.36.0.
+    PluginUpdater plain (memoryStore (memory), false);
+    plain.downloadFolderForTest = folder.getChildFile ("Updates");
+    plain.startHelperForReal = false;
+    plain.notWritableForTest = true;
+    plain.install (unpacked, "9.0.1", loaded);
+    CHECK (plain.getPhase() == PluginUpdater::Phase::notWritable);
+    CHECK (! plain.getMessage().contains ("PRESS UPDATE AGAIN"));
+    CHECK (loaded.getChildFile ("Contents").getChildFile ("x86_64-linux").getChildFile ("Paragon PR7-K.so").loadFileAsString() == "old");
+}
+
 #if ! JUCE_WINDOWS
 TEST_CASE ("1.36.0: UPDATE for real: the helper waits for the DAW's process, then the new bundle replaces the loaded one", "[updates]")
 {

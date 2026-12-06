@@ -2,6 +2,219 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.52.0
+
+**The expansions balanced: about 100 presets each where the sounds fit.** Some expansions had grown far past the rest (MACHINE SUPREMACY had 237, SANDSEA 185) while others had barely any. Fourteen of the Zampler packs (or, where a pack suits two places, its presets of some types) have moved from the expansions with the most to ones with few, chosen by theme. No expansion with fewer than 55 presets gave any away.
+
+| Moved | From | To |
+|---|---|---|
+| Bass Bvrst's basses (66) | MACHINE SUPREMACY | HELLFORGE |
+| Bass Bvrst's leads (33) | MACHINE SUPREMACY | SLINGBLADE |
+| Electro Titan's keys and instruments (26) | MACHINE SUPREMACY | PSI STORM |
+| EDM Blaster (49) | STEEL TITANS | PSI STORM |
+| Harmony Of Realms (71) | SANDSEA | SANCTUM |
+| Magnificent Seven's leads and basses (60) | CYBERDYNE | LIGHTCYCLE |
+| Corrosive (32) and TRNSTR (31) | HARDWIRED | HYPERDRIVE |
+| Matriark's leads and keys (46) | DARK DESCENT | HEXTECH |
+| Trap Empire (34) | MAESTRO | NEW EDEN |
+| Mystic Voices' choir pads and effects (42) | ASCENSION | NEW EDEN |
+| Wave Runner II (60) | NIGHTDRIVE | BLOODWAVE |
+| Game Of Drones (50) | DUSTFALL | REFRACTION |
+| Synth Monsters' effects (23) | PRIME TIME | MELTDOWN |
+| Explorer (28) | OFFWORLD | NEGATIVE SPACE |
+
+Now: MACHINE SUPREMACY 112, SANDSEA 114, CYBERDYNE 108, HARDWIRED 103, STEEL TITANS 110, DARK DESCENT 109, MAESTRO 117, NIGHTDRIVE 90, DUSTFALL 98, PRIME TIME 118, ASCENSION 97, OFFWORLD 91; PSI STORM 103, SANCTUM 107, HYPERDRIVE 99, BLOODWAVE 96, NEW EDEN 94, LIGHTCYCLE 94, HELLFORGE 93, HEXTECH 93, MELTDOWN 89, SLINGBLADE 87, REFRACTION 83, NEGATIVE SPACE 73.
+
+- **A moved preset keeps its name**, so your projects, favourites and renames still find it. Its slot number changes, and it now has its new expansion's MACRO 3 (Bass Bvrst's basses have DESTROY in HELLFORGE, for example). At the macro's left each still plays exactly as sampled (tested bit for bit).
+- **NEW EDEN** gains its first Zampler presets, with MACRO 3 LOCKSTEP: the brass and leads march in eighths, the choirs and slow sounds in gentle quarters.
+- GUNSLINGER, EPIC 88, FINAL DIVIDE and ORIGIN stay as they are: none of the packs here suits a western, a piano bank or FINAL DIVIDE's two sides, and ORIGIN is plain synth waves by design. They'll grow from new packs.
+
+## 1.51.0
+
+**A new expansion, PRIME TIME, with its own signature effect CLOSING IN; and 43 more of your Zampler packs added to the expansions they suit.**
+
+- **CLOSING IN** (in the SIGNATURE slot): a hunter's copy of what you play creeps nearer through each cycle of 1, 2 or 4 bars, in time with the song. Far off, it's quiet, muffled and to one side. As it nears, it grows loud, clear, driven and centred, while your sound ducks a little under it. On the cycle's bar line it strikes, a boom and a crack, then starts again from the other side. There's no strike in silence. Its rack unit has STALK / HUNT / KILL keys, and its page shows an arena from above, the hunter coming in towards YOU. AMOUNT, GROWL and STRIKE can be moved by the mod matrix. At AMOUNT 0 it leaves the sound exactly as it was.
+- **PRIME TIME** (PT01-PT141), inspired by a televised manhunt played as a game show. It has three columns: the studio (brass fanfare, the set's glitter, a showtime bass, the game show's organ, applause in sequence, a stinger), the arena (a buzzsaw lead, smoke and searchlights, a chainsaw bass, voltage keys, the hunt's sequence, a flare) and the runner (a lone melody, a haze in exile, a fugitive's bass, a last-chance piano, an escape, a heartbeat). These 18 are our own sounds. After them come all 32 of Zampler's Fat Fatty and 91 of Synth Monsters, played as sampled. **MACRO 3 is CLOSING IN** on every preset, and the bank has its own artwork.
+- **Your Zampler packs in the expansions** (each patch plays as sampled, after the bank's own presets, with the bank's MACRO 3 effect sitting at its left, where the recording is heard exactly as it is):
+
+| Expansion | Packs added | Presets added | MACRO 3 effect |
+|---|---|---|---|
+| ASCENSION | Mystic Voices, Hyper Vox | 66 + 55 | LEGION |
+| ATOMIC AGE | Mellotron Orchestra | 51 | NUCLEARSPRING |
+| CHROMEFURY | Brute Factor, Tremorrr | 35 + 30 | REDLINE |
+| CYBERDYNE | Magnificent Seven | 99 | RELENTLESS |
+| DARK DESCENT | Dark Modular, Matriark | 70 + 67 | GEARWORKS |
+| DREAMSTATE | The Analogon | 66 | REMNANT |
+| DROWNED DECO | Bass Thrill | 67 | SUBMERGE |
+| DUSTFALL | Black Hole, Game Of Drones | 80 + 50 | COLOSSUS (as WEIGHT) |
+| FINAL DIVIDE | Glamour | 15 | CROSSROADS |
+| GAME OVER | LoFi EDM | 42 | CARTRIDGE |
+| HIGHNOON | Electric Prophet | 80 | RAGTIME |
+| LAST DAY | Pro-8, Prophet-12 | 52 + 1 | SWEEP |
+| MACHINE SUPREMACY | Electro Titan, Bass Bvrst | 120 + 99 | JACK-IN |
+| MAESTRO | Trap Orchestra, Trap Empire | 99 + 34 | LEGION |
+| MELTDOWN | FXplosion II | 48 | INFERNAL (as CORRODE) |
+| NEON RAIN | Synth Classics II | 15 | BLACKHOLE (GRAVITY) |
+| NIGHT REIGN | Fractured Symphony | 74 | ORNAMENT |
+| OFFWORLD | Enter The Overheim, Explorer | 73 + 28 | LEGION |
+| PARADOX | Tape Synths | 66 | ECHOES |
+| PLAYGROUND | ZA2600 | 62 | FREEZE TAG |
+| RONIN | Nordic Nature | 63 | PRESS |
+| SEVERED | Ensoniq SQ-1 | 65 | SORT |
+| STARCOURT | Synth Classics | 47 | AFTERGLOW (GLOW) |
+| STEEL TITANS | Big Room Synths, EDM Blaster | 92 + 49 | WOBBLE |
+| STOLEN SKY | Solar Eclipse | 51 | AFTERMATH |
+| STOWAWAY | Voices From The Dark, Electro Encounter | 58 + 26 | DILATION |
+| SUNTHRONE | Earthen Rituals, House Ignition | 78 + 12 | TALKBACK |
+| SUPERPOSITION | Space Trip, Morphologies | 42 + 60 | LEGION |
+| UNSPOKEN | Loco Voco Bass | 60 | LEVIATHAN |
+| WICKED GAME | Layerz | 69 | RUNNER |
+
+- **No sound twice.** A patch whose recordings another expansion already plays is left out, found by comparing the recordings themselves, so each recording lives in one bank.
+- **Names:** patches named after real synths, products, songs, films or characters got names of their own (for example "Telstar" is Satellite Lead), and names another bank already uses got a type word or "II" added (Out of Pitch Keys, Bright Eight Pad, Metallicum Bass II, Otherworld Pad II, Nice And Warm Bass, Collateral Lead II, Power Bass II, Universal Lead II, among others), so every preset name is unique.
+- Each of these packs is your own copy, never shipped with PR7-K: a preset waiting for its folder says NEEDS and the pack's name, and plays once you copy the folder into Libraries.
+- **Also in this release, from 1.36.1 and 1.36.2** (made on another branch and missing from every release since): CHECK FOR UPDATES reads GitHub's web pages when GitHub's API says it's been asked too often, and the header shows the PR7-K mark alone where the word PARAGON was.
+
+## 1.50.0
+
+**The last two expansions have their new artwork**, both the picture behind the preset list and the one on the front panel, in 3D like the rest: black gloss shapes with glowing neon edges, true perspective and depth. Every expansion's pictures are now in this style.
+
+- **NIGHTDRIVE**: a 1970s fastback from behind on a highway at night, the driver's elbow out of the window, rain, streetlights and their pools on the wet road, an overhead sign gantry, oncoming headlights, light trails and a striped moon over the city.
+- **NEGATIVE SPACE**: a grand piano's keyboard close in the dark, one key pressed and lit, the lid and the music on its stand, a beam of light with dust, ghost keys and rings of sound.
+- Only the pictures change: no sound, preset or setting is different.
+
+## 1.49.0
+
+**Every expansion now has its new artwork.** The last twenty-four are redrawn, both the picture behind the preset list and the one on the front panel, in 3D like 1.47.0's and 1.48.0's: black gloss shapes with glowing neon edges, true perspective and depth.
+
+- **ATOMIC AGE, HYPERDRIVE, EPIC 88, MAESTRO, HEXTECH, STOLEN SKY, DROWNED DECO, NEW EDEN, GUNSLINGER, MACHINE SUPREMACY, LAST DAY, FINAL DIVIDE, DARK DESCENT, HIGHNOON, ORIGIN, OFFWORLD** are redrawn, each as approved one by one.
+- **STEEL TITANS**: two giant machines squaring off in the city, helicopters and searchlights overhead.
+- **WICKED GAME**: the maze from above, its walls running to the horizon, a wall sliding shut across the corridor, the clearing's doors glowing.
+- **RONIN**: a bay at sunset, a village and an arched bridge on the shore, boats with lanterns, the ship, a castle keep on the hill in front.
+- **NIGHT REIGN**: a castle on a cliff under a huge moon, a graveyard of candlelit headstones and a coffin behind iron railings, dead trees and bats.
+- **SUNTHRONE**: a woven throne on a stepped dais under a great woven sun, towers with banners, a lane of fire bowls, acacias, a far city and a maglev track.
+- **GAME OVER**: a pixel world in blocks: an amp stack and a guitar, a lit path to an open chest of coins, question blocks, a warp pipe, hearts, hills and a castle.
+- **SANCTUM**: a candlelit nave of pointed arches down to a stained-glass window with a rose, a pipe organ, pews with candles, a chandelier and banners.
+- **CYBERDYNE**: ranks of machines marching at you down a scorched road, a reticle on the nearest, a tracked war machine, gunships, searchlights and a burning skyline.
+- Only the pictures change: no sound, preset or setting is different.
+
+## 1.48.0
+
+**Six more expansions have new artwork**, both the picture behind the preset list and the one on the front panel, drawn in 3D like 1.47.0's: black gloss shapes with glowing neon edges, true perspective and depth.
+
+- **DUSTFALL**: the hologram over a walkway above a hazed city, a figure in a long coat, ash and snow falling.
+- **SUPERPOSITION**: a man in the corridor of doors, copies of him peeling off either side, doors standing open down the length of it, his reflection in the glossy floor.
+- **SEVERED**: one island of desks lit in a vast empty office, a lone worker at his terminal, the way out glowing at the far wall; the title cut in half.
+- **SLINGBLADE**: the pyramid of rank in 3D, stepped, lit towards Mars, its capstone glowing, iron rain striking it in sparks; more wolves, Mars's two moons and warships in orbit.
+- **PARADOX**: the rock and its cave of rings with a figure at the mouth, pines, the cooling tower with lit windows, a moon and mist, the cave's light and rings on the lake, all mirrored in it.
+- **MELTDOWN**: the reactor hall torn open with the light rising out of it, the stack in its lattice, a cooling tower, emergency lights, smoke, power lines, a fire engine by the fence and a figure in a hazard suit.
+- Only the pictures change: no sound, preset or setting is different.
+
+## 1.47.0
+
+**Sixteen expansions have new artwork**, both the picture behind the preset list and the one on the front panel, now drawn in 3D in the style of CHROMEFURY's chase: black gloss shapes with glowing neon edges, true perspective and depth.
+
+- **NEON RAIN, HELLFORGE, STARCOURT, SANDSEA, LIGHTCYCLE, LAST LIGHT, HARDWIRED, DREAMSTATE, UNSPOKEN, CYBERSHRINE, STOWAWAY, ASCENSION, REFRACTION, PSI STORM, BLOODWAVE and PLAYGROUND** are redrawn, each as approved one by one.
+- **PSI STORM**: a figure close in the foreground with his fist raised to a psychic storm over the city, a pack of motorbikes racing down the highway.
+- **BLOODWAVE**: a neon motel at night, a wedge sports car with underglow angled towards you, a man lighting a cigarette, a glowing pool, rain, and old-TV scan lines.
+- **NEGATIVE SPACE**'s front-panel picture no longer has a band behind its title.
+- Only the pictures change: no sound, preset or setting is different.
+
+## 1.46.0
+
+- **CHROMEFURY has new artwork**, both the picture behind its preset list and its picture on the front panel. The truck is drawn in 3D from a low camera, so its perspective is true: black gloss bodywork with glowing neon edges (pink at the tanker, through red, to orange at the plough), a spiked plough, fire roaring back from its stacks and engine, sand thrown off its wheels and plough, and sparks.
+- Behind it a wall of storm towers over the desert, lit from inside by lightning, and pursuers (buggies, a spiked car, bikes) chase it out of the dust.
+- Only the pictures change: no sound, preset or setting is different.
+
+## 1.45.0
+
+**Five more Zampler packs, each in the bank it was planned for.**
+
+- **CYBERSHRINE** (96 presets): its 18, then all 34 of **RoboTxtr** and all 44 of **Voxifyr** (robot voices, choirs and talking synths), each as sampled. MACRO 3 SPECTRE: none at the left, so each sounds exactly as sampled there.
+- **NIGHTDRIVE** (150 presets): its 18, then **Wave Runner** (72: its other ten patches are the same recordings STARCOURT already has from String Theory, so they're left out) and all 60 of **Wave Runner II**. MACRO 3 HAZE, none at the left.
+- **GAME OVER** (84 presets): its 18, then all 66 of **Amiga Flashback**. MACRO 3 CARTRIDGE, none at the left.
+- Each needs its pack's folder in PR7-K's Libraries folder: "Zampler RoboTxtr", "Zampler Voxifyr", "Zampler Wave Runner", "Zampler Wave Runner II", "Zampler Amiga Flashback". Without it a preset is silent and its screen says what it needs.
+- Names that borrowed real products, characters or titles were changed (Akai and Emu to Sampler, PD Vader to Iron Mask Pad, CMI 6 to Sampler Six, Dark Matter to Black Matter, Undertaker to Gravedigger Bass and a few more). Rename any you like in the preset browser.
+- Fat Fatty isn't in yet: it has no bank chosen.
+
+## 1.44.0
+
+**NEGATIVE SPACE: your keepers.**
+
+- **NEGATIVE SPACE** (45 presets): the 7 of its own presets you starred (Hollow Signal, Low Hum, Cold Room, Broken Signal, Soft Felt Piano, Ghost Piano, Hypnotic Motion), then the 38 Model 1978 patches you starred, renumbered NS01-NS45. Each sounds exactly as before. The other 36 are gone.
+- Pittsburgh Raw won't be added (your word: the bank has plenty).
+
+## 1.43.0
+
+**NEGATIVE SPACE and CYBERDYNE grow with Zampler packs.**
+
+- **NEGATIVE SPACE** (81 presets): its 18 presets, all kept for now (star the ones you want to keep and the rest can go), then all of Zampler's **Model 1978** (63), each exactly as sampled. Its SY Niceguy is left out: it's the very same recording as LIGHTCYCLE's Niceguy. MACRO 3 CLOSER on every one (the sound of playing up close: nothing at the macro's left). Renamed on the plugin (trademarks, or names another bank already has): Battery Bass, Axe Hero, Brute Lead, Chomper On Acid, Fairy Bell, Droid Chatter, Acid Aunt, Bouncer Lead, Direct Out Lead, Sober Lead, Pianesque Keys. You can rename any of them.
+- **CYBERDYNE** (69 presets): its 18 presets, then all 51 of Zampler's **Brute Matrix** (16 leads, 7 pads, 5 effects, 15 basses, 8 keys), each exactly as sampled, with MACRO 3 RELENTLESS (nothing at the macro's left; leads and keys march in 1/16, basses in 1/8, pads and effects on the HEARTBEAT). Renamed: Beasty Bass, Swine In Space, Energy Burst, Ladderheimer, Class Of A11.
+- **Analog Titans adds nothing:** every one of its 102 patches is the very same recording as Analog Warrior's, which HARDWIRED already has. Drumz wasn't in either upload.
+- They need your own copies in PR7-K's Libraries folder: "Zampler Model 1978" and "Zampler Brute Matrix".
+
+## 1.42.0
+
+**CYBERDYNE, a new expansion, with its own signature effect RELENTLESS; expansions listed A-Z.**
+
+- **CYBERDYNE** (18 presets, CY01-CY18): a war against the machines, three of each kind across three columns (the machines, the resistance, the chase). Leads: Endo Lead, Last Hope, Pursuit Lead. Pads: Chrome Horizon, Ash Lullaby, Burning Sky. Basses: Hydraulic Bass, Bunker Bass, Freeway Bass. Keys: Steel Piano, Campfire Keys, Motel Organ. Arps: Targeting Arp, Signal Arp, Chase Sequence. Plucks: Servo Pluck, Cinder Pluck, Shrapnel Pluck. Each is built from the synth (no samples needed). More presets from Zampler's Analog Titans and Brute Matrix will follow once you upload them.
+- **MACRO 3 RELENTLESS** on every CYBERDYNE preset: nothing at the macro's left, then the held notes are struck again in a limping march that stays locked to the bar.
+- **RELENTLESS** (the new signature effect, FX page > SIGNATURE): it isn't a sound on top. Each strike is a real new hit of the notes you're holding. PATTERN MARCH (3+3+3+3+4: four even strikes, then a longer step onto the bar line) or HEARTBEAT (3+3+2 twice). STEP 1/16, 1/8 or 1/32. AMOUNT brings the strikes in by thirds: the landings first, then the strike before each, then all of them. ACCENT makes the strikes off the landings softer. LIFT dips the sound just before each strike, so even a held pad is struck. It follows the song's position while the song plays, so it never drifts. AMOUNT, ACCENT and LIFT can be moved by the mod matrix ("FX Relentless").
+- **CYBERDYNE's artwork:** the war to come, a ruined city burning, a gunship and the machines marching at you. It's behind the preset list and on the front panel.
+- **Expansions are listed A-Z by name** (after banks A-E), on the PRESETS page and when stepping with the PRESET and RIG keys. Nothing about your saved projects or favourites changes.
+
+## 1.41.0
+
+**HARDWIRED rebuilt with Zampler packs, whole.**
+
+- **HARDWIRED** (166 presets): your 11 kept presets (Siren Lead, Acid Line, Razor Riff, Warehouse Haze, Static Choir, Reese Snarl, Cold Steel Bass, Crate Keys, Distortion Organ, Hardcore Arp, Acid Sequence), then all of **Analog Warrior** (92), **Corrosive** (32) and **TRNSTR** (31), each exactly as sampled.
+- Left out of Analog Warrior: 18 patches that are the very same recordings as presets already in LIGHTCYCLE, HYPERDRIVE or UNSPOKEN, its Noisy Saw (Corrosive's is the same; that one is kept) and its pad copy of In Space (the lead is kept).
+- MACRO 3 as the bank's rule: SCRATCH (a turntablist cutting up what you just played) on the leads and effects, FLIP (a sampler flipping a beat of it) on the pads, basses, keys and drum kits; nothing at all at the macro's left.
+- Renamed on the plugin: Inside My Chip, Ladder Boogie, Murmux Keys, Eight Voice Bass, Harpsi Ladder, Planet Bass, Cartoon Mouse (trademarks); TRNSTR's kits without "909" and "BPB" (Kick Selector, Cassette Kit 1...); Sloppy x0x, Retro Tape Lead / Pad, and a word added where another bank has the name (Justice Bass, Power Pad II, Hybrid Bass...). You can rename any of them.
+- They need your own copies in PR7-K's Libraries folder: "Zampler Analog Warrior", "Zampler Corrosive" and "Zampler TRNSTR".
+
+## 1.40.0
+
+**LAST LIGHT and SANDSEA rebuilt with Zampler packs, whole; rename factory presets; bigger INSERTS.**
+
+The new way for every bank (your choice): the presets you kept from the bank first, then every patch of the Zampler packs chosen for it, each exactly as sampled, with the bank's MACRO 3. Copies of recordings that live in another bank are left out, so nothing appears twice.
+
+- **LAST LIGHT** (119 presets): your 11 kept presets (Lonely Signal, Wordless Elegy, Cathedral Organ, Horizon Strings, Fading Light, Gravity Well, Felt Memory, Distant Felt, Ticking Clock, Docking, Tesseract), then all of **The Legend** (54) and **Eternal Drones** (54). Left out: Eternal Drones' 20 patches that are the very same recordings as Castor's, Neurobass's or Oasis Of Percussion's, and The Legend's Up To The Sky (the same recordings and settings as its Instant Tech). MACRO 3 GRAVITY (BLACKHOLE's sinking haze) on every one. "Bells From Behind The Moog" is called Bells From Behind (a trademark), and Deep Space is Deep Space Pad (NEON RAIN has a Deep Space).
+- **SANDSEA** (185 presets): your 8 kept presets (Desert Cry, Chromatic Reed, E-Bow Strings, Herald Pipes, Monk Drone, Resonator Plate, Ostinato Engine, Fretless Slide), then all of **Harmony Of Realms** (71) and **Oasis Of Percussion** (106). Harmony Of Realms files ten patches twice under two types with the same recordings and settings (Duduk, Fairy Harps, Kalimba...): each is in once. Oasis keeps its copies of other packs' patches, as you decided. MACRO 3 POLYMETER (held notes struck again in 4, 3, 5 and 7 at once) on every one. Renamed on the plugin: Tube Scream, Singing Imps, Imp Monks, Throat Tyrant, Metallic Hit (trademarks), Elven Choir Pad, Mars Mouse, Bursts Pad and Airy Guitar (names already taken).
+- They need your own copies in PR7-K's Libraries folder: "Zampler The Legend", "Zampler Eternal Drones", "Zampler Harmony Of Realms" and "Zampler Oasis Of Percussion" (each preset says NEEDS ... until its folder is there).
+- An expansion can now hold more than 99 presets (slots LL100, SS185...).
+
+**Rename any factory preset.** Select it on the PRESETS page, type a new name in the name box and press SAVE DETAILS. The new name shows everywhere (the list, the header, the front panel's screen, search) and is remembered in your presets folder (`factory-names.txt`), so it survives updates. Clear the name and press SAVE DETAILS to put the original back. Favourites and saved projects keep finding a renamed preset (each keeps its original name underneath).
+
+**The INSERTS page's five effects are bigger.** Each is now the size four would be, and the page scrolls down to the fifth (LO-FI).
+
+## 1.39.0
+
+**Updates install by themselves, even from Program Files.**
+
+- When PR7-K sits in a folder only an administrator may change (usually `C:\Program Files\Common Files\VST3`), UPDATE used to download and unzip the new version, then leave you to copy it in by hand. Now Windows asks once for permission (the usual "Do you want to allow this app to make changes" prompt) when you press UPDATE; say yes, and the update installs by itself as soon as you close your DAW. A small window named UPDATE waits for that; closing it cancels the update.
+- Say no to the prompt and nothing changes: the folder opens as before for copying by hand, and the message says you can press UPDATE again and choose yes.
+- This takes effect from the next update on: going to 1.39.0 itself is done by the 1.38.0 updater, so copy it in by hand this one last time.
+
+## 1.38.0
+
+**No more duplicate presets across the expansions.**
+
+- Some Zampler banks hold the very same recordings under the same names, so eight presets were really one sound in two expansions. Each now lives in one bank only:
+  - **LAST DAY** keeps Drone Bass, Raw Skin and Gravitas; HEXTECH's copies (Drone Bass II, Raw Skin II, Gravitas Prism) are gone.
+  - **LIGHTCYCLE** keeps Monster Pulse and Warmpad; HYPERDRIVE's Monster Pulse Lead and UNSPOKEN's Titan Warmpad are gone.
+  - **STARCOURT** keeps Air Stringz Pad, Combined Choir Pad and Atoms of Atoms Synth; HYPERDRIVE's copies are gone.
+- HEXTECH now has 47 presets, HYPERDRIVE 36 and UNSPOKEN 46; the rest move up a slot.
+
+## 1.37.0
+
+**New artwork for SLINGBLADE and NEON RAIN, and a stronger hologram for DUSTFALL.**
+
+- **SLINGBLADE** (the preset browser's picture and the faceplate's): the sickle sword, drawn from your reference, now lies on a diagonal behind the title in the title's own colours, its hook breaking out at the top with a glint, the letters cut over it. Mars sits low on the left, partly behind the pyramid; a rain of iron (drop capsules trailing fire) falls across it; the wolves stay at the pyramid's foot. The old blade through the pyramid is gone.
+- **DUSTFALL**: the hologram is much stronger: harder scan lines, a wider pink-and-orange colour split, two echoes, a see-through wash of light filling her, a beam rising into her from below, more sparkles and glitches (kept off her face so it stays readable).
+- **NEON RAIN**: a new picture, more cyberpunk: the megacity from above at night, towers rising out of a sea of lit windows, flare stacks bursting fire into the smoke, searchlights, hovercars streaking past, all under sheets of rain. On the faceplate the rain falls behind the title. The title is unchanged.
+- HARDWIRED was looked at and kept as it was.
+
 ## 1.36.2
 
 - **The header shows the PR7-K mark alone**, at the left where the word PARAGON was: PARAGON is off every family app's header (the owner's choice). The plug-in's name (how DAWs find it) and the pedal's badge are unchanged.
