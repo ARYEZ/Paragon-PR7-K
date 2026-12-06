@@ -44,7 +44,7 @@ Each version's notes appear on its GitHub Release page.
 | WICKED GAME | Layerz | 69 | RUNNER |
 
 - **No sound twice.** A patch whose recordings another expansion already plays is left out, found by comparing the recordings themselves, so each recording lives in one bank.
-- **Names:** patches named after real synths, products, songs, films or characters got names of their own (for example "Telstar" is Satellite Lead), and names another bank already uses got a type word added, so every preset name is unique.
+- **Names:** patches named after real synths, products, songs, films or characters got names of their own (for example "Telstar" is Satellite Lead), and names another bank already uses got a type word or "II" added (Out of Pitch Keys, Bright Eight Pad, Metallicum Bass II, Otherworld Pad II, Nice And Warm Bass, Collateral Lead II, Power Bass II, Universal Lead II, among others), so every preset name is unique.
 - Each of these packs is your own copy, never shipped with PR7-K: a preset waiting for its folder says NEEDS and the pack's name, and plays once you copy the folder into Libraries.
 - **Also in this release, from 1.36.1 and 1.36.2** (made on another branch and missing from every release since): CHECK FOR UPDATES reads GitHub's web pages when GitHub's API says it's been asked too often, and the header shows the PR7-K mark alone where the word PARAGON was.
 

@@ -17,7 +17,9 @@
 #include "ui/RigBrowser.h"
 #include "dsp/synth/Arpeggiator.h"
 
+#include <algorithm>
 #include <chrono>
+#include <iostream>
 
 namespace
 {
@@ -6800,4 +6802,34 @@ TEST_CASE ("LO-FI switched off by the next preset fades out without its hiss", "
     Events none;
     p.play (1.5, none, nullptr, nullptr, &after);
     CHECK (after < 1.0e-6f);
+}
+
+TEST_CASE ("Every expansion's preset count: our own and Zampler's (a report for the owner)", "[.bankcounts]")
+{
+    // A preset counts as Zampler's when its oscillator plays a personal library (the owner's own Zampler packs);
+    // everything else is our own synthesized preset (a library version of one of ours stays ours).
+    const auto all = makeExpansionRigs();
+    std::vector<int> order ((size_t) expansions::list.size());
+    for (size_t i = 0; i < order.size(); ++i)
+        order[i] = (int) i;
+    std::sort (order.begin(), order.end(), [] (int a, int b)
+               { return Rig::displayOrder (Rig::numBanks + a) < Rig::displayOrder (Rig::numBanks + b); });
+    int own = 0, zampler = 0;
+    for (const auto x : order)
+    {
+        int ours = 0, theirs = 0;
+        for (const auto& rig : all)
+            if (rig.bank == Rig::numBanks + x)
+            {
+                bool personal = false;
+                for (const auto& [osc, ref] : rig.sfz)
+                    if (const auto* library = libraries::libraryFor (ref); library != nullptr && library->personal)
+                        personal = true;
+                ++(personal ? theirs : ours);
+            }
+        std::cout << "COUNT|" << expansions::list[(size_t) x].name << "|" << ours << "|" << theirs << "|" << ours + theirs << "\n";
+        own += ours;
+        zampler += theirs;
+    }
+    std::cout << "COUNT|TOTAL|" << own << "|" << zampler << "|" << own + zampler << "\n";
 }
