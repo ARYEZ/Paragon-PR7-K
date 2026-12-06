@@ -773,6 +773,40 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerBigRoomSynths()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Big Room Synths";
+            l.folder = "Zampler Big Room Synths";
+            l.sfz = "LD Avantus.sfz";
+            l.credit = "Big Room Synths by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "BIG ROOM SYNTHS";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerEdmBlaster()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "EDM Blaster";
+            l.folder = "Zampler EDM Blaster";
+            l.sfz = "LD Magnetic.sfz";
+            l.credit = "EDM Blaster by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "EDM BLASTER";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     const Library& zamplerSynthMonsters()
     {
         static const Library library = []
@@ -917,7 +951,7 @@ namespace libraries
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
                  &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
-                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr() };
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster() };
     }
 
     juce::String refFor (const Library& library)

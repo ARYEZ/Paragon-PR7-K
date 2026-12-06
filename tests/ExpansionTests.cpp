@@ -282,6 +282,19 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             continue;
         }
+        if (x == 41)
+        {
+            // STEEL TITANS (1.51.0): its 18 presets, then 92 of Big Room Synths and 49 of EDM Blaster.
+            REQUIRE (rigs.size() == 18 + 92 + 49);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "ST" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Big Room Synths") || rigs[i].tags.contains ("EDM Blaster")));
+            }
+            continue;
+        }
         if (x == 40)
         {
             // OFFWORLD (1.51.0): its 18 presets, then 73 of Enter The Overheim.
@@ -2307,7 +2320,7 @@ TEST_CASE ("STEEL TITANS: MACRO 3 is WOBBLE on every preset, resting at its left
             }
         CHECK (toAmount);
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 92 + 49);   // (1.51.0: then Big Room Synths and EDM Blaster)
 }
 
 TEST_CASE ("WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to be struck again", "[rigs][expansions][runner]")
@@ -3076,6 +3089,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 40, &libraries::zamplerEnterTheOverheim(), { ParamIDs::legionOn } }, // OFFWORLD (1.51.0)
                          { 13, &libraries::zamplerBruteFactor(), { ParamIDs::redlineOn } },    // CHROMEFURY (1.51.0)
                          { 13, &libraries::zamplerTremorrr(), { ParamIDs::redlineOn } },
+                         { 41, &libraries::zamplerBigRoomSynths(), { ParamIDs::wobbleOn } },  // STEEL TITANS (1.51.0)
+                         { 41, &libraries::zamplerEdmBlaster(), { ParamIDs::wobbleOn } },
                          // (1.45.0) CYBERSHRINE, NIGHTDRIVE and GAME OVER's packs
                          { 11, &libraries::zamplerRoboTxtr(), { ParamIDs::spectreOn } },
                          { 11, &libraries::zamplerVoxifyr(), { ParamIDs::spectreOn } },
