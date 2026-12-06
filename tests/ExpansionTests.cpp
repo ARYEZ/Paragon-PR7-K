@@ -1459,9 +1459,8 @@ TEST_CASE ("SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO
 TEST_CASE ("LAST DAY: seven kept presets, then the owner's Castor patches as sampled, MACRO 3 SWEEP resting at its left", "[rigs][expansions][sweep]")
 {
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
-    const auto bank = libraries.getChildFile (libraries::zamplerCastor().folder);
     const auto rigs = expansionRigs (34);
-    REQUIRE (rigs.size() == 34);
+    REQUIRE (rigs.size() == 34 + 53);   // (1.51.0) and Pro-8's 52 and Prophet-12's one left
     for (size_t i = 7; i < rigs.size(); ++i)
     {
         const auto& rig = rigs[i];
@@ -1469,8 +1468,10 @@ TEST_CASE ("LAST DAY: seven kept presets, then the owner's Castor patches as sam
         CHECK (rig.sampled == nullptr);
         REQUIRE (rig.sfz.size() == 1);
         const auto& ref = rig.sfz.at (0);
-        CHECK (libraries::libraryFor (ref) == &libraries::zamplerCastor());
-        if (bank.isDirectory())
+        const auto* library = libraries::libraryFor (ref);
+        CHECK ((library == &libraries::zamplerCastor() || library == &libraries::zamplerPro8() || library == &libraries::zamplerProphet12()));
+        const auto bank = libraries.getChildFile (library != nullptr ? library->folder : juce::String());
+        if (library != nullptr && bank.isDirectory())
             CHECK (bank.getChildFile (ref.fromFirstOccurrenceOf ("}/", false, false)).existsAsFile());
         const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
         CHECK (value (ParamIDs::osc (0, "Wave")) == (float) (int) synth::OscWave::sfz);
