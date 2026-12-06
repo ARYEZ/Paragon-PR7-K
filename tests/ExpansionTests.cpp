@@ -205,8 +205,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 30)
         {
-            // DROWNED DECO (1.24.0): the five kept presets, then the 21 Neurobass basses the owner chose.
-            REQUIRE (rigs.size() == 26);
+            // DROWNED DECO (1.24.0): the five kept presets, then the 21 Neurobass basses the owner chose (1.51.0: and Bass Thrill's 67).
+            REQUIRE (rigs.size() == 26 + 67);
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -216,7 +216,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 ++perType[typeOf (rigs[i])];
             }
             CHECK (perType["Pad"] == 3);
-            CHECK (perType["Bass"] == 22);
+            CHECK (perType["Bass"] == 22 + 67);
             CHECK (perType["Arp"] == 1);
             continue;
         }
@@ -310,14 +310,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 14)
         {
-            // ASCENSION (1.51.0): its 18 presets, then Mystic Voices.
-            REQUIRE (rigs.size() == 84);
+            // ASCENSION (1.51.0): its 18 presets, then Mystic Voices and Hyper Vox.
+            REQUIRE (rigs.size() == 84 + 55);
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "AS" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Mystic Voices")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Mystic Voices") || rigs[i].tags.contains ("Hyper Vox")));
             }
             continue;
         }
@@ -464,6 +464,19 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             continue;
         }
+        if (x == 23)
+        {
+            // MELTDOWN (1.51.0): its 18 presets, then FXplosion II.
+            REQUIRE (rigs.size() == 66);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "MD" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("FXplosion II")));
+            }
+            continue;
+        }
         if (x == 43)
         {
             // RONIN (1.51.0): its 18 presets, then 63 of Nordic Nature.
@@ -493,13 +506,13 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 40)
         {
             // OFFWORLD (1.51.0): its 18 presets, then 73 of Enter The Overheim.
-            REQUIRE (rigs.size() == 18 + 73);
+            REQUIRE (rigs.size() == 18 + 73 + 28);   // (1.51.0) and Explorer's 28
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "OW" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! rigs[i].tags.contains ("Enter The Overheim"));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Enter The Overheim") || rigs[i].tags.contains ("Explorer")));
             }
             continue;
         }
@@ -535,7 +548,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 18)
         {
             // DUSTFALL (1.51.0): its 18 presets, then 80 of Black Hole (14 left out: built banks play them already).
-            REQUIRE (rigs.size() == 18 + 80);
+            REQUIRE (rigs.size() == 18 + 80 + 50);   // (1.51.0) and Game Of Drones' 50
             int blackHole = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -543,10 +556,10 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].getSlotName() == "DF" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 blackHole += rigs[i].tags.contains ("Black Hole") ? 1 : 0;
-                CHECK ((i < 18) == ! rigs[i].tags.contains ("Black Hole"));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Black Hole") || rigs[i].tags.contains ("Game Of Drones")));
                 if (i >= 18)
                 {
-                    CHECK (rigs[i].sfz.at (0).startsWith ("{sfz:Zampler Black Hole}/"));
+                    CHECK ((rigs[i].sfz.at (0).startsWith ("{sfz:Zampler Black Hole}/") || rigs[i].sfz.at (0).startsWith ("{sfz:Zampler Game Of Drones}/")));
                     CHECK (rigs[i].modulation.macroNames[2] == "WEIGHT");
                     for (const auto& r : rigs[i].modulation.routes)
                         if (r.source == "macro3")
@@ -1856,7 +1869,7 @@ TEST_CASE ("DROWNED DECO: five kept presets, then the owner's Neurobass basses a
             // A Neurobass patch as sampled: no stand-in, MACRO 3 only SUBMERGE.
             CHECK (rig.sampled == nullptr);
             REQUIRE (rig.sfz.size() == 1);
-            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerNeurobass());
+            CHECK ((libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerNeurobass() || libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerBassThrill()));
             for (const auto& r : rig.modulation.routes)
                 if (r.source == "macro3")
                     CHECK (r.destination == ParamIDs::submergeDepth);
@@ -1911,7 +1924,7 @@ TEST_CASE ("DROWNED DECO: five kept presets, then the owner's Neurobass basses a
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 26);
+    CHECK (count == 26 + 67);   // (1.51.0) and Bass Thrill's 67
     CHECK (sampled == 2);   // Chandelier Strings and Abyssal Choir on the orchestra
 }
 
@@ -2865,7 +2878,7 @@ TEST_CASE ("OFFWORLD: two lines in every preset, MACRO 3 LINES moving only line 
             continue;
         ++count;
         INFO (rig.name);
-        if (rig.tags.contains ("Enter The Overheim"))   // (1.51.0) as sampled: MACRO 3 LINES is LEGION, at rest
+        if (rig.tags.contains ("Enter The Overheim") || rig.tags.contains ("Explorer"))   // (1.51.0) as sampled: MACRO 3 LINES is LEGION, at rest
         {
             ++overheim;
             CHECK (rig.modulation.macroNames[2] == "LINES");
@@ -2903,8 +2916,8 @@ TEST_CASE ("OFFWORLD: two lines in every preset, MACRO 3 LINES moving only line 
             }
         CHECK (detunes);
     }
-    CHECK (count == 18 + 73);
-    CHECK (overheim == 73);
+    CHECK (count == 18 + 73 + 28);
+    CHECK (overheim == 73 + 28);   // Enter The Overheim and Explorer
 }
 
 TEST_CASE ("ORIGIN: pure synth in the spirit of Supersaw Lead and Unison Strings, MACRO 3 WIDTH", "[rigs][expansions]")
@@ -3294,6 +3307,11 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 41, &libraries::zamplerEdmBlaster(), { ParamIDs::wobbleOn } },
                          { 46, &libraries::zamplerLofiEdm(), { ParamIDs::cartOn } },          // GAME OVER (1.51.0)
                          { 43, &libraries::zamplerNordicNature(), { ParamIDs::pressOn } },    // RONIN (1.51.0)
+                         { 23, &libraries::zamplerFxplosion2(), { ParamIDs::infernalOn } },
+                         { 40, &libraries::zamplerExplorer(), { ParamIDs::legionOn } },
+                         { 18, &libraries::zamplerGameOfDrones(), { ParamIDs::colossusOn } },
+                         { 30, &libraries::zamplerBassThrill(), { ParamIDs::submergeOn } },
+                         { 14, &libraries::zamplerHyperVox(), { ParamIDs::legionOn } },
                          { 45, &libraries::zamplerEarthenRituals(), { ParamIDs::talkOn } },
                          { 45, &libraries::zamplerHouseIgnition(), { ParamIDs::talkOn } },
                          { 44, &libraries::zamplerFracturedSymphony(), { ParamIDs::ornOn } },
