@@ -4606,6 +4606,110 @@ namespace
         reverb (dripping, RT::room, 0.5f, 0.2f);
         space (dripping);
         pkAdd (x, dripping);
+
+        // (1.51.0) Zampler's Voices From The Dark and Electro Encounter after the bank's own, every patch as sampled (the ones
+        // other banks already play left out). MACRO 3 is TENSION as DILATION here, resting at SLOW 0: time slows, the sound
+        // sinking in pitch and speed, and catching up when the macro comes back down.
+        static const Patch voicesFromTheDark[] {
+            { "Pad", "Anxiety Pad", "PD Anxiety", -6.97f },
+            { "Pad", "Bad Guy", "PD Bad Guy", -5.63f },
+            { "Pad", "Calling Earth", "PD Calling Earth", -4.67f },
+            { "Pad", "Dangerously Low", "PD Dangerously Low", -5.98f },
+            { "Pad", "Dantes Place", "PD Dantes Place", 0.45f },
+            { "Pad", "Dark Purpose", "PD Dark Purpose", -1.81f },
+            { "Pad", "Darkest Moment", "PD Darkest Moment", 0.96f },
+            { "Pad", "Death By Whispers", "PD Death By Whispers", 3.21f },
+            { "Pad", "Destruct Pad", "PD Destruct", -7.60f },
+            { "Pad", "Earcatcher", "PD Earcatcher", -4.65f },
+            { "Pad", "Elec Tronique", "PD Elec Tronique", 7.55f },
+            { "Pad", "Electric Cheap", "PD Electric Cheap", 2.48f },
+            { "Pad", "Emotions Pad", "PD Emotions", -4.15f },
+            { "Pad", "Fixation Of Sensation", "PD Fixation Of Sensation", 12.00f },
+            { "Pad", "Glitterig", "PD Glitterig", 2.19f },
+            { "Pad", "Harmless Choir", "PD Harmless Choir", 2.39f },
+            { "Pad", "Hold On Pad", "PD Hold On", -0.35f },
+            { "Pad", "Hostaged Souls", "PD Hostaged Souls", -5.46f },
+            { "Pad", "Intimity", "PD Intimity", -7.13f },
+            { "Pad", "Is It Enough", "PD Is It Enough", -0.30f },
+            { "Pad", "Cartoon Mouse In Hell", "PD Mickey Mouse In Hell", 0.83f },
+            { "Pad", "Murder Kill Pad", "PD Murder Death Kill", -6.98f },
+            { "Pad", "Mystic Bells", "PD Mystic Bells", -1.01f },
+            { "Pad", "Night Time Pad", "PD Night Time", -1.60f },
+            { "Pad", "Now Now Now", "PD Now Now Now", -0.47f },
+            { "Pad", "Operation Critical", "PD Operation Critical", -1.67f },
+            { "Pad", "Privacy Violation", "PD Privacy Violation", 9.63f },
+            { "Pad", "Rattlers", "PD Rattlers", -0.75f },
+            { "Pad", "Repetra", "PD Repetra", -5.19f },
+            { "Pad", "Reverse Meditation", "PD Reverse Meditation", -6.13f },
+            { "Pad", "Rocky Pad", "PD Rocky", -9.98f },
+            { "Pad", "Rumble Mania", "PD Rumble Mania", -6.52f },
+            { "Pad", "Stack Attack", "PD Stack Attack", -5.96f },
+            { "Pad", "Terrifying Pad", "PD Terrifying", -6.16f },
+            { "Pad", "The Whispering", "PD The Whispering", -8.29f },
+            { "Pad", "Think I Am Happy", "PD Think I Am Happy", 0.55f },
+            { "Pad", "Vargor", "PD Vargor", 2.22f },
+            { "Pad", "Voices From Within", "PD Voices From Within", -5.87f },
+            { "Pad", "WTF Pad", "PD WTF", -7.85f },
+            { "Pad", "Waiting Position", "PD Waiting Position", -3.82f },
+            { "Pad", "Watchman Blues", "PD Watchman Blues", -4.61f },
+            { "Pad", "We Know Nothing", "PD We Know Nothing", -8.95f },
+            { "Pad", "Welcome Back", "PD Welcome Back", -0.54f },
+            { "Pad", "Windy Pad", "PD Windy Pad", -0.23f },
+            { "Pad", "Wobberig", "PD Wobberig", 3.61f },
+            { "Pad", "Womb Wobbler", "PD Womb Wobbler", -1.06f },
+            { "Pad", "Your Deepest Fears", "PD Your Deepest Fears", -6.53f },
+            { "Atmos", "Distant Drummer", "AT Distant Drummer", -0.93f },
+            { "Atmos", "Extraterrestrial", "AT Extraterrestrial", -4.47f },
+            { "Atmos", "Ghost Train", "AT Ghost Train", 1.69f },
+            { "Atmos", "Heartbeat Drone", "AT Heartbeat", 1.88f },
+            { "Atmos", "In Extremo", "AT In Extremo", 2.62f },
+            { "Atmos", "Rumble Royal", "AT Rumble Royal", -2.06f },
+            { "Atmos", "Swarm Intelligence", "AT Swarm Intelligence", 2.18f },
+            { "Atmos", "This Is It Drone", "AT This Is It", 12.00f },
+            { "Bass", "Bounce King", "BS Bounce King - SE", -0.45f },
+            { "Bass", "Contour Bass", "BS Contour - SE", 1.58f },
+            { "Bass", "Wavemaker Bass", "BS Wavemaker - SE", 0.82f },
+        };
+        static const Patch electroEncounter[] {
+            { "Lead", "Brass King", "LD Brass King", 1.29f },
+            { "Lead", "Down In The Bottle", "LD Down In The Bottle", 1.38f },
+            { "Lead", "Electricity Lead", "LD Electricity", -3.65f },
+            { "Lead", "Nightmare Friend", "LD Freddys Friend", 3.95f },
+            { "Lead", "Hackbrett", "LD Hackbrett", 2.76f },
+            { "Lead", "Heavy Stuff Lead", "LD Heavy Shit", -1.76f },
+            { "Lead", "Nothing Lead", "LD Nothing", -1.47f },
+            { "Lead", "Teddy Bear", "LD Teddy Bear", -0.02f },
+            { "FX", "They Arrive", "FX They Arrive", -4.89f },
+            { "Bass", "Assault Bomber", "BS Assault Bomber", 1.71f },
+            { "Bass", "Baaaaam", "BS Baaaaam", -6.65f },
+            { "Bass", "Bitterknarz Heavy", "BS Bitterknarz Heavy", -4.93f },
+            { "Bass", "Bitterknarz Soft", "BS Bitterknarz Soft", -7.61f },
+            { "Bass", "Blues Bass", "BS Blues Bros", -0.43f },
+            { "Bass", "Bouncer Bass", "BS Bouncer", -6.14f },
+            { "Bass", "Critical Mass", "BS Critical Mass", -0.20f },
+            { "Bass", "Damned Soul", "BS Damned Soul", -3.71f },
+            { "Bass", "Dropper Bass", "BS Dropper", 0.87f },
+            { "Bass", "Hollow Bass", "BS Hollow Man", -0.72f },
+            { "Bass", "Mighty Bomber", "BS Mighty Bomber", -4.43f },
+            { "Bass", "Packo", "BS Packo", -4.43f },
+            { "Bass", "Saw Saw Saw", "BS Saw Saw Saw", 0.46f },
+            { "Bass", "That EDM", "BS That EDM", -1.15f },
+            { "Bass", "Throb Bass", "BS Throb", -3.40f },
+            { "Keys", "Synth Tromp", "SY Synth Tromp", 2.91f },
+            { "Keys", "Xnork", "SY Xnork", -3.20f },
+        };
+        const auto zFinish = [] (Builder& b, const juce::String& type)
+        {
+            const auto bass = type == "Bass", slow = type == "Pad" || type == "Atmos" || type == "FX";
+            b.set (ParamIDs::dilationOn, 1.0f).set (ParamIDs::dilationSlow, 0.0f).set (ParamIDs::dilationRamp, slow ? 0.75f : 0.6f)
+             .set (ParamIDs::dilationReturn, 0.0f).set (ParamIDs::dilationReach, 0.5f).set (ParamIDs::dilationTone, 0.4f)
+             .set (ParamIDs::dilationMix, 1.0f);
+            route (b, "macro3", ParamIDs::dilationSlow, bass ? 0.15f : slow ? 0.35f : 0.25f);
+            macros (b, "ECHO", "SPACE", "TENSION");
+        };
+        const juce::String zText ("TENSION (time slowing: the sound sinks in pitch and speed, and catches up when let go; none at all at the left).");
+        zamplerBank (x, libraries::zamplerVoicesFromTheDark(), voicesFromTheDark, "Voices From The Dark", zText, zFinish, 18);
+        zamplerBank (x, libraries::zamplerElectroEncounter(), electroEncounter, "Electro Encounter", zText, zFinish, 76);
     }
 
     // ASCENSION (the owner's name): inspired by the score of a 2001 science-fiction game about an ancient ring-shaped
@@ -23884,7 +23988,7 @@ namespace
             { "Bass", "Classic Friends", "BS Classic Friends", 4.23f },
             { "Bass", "Dirtbass", "BS Dirtbass", 0.30f },
             { "Bass", "House Party", "BS House Party", -0.75f },
-            { "Bass", "Lowender", "BS Lowender", -0.27f },
+            { "Bass", "Lowender Bass", "BS Lowender", -0.27f },
             { "Bass", "Mini Bass", "BS Mini M-Bass", -0.88f },
             { "Bass", "Old Brass Vibes", "BS OB Vibes", -2.66f },
             { "Bass", "Running Man", "BS Running Man", 1.09f },

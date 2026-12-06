@@ -841,6 +841,40 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerVoicesFromTheDark()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Voices From The Dark";
+            l.folder = "Zampler Voices From The Dark";
+            l.sfz = "PD Vargor.sfz";
+            l.credit = "Voices From The Dark by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "VOICES FROM THE DARK";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerElectroEncounter()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Electro Encounter";
+            l.folder = "Zampler Electro Encounter";
+            l.sfz = "LD Hackbrett.sfz";
+            l.credit = "Electro Encounter by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "ELECTRO ENCOUNTER";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     const Library& zamplerSynthMonsters()
     {
         static const Library library = []
@@ -985,7 +1019,7 @@ namespace libraries
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
                  &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
-                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster(), &zamplerLofiEdm(), &zamplerNordicNature() };
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster(), &zamplerLofiEdm(), &zamplerNordicNature(), &zamplerVoicesFromTheDark(), &zamplerElectroEncounter() };
     }
 
     juce::String refFor (const Library& library)
