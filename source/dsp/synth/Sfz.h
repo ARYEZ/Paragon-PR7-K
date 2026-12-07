@@ -31,7 +31,8 @@
 //   - ON_LOCC64 / ON_HICC64: the sustain pedal's own sounds, played as it goes down or up.
 //   - LOOPS (0.73.0): LOOP_MODE loop_continuous / loop_sustain (looping until the key lets go) between LOOP_START and
 //     LOOP_END (inclusive), else the file's own loop (a WAV's "smpl" chunk, which loops unless LOOP_MODE says no);
-//     no_loop and one_shot play straight through. A looped sample is kept whole in memory (looped orchestral
+//     no_loop plays straight through; (1.54.0) one_shot plays to the end of its sample however soon the key lets go
+//     (handed to the release tail, as AMPEG_RELEASE's ringing samples are, at the level the AMP had reached). A looped sample is kept whole in memory (looped orchestral
 //     sustains are a few seconds), not streamed.
 //   - VELOCITY CROSSFADES (0.73.0): XFIN_LOVEL / XFIN_HIVEL fade a region in across those velocities, XFOUT_LOVEL /
 //     XFOUT_HIVEL out; XF_VELCURVE power (equal power, the default) or gain (straight).
@@ -100,6 +101,7 @@ namespace synth::sfz
         int onLo = 0, onHi = -1;                // ...this range (the pedal's own sound), not by a key
         enum class Loop : std::uint8_t { none, continuous, sustain };
         Loop loop = Loop::none;                 // (0.73.0) loop_sustain stops looping when the key lets go
+        bool oneShot = false;                   // (1.54.0) LOOP_MODE=one_shot: plays to its end whenever the key lets go
         juce::int64 loopStart = 0, loopEnd = 0; // frames, LOOP_END inclusive
         int xfinLo = 0, xfinHi = 0, xfoutLo = 127, xfoutHi = 127;   // velocity crossfades (0.73.0)
         bool xfPower = true;                    // XF_VELCURVE: equal power, else straight

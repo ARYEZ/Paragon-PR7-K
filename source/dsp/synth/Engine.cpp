@@ -1210,7 +1210,8 @@ namespace synth
                 }
         // SFZ: the release samples of its sampled oscillators, played in a voice of their own (startTails).
         // Samples whose AMPEG_RELEASE outlasts the AMP's (a piano's undamped top strings) go with them, falling over
-        // their own release (60 dB in that time) from the level the AMP had reached.
+        // their own release (60 dB in that time) from the level the AMP had reached; (1.54.0) LOOP_MODE=one_shot
+        // samples go too and play on to their end without falling (a phrase or a hit played whole from a tap).
         if (numPendingTails < (int) pendingTails.size())
         {
             auto& tail = pendingTails[(size_t) numPendingTails];
@@ -1227,13 +1228,14 @@ namespace synth
                 auto handedAny = false;
                 for (auto& player : osc.players)
                     if (player.region != nullptr && player.fadeStep >= 0.0f && ! player.region->release
-                        && player.region->releaseSeconds > ampReleaseSeconds)
+                        && (player.region->oneShot || player.region->releaseSeconds > ampReleaseSeconds))
                     {
                         auto& to = tail.handed[i][(size_t) (&player - osc.players.data())];
                         to = player;
                         to.gainLeft *= voice.amp.getLevel();
                         to.gainRight *= voice.amp.getLevel();
-                        to.decay = (float) std::pow (10.0, -3.0 / (juce::jmax (0.01, (double) player.region->releaseSeconds) * sampleRate));
+                        to.decay = player.region->oneShot ? 1.0f
+                                 : (float) std::pow (10.0, -3.0 / (juce::jmax (0.01, (double) player.region->releaseSeconds) * sampleRate));
                         player.region = nullptr;   // (its stream goes with it)
                         handedAny = true;
                     }

@@ -2,6 +2,14 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.54.0
+
+**SFZ ONE-SHOTS** (your ask, for phrase instruments): an SFZ instrument's regions marked `loop_mode=one_shot` now play their whole recording from a tap. Before, PR7-K read the setting but played such regions like any other: letting go of the key cut the phrase short with the AMP's release.
+
+- Let go early and the sample plays on to its end at the level it had reached, through the same filter, effects and output as before.
+- Hold the key past the sample's end and it simply ends with the recording.
+- Instruments without `loop_mode=one_shot` sound exactly as before.
+
 ## 1.53.0
 
 **FACEPLATE ART** (your ask): a new choice in SETTINGS > FINISH, under the finishes.

@@ -823,6 +823,40 @@ TEST_CASE ("SFZ: AMPEG_RELEASE longer than the AMP's lets a sample ring on after
     CHECK (dampedAfter < 1.0e-6);   // shorter than the AMP's: the AMP ends it
 }
 
+TEST_CASE ("SFZ: LOOP_MODE=one_shot plays the whole sample from a tap (1.54.0)", "[sfz]")
+{
+    // A phrase played from a key: let go after 0.1 s, the sample still plays its 1.5 s through, at its level, and
+    // stops at its end; without one_shot the AMP's 50 ms release cuts it.
+    Folder f;
+    writeSine (f.dir.getChildFile ("phrase.wav"), hzOf (60), 1.5);
+    const auto inst = synth::sfz::load (writeSfz (f.dir,
+        "<region> sample=phrase.wav key=60 loop_mode=one_shot\n"
+        "<region> sample=phrase.wav key=72 pitch_keycenter=72 loop_mode=no_loop\n"));
+    REQUIRE (inst != nullptr);
+    CHECK (inst->regions[0].oneShot);
+    CHECK_FALSE (inst->regions[1].oneShot);
+    CHECK_FALSE (inst->regions[0].loops());
+    const auto play = [&] (int key)
+    {
+        SfzPlayer p (inst.get());
+        p.settings.amp.envelope.releaseMs = 50.0f;
+        p.on (key);
+        const auto held = p.render (0.1);
+        p.off (key);
+        const auto after = p.render (2.0);
+        // 0.7-0.9 s into the sample (0.6-0.8 s after letting go), and after its end (1.6-1.9 s in).
+        return std::tuple { rms (held[0], 1200, 3600), rms (after[0], 28800, 38400), rms (after[0], 72000, 86400) };
+    };
+    const auto [shotHeld, shotLater, shotEnded] = play (60);
+    CHECK (shotHeld > 0.1);
+    CHECK_THAT (db (shotLater / shotHeld), WithinAbs (0.0, 0.5));   // played on at its level, not falling
+    CHECK (shotEnded < 1.0e-6);                                      // and ended with the sample
+    const auto [plainHeld, plainLater, plainEnded] = play (72);
+    CHECK (plainHeld > 0.1);
+    CHECK (plainLater < 1.0e-6);   // the AMP ends it
+    (void) plainEnded;
+}
+
 TEST_CASE ("SFZ: the sustain pedal plays its own sounds (ON_LOCC64 / ON_HICC64), keys don't", "[sfz]")
 {
     Folder f;

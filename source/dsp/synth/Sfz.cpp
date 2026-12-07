@@ -793,6 +793,7 @@ namespace synth::sfz
                     }
                 }
             }
+            r.oneShot = loopMode == "one_shot";   // (1.54.0)
             r.xfinLo = juce::jlimit (0, 127, get (op, "xfin_lovel", "0").getIntValue());
             r.xfinHi = juce::jlimit (0, 127, get (op, "xfin_hivel", "0").getIntValue());
             r.xfoutLo = juce::jlimit (0, 127, get (op, "xfout_lovel", "127").getIntValue());
@@ -1060,7 +1061,7 @@ namespace synth::sfz
             std::vector<bool> excluded (inst->samples.size(), false);
             for (const auto& r : inst->regions)
             {
-                if (r.release || r.pedalTrigger || r.loops())
+                if (r.release || r.pedalTrigger || r.loops() || r.oneShot)
                     excluded[(size_t) r.sample] = true;
                 else
                     earliest[(size_t) r.sample] = juce::jmin (earliest[(size_t) r.sample], (juce::int64) r.offset);
