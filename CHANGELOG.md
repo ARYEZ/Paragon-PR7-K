@@ -13,6 +13,8 @@ Each version's notes appear on its GitHub Release page.
 - **Then Zampler's Deluxe Houze Junkie (62) and Deephouse Factory (43)**, each patch as it was sampled. They need your own copies: the folders "Zampler Deluxe Houze Junkie" and "Zampler Deephouse Factory" in PR7-K's Libraries folder. Without them those presets are silent and say what they need. Patches whose recordings another bank already plays were left out.
 - **Its pictures:** both styles, GRID and PAINTED (the painted one is the dramatic version you chose), with the title in the font you picked.
 
+**SLINGBLADE's PAINTED faceplate picture** (your picture): a 1950s pulp science-fiction comic cover, shown on the faceplate when ART STYLE is PAINTED. The preset list keeps SLINGBLADE's GRID picture until it has a painted one too.
+
 **BLOODRUSH, the new signature effect** (your name; MACRO 3 on every MIDNIGHT SUN preset). It strikes the notes you hold again in swung house and rave rhythms, in time with the song.
 
 - **As you turn MACRO 3 up:** first the offbeats, then the groove, then rolling sixteenths.
