@@ -65,10 +65,16 @@ SettingsPage::SettingsPage (ParagonX1AudioProcessor& p)
     pearlWhite.onClick = [] { Finish::set (Finish::Type::pearlWhite); };
     pearlWhiteNeon.onClick = [] { Finish::set (Finish::Type::pearlWhiteNeon); };
     pearlBlack.onClick = [] { Finish::set (Finish::Type::pearlBlack); };
+    // 1.53.0: FACEPLATE ART.
+    bankArtwork.setTooltip ("An expansion's preset shows its bank's picture on the faceplate");
+    theGrid.setTooltip ("The faceplate always shows THE GRID, whatever preset is loaded");
+    bankArtwork.onClick = [] { Finish::setFaceArtwork (true); };
+    theGrid.onClick = [] { Finish::setFaceArtwork (false); };
     Finish::changes().addChangeListener (this);
     showFinish();
 
-    for (auto* component : std::initializer_list<juce::Component*> { &tune, &openFolder, &pearlWhite, &pearlWhiteNeon, &pearlBlack })
+    for (auto* component : std::initializer_list<juce::Component*> { &tune, &openFolder, &pearlWhite, &pearlWhiteNeon, &pearlBlack,
+                                                                      &bankArtwork, &theGrid })
         addAndMakeVisible (component);
     processor.rigBroadcaster.addChangeListener (this);
 
@@ -209,6 +215,8 @@ void SettingsPage::showFinish()
     styleButton (pearlWhite, Finish::get() == Finish::Type::pearlWhite);
     styleButton (pearlWhiteNeon, Finish::get() == Finish::Type::pearlWhiteNeon);
     styleButton (pearlBlack, Finish::get() == Finish::Type::pearlBlack);
+    styleButton (bankArtwork, Finish::faceArtwork());
+    styleButton (theGrid, ! Finish::faceArtwork());
     repaint();
 }
 
@@ -244,6 +252,18 @@ void SettingsPage::paint (juce::Graphics& g)
     section (finishArea, "FINISH",
              "The unit's colour: pearl white with chrome rings, or pearl white or pearl black with neon pink-to-orange rings "
              "round the black keys and knobs. Saved on this computer, so every PR7-K you open uses it.");
+    // 1.53.0: FACEPLATE ART, a heading and its text inside FINISH's panel.
+    {
+        auto inner = artArea;
+        g.setColour (ParagonColours::text);
+        g.setFont (juce::FontOptions (16.0f, juce::Font::bold));
+        g.drawText ("FACEPLATE ART", inner.removeFromTop (24), juce::Justification::centredLeft, false);
+        g.setColour (ParagonColours::textDim);
+        g.setFont (juce::FontOptions (13.0f));
+        g.drawFittedText ("What the faceplate shows behind its glass: an expansion preset's bank picture, or always THE GRID. "
+                          "Saved on this computer, so every PR7-K you open uses it.",
+                          inner.removeFromTop (44), juce::Justification::topLeft, 3, 1.0f);
+    }
     section (rigsArea, "PRESETS", "Your presets are files in this folder, so you can back them up or share them:\n"
                                   + processor.getRigLibrary().getFolder().getFullPathName());
     section (midiArea, "MIDI LINKS", shownLinks.isEmpty()
@@ -321,4 +341,8 @@ void SettingsPage::resized()
     pearlWhite.setBounds (finishButtons.removeFromLeft (buttonWidth));
     pearlWhiteNeon.setBounds (finishButtons.withTrimmedLeft (12).removeFromLeft (buttonWidth));
     pearlBlack.setBounds (finishButtons.withTrimmedLeft (24 + buttonWidth).removeFromLeft (buttonWidth));
+    artArea = finishArea.reduced (24, 18).withTrimmedTop (150);
+    auto artButtons = artArea.withTrimmedTop (74).removeFromTop (32);
+    bankArtwork.setBounds (artButtons.removeFromLeft (buttonWidth));
+    theGrid.setBounds (artButtons.withTrimmedLeft (12).removeFromLeft (buttonWidth));
 }

@@ -25,8 +25,14 @@ namespace Finish
     inline bool isBlack() { return get() == Type::pearlBlack; }          // the chassis colour
     inline bool neonRings() { return get() != Type::pearlWhite; }        // the rings round keys and knobs, and the wheels' ribs
 
-    // Told whenever the finish changes, to repaint.
+    // Told whenever the finish changes, to repaint (and when FACEPLATE ART changes).
     juce::ChangeBroadcaster& changes();
+
+    // 1.53.0 (the owner's ask): FACEPLATE ART. On (the default), a factory expansion preset shows its bank's picture
+    // behind the faceplate's glass; off, the faceplate always shows THE GRID. Saved in the same settings file, for every
+    // PR7-K window; `remember` off for tests and snapshots.
+    bool faceArtwork();
+    void setFaceArtwork (bool shown, bool remember = true);
 
     // 0.49.0: whether the SYNTH page shows the rack (the OSCILLATORS and FILTER panels) or the front panel,
     // remembered in the same settings file, for every PR7-K window.

@@ -7,6 +7,7 @@ namespace Finish
     namespace
     {
         constexpr auto settingKey = "chassisFinish";
+        constexpr auto faceArtworkKey = "faceArtwork";
 
         juce::PropertiesFile::Options settingsOptions()
         {
@@ -28,9 +29,11 @@ namespace Finish
                 juce::PropertiesFile file (settingsOptions());
                 const auto saved = file.getIntValue (settingKey, (int) Type::pearlBlack);
                 type = saved == (int) Type::pearlWhite || saved == (int) Type::pearlWhiteNeon ? (Type) saved : Type::pearlBlack;
+                faceArtwork = file.getBoolValue (faceArtworkKey, true);
             }
 
             Type type = Type::pearlBlack;
+            bool faceArtwork = true;
             juce::ChangeBroadcaster broadcaster;
         };
 
@@ -90,6 +93,23 @@ namespace Finish
     }
 
     juce::ChangeBroadcaster& changes() { return state().broadcaster; }
+
+    bool faceArtwork() { return state().faceArtwork; }
+
+    void setFaceArtwork (bool shown, bool remember)
+    {
+        if (remember)
+        {
+            juce::PropertiesFile file (settingsOptions());
+            file.setValue (faceArtworkKey, shown);
+            file.saveIfNeeded();
+        }
+        if (state().faceArtwork != shown)
+        {
+            state().faceArtwork = shown;
+            state().broadcaster.sendSynchronousChangeMessage();
+        }
+    }
 
     juce::Colour ink() { return isBlack() ? juce::Colour (0xfff1eaee) : ParagonColours::ink; }
     juce::Colour inkDim() { return isBlack() ? juce::Colour (0xff9a8f96) : ParagonColours::inkDim; }

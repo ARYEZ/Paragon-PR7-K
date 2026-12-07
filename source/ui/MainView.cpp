@@ -345,7 +345,7 @@ void MainView::refreshRig()
         }
     }
     face.setScreen (screen);
-    face.getGrid().setArtwork (RigBrowser::wideArtworkFor (faceBank));
+    face.getGrid().setArtwork (Finish::faceArtwork() ? RigBrowser::wideArtworkFor (faceBank) : juce::Image());   // 1.53.0: FACEPLATE ART
     fxPage.followSignature (rig.name + "|" + rig.file.getFullPathName());   // 0.58.0: the SIGNATURE slot shows the preset's own
     const auto& matrix = audioProcessor.getModMatrix();
     face.setMacroNames ({ matrix.macroName (0), matrix.macroName (1), matrix.macroName (2) });
@@ -508,6 +508,11 @@ void MainView::changeListenerCallback (juce::ChangeBroadcaster* source)
     if (source == &Finish::changes())
     {
         repaint();   // every part of the window draws in the finish it reads as it paints
+        if (Finish::faceArtwork() != faceArtworkShown)   // FACEPLATE ART switched: the faceplate's picture again
+        {
+            faceArtworkShown = Finish::faceArtwork();
+            refreshRig();
+        }
         return;
     }
     refreshRig();

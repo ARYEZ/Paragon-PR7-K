@@ -595,6 +595,7 @@ TEST_CASE ("The faceplate shows an expansion preset's bank picture in THE GRID's
 {
     // (1.32.0, the owner's design) Where THE GRID is drawn, a factory preset of an expansion shows its bank's wide
     // picture (RigBrowser::wideArtworkFor); a bank A preset brings THE GRID back.
+    Finish::setFaceArtwork (true, false);   // (FACEPLATE ART on, as it opens)
     Window w;
     w.view->setRackShownForTest (false);
     auto& grid = w.view->getFace().getGrid();
@@ -631,6 +632,44 @@ TEST_CASE ("The faceplate shows an expansion preset's bank picture in THE GRID's
     w.processor.loadRig (*bankA);
     w.view->refreshRigForTest();
     CHECK_FALSE (grid.showsArtwork());
+}
+
+TEST_CASE ("FACEPLATE ART: THE GRID keeps the faceplate plain on an expansion preset; BANK ARTWORK brings the picture back", "[ui]")
+{
+    // 1.53.0 (the owner's ask): SETTINGS > FINISH's FACEPLATE ART chooses whether an expansion preset shows its bank's
+    // picture. The keys are pressed as the owner presses them; the setting is put back on (its default) after.
+    Finish::setFaceArtwork (true, false);
+    Window w;
+    w.view->setRackShownForTest (false);
+    auto& grid = w.view->getFace().getGrid();
+    const RigLibrary::Entry* expansion = nullptr;
+    for (const auto& entry : w.processor.getRigLibrary().getEntries())
+        if (entry.isFactory && Rig::isExpansionBank (entry.rig.bank) && expansion == nullptr)
+            expansion = &entry;
+    REQUIRE (expansion != nullptr);
+    w.processor.loadRig (*expansion);
+    w.view->refreshRigForTest();
+    CHECK (grid.showsArtwork());
+
+    w.view->showPage (MainView::Page::settings);
+    auto& page = w.view->getSettingsPage();
+    auto& theGrid = page.getFaceArtButton (false);
+    auto& bankArtwork = page.getFaceArtButton (true);
+    CHECK (page.getLocalBounds().contains (theGrid.getBounds()));
+    CHECK (page.getLocalBounds().contains (bankArtwork.getBounds()));
+    CHECK_FALSE (theGrid.getBounds().intersects (bankArtwork.getBounds()));
+    theGrid.onClick();   // (triggerClick is posted, not run at once)
+    CHECK_FALSE (Finish::faceArtwork());
+    CHECK_FALSE (grid.showsArtwork());   // THE GRID, though an expansion preset is loaded
+    w.processor.loadRig (*expansion);    // and it stays plain as presets change
+    w.view->refreshRigForTest();
+    CHECK_FALSE (grid.showsArtwork());
+
+    bankArtwork.onClick();
+    CHECK (Finish::faceArtwork());
+    w.view->showPage (MainView::Page::synth);
+    CHECK (grid.showsArtwork());
+    Finish::setFaceArtwork (true);   // (the default, remembered)
 }
 
 TEST_CASE ("THE GRID: the full faceplate hides the lower panels and the mod sources, the neon keyboard under it; the sparks follow the newest note's envelopes", "[ui]")

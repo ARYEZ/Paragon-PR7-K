@@ -6,6 +6,7 @@
 
 #include "PluginProcessor.h"
 #include "ui/DockPanels.h"
+#include "ui/Finish.h"
 #include "ui/Icons.h"
 #include "ui/LevelMeter.h"
 #include "ui/ParagonLookAndFeel.h"
@@ -96,6 +97,7 @@ private:
     // preset); `offerLibrary` false in tests so no window opens.
     void offerMissingLibrary();
     juce::String libraryOfferedFor;
+    bool faceArtworkShown = Finish::faceArtwork();   // 1.53.0: what FACEPLATE ART was when the faceplate was last filled
     bool downloadFailureSeen = false;   // 0.73.1: a failed download offers the library once more, with why
 public:
     static inline bool offerLibrary = true;

@@ -2,6 +2,15 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.53.0
+
+**FACEPLATE ART** (your ask): a new choice in SETTINGS > FINISH, under the finishes.
+
+- **BANK ARTWORK** (as before, and the default): an expansion's preset shows its bank's picture behind the faceplate's glass.
+- **THE GRID**: the faceplate always shows THE GRID, the envelopes drawn as walls of light, whatever preset is loaded.
+
+Saved on this computer, so every PR7-K window you open follows it. The sound is unchanged.
+
 ## 1.52.0
 
 **The expansions balanced: about 100 presets each where the sounds fit.** Some expansions had grown far past the rest (MACHINE SUPREMACY had 237, SANDSEA 185) while others had barely any. Fourteen of the Zampler packs (or, where a pack suits two places, its presets of some types) have moved from the expansions with the most to ones with few, chosen by theme. No expansion with fewer than 55 presets gave any away.
