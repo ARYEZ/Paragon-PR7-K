@@ -192,6 +192,7 @@ target_sources(ParagonX1
         source/ui/RunnerPage.cpp
         source/ui/RelentlessPage.cpp
         source/ui/ClosingInPage.cpp
+        source/ui/BloodrushPage.cpp
         source/ui/PressPage.cpp
         source/ui/PolymeterPage.cpp
         source/ui/OrnamentPage.cpp

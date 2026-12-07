@@ -16011,6 +16011,597 @@ namespace
                      fattyFinish, 18 + 32, exceptTypes ({ "FX" }));   // (1.52.0) its FX moved to MELTDOWN
     }
 
+    static const Patch houzeJunkie[] {
+        { "Arp", "Big City", "AR Big City", -0.75f },
+        { "Arp", "Pulses Arp", "AR Pulses", 12.00f },
+        { "Bass", "Bad Foundation", "BS Bad Foundation", -3.97f },
+        { "Bass", "Deep Bass Bed", "BS Bass Bed", -1.31f },
+        { "Bass", "Beef It Up", "BS Beef It Up", -5.71f },
+        { "Bass", "Seabed Bass", "BS Bikini Bottom", -2.12f },
+        { "Bass", "Da Bomb", "BS Da Bomb", -6.10f },
+        { "Bass", "Electric House I", "BS Electric House I", -6.81f },
+        { "Bass", "Electric House II", "BS Electric House II", -3.91f },
+        { "Bass", "Energize Your Lowend", "BS Energize Your Lowend", -2.16f },
+        { "Bass", "Funky Groove Bass", "BS Funky Town", -6.77f },
+        { "Bass", "Knock Knock", "BS Knock Knock", -1.50f },
+        { "Bass", "Lowlander", "BS Lowlander", -2.40f },
+        { "Bass", "Muddy Buddy", "BS Muddy Buddy", -4.12f },
+        { "Bass", "Reverse Slapper XL", "BS Reverse Slapper XL", 2.77f },
+        { "Bass", "Reverse Slapper", "BS Reverse Slapper", 0.16f },
+        { "Bass", "Say It Louder", "BS Say It Louder", -5.13f },
+        { "Bass", "Shorty", "BS Shorty", -3.70f },
+        { "Bass", "Slapper XL", "BS Slapper XL", -1.65f },
+        { "Bass", "Slapper", "BS Slapper", 1.07f },
+        { "Bass", "Statement Bass", "BS Statement", 0.84f },
+        { "Bass", "Steep House", "BS Steep House", -5.93f },
+        { "Bass", "Straight Tube", "BS Straight Tube", -0.98f },
+        { "Bass", "The Medium", "BS The Medium", -4.00f },
+        { "Bass", "The Pumper", "BS The Pumper", -5.86f },
+        { "Bass", "Whoaaa", "BS Whoaaa", -5.39f },
+        { "Keys", "Distraction", "CH Distraction", 0.55f },
+        { "Keys", "Feel The Tension", "CH Feel The Tension", 4.17f },
+        { "Keys", "Hausorgan", "CH Hausorgan", -2.81f },
+        { "Keys", "Instant Tech House", "CH Instant Tech House", 12.00f },
+        { "Keys", "Rainy Day", "CH Rainy Day", -2.52f },
+        { "Keys", "So Sober", "CH So Sober", 9.32f },
+        { "Keys", "Stacker", "CH Stacker", -2.85f },
+        { "Keys", "Strict Chord", "CH Strict Chord", 12.00f },
+        { "Keys", "The Ease Of Being", "CH The Ease Of Being", 5.46f },
+        { "Keys", "This Is It", "CH This Is It", -1.77f },
+        { "Keys", "Twelve", "CH Twelve", 2.72f },
+        { "Lead", "Backflash", "LD Backflash", 5.86f },
+        { "Lead", "Baguetta", "LD Baguetta", 1.28f },
+        { "Lead", "Crushed Brass", "LD Crushed Brass", 2.99f },
+        { "Lead", "Endless Glitter", "LD Endless Glitter", -2.56f },
+        { "Lead", "Instant House Lead", "LD Instant House", -3.74f },
+        { "Lead", "No More To Say", "LD No More To Say", 0.24f },
+        { "Lead", "Rough N Rumble", "LD Rough N Rumble", -4.34f },
+        { "Lead", "Strong Saw", "LD Strong Saw", 2.15f },
+        { "Lead", "The Keys To House", "LD The Keys To House", 2.34f },
+        { "Pad", "Hollowman", "PD Hollowman", -7.37f },
+        { "Pad", "In The Mood", "PD In The Mood", -4.82f },
+        { "Pad", "Smooth Talker Pad", "PD Smooth Operator", -3.95f },
+        { "Pad", "Veguetta", "PD Veguetta", 0.87f },
+        { "Pad", "Voice In Your Head", "PD Voice In Your Head", -7.33f },
+        { "Pad", "Watch Your Padbins", "PD Watch Your Padbins", -9.85f },
+        { "Keys", "Brasstastic XL", "SY Brasstastic XL", -7.11f },
+        { "Keys", "Brasstastic", "SY Brasstastic", -1.23f },
+        { "Keys", "Chord Base Pluck", "SY Chord Base Pluck", 1.35f },
+        { "Keys", "Crystal Pluck", "SY Crystal Pluck", 7.19f },
+        { "Keys", "Elemental Keys", "SY Elemental Keys", 11.32f },
+        { "Keys", "Hard Arp", "SY Hard Arp", 4.56f },
+        { "Keys", "Nice Pluck", "SY Nice Pluck", -6.23f },
+        { "Keys", "Organelle", "SY Organelle", -3.50f },
+        { "Keys", "Plucktastic", "SY Plucktastic", -5.01f },
+        { "Keys", "Watch Your Brassbins", "SY Watch Your Brassbins", -5.56f },
+    };
+
+    static const Patch deephouseFactory[] {
+        { "Bass", "Attacker", "BS Attacker", -6.03f },
+        { "Bass", "Basement Shaker", "BS Basement Shaker", -5.31f },
+        { "Bass", "Bomber", "BS Bomber", -6.78f },
+        { "Bass", "Dubber Bass", "BS Dubber ", 1.48f },
+        { "Bass", "Electric", "BS Electric", -0.67f },
+        { "Bass", "Electronico", "BS Electronico", -5.08f },
+        { "Bass", "FM Bass", "BS FM Bass", 0.21f },
+        { "Bass", "Hypocrit", "BS Hypocrit", 2.18f },
+        { "Bass", "Knocker", "BS Knocker", 0.87f },
+        { "Bass", "Oompa Bass", "BS Oompa Loompa", -0.51f },
+        { "Bass", "Organella Bass", "BS Organella", -0.26f },
+        { "Bass", "Sooperdoop", "BS Sooperdoop", -5.67f },
+        { "Lead", "Banjabi", "LD Banjabi", 0.53f },
+        { "Lead", "Front Row", "LD Front Row", 0.51f },
+        { "Lead", "Hipster", "LD Hipster", 5.85f },
+        { "Lead", "Holy Lead", "LD Holy Lead", 2.75f },
+        { "Lead", "Inhouse", "LD Inhouse", 2.62f },
+        { "Lead", "Plain Main", "LD Plain Main", 0.07f },
+        { "Lead", "Pluck Nation", "LD Pluck Nation", 3.00f },
+        { "Lead", "Sin Flute", "LD Sin Flute", -5.19f },
+        { "Lead", "Strong Lead", "LD Strong Enough", 3.56f },
+        { "Lead", "Traces Of Trance", "LD Traces Of Trance", 0.03f },
+        { "Pad", "Close Contact", "PD Close Contact", -2.84f },
+        { "Pad", "Into The Wonderful", "PD Into The Wonderful", -2.83f },
+        { "Pad", "Like A Lover", "PD Like A Lover", -1.88f },
+        { "Pad", "Never Gets Old", "PD Never Gets Old", -3.40f },
+        { "Pad", "Plastic Fantastic", "PD Plastic Fantastic", -3.28f },
+        { "Pad", "Sub Culture", "PD Sub Culture", -1.73f },
+        { "Pad", "Superwide Pad", "PD Superwide Pad", 0.82f },
+        { "Pad", "Sweet Bitter", "PD Sweet Bitter", 2.60f },
+        { "Pad", "Synapsy", "PD Synapsy", -0.73f },
+        { "Pad", "The Calmness", "PD The Calmness", 4.31f },
+        { "Keys", "Crispy Damage", "SY Crispy Damage", -1.94f },
+        { "Keys", "Dreamer Stuff", "SY Dreamer Stuff", -3.66f },
+        { "Keys", "Ethno Pluck", "SY Ethno Pluck", 5.29f },
+        { "Keys", "Glass Of Its Own", "SY Glass Of Its Own", -6.03f },
+        { "Keys", "Guitar Pluck", "SY Guitar Pluck", 2.58f },
+        { "Keys", "Guitaresque", "SY Guitaresque", 0.72f },
+        { "Keys", "Hybrid Guitar", "SY Hybrid Guitar", 5.84f },
+        { "Keys", "Soft Burst", "SY Soft Burst", 4.67f },
+        { "Keys", "Synthetic Pluck", "SY Synthetic Pluck", 3.75f },
+        { "Keys", "Third Element", "SY Third Element", 3.38f },
+        { "Keys", "Water Scenery", "SY Water Scenery", -1.09f },
+    };
+
+
+    // MIDNIGHT SUN (1.56.0, the owner's theme (a dark late-'90s club and rave night in the rain, with a gothic,
+    // vampires-and-werewolves edge, after a well-known film of that war: nothing from the film on the plugin) and the
+    // owner's name; our own sounds). Three columns in every category: the club (the rave floor: acid, strobes, the
+    // warehouse), the coven (cold, elegant, glassy) and the lycans (underground, feral). MACRO 3, BLOODRUSH (1.56.0):
+    // on at AMOUNT 0 (the preset as built, bit for bit), the macro to AMOUNT; each preset its own pattern, step,
+    // swing, accent and lift; every preset keeps some sustain (a note at sustain 0 ends and can't be struck), and an
+    // arp keeps an oscillator on the keys. Then Zampler's Deluxe Houze Junkie and Deephouse Factory, as sampled, less
+    // the patches whose recordings another bank already plays.
+    struct Rush
+    {
+        int pattern = 0;    // synth::bloodrush::patternNames: CLUB, STAB, ROLL, SKIP
+        int division = 0;   // divisionNames: 1/16, 1/8, 1/32
+        float swing = 0.35f, accent = 0.5f, lift = 0.7f;
+    };
+    void bloodrush (Builder& b, Rush r)
+    {
+        b.set (ParamIDs::rushOn, 1.0f).set (ParamIDs::rushAmount, 0.0f).set (ParamIDs::rushPattern, (float) r.pattern)
+         .set (ParamIDs::rushDivision, (float) r.division).set (ParamIDs::rushSwing, r.swing)
+         .set (ParamIDs::rushAccent, r.accent).set (ParamIDs::rushLift, r.lift);
+        route (b, "macro3", ParamIDs::rushAmount, 1.0f);   // the macro is AMOUNT: nothing else
+    }
+
+    void midnightSun (Expansion x)
+    {
+        using DM = effects::Drive::Model;
+        using LW = synth::mod::LfoWave;
+        using AM = synth::arp::Mode;
+        constexpr int club = 0, stab = 1, roll = 2, skip = 3;
+        constexpr int s16 = 0, s8 = 1, s32 = 2;
+        const auto unison = [] (Builder& b, int o, int voices, float mix, float detune, float spread)
+        {
+            b.osc (o, "UniVoices", (float) voices).osc (o, "UniMix", mix).osc (o, "UniDetune", detune).osc (o, "UniSpread", spread);
+        };
+        const auto on = [] (Builder& b, int o, float wave, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        };
+        const auto lfo = [] (Builder& b, int l, LW wave, float hz)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), hz)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto synced = [] (Builder& b, int l, LW wave, const char* step)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Sync"), (float) synth::mod::LfoSync::straight)
+             .set (ParamIDs::lfo (l, "Division"), (float) synth::mod::lfoDivisionNames.indexOf (step))
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
+        {
+            for (const auto o : oscs)
+                b.osc (o, "Arp", 1.0f);
+            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
+             .set (ParamIDs::arp (0, "Gate"), gate);
+        };
+        const auto fm = [] (Builder& b, int o, float ratio, float amount)
+        {
+            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        const auto finish = [] (Builder& b, RT room, float size, float mix)
+        {
+            macros (b, "BRIGHT", "SPACE", "BLOODRUSH");
+            reverb (b, room, size, mix, 15.0f, 5.0f);
+            space (b);
+        };
+
+        // ---- LEADS -------------------------------------------------------------------------------------------
+        auto strobe = x.make ("Strobe Lead", 1, { "Lead", "Club", "Acid", "Saw" },
+            "The acid line cutting through the strobes: a saw and a square into a squelching resonant filter that snaps "
+            "open on every note, accents biting harder the harder you play, sliding notes, a hard little drive. Hold a "
+            "note and turn up BLOODRUSH: the offbeats come in, then the groove, then rolling sixteenths. MOD WHEEL: more "
+            "resonance. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        strobe.osc (0, "Wave", saw).osc (0, "Volume", 0.5f);
+        on (strobe, 1, pulse, 0.25f);
+        strobe.osc (1, "Width", 0.5f);
+        strobe.filter (FilterType::lp24, 500.0f, 0.62f, 0.7f).filterEnvelope (0.0f, 220.0f, 0.15f, 120.0f)
+              .set (ParamIDs::fltKey, 0.4f).set (ParamIDs::fltDrive, 0.3f)
+              .ampEnvelope (1.0f, 300.0f, 0.75f, 90.0f)
+              .shaper (0, synth::ShaperModel::tube, 0.3f, true)
+              .mono (45.0f);
+        pkVelocity (strobe, 0.6f, 0.3f, 0.3f);
+        route (strobe, "modWheel", ParamIDs::fltRes, 0.25f);
+        route (strobe, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (strobe, "1/8 dotted", 0.3f, 0.14f, true, 4.0f);
+        finish (strobe, RT::room, 0.4f, 0.1f);
+        bloodrush (strobe, { club, s16, 0.35f, 0.5f, 0.6f });
+        strobe.set (ParamIDs::patchLevel, 0.0f);
+        x.add (strobe);
+
+        auto velvet = x.make ("Velvet Lead", 2, { "Lead", "Coven", "Glass", "Vibrato" },
+            "A vampire's voice across the ballroom: a triangle and a soft sine an octave up, a glassy FM shimmer on top, "
+            "a slow vibrato that comes in late, long glides between the notes, a cold hall. BLOODRUSH strikes it in a "
+            "broken two-step. MOD WHEEL: deeper vibrato. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        velvet.osc (0, "Wave", triangle).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f)
+              .osc (0, "VibAmount", 8.0f).osc (0, "VibRate", 5.2f).osc (0, "VibFade", 900.0f).osc (0, "VibCurve", 0.5f);
+        on (velvet, 1, sine, 0.2f);
+        velvet.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f).osc (1, "VibAmount", 8.0f).osc (1, "VibRate", 5.2f).osc (1, "VibFade", 900.0f);
+        fm (velvet, 1, 3.0f, 0.08f);
+        velvet.filter (FilterType::lp12, 3200.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.5f)
+              .ampEnvelope (25.0f, 600.0f, 0.85f, 600.0f)
+              .mono (120.0f).set (ParamIDs::glideMode, 1.0f);
+        route (velvet, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.25f);
+        route (velvet, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.25f);
+        route (velvet, "macro1", ParamIDs::fltCutoff, 0.2f);
+        chorus (velvet, ParamIDs::modIds, MT::chorus, 0.4f, 0.3f, 0.3f);
+        delay (velvet, "1/4 dotted", 0.35f, 0.16f, true, 3.5f);
+        finish (velvet, RT::hall, 0.75f, 0.2f);
+        bloodrush (velvet, { skip, s16, 0.4f, 0.5f, 0.5f });
+        velvet.set (ParamIDs::patchLevel, 0.0f);
+        x.add (velvet);
+
+        auto howl = x.make ("Howl Lead", 3, { "Lead", "Lycans", "Growl", "Bend" },
+            "A wolf on the rooftops: a growling pulse and a saw through a snarling drive, every note scooping up from "
+            "three semitones below like a howl, a wide vibrato that comes in as it holds. BLOODRUSH sets it rolling in "
+            "sixteenths. MOD WHEEL: a longer howl (more vibrato). MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        howl.osc (0, "Wave", pulse).osc (0, "Width", 0.3f).osc (0, "Volume", 0.45f).osc (0, "Insert", 1.0f)
+            .osc (0, "VibAmount", 14.0f).osc (0, "VibRate", 5.8f).osc (0, "VibFade", 500.0f).osc (0, "VibCurve", 0.6f);
+        on (howl, 1, saw, 0.25f);
+        howl.osc (1, "Fine", -8.0f).osc (1, "Insert", 1.0f).osc (1, "VibAmount", 14.0f).osc (1, "VibRate", 5.8f).osc (1, "VibFade", 500.0f);
+        pkBend (howl, -3.0f, 0.18f, -0.4f);
+        howl.filter (FilterType::lp18, 2600.0f, 0.3f, 0.2f).filterEnvelope (30.0f, 400.0f, 0.6f, 200.0f)
+            .set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (8.0f, 400.0f, 0.85f, 200.0f)
+            .mono (60.0f);
+        drive (howl, 0, DM::chimera, 4.5f, 5.5f, -3.0f, 0.2f, 0.2f);
+        route (howl, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (howl, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.3f);
+        route (howl, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (howl, "1/4", 0.3f, 0.12f, false, 4.0f);
+        finish (howl, RT::cathedral, 0.6f, 0.12f);
+        bloodrush (howl, { roll, s16, 0.3f, 0.45f, 0.5f });
+        howl.set (ParamIDs::patchLevel, 0.0f);
+        x.add (howl);
+
+        // ---- PADS --------------------------------------------------------------------------------------------
+        auto rain = x.make ("Rain Haze", 4, { "Pad", "Club", "Pulse", "Dark" },
+            "Rain on the skylights over the dance floor: a dark stack of detuned saws and pulse-width moving pulses, the "
+            "filter breathing in time with the song, a hiss of rain under it, a long dark hall. Hold a chord and "
+            "BLOODRUSH strikes it in the organ-stab groove. MOD WHEEL: more rain. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        rain.osc (0, "Wave", saw).osc (0, "Volume", 0.35f);
+        unison (rain, 0, 5, 0.8f, 0.18f, 1.0f);
+        on (rain, 1, pulse, 0.2f);
+        rain.osc (1, "Width", 0.35f).osc (1, "Transpose", -12.0f);
+        rain.osc (2, "On", 1.0f).osc (2, "Gain", 0.0f).osc (2, "Noise", 0.5f).osc (2, "NoiseColour", 0.1f)
+            .osc (2, "NoiseWidth", 2.0f).osc (2, "Volume", 0.05f);
+        rain.filter (FilterType::lp24, 1300.0f, 0.2f, 0.1f).set (ParamIDs::fltKey, 0.3f).set (ParamIDs::fltLowCut, 70.0f)
+            .ampEnvelope (400.0f, 1500.0f, 0.85f, 1800.0f);
+        synced (rain, 0, LW::triangle, "1/1");
+        route (rain, "lfo1", ParamIDs::fltCutoff, 0.15f);
+        lfo (rain, 1, LW::sine, 0.3f);
+        route (rain, "lfo2", ParamIDs::osc (1, "Width"), 0.2f);
+        route (rain, "modWheel", ParamIDs::osc (2, "Volume"), 0.12f);
+        route (rain, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (rain, RT::hall, 0.85f, 0.28f);
+        bloodrush (rain, { stab, s16, 0.35f, 0.5f, 0.8f });
+        rain.set (ParamIDs::patchLevel, 0.0f);
+        x.add (rain);
+
+        auto choir = x.make ("Blood Choir", 5, { "Pad", "Coven", "Choir", "Voice" },
+            "The coven singing under the stone: buzzing saws sung through the VOICE filter, a section of voices each on "
+            "its own vibrato, the vowel opening from OO to AH as the chord holds, a cathedral. BLOODRUSH strikes the "
+            "held chord in a slow club groove, two bars a cycle. MOD WHEEL: opens the vowel. MACROS: BRIGHT, SPACE, "
+            "BLOODRUSH.");
+        choir.osc (0, "Wave", saw).osc (0, "Volume", 0.42f);
+        pkSection (choir, 0, 5, 0.12f, 12.0f, 5.0f, 400.0f);
+        on (choir, 1, pulse, 0.18f);
+        choir.osc (1, "Width", 0.15f).osc (1, "Transpose", -12.0f);
+        choir.set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.1f).set (ParamIDs::voiceSize, 0.45f)
+             .set (ParamIDs::voiceSharp, 0.5f).set (ParamIDs::voiceMix, 1.0f);
+        pkShot (choir, 0, { SP { 0.0f, 0.0f, 0.4f }, SP { 0.8f, 1.0f, 0.0f } });
+        route (choir, "env1", ParamIDs::voiceVowel, 0.3f);
+        choir.filter (FilterType::lp12, 5000.0f, 0.05f, 0.0f)
+             .ampEnvelope (500.0f, 1500.0f, 0.9f, 1800.0f);
+        route (choir, "modWheel", ParamIDs::voiceVowel, 0.3f);
+        route (choir, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (choir, RT::cathedral, 0.85f, 0.3f);
+        bloodrush (choir, { club, s8, 0.3f, 0.45f, 0.8f });
+        choir.set (ParamIDs::patchLevel, 0.0f);
+        x.add (choir);
+
+        auto tunnel = x.make ("Tunnel Drone", 6, { "Pad", "Lycans", "Drone", "Rumble" },
+            "The subway tunnels where the pack lives: a low wavetable grinding slowly through its frames, a sine an "
+            "octave under it, rumbling noise, a filter wandering on a random wave, a long dark tunnel of a reverb. Hold "
+            "a low chord; BLOODRUSH rolls through it like a train going by. MOD WHEEL: more rumble. MACROS: BRIGHT, "
+            "SPACE, BLOODRUSH.");
+        tunnel.osc (0, "Wave", wavetable).osc (0, "Table", table ("Comb Sweep")).osc (0, "WtIndex", 0.35f).osc (0, "Volume", 0.42f);
+        unison (tunnel, 0, 3, 0.6f, 0.1f, 0.8f);
+        on (tunnel, 1, sine, 0.3f);
+        tunnel.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        tunnel.osc (2, "On", 1.0f).osc (2, "Gain", 0.0f).osc (2, "Noise", 0.5f).osc (2, "NoiseColour", 0.3f)
+              .osc (2, "NoiseWidth", 2.0f).osc (2, "Volume", 0.06f);
+        tunnel.filter (FilterType::lp24, 900.0f, 0.3f, 0.0f).set (ParamIDs::fltKey, 0.3f).set (ParamIDs::fltLowCut, 35.0f)
+              .ampEnvelope (900.0f, 2000.0f, 0.9f, 2500.0f);
+        lfo (tunnel, 0, LW::smoothRandom, 0.15f);
+        route (tunnel, "lfo1", ParamIDs::fltCutoff, 0.15f);
+        lfo (tunnel, 1, LW::sine, 0.04f);
+        route (tunnel, "lfo2", ParamIDs::osc (0, "WtIndex"), 0.3f);
+        route (tunnel, "modWheel", ParamIDs::osc (2, "Volume"), 0.12f);
+        route (tunnel, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (tunnel, RT::cathedral, 0.9f, 0.3f);
+        bloodrush (tunnel, { roll, s8, 0.25f, 0.5f, 0.75f });
+        tunnel.set (ParamIDs::patchLevel, 0.0f);
+        x.add (tunnel);
+
+        // ---- BASSES ------------------------------------------------------------------------------------------
+        auto warehouse = x.make ("Warehouse Bass", 7, { "Bass", "Club", "Pulse", "Offbeat" },
+            "The warehouse's rolling bass: a square and a sine an octave down, the filter popping open on each hit and "
+            "shutting again, a touch of tube grit. Hold the root and turn up BLOODRUSH for the offbeat bass, then the "
+            "groove, then the roll. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        warehouse.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.45f);
+        on (warehouse, 1, sine, 0.4f);
+        warehouse.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        warehouse.filter (FilterType::lp24, 420.0f, 0.4f, 0.55f).filterEnvelope (0.0f, 140.0f, 0.2f, 80.0f)
+                 .set (ParamIDs::fltKey, 0.5f)
+                 .ampEnvelope (1.0f, 260.0f, 0.75f, 90.0f)
+                 .shaper (0, synth::ShaperModel::tube, 0.25f)
+                 .mono (0.0f);
+        pkVelocity (warehouse, 0.5f, 0.2f, 0.4f);
+        route (warehouse, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (warehouse, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (warehouse, RT::room, 0.3f, 0.03f);
+        bloodrush (warehouse, { club, s16, 0.35f, 0.45f, 0.7f });
+        warehouse.set (ParamIDs::patchLevel, 0.0f);
+        x.add (warehouse);
+
+        auto silk = x.make ("Silk Sub", 8, { "Bass", "Coven", "Sine", "Deep" },
+            "Deep and smooth as a velvet coat: a pure sine sub with a soft triangle an octave up for the edge on small "
+            "speakers, a slow, round attack and nothing else. BLOODRUSH plays it in a broken two-step. MOD WHEEL: more "
+            "of the triangle. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        silk.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f);
+        on (silk, 1, triangle, 0.12f);
+        silk.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        silk.filter (FilterType::lp12, 1800.0f, 0.0f, 0.0f).set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (6.0f, 400.0f, 0.85f, 120.0f)
+            .mono (20.0f);
+        route (silk, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (silk, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (silk, RT::room, 0.25f, 0.0f);
+        bloodrush (silk, { skip, s16, 0.4f, 0.4f, 0.7f });
+        silk.set (ParamIDs::patchLevel, 0.0f);
+        x.add (silk);
+
+        auto feral = x.make ("Feral Bass", 9, { "Bass", "Lycans", "Distortion", "Saw" },
+            "The pack turning: saws an octave apart smeared out of tune, torn through a snarling drive on its own bus, "
+            "a resonant filter that growls open on every note. Hold the root; BLOODRUSH sets it rolling. MOD WHEEL: "
+            "more snarl. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        feral.osc (0, "Wave", saw).osc (0, "Volume", 0.42f).osc (0, "Insert", 1.0f);
+        unison (feral, 0, 3, 0.8f, 0.22f, 0.4f);
+        on (feral, 1, saw, 0.3f);
+        feral.osc (1, "Transpose", -12.0f).osc (1, "Insert", 1.0f);
+        on (feral, 2, sine, 0.3f);
+        feral.osc (2, "Transpose", -12.0f).osc (2, "PhaseRand", 0.0f).osc (2, "Filter", 0.0f);
+        feral.filter (FilterType::lp24, 600.0f, 0.45f, 0.45f).filterEnvelope (0.0f, 200.0f, 0.3f, 100.0f)
+             .set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (1.0f, 300.0f, 0.85f, 110.0f)
+             .mono (0.0f);
+        drive (feral, 0, DM::rabid, 4.0f, 5.0f, -3.0f, 0.1f, 0.1f);
+        route (feral, "modWheel", ParamIDs::fltEnv, 0.25f);
+        route (feral, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (feral, RT::room, 0.25f, 0.0f);
+        bloodrush (feral, { roll, s16, 0.3f, 0.5f, 0.6f });
+        feral.set (ParamIDs::patchLevel, 0.0f);
+        feral.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for the drive's first hit
+        x.add (feral);
+
+        // ---- KEYS --------------------------------------------------------------------------------------------
+        auto midnight = x.make ("Midnight Stab", 10, { "Keys", "Club", "Chord", "Stab" },
+            "The dark chord stab of a late-'90s club record: one key plays a minor seventh (the chorder), saws and a "
+            "square through a filter that snaps shut after the hit, a little chorus, a big room. Hold a key; BLOODRUSH "
+            "turns it into the organ-stab groove. MOD WHEEL: a longer stab. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        midnight.osc (0, "Wave", saw).osc (0, "Volume", 0.3f);
+        unison (midnight, 0, 2, 0.5f, 0.08f, 0.6f);
+        for (const auto [k, semis] : { std::pair { 1, 3.0f }, std::pair { 2, 7.0f }, std::pair { 3, 10.0f } })
+            midnight.osc (0, (juce::String ("Ch") + juce::String (k) + "On").toRawUTF8(), 1.0f)
+                    .osc (0, (juce::String ("Ch") + juce::String (k) + "Coarse").toRawUTF8(), semis);
+        on (midnight, 1, pulse, 0.15f);
+        midnight.osc (1, "Width", 0.4f).osc (1, "Transpose", -12.0f);
+        midnight.filter (FilterType::lp24, 700.0f, 0.3f, 0.55f).filterEnvelope (0.0f, 230.0f, 0.2f, 120.0f)
+                .set (ParamIDs::fltKey, 0.4f)
+                .ampEnvelope (1.0f, 450.0f, 0.35f, 200.0f);
+        pkVelocity (midnight, 0.5f, 0.2f, 0.4f);
+        chorus (midnight, ParamIDs::modIds, MT::chorus, 0.5f, 0.3f, 0.25f);
+        route (midnight, "modWheel", ParamIDs::fltEnv, 0.25f);
+        route (midnight, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (midnight, "1/8 dotted", 0.25f, 0.1f, true, 4.0f);
+        finish (midnight, RT::room, 0.5f, 0.12f);
+        bloodrush (midnight, { stab, s16, 0.35f, 0.5f, 0.6f });
+        midnight.set (ParamIDs::patchLevel, 0.0f);
+        x.add (midnight);
+
+        auto organ = x.make ("Coven Organ", 11, { "Keys", "Coven", "Organ", "Cold" },
+            "A cold organ in an empty chapel: sine drawbars at 16', 8', 4' and 2', a quiet fifth, a slow rotary turning "
+            "the whole console, a cathedral. BLOODRUSH strikes the held chord in the organ-stab groove, the '90s house "
+            "organ played in the dark. MOD WHEEL: the rotary faster. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        organ.osc (0, "Wave", sine).osc (0, "Volume", 0.32f).osc (0, "PhaseRand", 0.0f);
+        on (organ, 1, sine, 0.25f);
+        organ.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f);
+        on (organ, 2, sine, 0.18f);
+        organ.osc (2, "Transpose", 12.0f).osc (2, "PhaseRand", 0.0f);
+        on (organ, 3, sine, 0.12f);
+        organ.osc (3, "Transpose", 24.0f).osc (3, "PhaseRand", 0.0f);
+        on (organ, 4, sine, 0.06f);
+        organ.osc (4, "Transpose", 19.0f).osc (4, "PhaseRand", 0.0f);
+        organ.filter (FilterType::lp12, 6000.0f, 0.0f, 0.0f)
+             .ampEnvelope (6.0f, 300.0f, 0.95f, 160.0f);
+        chorus (organ, ParamIDs::modIds, MT::rotary, 0.25f, 0.5f, 0.6f);
+        route (organ, "modWheel", ParamIDs::modRate, 0.4f);
+        route (organ, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (organ, RT::cathedral, 0.75f, 0.22f);
+        bloodrush (organ, { stab, s16, 0.35f, 0.55f, 0.7f });
+        organ.set (ParamIDs::patchLevel, 0.0f);
+        x.add (organ);
+
+        auto subway = x.make ("Subway Keys", 12, { "Keys", "Lycans", "Electric Piano", "Detuned" },
+            "A battered electric piano on a platform underground: an FM tine struck at 1:1 with a bark on hard notes, a "
+            "second voice twelve cents sharp, a dirty cassette wobbling the whole thing, a tunnel's echo. BLOODRUSH "
+            "plays the held chord in the club groove. MOD WHEEL: more bark. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        subway.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
+        fm (subway, 0, 1.0f, 0.12f);
+        on (subway, 1, sine, 0.25f);
+        subway.osc (1, "Fine", 12.0f).osc (1, "PhaseRand", 0.0f);
+        fm (subway, 1, 14.0f, 0.04f);
+        subway.filter (FilterType::lp12, 2600.0f, 0.1f, 0.3f).filterEnvelope (0.0f, 600.0f, 0.4f, 300.0f)
+              .set (ParamIDs::fltKey, 0.5f)
+              .ampEnvelope (1.0f, 1400.0f, 0.4f, 400.0f);
+        pkVelocity (subway, 0.6f, 0.3f, 0.5f);
+        route (subway, "velocity", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (subway, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.2f);
+        route (subway, "macro1", ParamIDs::fltCutoff, 0.2f);
+        subway.set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::cassette)
+              .set (ParamIDs::lofiAmount, 5.0f).set (ParamIDs::lofiNoise, 0.0f).set (ParamIDs::lofiMix, 0.5f);
+        delay (subway, "1/4 dotted", 0.3f, 0.12f, false, 3.0f);
+        finish (subway, RT::hall, 0.6f, 0.14f);
+        bloodrush (subway, { club, s16, 0.4f, 0.5f, 0.6f });
+        subway.set (ParamIDs::patchLevel, 0.0f);
+        x.add (subway);
+
+        // ---- ARPS --------------------------------------------------------------------------------------------
+        auto rave = x.make ("Rave Pulse", 13, { "Arp", "Club", "Sixteenths", "Saw" },
+            "The rave's driving sixteenths: hold a chord and ARP 1 runs it up two octaves on a bright saw, a hollow "
+            "square layer staying on the chord you hold, the filter opening over the bar. BLOODRUSH strikes the held "
+            "layer in rolling sixteenths. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        rave.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        unison (rave, 0, 2, 0.5f, 0.08f, 0.5f);
+        arpOn (rave, { 0 }, AM::up, "1/16", 2.0f, 0.55f);
+        on (rave, 1, pulse, 0.14f);
+        rave.osc (1, "Width", 0.25f);   // on the keys (not the arp): what BLOODRUSH strikes
+        rave.filter (FilterType::lp24, 1100.0f, 0.35f, 0.35f).filterEnvelope (0.0f, 150.0f, 0.3f, 100.0f)
+            .set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (1.0f, 220.0f, 0.5f, 120.0f);
+        synced (rave, 0, LW::triangle, "1/1");
+        route (rave, "lfo1", ParamIDs::fltCutoff, 0.12f);
+        route (rave, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (rave, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (rave, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
+        finish (rave, RT::room, 0.45f, 0.1f);
+        bloodrush (rave, { roll, s16, 0.35f, 0.5f, 0.6f });
+        rave.set (ParamIDs::patchLevel, 0.0f);
+        x.add (rave);
+
+        auto moon = x.make ("Moonlight Arp", 14, { "Arp", "Coven", "Bells", "Minor" },
+            "Moonlight through a cold window: ARP 1 walks the chord up and down in eighths on glassy FM bells, a soft "
+            "sine pad underneath on the keys, long ping-pong echoes. BLOODRUSH strikes the pad in the club groove. MOD "
+            "WHEEL: more glass. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        moon.osc (0, "Wave", sine).osc (0, "Volume", 0.4f).osc (0, "PhaseRand", 0.0f);
+        fm (moon, 0, 3.5f, 0.1f);
+        arpOn (moon, { 0 }, AM::upDown, "1/8", 2.0f, 0.5f);
+        on (moon, 1, triangle, 0.14f);
+        moon.osc (1, "PhaseRand", 0.0f);   // on the keys: what BLOODRUSH strikes
+        moon.filter (FilterType::lp12, 4000.0f, 0.1f, 0.2f).filterEnvelope (0.0f, 500.0f, 0.3f, 300.0f)
+            .set (ParamIDs::fltKey, 0.5f)
+            .ampEnvelope (1.0f, 800.0f, 0.35f, 500.0f);
+        route (moon, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (moon, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (moon, "1/4 dotted", 0.45f, 0.2f, true, 3.5f);
+        finish (moon, RT::hall, 0.75f, 0.2f);
+        bloodrush (moon, { club, s16, 0.35f, 0.5f, 0.65f });
+        moon.set (ParamIDs::patchLevel, 0.0f);
+        x.add (moon);
+
+        auto chase = x.make ("Lycan Chase", 15, { "Arp", "Lycans", "Random", "Chase" },
+            "Running through the tunnels with the pack behind: ARP 1 jumps at random round the chord in sixteenths on a "
+            "biting sync lead, a growling saw held on the keys underneath, a short tunnel echo. BLOODRUSH sets the held "
+            "saw rolling too. MOD WHEEL: more bite. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        chase.osc (0, "Wave", saw).osc (0, "Volume", 0.36f).osc (0, "SyncAmount", 0.35f);
+        arpOn (chase, { 0 }, AM::random, "1/16", 2.0f, 0.45f);
+        on (chase, 1, saw, 0.16f);
+        chase.osc (1, "Transpose", -12.0f).osc (1, "Fine", 6.0f);   // on the keys: what BLOODRUSH strikes
+        chase.filter (FilterType::lp18, 1600.0f, 0.3f, 0.3f).filterEnvelope (0.0f, 140.0f, 0.3f, 100.0f)
+             .set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (1.0f, 200.0f, 0.5f, 100.0f);
+        route (chase, "modWheel", ParamIDs::osc (0, "SyncAmount"), 0.3f);
+        route (chase, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (chase, "1/16", 0.25f, 0.1f, true, 4.0f);
+        finish (chase, RT::room, 0.4f, 0.08f);
+        bloodrush (chase, { roll, s32, 0.25f, 0.5f, 0.55f });
+        chase.set (ParamIDs::patchLevel, 0.0f);
+        x.add (chase);
+
+        // ---- PLUCKS ------------------------------------------------------------------------------------------
+        auto blip = x.make ("Laser Blip", 16, { "Pluck", "Club", "Chirp", "Laser" },
+            "A laser across the dance floor: a square that chirps down from an octave above in a few milliseconds, a "
+            "short snap of filter, a quick ping-pong echo. Hold notes; BLOODRUSH fires it in a broken two-step. MOD "
+            "WHEEL: a longer chirp. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        blip.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.45f);
+        on (blip, 1, sine, 0.2f);
+        blip.osc (1, "PhaseRand", 0.0f);
+        pkBend (blip, 12.0f, 0.05f, -0.7f);
+        blip.filter (FilterType::lp24, 1800.0f, 0.35f, 0.5f).filterEnvelope (0.0f, 160.0f, 0.15f, 120.0f)
+            .set (ParamIDs::fltKey, 0.5f)
+            .ampEnvelope (0.5f, 260.0f, 0.2f, 160.0f);
+        pkVelocity (blip, 0.5f, 0.3f, 0.5f);
+        route (blip, "modWheel", ParamIDs::pitchEnvRange, 0.25f);
+        route (blip, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (blip, "1/16", 0.35f, 0.16f, true, 4.0f);
+        finish (blip, RT::room, 0.4f, 0.1f);
+        bloodrush (blip, { skip, s16, 0.35f, 0.5f, 0.5f });
+        blip.set (ParamIDs::patchLevel, 0.0f);
+        x.add (blip);
+
+        auto crystal = x.make ("Chalice Pluck", 17, { "Pluck", "Coven", "Bell", "Glass" },
+            "A wine glass flicked in the vampires' ballroom: partials of a struck glass (1, 2.76, 5.4), each dying on "
+            "its own, the high ones first, ringing into a bright plate. Hold notes; BLOODRUSH flicks them in a broken "
+            "two-step. MOD WHEEL: more ring. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        crystal.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
+        on (crystal, 1, sine, 0.0f);
+        crystal.osc (1, "Transpose", 17.0f).osc (1, "Fine", 59.0f).osc (1, "PhaseRand", 0.0f);
+        pkPartial (crystal, 1, 0, 0.25f, 0.9f);
+        on (crystal, 2, sine, 0.0f);
+        crystal.osc (2, "Transpose", 29.0f).osc (2, "Fine", 20.0f).osc (2, "PhaseRand", 0.0f);
+        pkPartial (crystal, 2, 1, 0.12f, 0.35f);
+        crystal.filter (FilterType::lp12, 9000.0f, 0.0f, 0.0f)
+               .ampEnvelope (0.5f, 1100.0f, 0.15f, 600.0f);
+        pkVelocity (crystal, 0.0f, 0.0f, 0.5f);
+        route (crystal, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (crystal, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (crystal, RT::plate, 0.6f, 0.2f);
+        bloodrush (crystal, { skip, s16, 0.4f, 0.45f, 0.45f });
+        crystal.set (ParamIDs::patchLevel, 0.0f);
+        x.add (crystal);
+
+        auto claw = x.make ("Claw Pluck", 18, { "Pluck", "Lycans", "Metal", "Ring" },
+            "Claws across a steel shutter: a saw ring-modulated at a clangorous ratio through a snapping band-pass, a "
+            "short burst of scrape on every note, a hard little room. Hold notes; BLOODRUSH rakes them in the "
+            "organ-stab groove. MOD WHEEL: more metal. MACROS: BRIGHT, SPACE, BLOODRUSH.");
+        claw.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "AmAmount", 0.6f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.683f);
+        pkStrike (claw, 1, 0, 0.25f, 18.0f, 0.1f);
+        claw.filter (FilterType::bp12, 900.0f, 0.4f, 0.45f).filterEnvelope (0.0f, 180.0f, 0.2f, 120.0f)
+            .set (ParamIDs::fltKey, 1.0f)
+            .ampEnvelope (0.5f, 300.0f, 0.2f, 150.0f);
+        pkVelocity (claw, 0.5f, 0.3f, 0.5f);
+        route (claw, "modWheel", ParamIDs::osc (0, "AmAmount"), 0.3f);
+        route (claw, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (claw, RT::room, 0.3f, 0.08f);
+        bloodrush (claw, { stab, s16, 0.3f, 0.5f, 0.5f });
+        claw.set (ParamIDs::patchLevel, 0.0f);
+        x.add (claw);
+
+        // Zampler's two house packs, each patch as sampled, BLOODRUSH at 0 for MACRO 3: the leads and synths on CLUB's
+        // offbeats in sixteenths, the basses rolling, the pads and arps on STAB in eighths.
+        const auto bankText = juce::String ("BLOODRUSH (the notes you hold struck again in swung house and rave rhythms: "
+                                            "the offbeats, then the groove, then rolling sixteenths).");
+        const std::function<void (Builder&, const juce::String&)> bankFinish = [=] (Builder& b, const juce::String& type)
+        {
+            macros (b, "ECHO", "SPACE", "BLOODRUSH");
+            if (type == "Bass")
+                bloodrush (b, { roll, s16, 0.3f, 0.5f, 0.6f });
+            else if (type == "Pad" || type == "Arp")
+                bloodrush (b, { stab, s8, 0.35f, 0.45f, 0.6f });
+            else
+                bloodrush (b, { club, s16, 0.35f, 0.5f, 0.7f });
+        };
+        auto last = zamplerBank (x, libraries::zamplerDeluxeHouzeJunkie(), houzeJunkie, "Deluxe Houze Junkie", bankText,
+                                 bankFinish, 18);
+        zamplerBank (x, libraries::zamplerDeephouseFactory(), deephouseFactory, "Deephouse Factory", bankText, bankFinish, last);
+    }
+
     // NIGHT REIGN (1.6.0, the owner's theme and name: a vampire's castle, played as symphonic metal, a huge gothic
     // choir at its heart). Three columns in every category: the cathedral (the choir, the organ, the bells), the
     // ballroom (the violin, the strings, the harpsichord, a masked dance), the crypt (the guitars, the requiem, the
@@ -26005,6 +26596,7 @@ std::vector<Rig> makeExpansionRigs()
     sanctum ({ Rig::numBanks + 47, rigs });
     cyberdyne ({ Rig::numBanks + 48, rigs });
     primeTime ({ Rig::numBanks + 49, rigs });
+    midnightSun ({ Rig::numBanks + 50, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
     return rigs;

@@ -609,6 +609,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, relentlessAccent, "Relentless Accent", { 0.0f, 1.0f }, d.accent, asPercent, stageRelentless);
         add (layout, relentlessLift, "Relentless Lift", { 0.0f, 1.0f }, d.lift, asPercent, stageRelentless);
     }
+    // BLOODRUSH (1.56.0): the held notes struck in swung house and rave rhythms; in presets. Off and at 0.
+    {
+        constexpr int stageBloodrush = 76;
+        const synth::bloodrush::Settings d;
+        addSwitch (layout, rushOn, "Bloodrush On", d.on, stageBloodrush);
+        add (layout, rushAmount, "Bloodrush Amount", { 0.0f, 1.0f }, 0.0f,
+             [] (float v, int) { return v < 0.001f ? juce::String ("OFF") : juce::String (juce::roundToInt (v * 100.0f)) + "%"; }, stageBloodrush);
+        addChoice (layout, rushPattern, "Bloodrush Pattern", synth::bloodrush::patternNames, d.pattern, stageBloodrush);
+        addChoice (layout, rushDivision, "Bloodrush Step", synth::bloodrush::divisionNames, d.division, stageBloodrush);
+        add (layout, rushSwing, "Bloodrush Swing", { 0.0f, 1.0f }, d.swing, asPercent, stageBloodrush);
+        add (layout, rushAccent, "Bloodrush Accent", { 0.0f, 1.0f }, d.accent, asPercent, stageBloodrush);
+        add (layout, rushLift, "Bloodrush Lift", { 0.0f, 1.0f }, d.lift, asPercent, stageBloodrush);
+    }
 
     // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.
     {

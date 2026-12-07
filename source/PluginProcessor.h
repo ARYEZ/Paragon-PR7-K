@@ -519,6 +519,7 @@ public:
     int getRagtimeStrikes() const noexcept { return engine.getRagtimeStrikes(); }
     synth::runner::Settings getRunnerSettings() const noexcept;                  // RUNNER (1.0.0)
     synth::relentless::Settings getRelentlessSettings() const noexcept;          // RELENTLESS (1.42.0)
+    synth::bloodrush::Settings getBloodrushSettings() const noexcept;            // BLOODRUSH (1.56.0)
     synth::press::Settings getPressSettings() const noexcept;                    // PRESS (1.3.0)
     synth::ornament::Settings getOrnamentSettings() const noexcept;              // ORNAMENT (1.6.0)
     synth::cartridge::Settings getCartridgeSettings() const noexcept;            // CARTRIDGE (1.10.0)
@@ -539,6 +540,8 @@ public:
     int getRunnerBeatPosition() const noexcept { return engine.getRunnerBeatPosition(); }
     int getRelentlessStrikes() const noexcept { return engine.getRelentlessStrikes(); }
     int getRelentlessStep() const noexcept { return engine.getRelentlessStep(); }
+    int getBloodrushStrikes() const noexcept { return engine.getBloodrushStrikes(); }
+    int getBloodrushStep() const noexcept { return engine.getBloodrushStep(); }
     const effects::Lockstep& getLockstep() const noexcept { return rack->lockstep; }
     const effects::Colossus& getColossus() const noexcept { return rack->colossus; }
     // SIROCCO (0.58.0): each MIDI note sounding now, 0 none, 1 played (keys or arps), 2 one of SIROCCO's answers (both: 3).

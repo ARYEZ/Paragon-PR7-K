@@ -1120,6 +1120,7 @@ synth::Settings ParagonX1AudioProcessor::getSynthSettings() const noexcept
         s.ragtime = getRagtimeSettings();
         s.runner = getRunnerSettings();
         s.relentless = getRelentlessSettings();
+        s.bloodrush = getBloodrushSettings();
         s.press = getPressSettings();
         s.ornament = getOrnamentSettings();
         s.cartridge = getCartridgeSettings();
@@ -1650,6 +1651,19 @@ synth::relentless::Settings ParagonX1AudioProcessor::getRelentlessSettings() con
     r.division = juce::jlimit (0, synth::relentless::divisionNames.size() - 1, juce::roundToInt (param (ParamIDs::relentlessDivision)));
     r.accent = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("relentlessAccent"), ParamIDs::relentlessAccent));
     r.lift = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("relentlessLift"), ParamIDs::relentlessLift));
+    return r;
+}
+
+synth::bloodrush::Settings ParagonX1AudioProcessor::getBloodrushSettings() const noexcept
+{
+    synth::bloodrush::Settings r;
+    r.on = isOn (ParamIDs::rushOn);
+    r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("rushAmount"), ParamIDs::rushAmount));
+    r.pattern = juce::jlimit (0, synth::bloodrush::patternNames.size() - 1, juce::roundToInt (param (ParamIDs::rushPattern)));
+    r.division = juce::jlimit (0, synth::bloodrush::divisionNames.size() - 1, juce::roundToInt (param (ParamIDs::rushDivision)));
+    r.swing = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("rushSwing"), ParamIDs::rushSwing));
+    r.accent = juce::jlimit (0.0f, 1.0f, param (ParamIDs::rushAccent));
+    r.lift = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("rushLift"), ParamIDs::rushLift));
     return r;
 }
 

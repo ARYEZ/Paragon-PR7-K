@@ -379,6 +379,8 @@ namespace synth
         runLastStrike = std::numeric_limits<std::int64_t>::min();
         relClock = 0.0;
         relLastStep = std::numeric_limits<std::int64_t>::min();
+        rushClock = 0.0;
+        rushLastStep = std::numeric_limits<std::int64_t>::min();
         polyClock = 0.0;
         polyLastBeat.fill (-1.0e30);
         travelClock.fill (0.0);
@@ -644,6 +646,8 @@ namespace synth
             runLastStrike = std::numeric_limits<std::int64_t>::min();
             relClock = 0.0;   // ...and RELENTLESS's
             relLastStep = std::numeric_limits<std::int64_t>::min();
+            rushClock = 0.0;   // ...and BLOODRUSH's
+            rushLastStep = std::numeric_limits<std::int64_t>::min();
             polyClock = 0.0;   // ...and POLYMETER's
             polyLastBeat.fill (-1.0e30);
         }
@@ -1608,6 +1612,48 @@ namespace synth
                 }
                 relClock += length * beatsPerSample;
             }
+            // BLOODRUSH (1.56.0): the same as RELENTLESS's, with the odd steps swung late.
+            rushPlaying = settings.bloodrush.playing();
+            {
+                const auto& br = settings.bloodrush;
+                const auto beatsPerSample = juce::jmax (1.0, modulation.bpm) / 60.0 / sampleRate;
+                const auto followSong = modulation.ppq >= 0.0;
+                if (rushPlaying)
+                {
+                    const auto perStep = bloodrush::beatsPerStep (br.division);
+                    const auto liftBeats = juce::jmin (perStep / 3.0, 0.004 * juce::jmax (1.0, modulation.bpm) / 60.0);
+                    for (int i = 0, at = 0; at < length; ++i, at += controlInterval)
+                    {
+                        const auto n = juce::jmin (controlInterval, length - at);
+                        const auto beatsAt = [&] (int offset) { return followSong ? modulation.ppq + (samplesIntoBlock + start + offset) * beatsPerSample
+                                                                                  : rushClock + offset * beatsPerSample; };
+                        const auto from = beatsAt (at), to = beatsAt (at + n);
+                        std::uint8_t strike = 0, lift = 0;
+                        const auto k = br.firstStepFrom (from);
+                        if (br.timeOf (k) < to - 1.0e-12 && (rushLastStep == std::numeric_limits<std::int64_t>::min() || k > rushLastStep))
+                        {
+                            rushLastStep = k;   // (a step on a piece's edge can fall in both: strike it once)
+                            const auto tier = br.strikeAt (k);
+                            if (tier > 0)
+                            {
+                                strike = (std::uint8_t) (1 | (tier == 1 ? 2 : 0));
+                                rushStepShown.store ((int) (((k % bloodrush::stepsPerCycle) + bloodrush::stepsPerCycle) % bloodrush::stepsPerCycle));
+                            }
+                        }
+                        const auto ahead = br.firstStepFrom (to);
+                        if (br.timeOf (ahead) - to < liftBeats && br.strikeAt (ahead) > 0)
+                            lift = 1;
+                        rushStrikes[(size_t) i] = strike;
+                        rushLifts[(size_t) i] = lift;
+                    }
+                }
+                else
+                {
+                    rushStepShown.store (-1);
+                    rushLastStep = std::numeric_limits<std::int64_t>::min();
+                }
+                rushClock += length * beatsPerSample;
+            }
             // POLYMETER (1.4.0): which interval each meter's strikes fall in (all meters lining up at the cycle's
             // start), and the ones the damper lifts in, about 4 ms before; which meters each held note plays.
             polyPlaying = settings.polymeter.playing();
@@ -1988,6 +2034,19 @@ namespace synth
             }
             else if (relLifts[slot] != 0)
                 ragTarget = juce::jmin (ragTarget, 1.0f - unmodulated.relentless.liftDepth());
+        }
+        // BLOODRUSH (1.56.0): the same, on the pattern's swung strikes, every held key's note.
+        if (rushPlaying && voice.source == 0 && (voice.held || voice.sustained) && ! voice.killing)
+        {
+            const auto slot = (size_t) juce::jlimit (0, maxIntervals - 1, interval);
+            const auto strike = rushStrikes[slot];
+            if (strike != 0 && voice.seqAge > 0.01)
+            {
+                restrike (voice, unmodulated.bloodrush.strikeVelocity (voice.ragVelocity, (strike & 2) != 0), unmodulated);
+                rushStrikeCount.store (rushStrikeCount.load() + 1);
+            }
+            else if (rushLifts[slot] != 0)
+                ragTarget = juce::jmin (ragTarget, 1.0f - unmodulated.bloodrush.liftDepth());
         }
         // POLYMETER (1.4.0): the same, on the strikes of the meters this note plays (two that nearly meet: one strike).
         if (polyPlaying && voice.polyMask != 0 && voice.source == 0 && (voice.held || voice.sustained) && ! voice.killing)

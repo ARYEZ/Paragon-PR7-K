@@ -120,7 +120,8 @@ namespace ModDestinations
                 { "FX Flip", "Amount" }, { "FX Flip", "Crunch" }, { "FX Flip", "Pump" },
                 { "FX Insert A", "Wah Mix" }, { "FX Insert B", "Wah Mix" }, { "FX Insert C", "Wah Mix" }, { "FX Insert D", "Wah Mix" },
                 { "FX Relentless", "Amount" }, { "FX Relentless", "Accent" }, { "FX Relentless", "Lift" },
-                { "FX Closing In", "Amount" }, { "FX Closing In", "Growl" }, { "FX Closing In", "Strike" } };
+                { "FX Closing In", "Amount" }, { "FX Closing In", "Growl" }, { "FX Closing In", "Strike" },
+                { "FX Bloodrush", "Amount" }, { "FX Bloodrush", "Swing" }, { "FX Bloodrush", "Lift" } };
             static_assert (std::size (effects) == (size_t) numEffects);
             for (int k = 0; k < numEffects; ++k)
                 d.push_back ({ effectIds[k], effects[k].first, effects[k].second, {}, k });

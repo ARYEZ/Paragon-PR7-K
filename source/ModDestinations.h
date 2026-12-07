@@ -123,7 +123,9 @@ namespace ModDestinations
                                                  // 1.42.0: RELENTLESS: how many strikes, the accents, the lift
                                                  "relentlessAmount", "relentlessAccent", "relentlessLift",
                                                  // 1.51.0: CLOSING IN: how near, the growl, the strike
-                                                 "closeAmount", "closeGrowl", "closeStrike" };
+                                                 "closeAmount", "closeGrowl", "closeStrike",
+                                                 // 1.56.0: BLOODRUSH: how many strikes, the swing, the lift
+                                                 "rushAmount", "rushSwing", "rushLift" };
     inline constexpr int numEffects = (int) std::size (effectIds);
     // A source only a note has (it can't move an effect). LFOs and envelopes set to VOICE are a note's too, but that's
     // a setting, checked as they play.

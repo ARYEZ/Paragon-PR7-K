@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 50> list
+    inline constexpr std::array<Expansion, 51> list
     {{
         { "NEON RAIN", "NR",
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
@@ -339,5 +339,13 @@ namespace expansions
           "Built round CLOSING IN (1.51.0) and MACRO 3, CLOSING IN: a hunter's copy of what you play creeps nearer bar "
           "by bar, louder, closer and darker, then strikes on the bar line. Our own sounds. Then Zampler's Fat Fatty, "
           "as sampled (your own copy)." },
+        { "MIDNIGHT SUN", "MN",
+          "A dark late-'90s club night in the rain, with something dangerous in the crowd: the club (an acid line through "
+          "the strobes, rain on the skylights, a warehouse bass, a minor chord stab, rave sixteenths, a laser), the "
+          "coven (a velvet lead, a blood-red choir, a silk sub, a cold organ, moonlight bells, a wine glass flicked) and "
+          "the lycans (a howl, the subway tunnels, a feral bass, a battered electric piano, the chase, claws on steel). "
+          "Built round BLOODRUSH (1.56.0) and MACRO 3, BLOODRUSH: the notes you hold struck again in swung house and "
+          "rave rhythms, the offbeats first, then the groove, then rolling sixteenths. Our own sounds. Then Zampler's "
+          "Deluxe Houze Junkie and Deephouse Factory, as sampled (your own copies)." },
     }};
 }

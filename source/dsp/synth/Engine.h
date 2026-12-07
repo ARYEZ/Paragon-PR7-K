@@ -601,6 +601,12 @@ namespace synth
         bool relPlaying = false;
         std::int64_t relLastStep = std::numeric_limits<std::int64_t>::min();
         SharedInt relStrikeCount {}, relStepShown {};
+        // BLOODRUSH (1.56.0): the same as RELENTLESS's (bit 1 struck, bit 2 the first tier), its own clock and last step.
+        std::array<std::uint8_t, maxIntervals> rushStrikes {}, rushLifts {};
+        double rushClock = 0.0;
+        bool rushPlaying = false;
+        std::int64_t rushLastStep = std::numeric_limits<std::int64_t>::min();
+        SharedInt rushStrikeCount {}, rushStepShown {};
         // POLYMETER (1.4.0): each interval's strikes (bits 0-3 by meter, bits 4-7 that meter's own beat or the cycle's
         // start) and lifts (bits by meter), its own count while stopped, the beat each meter last struck (never twice),
         // and for the page: where in the cycle, each meter's strikes so far and its lowest note.
@@ -640,6 +646,8 @@ namespace synth
         int getRunnerBeatPosition() const noexcept { return runBeatShown.load(); }
         int getRelentlessStrikes() const noexcept { return relStrikeCount.load() + 1; }
         int getRelentlessStep() const noexcept { return relStepShown.load(); }   // 0-15 in the cycle, -1 resting
+        int getBloodrushStrikes() const noexcept { return rushStrikeCount.load() + 1; }
+        int getBloodrushStep() const noexcept { return rushStepShown.load(); }   // 0-15 in the cycle, -1 resting
         // POLYMETER: where in the cycle (0-9999; -1 still), strikes made so far (0 until the first), each meter's
         // strikes so far, and the lowest note on each meter (-1 none).
         int getPolyPhase() const noexcept { return polyPhaseShown.load(); }

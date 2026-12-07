@@ -717,6 +717,15 @@ namespace ParamIDs
     inline constexpr auto relentlessDivision = "relentlessDivision";   // synth::relentless::divisionNames
     inline constexpr auto relentlessAccent   = "relentlessAccent";     // 0 to 1: strikes off the landings softer
     inline constexpr auto relentlessLift     = "relentlessLift";       // 0 to 1: the damper's lift before each strike
+    // BLOODRUSH (1.56.0, version hint 76, synth::bloodrush): MIDNIGHT SUN's signature: the held notes struck again in
+    // swung house and rave rhythms, in time with the song. In presets.
+    inline constexpr auto rushOn       = "rushOn";
+    inline constexpr auto rushAmount   = "rushAmount";     // 0 to 1: the strikes in by tier (the macro's)
+    inline constexpr auto rushPattern  = "rushPattern";    // synth::bloodrush::patternNames
+    inline constexpr auto rushDivision = "rushDivision";   // synth::bloodrush::divisionNames
+    inline constexpr auto rushSwing    = "rushSwing";      // 0 to 1: the odd steps up to a third of a step late
+    inline constexpr auto rushAccent   = "rushAccent";     // 0 to 1: strikes off the first tier softer
+    inline constexpr auto rushLift     = "rushLift";       // 0 to 1: the damper's lift before each strike
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";
