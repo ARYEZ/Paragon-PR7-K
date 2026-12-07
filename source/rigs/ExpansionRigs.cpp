@@ -16542,7 +16542,7 @@ namespace
         delay (blip, "1/16", 0.35f, 0.16f, true, 4.0f);
         finish (blip, RT::room, 0.4f, 0.1f);
         bloodrush (blip, { skip, s16, 0.35f, 0.5f, 0.5f });
-        blip.set (ParamIDs::patchLevel, -2.6f);
+        blip.set (ParamIDs::patchLevel, -3.5f);
         x.add (blip);
 
         auto crystal = x.make ("Chalice Pluck", 17, { "Pluck", "Coven", "Bell", "Glass" },
@@ -16563,7 +16563,7 @@ namespace
         route (crystal, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (crystal, RT::plate, 0.6f, 0.2f);
         bloodrush (crystal, { skip, s16, 0.4f, 0.45f, 0.45f });
-        crystal.set (ParamIDs::patchLevel, -4.5f);
+        crystal.set (ParamIDs::patchLevel, -5.9f);
         x.add (crystal);
 
         auto claw = x.make ("Claw Pluck", 18, { "Pluck", "Lycans", "Metal", "Ring" },
@@ -16580,7 +16580,7 @@ namespace
         route (claw, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (claw, RT::room, 0.3f, 0.08f);
         bloodrush (claw, { stab, s16, 0.3f, 0.5f, 0.5f });
-        claw.set (ParamIDs::patchLevel, 8.0f);
+        claw.set (ParamIDs::patchLevel, 6.2f);
         x.add (claw);
 
         // Zampler's two house packs, each patch as sampled, BLOODRUSH at 0 for MACRO 3: the leads and synths on CLUB's
