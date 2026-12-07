@@ -16331,16 +16331,18 @@ namespace
 
         // ---- BASSES ------------------------------------------------------------------------------------------
         auto warehouse = x.make ("Warehouse Bass", 7, { "Bass", "Club", "Pulse", "Offbeat" },
-            "The warehouse's rolling bass: a square and a sine an octave down, the filter popping open on each hit and "
-            "shutting again, a touch of tube grit. Hold the root and turn up BLOODRUSH for the offbeat bass, then the "
-            "groove, then the roll. MOD WHEEL: opens the filter. MACROS: BRIGHT, SPACE, BLOODRUSH.");
-        warehouse.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.45f);
-        on (warehouse, 1, sine, 0.4f);
+            "The warehouse's rolling bass: two saws a few cents apart through a squelching, resonant 12 dB filter that "
+            "pops open on each hit and shuts again, a sine an octave down holding the floor. Hold the root and turn up "
+            "BLOODRUSH for the offbeat bass, then the groove, then the roll. MOD WHEEL: opens the filter. MACROS: "
+            "BRIGHT, SPACE, BLOODRUSH.");
+        warehouse.osc (0, "Wave", saw).osc (0, "Volume", 0.4f).osc (0, "Fine", -6.0f);
+        on (warehouse, 2, saw, 0.4f);
+        warehouse.osc (2, "Fine", 6.0f);
+        on (warehouse, 1, sine, 0.45f);
         warehouse.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
-        warehouse.filter (FilterType::lp24, 420.0f, 0.4f, 0.55f).filterEnvelope (0.0f, 140.0f, 0.2f, 80.0f)
+        warehouse.filter (FilterType::lp12, 520.0f, 0.62f, 0.7f).filterEnvelope (0.0f, 110.0f, 0.1f, 70.0f)
                  .set (ParamIDs::fltKey, 0.5f)
                  .ampEnvelope (1.0f, 260.0f, 0.75f, 90.0f)
-                 .shaper (0, synth::ShaperModel::tube, 0.25f)
                  .mono (0.0f);
         pkVelocity (warehouse, 0.5f, 0.2f, 0.4f);
         route (warehouse, "modWheel", ParamIDs::fltCutoff, 0.25f);
