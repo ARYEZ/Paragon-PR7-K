@@ -70,11 +70,16 @@ SettingsPage::SettingsPage (ParagonX1AudioProcessor& p)
     theGrid.setTooltip ("The faceplate always shows THE GRID, whatever preset is loaded");
     bankArtwork.onClick = [] { Finish::setFaceArtwork (true); };
     theGrid.onClick = [] { Finish::setFaceArtwork (false); };
+    // 1.55.0: ART STYLE.
+    gridStyle.setTooltip ("Expansions' pictures in the neon grid style, on the faceplate and behind the preset list");
+    paintedStyle.setTooltip ("Expansions' pictures in the painted style where a bank has one (others keep their grid picture)");
+    gridStyle.onClick = [] { Finish::setArtStyle (Finish::ArtStyle::grid); };
+    paintedStyle.onClick = [] { Finish::setArtStyle (Finish::ArtStyle::painted); };
     Finish::changes().addChangeListener (this);
     showFinish();
 
     for (auto* component : std::initializer_list<juce::Component*> { &tune, &openFolder, &pearlWhite, &pearlWhiteNeon, &pearlBlack,
-                                                                      &bankArtwork, &theGrid })
+                                                                      &bankArtwork, &theGrid, &gridStyle, &paintedStyle })
         addAndMakeVisible (component);
     processor.rigBroadcaster.addChangeListener (this);
 
@@ -217,6 +222,8 @@ void SettingsPage::showFinish()
     styleButton (pearlBlack, Finish::get() == Finish::Type::pearlBlack);
     styleButton (bankArtwork, Finish::faceArtwork());
     styleButton (theGrid, ! Finish::faceArtwork());
+    styleButton (gridStyle, Finish::artStyle() == Finish::ArtStyle::grid);
+    styleButton (paintedStyle, Finish::artStyle() == Finish::ArtStyle::painted);
     repaint();
 }
 
@@ -261,8 +268,11 @@ void SettingsPage::paint (juce::Graphics& g)
         g.setColour (ParagonColours::textDim);
         g.setFont (juce::FontOptions (13.0f));
         g.drawFittedText ("What the faceplate shows behind its glass: an expansion preset's bank picture, or always THE GRID. "
-                          "Saved on this computer, so every PR7-K you open uses it.",
+                          "ART STYLE picks the banks' pictures, here and in the preset list: GRID or PAINTED. Saved on this computer.",
                           inner.removeFromTop (44), juce::Justification::topLeft, 3, 1.0f);
+        g.setColour (ParagonColours::text);
+        g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+        g.drawText ("ART STYLE", styleLabelArea, juce::Justification::centredLeft, false);
     }
     section (rigsArea, "PRESETS", "Your presets are files in this folder, so you can back them up or share them:\n"
                                   + processor.getRigLibrary().getFolder().getFullPathName());
@@ -345,4 +355,10 @@ void SettingsPage::resized()
     auto artButtons = artArea.withTrimmedTop (74).removeFromTop (32);
     bankArtwork.setBounds (artButtons.removeFromLeft (buttonWidth));
     theGrid.setBounds (artButtons.withTrimmedLeft (12).removeFromLeft (buttonWidth));
+    // 1.55.0: ART STYLE, a row under them, its name at the left.
+    auto styleRow = artArea.withTrimmedTop (114).removeFromTop (32);
+    styleLabelArea = styleRow.removeFromLeft (84);
+    const auto styleWidth = juce::jmin (buttonWidth, (styleRow.getWidth() - 12) / 2);
+    gridStyle.setBounds (styleRow.removeFromLeft (styleWidth));
+    paintedStyle.setBounds (styleRow.withTrimmedLeft (12).removeFromLeft (styleWidth));
 }

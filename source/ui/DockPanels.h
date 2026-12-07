@@ -60,6 +60,8 @@ private:
     // 0.74.1, FINISH (as PR7-G's): the unit's colour, the chosen one lit.
     juce::TextButton pearlWhite { "PEARL WHITE" }, pearlWhiteNeon { "WHITE + NEON" }, pearlBlack { "PEARL BLACK" };
     juce::TextButton bankArtwork { "BANK ARTWORK" }, theGrid { "THE GRID" };   // 1.53.0: FACEPLATE ART
+    juce::TextButton gridStyle { "GRID" }, paintedStyle { "PAINTED" };          // 1.55.0: ART STYLE
+    juce::Rectangle<int> styleLabelArea;
     void showFinish();
     juce::Rectangle<int> tuneArea, rigsArea, aboutArea, exprArea, finishArea, artArea;
     // CHECK FOR UPDATES (1.36.0): the key and the daily check in ABOUT's title row; the panel in ABOUT's place
@@ -74,6 +76,7 @@ public:
     juce::TextButton& getFinishButton (int type) noexcept { return type == 0 ? pearlWhite : type == 1 ? pearlBlack : pearlWhiteNeon; }   // by Finish::Type, for tests
     juce::TextButton& getCheckUpdatesKey() noexcept { return checkUpdates; }
     juce::TextButton& getFaceArtButton (bool artwork) noexcept { return artwork ? bankArtwork : theGrid; }   // for tests
+    juce::TextButton& getArtStyleButton (bool painted) noexcept { return painted ? paintedStyle : gridStyle; }   // for tests
     juce::ToggleButton& getAutoUpdatesToggle() noexcept { return autoUpdates; }
     UpdatePanel& getUpdatePanel() noexcept { return updatePanel; }
 private:

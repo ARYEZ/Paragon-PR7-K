@@ -508,9 +508,10 @@ void MainView::changeListenerCallback (juce::ChangeBroadcaster* source)
     if (source == &Finish::changes())
     {
         repaint();   // every part of the window draws in the finish it reads as it paints
-        if (Finish::faceArtwork() != faceArtworkShown)   // FACEPLATE ART switched: the faceplate's picture again
+        if (Finish::faceArtwork() != faceArtworkShown || Finish::artStyle() != artStyleShown)   // FACEPLATE ART or ART STYLE switched: the faceplate's picture again
         {
             faceArtworkShown = Finish::faceArtwork();
+            artStyleShown = Finish::artStyle();
             refreshRig();
         }
         return;

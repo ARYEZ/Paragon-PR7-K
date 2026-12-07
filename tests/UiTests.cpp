@@ -672,6 +672,58 @@ TEST_CASE ("FACEPLATE ART: THE GRID keeps the faceplate plain on an expansion pr
     Finish::setFaceArtwork (true);   // (the default, remembered)
 }
 
+TEST_CASE ("ART STYLE: PAINTED puts a bank's painted picture on the faceplate, GRID its grid one", "[ui]")
+{
+    // 1.55.0 (the owner's ask): SETTINGS > FINISH's ART STYLE. The keys are pressed as the owner presses them; the
+    // setting is put back to GRID (its default) after.
+    Finish::setFaceArtwork (true, false);
+    Finish::setArtStyle (Finish::ArtStyle::grid, false);
+    Window w;
+    w.view->setRackShownForTest (false);
+    auto& grid = w.view->getFace().getGrid();
+    const RigLibrary::Entry* newEden = nullptr;
+    for (const auto& entry : w.processor.getRigLibrary().getEntries())
+        if (entry.isFactory && Rig::bankName (entry.rig.bank) == "NEW EDEN" && newEden == nullptr)
+            newEden = &entry;
+    REQUIRE (newEden != nullptr);
+    w.processor.loadRig (*newEden);
+    w.view->refreshRigForTest();
+    const auto centreOf = [] (const juce::Image& image) { return image.getPixelAt (image.getWidth() / 2, image.getHeight() / 3); };
+    const auto shown = [&]
+    {
+        for (int tick = 0; tick < 8; ++tick)
+            grid.updateForTest();
+        const auto shot = grid.createComponentSnapshot (grid.getLocalBounds());
+        return centreOf (shot);
+    };
+    const auto gridPixel = shown();
+
+    w.view->showPage (MainView::Page::settings);
+    auto& page = w.view->getSettingsPage();
+    auto& painted = page.getArtStyleButton (true);
+    auto& gridKey = page.getArtStyleButton (false);
+    for (auto* key : { &painted, &gridKey })
+    {
+        CHECK (page.getLocalBounds().contains (key->getBounds()));
+        CHECK_FALSE (key->getBounds().intersects (page.getFaceArtButton (true).getBounds()));
+        CHECK_FALSE (key->getBounds().intersects (page.getFaceArtButton (false).getBounds()));
+    }
+    CHECK_FALSE (painted.getBounds().intersects (gridKey.getBounds()));
+    painted.onClick();   // (triggerClick is posted, not run at once)
+    CHECK (Finish::artStyle() == Finish::ArtStyle::painted);
+    w.view->showPage (MainView::Page::synth);
+    CHECK (grid.showsArtwork());
+    const auto paintedPixel = shown();
+    const auto wide = RigBrowser::wideArtworkFor (newEden->rig.bank);   // (now the painted one)
+    CHECK (paintedPixel.getBrightness() == Catch::Approx (centreOf (wide).getBrightness()).margin (0.12));
+    CHECK (paintedPixel != gridPixel);
+
+    gridKey.onClick();
+    CHECK (Finish::artStyle() == Finish::ArtStyle::grid);
+    CHECK (shown().getBrightness() == Catch::Approx (gridPixel.getBrightness()).margin (0.02));
+    Finish::setArtStyle (Finish::ArtStyle::grid);   // (the default, remembered)
+}
+
 TEST_CASE ("THE GRID: the full faceplate hides the lower panels and the mod sources, the neon keyboard under it; the sparks follow the newest note's envelopes", "[ui]")
 {
     Window w;

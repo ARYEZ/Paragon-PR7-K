@@ -14,6 +14,7 @@
 #include "rigs/FactoryRigs.h"
 #include "rigs/RigPatch.h"
 #include "rigs/DistinctPass.h"
+#include "ui/Finish.h"
 #include "ui/RigBrowser.h"
 #include "dsp/synth/Arpeggiator.h"
 
@@ -6396,6 +6397,58 @@ TEST_CASE ("The arp randomizer's added scales: Phrygian dominant, double harmoni
     CHECK (notesOf ("Pelog") == std::vector<int> { 0, 1, 3, 7, 8 });
     CHECK (synth::arp::scaleNames.size() == (int) synth::arp::scaleMasks.size());
     CHECK (synth::arp::scaleNames.indexOf ("Whole Tone") == 13);   // the old ones keep their places
+}
+
+TEST_CASE ("Expansions: ART STYLE PAINTED shows a bank's painted pictures where it has them, its grid ones where it hasn't", "[expansions][rigs]")
+{
+    // 1.55.0 (the owner's ask): SETTINGS' ART STYLE, GRID (every bank's neon pictures) or PAINTED (tools/expansion_art/
+    // paint3d.py: NEW EDEN first). Not remembered here; put back to GRID after.
+    int newEden = -1;
+    for (int bank = Rig::numBanks; bank < Rig::numBanksWithExpansions(); ++bank)
+        if (Rig::bankName (bank) == "NEW EDEN")
+            newEden = bank;
+    REQUIRE (newEden >= 0);
+    const auto samePicture = [] (const juce::Image& a, const juce::Image& b)
+    {
+        if (a.getWidth() != b.getWidth() || a.getHeight() != b.getHeight())
+            return false;
+        for (int y = 0; y < a.getHeight(); y += 37)
+            for (int x = 0; x < a.getWidth(); x += 41)
+                if (a.getPixelAt (x, y) != b.getPixelAt (x, y))
+                    return false;
+        return true;
+    };
+    Finish::setArtStyle (Finish::ArtStyle::grid, false);
+    const auto gridTall = RigBrowser::artworkFor (newEden), gridWide = RigBrowser::wideArtworkFor (newEden);
+    const auto otherTall = RigBrowser::artworkFor (Rig::numBanks), otherWide = RigBrowser::wideArtworkFor (Rig::numBanks);
+    CHECK (RigBrowser::hasPaintedArtwork (newEden));
+    CHECK_FALSE (RigBrowser::hasPaintedArtwork (Rig::numBanks));   // NEON RAIN: grid pictures only, so far
+    CHECK_FALSE (RigBrowser::hasPaintedArtwork (0));
+
+    Finish::setArtStyle (Finish::ArtStyle::painted, false);
+    const auto paintedTall = RigBrowser::artworkFor (newEden), paintedWide = RigBrowser::wideArtworkFor (newEden);
+    REQUIRE (paintedTall.isValid());
+    REQUIRE (paintedWide.isValid());
+    CHECK (paintedTall.getWidth() == 1100);   // the same sizes as the grid pictures
+    CHECK (paintedTall.getHeight() == 1260);
+    CHECK (paintedWide.getWidth() == 2130);
+    CHECK (paintedWide.getHeight() == 428);
+    CHECK_FALSE (samePicture (paintedTall, gridTall));
+    CHECK_FALSE (samePicture (paintedWide, gridWide));
+    CHECK (samePicture (RigBrowser::artworkFor (Rig::numBanks), otherTall));    // a bank without one keeps its grid picture
+    CHECK (samePicture (RigBrowser::wideArtworkFor (Rig::numBanks), otherWide));
+    CHECK_FALSE (RigBrowser::artworkFor (0).isValid());
+
+    // the preset list follows the setting while it's shown
+    ParagonX1AudioProcessor processor;
+    RigBrowser browser (processor);
+    browser.setSize (1576, 670);
+    browser.showFilter (0, newEden);
+    const auto paintedShot = browser.createComponentSnapshot (browser.getLocalBounds(), true, 1.0f);
+    Finish::setArtStyle (Finish::ArtStyle::grid, false);
+    const auto gridShot = browser.createComponentSnapshot (browser.getLocalBounds(), true, 1.0f);
+    CHECK_FALSE (samePicture (paintedShot, gridShot));
+    CHECK (samePicture (RigBrowser::artworkFor (newEden), gridTall));
 }
 
 TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for the banks that have one", "[expansions][rigs]")

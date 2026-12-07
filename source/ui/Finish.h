@@ -34,6 +34,13 @@ namespace Finish
     bool faceArtwork();
     void setFaceArtwork (bool shown, bool remember = true);
 
+    // 1.55.0 (the owner's ask): ART STYLE, which version of an expansion's pictures the faceplate and the preset list
+    // show: GRID (the neon pictures every bank has) or PAINTED (a painted version, art_<code>_painted.jpg; a bank
+    // without one shows its grid picture). Saved in the same settings file; `remember` off for tests and snapshots.
+    enum class ArtStyle { grid, painted };
+    ArtStyle artStyle();
+    void setArtStyle (ArtStyle, bool remember = true);
+
     // 0.49.0: whether the SYNTH page shows the rack (the OSCILLATORS and FILTER panels) or the front panel,
     // remembered in the same settings file, for every PR7-K window.
     bool rackShown();

@@ -1,6 +1,7 @@
 #include "RigBrowser.h"
 
 #include "ParagonArt.h"
+#include "Finish.h"
 #include "rigs/Expansions.h"
 
 #include "Parameters.h"
@@ -147,6 +148,7 @@ RigBrowser::RigBrowser (ParagonX1AudioProcessor& p) : processor (p)
     addChildComponent (mimicPanel);
 
     processor.rigBroadcaster.addChangeListener (this);
+    Finish::changes().addChangeListener (this);   // 1.55.0: ART STYLE changes the list's picture
 
     if (const auto* current = processor.findCurrentRigEntry())
         selectEntry (current);
@@ -166,10 +168,16 @@ void RigBrowser::showMimic (bool show)
 RigBrowser::~RigBrowser()
 {
     processor.rigBroadcaster.removeChangeListener (this);
+    Finish::changes().removeChangeListener (this);
 }
 
-void RigBrowser::changeListenerCallback (juce::ChangeBroadcaster*)
+void RigBrowser::changeListenerCallback (juce::ChangeBroadcaster* source)
 {
+    if (source == &Finish::changes())   // the finish or the art style: the picture again, if it changed
+    {
+        updateArtwork();
+        return;
+    }
     // The library was rescanned (save, delete...) or another rig loaded.
     refreshList();
 }
@@ -439,33 +447,45 @@ void RigBrowser::confirmDelete()
     }));
 }
 
-juce::Image RigBrowser::artworkFor (int bank)
+namespace
 {
-    if (bank < Rig::numBanks || bank >= Rig::numBanksWithExpansions())
+    // A bank's picture by its file's prefix ("art" or "wide"): PAINTED's version when that style is chosen and the bank
+    // has one (1.55.0), else the GRID picture every bank has.
+    juce::Image expansionPicture (const char* prefix, int bank)
+    {
+        if (bank < Rig::numBanks || bank >= Rig::numBanksWithExpansions())
+            return {};
+        const auto stem = juce::String (prefix) + "_" + juce::String (expansions::list[(size_t) (bank - Rig::numBanks)].code);
+        int size = 0;
+        if (Finish::artStyle() == Finish::ArtStyle::painted)
+            if (const auto* data = ParagonArt::getNamedResource ((stem + "_painted_jpg").toRawUTF8(), size))
+                return juce::ImageCache::getFromMemory (data, size);
+        if (const auto* data = ParagonArt::getNamedResource ((stem + "_jpg").toRawUTF8(), size))
+            return juce::ImageCache::getFromMemory (data, size);
         return {};
-    const auto name = "art_" + juce::String (expansions::list[(size_t) (bank - Rig::numBanks)].code) + "_jpg";
-    int size = 0;
-    if (const auto* data = ParagonArt::getNamedResource (name.toRawUTF8(), size))
-        return juce::ImageCache::getFromMemory (data, size);
-    return {};
+    }
 }
 
-juce::Image RigBrowser::wideArtworkFor (int bank)
+juce::Image RigBrowser::artworkFor (int bank) { return expansionPicture ("art", bank); }
+
+juce::Image RigBrowser::wideArtworkFor (int bank) { return expansionPicture ("wide", bank); }
+
+bool RigBrowser::hasPaintedArtwork (int bank)
 {
     if (bank < Rig::numBanks || bank >= Rig::numBanksWithExpansions())
-        return {};
-    const auto name = "wide_" + juce::String (expansions::list[(size_t) (bank - Rig::numBanks)].code) + "_jpg";
+        return false;
+    const auto code = juce::String (expansions::list[(size_t) (bank - Rig::numBanks)].code);
     int size = 0;
-    if (const auto* data = ParagonArt::getNamedResource (name.toRawUTF8(), size))
-        return juce::ImageCache::getFromMemory (data, size);
-    return {};
+    return ParagonArt::getNamedResource (("art_" + code + "_painted_jpg").toRawUTF8(), size) != nullptr
+        && ParagonArt::getNamedResource (("wide_" + code + "_painted_jpg").toRawUTF8(), size) != nullptr;
 }
 
 void RigBrowser::updateArtwork()
 {
-    if (bankFilter == artworkBank)
+    if (bankFilter == artworkBank && Finish::artStyle() == artworkStyle)
         return;
     artworkBank = bankFilter;
+    artworkStyle = Finish::artStyle();
     artwork = artworkFor (bankFilter);
     repaint (list.getBounds());
 }

@@ -8,6 +8,7 @@ namespace Finish
     {
         constexpr auto settingKey = "chassisFinish";
         constexpr auto faceArtworkKey = "faceArtwork";
+        constexpr auto artStyleKey = "artStyle";
 
         juce::PropertiesFile::Options settingsOptions()
         {
@@ -30,10 +31,12 @@ namespace Finish
                 const auto saved = file.getIntValue (settingKey, (int) Type::pearlBlack);
                 type = saved == (int) Type::pearlWhite || saved == (int) Type::pearlWhiteNeon ? (Type) saved : Type::pearlBlack;
                 faceArtwork = file.getBoolValue (faceArtworkKey, true);
+                artStyle = file.getValue (artStyleKey) == "painted" ? ArtStyle::painted : ArtStyle::grid;
             }
 
             Type type = Type::pearlBlack;
             bool faceArtwork = true;
+            ArtStyle artStyle = ArtStyle::grid;
             juce::ChangeBroadcaster broadcaster;
         };
 
@@ -107,6 +110,23 @@ namespace Finish
         if (state().faceArtwork != shown)
         {
             state().faceArtwork = shown;
+            state().broadcaster.sendSynchronousChangeMessage();
+        }
+    }
+
+    ArtStyle artStyle() { return state().artStyle; }
+
+    void setArtStyle (ArtStyle style, bool remember)
+    {
+        if (remember)
+        {
+            juce::PropertiesFile file (settingsOptions());
+            file.setValue (artStyleKey, style == ArtStyle::painted ? "painted" : "grid");
+            file.saveIfNeeded();
+        }
+        if (state().artStyle != style)
+        {
+            state().artStyle = style;
             state().broadcaster.sendSynchronousChangeMessage();
         }
     }

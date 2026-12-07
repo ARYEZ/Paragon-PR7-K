@@ -2,6 +2,20 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.55.0
+
+**ART STYLE: GRID or PAINTED** (your ask): the expansions' pictures now come in two styles. Choose one in SETTINGS > FINISH, under FACEPLATE ART.
+
+- **GRID** is the neon grid pictures every expansion has had until now.
+- **PAINTED** is a painted, concept-art version. NEW EDEN is the first expansion to have one.
+  - A storm sky, rain and fog over the town.
+  - Wet ground that reflects the searchlights, with the grid kept on it.
+  - Dark buildings where neon is kept to a few lamps and fires.
+  - Lightning, and a lone watcher caught in a searchlight.
+- The choice applies to both the faceplate and the picture behind the preset list.
+- An expansion without a painted picture yet keeps showing its grid one.
+- The choice is saved on this computer, like the finish.
+
 ## 1.54.0
 
 **SFZ ONE-SHOTS** (your ask, for phrase instruments): an SFZ instrument's regions marked `loop_mode=one_shot` now play their whole recording from a tap. Before, PR7-K read the setting but played such regions like any other: letting go of the key cut the phrase short with the AMP's release.

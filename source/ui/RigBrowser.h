@@ -1,5 +1,7 @@
 #pragma once
 
+#include "ui/Finish.h"
+
 #include <juce_gui_basics/juce_gui_basics.h>
 
 #include "PluginProcessor.h"
@@ -40,6 +42,8 @@ public:
     static juce::Image artworkFor (int bank);
     // (1.32.0) The bank's wide picture for the synth's faceplate (tools/expansion_art/wide.py); none for banks A-E.
     static juce::Image wideArtworkFor (int bank);
+    // 1.55.0: whether the bank has PAINTED pictures (both the list's and the faceplate's).
+    static bool hasPaintedArtwork (int bank);
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -98,6 +102,7 @@ private:
     juce::Rectangle<int> sidebarArea, detailsArea;
     juce::Image artwork;          // the shown bank's picture, painted behind the list's rows
     int artworkBank = -2;
+    Finish::ArtStyle artworkStyle = Finish::ArtStyle::grid;   // 1.55.0: the style the picture was taken in
     void updateArtwork();
     juce::Rectangle<int> artworkBounds() const noexcept;
     std::unique_ptr<juce::AlertWindow> dialog;
