@@ -16211,7 +16211,7 @@ namespace
         delay (strobe, "1/8 dotted", 0.3f, 0.14f, true, 4.0f);
         finish (strobe, RT::room, 0.4f, 0.1f);
         bloodrush (strobe, { club, s16, 0.35f, 0.5f, 0.6f });
-        strobe.set (ParamIDs::patchLevel, 0.0f);
+        strobe.set (ParamIDs::patchLevel, -7.2f);
         x.add (strobe);
 
         auto velvet = x.make ("Velvet Lead", 2, { "Lead", "Coven", "Glass", "Vibrato" },
@@ -16233,7 +16233,7 @@ namespace
         delay (velvet, "1/4 dotted", 0.35f, 0.16f, true, 3.5f);
         finish (velvet, RT::hall, 0.75f, 0.2f);
         bloodrush (velvet, { skip, s16, 0.4f, 0.5f, 0.5f });
-        velvet.set (ParamIDs::patchLevel, 0.0f);
+        velvet.set (ParamIDs::patchLevel, -3.9f);
         x.add (velvet);
 
         auto howl = x.make ("Howl Lead", 3, { "Lead", "Lycans", "Growl", "Bend" },
@@ -16256,7 +16256,7 @@ namespace
         delay (howl, "1/4", 0.3f, 0.12f, false, 4.0f);
         finish (howl, RT::cathedral, 0.6f, 0.12f);
         bloodrush (howl, { roll, s16, 0.3f, 0.45f, 0.5f });
-        howl.set (ParamIDs::patchLevel, 0.0f);
+        howl.set (ParamIDs::patchLevel, 3.6f);
         x.add (howl);
 
         // ---- PADS --------------------------------------------------------------------------------------------
@@ -16280,7 +16280,7 @@ namespace
         route (rain, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (rain, RT::hall, 0.85f, 0.28f);
         bloodrush (rain, { stab, s16, 0.35f, 0.5f, 0.8f });
-        rain.set (ParamIDs::patchLevel, 0.0f);
+        rain.set (ParamIDs::patchLevel, -7.4f);
         x.add (rain);
 
         auto choir = x.make ("Blood Choir", 5, { "Pad", "Coven", "Choir", "Voice" },
@@ -16302,7 +16302,7 @@ namespace
         route (choir, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (choir, RT::cathedral, 0.85f, 0.3f);
         bloodrush (choir, { club, s8, 0.3f, 0.45f, 0.8f });
-        choir.set (ParamIDs::patchLevel, 0.0f);
+        choir.set (ParamIDs::patchLevel, -8.4f);
         x.add (choir);
 
         auto tunnel = x.make ("Tunnel Drone", 6, { "Pad", "Lycans", "Drone", "Rumble" },
@@ -16326,7 +16326,7 @@ namespace
         route (tunnel, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (tunnel, RT::cathedral, 0.9f, 0.3f);
         bloodrush (tunnel, { roll, s8, 0.25f, 0.5f, 0.75f });
-        tunnel.set (ParamIDs::patchLevel, 0.0f);
+        tunnel.set (ParamIDs::patchLevel, -4.8f);
         x.add (tunnel);
 
         // ---- BASSES ------------------------------------------------------------------------------------------
@@ -16347,7 +16347,7 @@ namespace
         route (warehouse, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (warehouse, RT::room, 0.3f, 0.03f);
         bloodrush (warehouse, { club, s16, 0.35f, 0.45f, 0.7f });
-        warehouse.set (ParamIDs::patchLevel, 0.0f);
+        warehouse.set (ParamIDs::patchLevel, -4.6f);
         x.add (warehouse);
 
         auto silk = x.make ("Silk Sub", 8, { "Bass", "Coven", "Sine", "Deep" },
@@ -16386,7 +16386,7 @@ namespace
         route (feral, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (feral, RT::room, 0.25f, 0.0f);
         bloodrush (feral, { roll, s16, 0.3f, 0.5f, 0.6f });
-        feral.set (ParamIDs::patchLevel, 0.0f);
+        feral.set (ParamIDs::patchLevel, 4.1f);
         feral.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for the drive's first hit
         x.add (feral);
 
@@ -16412,7 +16412,7 @@ namespace
         delay (midnight, "1/8 dotted", 0.25f, 0.1f, true, 4.0f);
         finish (midnight, RT::room, 0.5f, 0.12f);
         bloodrush (midnight, { stab, s16, 0.35f, 0.5f, 0.6f });
-        midnight.set (ParamIDs::patchLevel, 0.0f);
+        midnight.set (ParamIDs::patchLevel, -8.2f);
         x.add (midnight);
 
         auto organ = x.make ("Coven Organ", 11, { "Keys", "Coven", "Organ", "Cold" },
@@ -16435,7 +16435,7 @@ namespace
         route (organ, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (organ, RT::cathedral, 0.75f, 0.22f);
         bloodrush (organ, { stab, s16, 0.35f, 0.55f, 0.7f });
-        organ.set (ParamIDs::patchLevel, 0.0f);
+        organ.set (ParamIDs::patchLevel, -1.5f);
         x.add (organ);
 
         auto subway = x.make ("Subway Keys", 12, { "Keys", "Lycans", "Electric Piano", "Detuned" },
@@ -16459,7 +16459,7 @@ namespace
         delay (subway, "1/4 dotted", 0.3f, 0.12f, false, 3.0f);
         finish (subway, RT::hall, 0.6f, 0.14f);
         bloodrush (subway, { club, s16, 0.4f, 0.5f, 0.6f });
-        subway.set (ParamIDs::patchLevel, 0.0f);
+        subway.set (ParamIDs::patchLevel, -3.4f);
         x.add (subway);
 
         // ---- ARPS --------------------------------------------------------------------------------------------
@@ -16482,7 +16482,7 @@ namespace
         delay (rave, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
         finish (rave, RT::room, 0.45f, 0.1f);
         bloodrush (rave, { roll, s16, 0.35f, 0.5f, 0.6f });
-        rave.set (ParamIDs::patchLevel, 0.0f);
+        rave.set (ParamIDs::patchLevel, 2.7f);
         x.add (rave);
 
         auto moon = x.make ("Moonlight Arp", 14, { "Arp", "Coven", "Bells", "Minor" },
@@ -16502,7 +16502,7 @@ namespace
         delay (moon, "1/4 dotted", 0.45f, 0.2f, true, 3.5f);
         finish (moon, RT::hall, 0.75f, 0.2f);
         bloodrush (moon, { club, s16, 0.35f, 0.5f, 0.65f });
-        moon.set (ParamIDs::patchLevel, 0.0f);
+        moon.set (ParamIDs::patchLevel, -1.6f);
         x.add (moon);
 
         auto chase = x.make ("Lycan Chase", 15, { "Arp", "Lycans", "Random", "Chase" },
@@ -16521,7 +16521,7 @@ namespace
         delay (chase, "1/16", 0.25f, 0.1f, true, 4.0f);
         finish (chase, RT::room, 0.4f, 0.08f);
         bloodrush (chase, { roll, s32, 0.25f, 0.5f, 0.55f });
-        chase.set (ParamIDs::patchLevel, 0.0f);
+        chase.set (ParamIDs::patchLevel, 4.2f);
         x.add (chase);
 
         // ---- PLUCKS ------------------------------------------------------------------------------------------
@@ -16542,7 +16542,7 @@ namespace
         delay (blip, "1/16", 0.35f, 0.16f, true, 4.0f);
         finish (blip, RT::room, 0.4f, 0.1f);
         bloodrush (blip, { skip, s16, 0.35f, 0.5f, 0.5f });
-        blip.set (ParamIDs::patchLevel, 0.0f);
+        blip.set (ParamIDs::patchLevel, -2.6f);
         x.add (blip);
 
         auto crystal = x.make ("Chalice Pluck", 17, { "Pluck", "Coven", "Bell", "Glass" },
@@ -16563,16 +16563,16 @@ namespace
         route (crystal, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (crystal, RT::plate, 0.6f, 0.2f);
         bloodrush (crystal, { skip, s16, 0.4f, 0.45f, 0.45f });
-        crystal.set (ParamIDs::patchLevel, 0.0f);
+        crystal.set (ParamIDs::patchLevel, -4.5f);
         x.add (crystal);
 
         auto claw = x.make ("Claw Pluck", 18, { "Pluck", "Lycans", "Metal", "Ring" },
             "Claws across a steel shutter: a saw ring-modulated at a clangorous ratio through a snapping band-pass, a "
             "short burst of scrape on every note, a hard little room. Hold notes; BLOODRUSH rakes them in the "
             "organ-stab groove. MOD WHEEL: more metal. MACROS: BRIGHT, SPACE, BLOODRUSH.");
-        claw.osc (0, "Wave", saw).osc (0, "Volume", 0.5f).osc (0, "AmAmount", 0.6f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.683f);
+        claw.osc (0, "Wave", saw).osc (0, "Volume", 1.0f).osc (0, "AmAmount", 0.6f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.683f);
         pkStrike (claw, 1, 0, 0.25f, 18.0f, 0.1f);
-        claw.filter (FilterType::bp12, 900.0f, 0.4f, 0.45f).filterEnvelope (0.0f, 180.0f, 0.2f, 120.0f)
+        claw.filter (FilterType::bp12, 300.0f, 0.4f, 0.45f).filterEnvelope (0.0f, 180.0f, 0.2f, 120.0f)
             .set (ParamIDs::fltKey, 1.0f)
             .ampEnvelope (0.5f, 300.0f, 0.2f, 150.0f);
         pkVelocity (claw, 0.5f, 0.3f, 0.5f);
@@ -16580,7 +16580,7 @@ namespace
         route (claw, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (claw, RT::room, 0.3f, 0.08f);
         bloodrush (claw, { stab, s16, 0.3f, 0.5f, 0.5f });
-        claw.set (ParamIDs::patchLevel, 0.0f);
+        claw.set (ParamIDs::patchLevel, 8.0f);
         x.add (claw);
 
         // Zampler's two house packs, each patch as sampled, BLOODRUSH at 0 for MACRO 3: the leads and synths on CLUB's
