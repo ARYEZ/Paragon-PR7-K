@@ -2,6 +2,28 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.56.0
+
+**MIDNIGHT SUN** (your theme and name): a new expansion, a dark late-'90s club night in the rain with something dangerous in the crowd. It has 123 presets.
+
+- **18 of PR7-K's own sounds**, in three columns:
+  - **the club:** Strobe Lead, Rain Haze, Warehouse Bass, Midnight Stab, Rave Pulse, Laser Blip;
+  - **the coven:** Velvet Lead, Blood Choir, Silk Sub, Coven Organ, Moonlight Arp, Chalice Pluck;
+  - **the lycans:** Howl Lead, Tunnel Drone, Feral Bass, Subway Keys, Lycan Chase, Claw Pluck.
+- **Then Zampler's Deluxe Houze Junkie (62) and Deephouse Factory (43)**, each patch as it was sampled. They need your own copies: the folders "Zampler Deluxe Houze Junkie" and "Zampler Deephouse Factory" in PR7-K's Libraries folder. Without them those presets are silent and say what they need. Patches whose recordings another bank already plays were left out.
+- **Its pictures:** both styles, GRID and PAINTED (the painted one is the dramatic version you chose), with the title in the font you picked.
+
+**BLOODRUSH, the new signature effect** (your name; MACRO 3 on every MIDNIGHT SUN preset). It strikes the notes you hold again in swung house and rave rhythms, in time with the song.
+
+- **As you turn MACRO 3 up:** first the offbeats, then the groove, then rolling sixteenths.
+- **PATTERN:** CLUB (the sketch you heard), STAB, ROLL or SKIP.
+- **STEP:** 1/16, 1/8 or 1/32.
+- **SWING** pushes every other step late.
+- **ACCENT** softens the strikes that aren't on the main hits.
+- **LIFT** dips the sound just before each strike, so it hits harder.
+- At AMOUNT 0 (MACRO 3 all the way left) every preset sounds exactly as it was built.
+- AMOUNT, SWING and LIFT can be moved from the mod matrix. Its page is in the SIGNATURE slot on the FX page.
+
 ## 1.55.0
 
 **ART STYLE: GRID or PAINTED** (your ask): the expansions' pictures now come in two styles. Choose one in SETTINGS > FINISH, under FACEPLATE ART.
