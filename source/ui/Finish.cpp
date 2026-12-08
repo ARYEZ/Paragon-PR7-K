@@ -31,7 +31,7 @@ namespace Finish
                 const auto saved = file.getIntValue (settingKey, (int) Type::pearlBlack);
                 type = saved == (int) Type::pearlWhite || saved == (int) Type::pearlWhiteNeon ? (Type) saved : Type::pearlBlack;
                 faceArtwork = file.getBoolValue (faceArtworkKey, true);
-                artStyle = file.getValue (artStyleKey) == "painted" ? ArtStyle::painted : ArtStyle::grid;
+                artStyle = file.getValue (artStyleKey) == "grid" || file.getValue (artStyleKey).isEmpty() ? ArtStyle::grid : ArtStyle::custom;
             }
 
             Type type = Type::pearlBlack;
@@ -121,7 +121,7 @@ namespace Finish
         if (remember)
         {
             juce::PropertiesFile file (settingsOptions());
-            file.setValue (artStyleKey, style == ArtStyle::painted ? "painted" : "grid");
+            file.setValue (artStyleKey, style == ArtStyle::custom ? "custom" : "grid");
             file.saveIfNeeded();
         }
         if (state().artStyle != style)

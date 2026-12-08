@@ -60,8 +60,13 @@ private:
     // 0.74.1, FINISH (as PR7-G's): the unit's colour, the chosen one lit.
     juce::TextButton pearlWhite { "PEARL WHITE" }, pearlWhiteNeon { "WHITE + NEON" }, pearlBlack { "PEARL BLACK" };
     juce::TextButton bankArtwork { "BANK ARTWORK" }, theGrid { "THE GRID" };   // 1.53.0: FACEPLATE ART
-    juce::TextButton gridStyle { "GRID" }, paintedStyle { "PAINTED" };          // 1.55.0: ART STYLE
+    juce::TextButton gridStyle { "GRID" }, customStyle { "CUSTOM" };            // 1.55.0: ART STYLE (CUSTOM was PAINTED)
     juce::Rectangle<int> styleLabelArea;
+    // 1.57.0: YOUR ART, the loaded preset's bank's own pictures (CustomArt.h).
+    juce::TextButton loadFaceplate { "FACEPLATE..." }, loadTall { "TALL..." }, removeArt { "REMOVE" };
+    juce::Rectangle<int> yourArtLabel;
+    int currentBank() const;
+    void loadArt (bool wide);
     void showFinish();
     juce::Rectangle<int> tuneArea, rigsArea, aboutArea, exprArea, finishArea, artArea;
     // CHECK FOR UPDATES (1.36.0): the key and the daily check in ABOUT's title row; the panel in ABOUT's place
@@ -76,7 +81,10 @@ public:
     juce::TextButton& getFinishButton (int type) noexcept { return type == 0 ? pearlWhite : type == 1 ? pearlBlack : pearlWhiteNeon; }   // by Finish::Type, for tests
     juce::TextButton& getCheckUpdatesKey() noexcept { return checkUpdates; }
     juce::TextButton& getFaceArtButton (bool artwork) noexcept { return artwork ? bankArtwork : theGrid; }   // for tests
-    juce::TextButton& getArtStyleButton (bool painted) noexcept { return painted ? paintedStyle : gridStyle; }   // for tests
+    juce::TextButton& getArtStyleButton (bool custom) noexcept { return custom ? customStyle : gridStyle; }   // for tests
+    juce::TextButton& getRemoveArtButton() noexcept { return removeArt; }   // for tests
+    juce::TextButton& getArtLoadButton (bool wide) noexcept { return wide ? loadFaceplate : loadTall; }   // for tests
+    std::function<juce::File (bool wide)> chooseArtForTest;   // tests: the file LOAD would pick, without a dialog
     juce::ToggleButton& getAutoUpdatesToggle() noexcept { return autoUpdates; }
     UpdatePanel& getUpdatePanel() noexcept { return updatePanel; }
 private:

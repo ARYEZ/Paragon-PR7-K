@@ -2,6 +2,7 @@
 #include "ui/RigBrowser.h"
 
 #include "ui/Finish.h"
+#include "ui/CustomArt.h"
 
 #include "ModDestinations.h"
 
@@ -379,7 +380,11 @@ void MainView::offerMissingLibrary()
     {
         juce::AlertWindow::showOkCancelBox (juce::MessageBoxIconType::InfoIcon, "NEEDS " + missing->what,
             "\"" + rig.name + "\" plays " + missing->name + ", a sample library of your own that isn't in PR7-K's Libraries "
-            "folder yet, so it's silent for now.\n\nCopy the \"" + missing->folder + "\" folder into the Libraries folder ("
+            "folder yet, so it's silent for now.\n\n"
+            + (missing == &libraries::vikingSandDune()
+                 ? "Run make_sand_dune_sfz.py on your Viking Vocals SAND DUNE folder: it writes the \"" + missing->folder
+                   + "\" folder into the Libraries folder ("
+                 : "Copy the \"" + missing->folder + "\" folder into the Libraries folder (")
             + audioProcessor.getLibrariesFolder().getFullPathName() + "). PR7-K finds it there on its own.",
             "OPEN THE LIBRARIES FOLDER", "OK", this,
             juce::ModalCallbackFunction::create ([safe = juce::Component::SafePointer<MainView> (this)] (int result)
@@ -508,10 +513,11 @@ void MainView::changeListenerCallback (juce::ChangeBroadcaster* source)
     if (source == &Finish::changes())
     {
         repaint();   // every part of the window draws in the finish it reads as it paints
-        if (Finish::faceArtwork() != faceArtworkShown || Finish::artStyle() != artStyleShown)   // FACEPLATE ART or ART STYLE switched: the faceplate's picture again
+        if (Finish::faceArtwork() != faceArtworkShown || Finish::artStyle() != artStyleShown || customart::version() != customArtShown)   // FACEPLATE ART or ART STYLE switched: the faceplate's picture again
         {
             faceArtworkShown = Finish::faceArtwork();
             artStyleShown = Finish::artStyle();
+            customArtShown = customart::version();
             refreshRig();
         }
         return;

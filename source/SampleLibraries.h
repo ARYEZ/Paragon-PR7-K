@@ -118,6 +118,10 @@ namespace libraries
     const Library& zamplerTranceFuture();
     const Library& zamplerStringTheory();
     const Library& zamplerAenigma();
+    // (1.57.0) The owner's own Viking Vocals SAND DUNE, made into SFZ instruments by the owner's make_sand_dune_sfz.py
+    // (its five held voices and nine phrase sets): folder "Viking Sand Dune". Personal: never shipped or downloaded (the
+    // pack's licence forbids passing its samples on); SANDSEA's SS115-SS128 need it.
+    const Library& vikingSandDune();
     const Library& zamplerCastor();
     const Library& zamplerAlphaJuno();   // (1.22.0) NEON RAIN's
     const Library& zamplerTrickster();   // (1.23.0) HEXTECH's

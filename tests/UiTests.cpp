@@ -7,6 +7,8 @@
 #include "PluginEditor.h"
 #include "PluginProcessor.h"
 #include "ui/Finish.h"
+#include "ui/CustomArt.h"
+#include "rigs/RigLibrary.h"
 #include "ui/ModSourceStrip.h"
 #include "ui/NeonKeyboard.h"
 #include "ui/ParagonLookAndFeel.h"
@@ -672,7 +674,7 @@ TEST_CASE ("FACEPLATE ART: THE GRID keeps the faceplate plain on an expansion pr
     Finish::setFaceArtwork (true);   // (the default, remembered)
 }
 
-TEST_CASE ("ART STYLE: PAINTED puts a bank's painted picture on the faceplate, GRID its grid one", "[ui]")
+TEST_CASE ("ART STYLE: CUSTOM puts a bank's painted picture on the faceplate (none of your own loaded), GRID its grid one", "[ui]")
 {
     // 1.55.0 (the owner's ask): SETTINGS > FINISH's ART STYLE. The keys are pressed as the owner presses them; the
     // setting is put back to GRID (its default) after.
@@ -710,7 +712,7 @@ TEST_CASE ("ART STYLE: PAINTED puts a bank's painted picture on the faceplate, G
     }
     CHECK_FALSE (painted.getBounds().intersects (gridKey.getBounds()));
     painted.onClick();   // (triggerClick is posted, not run at once)
-    CHECK (Finish::artStyle() == Finish::ArtStyle::painted);
+    CHECK (Finish::artStyle() == Finish::ArtStyle::custom);
     w.view->showPage (MainView::Page::synth);
     CHECK (grid.showsArtwork());
     const auto paintedPixel = shown();
@@ -954,4 +956,100 @@ TEST_CASE ("SETTINGS' FINISH: three finishes, the chosen one lit; the neon rings
     CHECK (! page.getFinishButton (0).getBounds().intersects (page.getFinishButton (2).getBounds()));
     CHECK (! page.getFinishButton (1).getBounds().intersects (page.getFinishButton (2).getBounds()));
     Finish::set (before, false);
+}
+
+TEST_CASE ("YOUR ART: a picture of your own loaded for the preset's bank shows on the faceplate and behind the list under CUSTOM; REMOVE puts the built-in one back", "[ui]")
+{
+    // (1.57.0, the owner's ask) The Artwork folder in a temporary place, never the real one.
+    juce::TemporaryFile temp;
+    const auto folder = temp.getFile();
+    folder.createDirectory();
+    customart::setFolderForTest (folder);
+    struct Restore { ~Restore() { customart::setFolderForTest ({}); Finish::setArtStyle (Finish::ArtStyle::grid, false); } } restore;
+
+    // A plain green picture, as a JPEG and a PNG to choose from.
+    const auto write = [&] (const juce::String& name, juce::Colour colour, int w, int h)
+    {
+        juce::Image image (juce::Image::RGB, w, h, true);
+        juce::Graphics (image).fillAll (colour);
+        const auto f = folder.getSiblingFile (name);
+        f.deleteFile();
+        juce::FileOutputStream out (f);
+        juce::PNGImageFormat png;
+        REQUIRE (png.writeImageToStream (image, out));
+        return f;
+    };
+    const auto green = write ("pr7k-test-face.png", juce::Colour (0xff10c020), 2130, 428);
+    const auto blue = write ("pr7k-test-tall.png", juce::Colour (0xff1020c0), 1100, 1260);
+    const auto junk = folder.getSiblingFile ("pr7k-test-junk.png");
+    junk.replaceWithText ("not a picture");
+
+    Finish::setFaceArtwork (true, false);
+    // The loaded picture's own colour (a built-in picture never fills a spot with exactly this flat green).
+    const auto isGreen = [] (juce::Colour c) { return std::abs (c.getRed() - 0x10) < 10 && std::abs (c.getGreen() - 0xc0) < 10 && std::abs (c.getBlue() - 0x20) < 10; };
+    Window w;
+    w.view->setRackShownForTest (false);
+    const RigLibrary::Entry* slingblade = nullptr;
+    for (const auto& entry : w.processor.getRigLibrary().getEntries())
+        if (entry.isFactory && Rig::bankName (entry.rig.bank) == "SLINGBLADE")
+        {
+            slingblade = &entry;
+            break;
+        }
+    REQUIRE (slingblade != nullptr);
+    const auto bank = slingblade->rig.bank;
+    w.processor.loadRig (*slingblade);
+    Finish::setArtStyle (Finish::ArtStyle::grid, false);
+    w.view->showPage (MainView::Page::settings);
+    auto& page = w.view->getSettingsPage();
+
+    // A file that isn't a picture is refused, and nothing changes.
+    juce::String error;
+    CHECK_FALSE (customart::install (bank, true, junk, error));
+    CHECK (error.contains ("couldn't be read"));
+    CHECK (customart::fileFor (bank, true) == juce::File());
+
+    // LOAD: copied into the Artwork folder under the bank's name, ART STYLE switched to CUSTOM.
+    page.chooseArtForTest = [&] (bool wide) { return wide ? green : blue; };
+    page.getArtLoadButton (true).onClick();
+    page.getArtLoadButton (false).onClick();
+    CHECK (Finish::artStyle() == Finish::ArtStyle::custom);
+    CHECK (customart::fileFor (bank, true) == folder.getChildFile ("SLINGBLADE faceplate.png"));
+    CHECK (customart::fileFor (bank, false) == folder.getChildFile ("SLINGBLADE tall.png"));
+    green.deleteFile();   // (kept by its copy)
+    CHECK (isGreen (RigBrowser::wideArtworkFor (bank).getPixelAt (1000, 200)));
+    CHECK (RigBrowser::artworkFor (bank).getPixelAt (500, 600).getBlue() > 150);
+    // Another bank keeps its own pictures.
+    CHECK_FALSE (isGreen (RigBrowser::wideArtworkFor (Rig::numBanks).getPixelAt (1000, 200)));
+
+    // The faceplate shows it.
+    w.view->showPage (MainView::Page::synth);
+    w.view->refreshRigForTest();
+    auto& grid = w.view->getFace().getGrid();
+    for (int tick = 0; tick < 8; ++tick)
+        grid.updateForTest();
+    const auto shot = grid.createComponentSnapshot (grid.getLocalBounds());
+    const auto centre = shot.getPixelAt (shot.getWidth() / 2, shot.getHeight() / 3);
+    CHECK (centre.getGreen() > centre.getRed() + 40);
+
+    // GRID: the built-in picture again (the file kept for CUSTOM).
+    Finish::setArtStyle (Finish::ArtStyle::grid, false);
+    CHECK_FALSE (isGreen (RigBrowser::wideArtworkFor (bank).getPixelAt (1000, 200)));
+    CHECK (customart::fileFor (bank, true).existsAsFile());
+
+    // REMOVE: both gone; under CUSTOM SLINGBLADE shows its built-in painted faceplate again.
+    Finish::setArtStyle (Finish::ArtStyle::custom, false);
+    w.view->showPage (MainView::Page::settings);
+    page.getRemoveArtButton().onClick();
+    CHECK (customart::fileFor (bank, true) == juce::File());
+    CHECK (customart::fileFor (bank, false) == juce::File());
+    CHECK (RigBrowser::wideArtworkFor (bank).isValid());
+    CHECK_FALSE (isGreen (RigBrowser::wideArtworkFor (bank).getPixelAt (1000, 200)));
+
+    // Banks A-E can have their own too (they have no built-in pictures).
+    CHECK_FALSE (RigBrowser::wideArtworkFor (0).isValid());
+    REQUIRE (customart::install (0, true, blue, error));
+    CHECK (RigBrowser::wideArtworkFor (0).isValid());
+    blue.deleteFile();
+    junk.deleteFile();
 }

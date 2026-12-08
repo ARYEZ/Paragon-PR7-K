@@ -35,9 +35,10 @@ namespace Finish
     void setFaceArtwork (bool shown, bool remember = true);
 
     // 1.55.0 (the owner's ask): ART STYLE, which version of an expansion's pictures the faceplate and the preset list
-    // show: GRID (the neon pictures every bank has) or PAINTED (a painted version, art_<code>_painted.jpg; a bank
-    // without one shows its grid picture). Saved in the same settings file; `remember` off for tests and snapshots.
-    enum class ArtStyle { grid, painted };
+    // show: GRID (the neon pictures every bank has) or, since 1.57.0, CUSTOM (it was PAINTED): your own pictures
+    // (CustomArt.h), else a bank's built-in painted one (art_<code>_painted.jpg), else its grid picture. Saved in the
+    // same settings file (a saved "painted" opens as CUSTOM); `remember` off for tests and snapshots.
+    enum class ArtStyle { grid, custom };
     ArtStyle artStyle();
     void setArtStyle (ArtStyle, bool remember = true);
 

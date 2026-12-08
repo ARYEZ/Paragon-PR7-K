@@ -14394,7 +14394,65 @@ namespace
             { "Drums", "Wooden Clap", "DR Wooden Clap", 0.25f },
             { "Drums", "Woodworm", "DR Woodworm", 3.49f },
         };
-        zamplerBank (x, libraries::zamplerOasisOfPercussion(), oasis, "Oasis Of Percussion", meterText, finish, number);
+        number = zamplerBank (x, libraries::zamplerOasisOfPercussion(), oasis, "Oasis Of Percussion", meterText, finish, number);
+
+        // (1.57.0, the owner's ask: "add them to SANDSEA... the user has to load them like we do with the zampler
+        // sounds") Viking Vocals' SAND DUNE: five held voices and nine phrase sets, from SFZ instruments the owner's
+        // make_sand_dune_sfz.py makes on the owner's computer out of the owner's own copy (folder "Viking Sand Dune" in
+        // the Libraries folder). Nothing of the pack is here: only these settings and the instruments' names. Without
+        // the folder, silent and saying what's needed (as the Zampler banks). The settings as made for the owner's
+        // user presets in 1.54.0, MACRO 3 POLYMETER as the rest of the bank (at its left, untouched): the voices'
+        // held notes or the phrases struck again in several meters at once.
+        struct Dune { const char* name; bool voice; int low, high; float level; const char* what; };
+        static const Dune dune[] {
+            { "Ethereal Choir Voice", true, 50, 76, 3.7f, "The Ethereal Choir's held notes (recorded at A3, C4, D4 and C5)" },
+            { "Sands Of Time Voice", true, 57, 77, 3.9f, "Sands Of Time's held notes (recorded at D4, G#4 and C5)" },
+            { "Lyric Desert Voice", true, 55, 77, 4.5f, "Lyric Desert's held notes (recorded at D4 and C5)" },
+            { "Banshee Voice", true, 61, 79, 3.3f, "The Banshee solo's held notes (recorded at G#4 and C5)" },
+            { "Forgotten Cries Voice", true, 62, 76, 3.8f, "Forgotten Cries' long held A4" },
+            { "Breathless Phrases", false, 36, 76, 7.1f, "The 41 Breathless phrases (shorts, stabs, whispers, breathy repeats, gasps and sighs, winds, spirits)" },
+            { "Ethereal Choir Phrases", false, 36, 46, 8.2f, "The 11 Ethereal Choir phrases (the full choir)" },
+            { "Banshee Phrases", false, 36, 49, 7.7f, "The 14 Banshee phrases (each chorus, then its solo)" },
+            { "Desert Witch Phrases", false, 36, 53, 8.2f, "The 18 Desert Witch slides and held cries" },
+            { "Forgotten Cries Phrases", false, 36, 49, 8.5f, "The 14 Forgotten Cries phrases" },
+            { "Lyric Desert Phrases", false, 36, 52, 8.4f, "The 17 Lyric Desert phrases" },
+            { "Sands Of Time Phrases", false, 36, 56, 8.1f, "The 21 Sands Of Time phrases" },
+            { "Vocal Extras Phrases", false, 36, 63, 5.6f, "The 28 Vocal Extras (hums, sirens, scrapes, desert winds, banshee cries)" },
+            { "Vocal Whisper Phrases", false, 36, 60, 6.6f, "The 25 Vocal Whisper loops (4 bars at 110 BPM)" },
+        };
+        const auto& viking = libraries::vikingSandDune();
+        static const char* noteNames[] { "C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B" };
+        const auto noteName = [] (int key) { return juce::String (noteNames[key % 12]) + juce::String (key / 12 - 1); };
+        for (const auto& d : dune)
+        {
+            const auto type = d.voice ? "Vox" : "FX";
+            const auto range = noteName (d.low) + "-" + noteName (d.high);
+            auto b = x.make (d.name, ++number, { type, "Sampled", "Viking Vocals" },
+                juce::String (d.what) + " from your own Viking Vocals SAND DUNE, "
+                + (d.voice ? "played across " + range + " and held as long as the key is (SFZ HOLD loops each note's steady part). "
+                           : "one a key from " + range + ", each as recorded at any key and played whole from a tap. ")
+                + "Needs the folder \"" + viking.folder + "\" (made from your SAND DUNE by make_sand_dune_sfz.py) in "
+                "PR7-K's Libraries folder (without it, silent). MACROS: ECHO (more and longer echoes), SPACE (more and "
+                "bigger reverb), " + meterText);
+            b.osc (0, "Wave", (float) (int) synth::OscWave::sfz).osc (0, "Filter", 0.0f)
+             .set (ParamIDs::ampVel, d.voice ? 0.3f : 0.4f)
+             .ampEnvelope (d.voice ? 150.0f : 0.0f, 300.0f, 1.0f, d.voice ? 1800.0f : 800.0f)
+             .set (ParamIDs::ampReleaseCurve, -1.0f)
+             .set (ParamIDs::voices, 16.0f)
+             .set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f)
+             .set (ParamIDs::delayOn, 1.0f).set (ParamIDs::delayMix, 0.0f)
+             .set (ParamIDs::reverbOn, 1.0f).set (ParamIDs::reverbMix, d.voice ? 0.3f : 0.2f)
+             .set (ParamIDs::patchLevel, d.level);
+            if (d.voice)
+                b.osc (0, "SfzHold", 1.0f).set (ParamIDs::reverbSize, 0.7f);
+            b.rig.sfz[0] = libraries::refFor (viking, juce::String (d.name) + ".sfz");
+            route (b, "macro1", ParamIDs::delayMix, 0.3f);
+            route (b, "macro1", ParamIDs::delayFeedback, 0.25f);
+            route (b, "macro2", ParamIDs::reverbMix, 0.3f);
+            route (b, "macro2", ParamIDs::reverbSize, 0.3f);
+            finish (b, type);
+            x.add (b);
+        }
     }
 
     // WICKED GAME (1.0.0, the owner's theme (a young-adult film series of boys trapped in a glade inside a giant

@@ -2,6 +2,7 @@
 
 #include "Parameters.h"
 #include "ui/Finish.h"
+#include "ui/CustomArt.h"
 #include "ui/ParagonLookAndFeel.h"
 
 namespace DockStyle
@@ -72,14 +73,32 @@ SettingsPage::SettingsPage (ParagonX1AudioProcessor& p)
     theGrid.onClick = [] { Finish::setFaceArtwork (false); };
     // 1.55.0: ART STYLE.
     gridStyle.setTooltip ("Expansions' pictures in the neon grid style, on the faceplate and behind the preset list");
-    paintedStyle.setTooltip ("Expansions' pictures in the painted style where a bank has one (others keep their grid picture)");
+    customStyle.setTooltip ("Your own pictures where you've loaded them (YOUR ART, below), else a bank's painted picture where it has one, else its grid picture");
     gridStyle.onClick = [] { Finish::setArtStyle (Finish::ArtStyle::grid); };
-    paintedStyle.onClick = [] { Finish::setArtStyle (Finish::ArtStyle::painted); };
+    customStyle.onClick = [] { Finish::setArtStyle (Finish::ArtStyle::custom); };
+    // 1.57.0: YOUR ART.
+    loadFaceplate.setTooltip ("Load a picture for the faceplate of the loaded preset's bank (best 2130 x 428, about 5 to 1; JPEG or PNG). "
+                              "Kept in the Artwork folder inside the presets folder; lit while one is loaded");
+    loadTall.setTooltip ("Load a picture for behind the preset list of the loaded preset's bank (best 1100 x 1260; JPEG or PNG)");
+    removeArt.setTooltip ("Remove this bank's own pictures (it shows its built-in ones again)");
+    loadFaceplate.onClick = [this] { loadArt (true); };
+    loadTall.onClick = [this] { loadArt (false); };
+    removeArt.onClick = [this]
+    {
+        customart::remove (currentBank(), true);
+        customart::remove (currentBank(), false);
+        repaint();
+    };
+    for (auto* button : { &loadFaceplate, &loadTall, &removeArt })
+    {
+        styleButton (*button, false);
+        addAndMakeVisible (*button);
+    }
     Finish::changes().addChangeListener (this);
     showFinish();
 
     for (auto* component : std::initializer_list<juce::Component*> { &tune, &openFolder, &pearlWhite, &pearlWhiteNeon, &pearlBlack,
-                                                                      &bankArtwork, &theGrid, &gridStyle, &paintedStyle })
+                                                                      &bankArtwork, &theGrid, &gridStyle, &customStyle })
         addAndMakeVisible (component);
     processor.rigBroadcaster.addChangeListener (this);
 
@@ -223,7 +242,9 @@ void SettingsPage::showFinish()
     styleButton (bankArtwork, Finish::faceArtwork());
     styleButton (theGrid, ! Finish::faceArtwork());
     styleButton (gridStyle, Finish::artStyle() == Finish::ArtStyle::grid);
-    styleButton (paintedStyle, Finish::artStyle() == Finish::ArtStyle::painted);
+    styleButton (customStyle, Finish::artStyle() == Finish::ArtStyle::custom);
+    styleButton (loadFaceplate, customart::fileFor (currentBank(), true) != juce::File());   // 1.57.0: lit when loaded
+    styleButton (loadTall, customart::fileFor (currentBank(), false) != juce::File());
     repaint();
 }
 
@@ -267,12 +288,18 @@ void SettingsPage::paint (juce::Graphics& g)
         g.drawText ("FACEPLATE ART", inner.removeFromTop (24), juce::Justification::centredLeft, false);
         g.setColour (ParagonColours::textDim);
         g.setFont (juce::FontOptions (13.0f));
-        g.drawFittedText ("What the faceplate shows behind its glass: an expansion preset's bank picture, or always THE GRID. "
-                          "ART STYLE picks the banks' pictures, here and in the preset list: GRID or PAINTED. Saved on this computer.",
+        g.drawFittedText ("What the faceplate shows behind its glass: a preset's bank picture, or always THE GRID. "
+                          "ART STYLE picks the banks' pictures, here and in the preset list: GRID, or CUSTOM (your own, below). Saved on this computer.",
                           inner.removeFromTop (44), juce::Justification::topLeft, 3, 1.0f);
         g.setColour (ParagonColours::text);
         g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
         g.drawText ("ART STYLE", styleLabelArea, juce::Justification::centredLeft, false);
+        // 1.57.0: YOUR ART, for the loaded preset's bank (named under it; its keys lit for the pictures loaded).
+        auto label = yourArtLabel;
+        g.drawText ("YOUR ART", label.removeFromTop (17), juce::Justification::bottomLeft, false);
+        g.setColour (ParagonColours::textDim);
+        g.setFont (juce::FontOptions (11.0f));
+        g.drawFittedText ("FOR " + Rig::bankName (currentBank()), label.withTrimmedRight (6), juce::Justification::topLeft, 1, 0.6f);
     }
     section (rigsArea, "PRESETS", "Your presets are files in this folder, so you can back them up or share them:\n"
                                   + processor.getRigLibrary().getFolder().getFullPathName());
@@ -309,7 +336,7 @@ void SettingsPage::paint (juce::Graphics& g)
 void SettingsPage::resized()
 {
     auto area = getLocalBounds();
-    auto top = area.removeFromTop (area.getHeight() / 2 - 6);
+    auto top = area.removeFromTop (area.getHeight() / 2 + 18);   // (1.57.0: room for YOUR ART)
     area.removeFromTop (12);
     const auto third = (top.getWidth() - 24) / 3;   // 0.74.1: TUNE, PRESETS, FINISH
     tuneArea = top.removeFromLeft (third);
@@ -346,12 +373,12 @@ void SettingsPage::resized()
     exprArea = tuneArea.reduced (24, 18).withTrimmedTop (150);
     exprVolume.setBounds (exprArea.withTrimmedTop (98).removeFromTop (ParamControl::knobHeight).withWidth (130));
     openFolder.setBounds (rigsArea.reduced (24, 18).withTrimmedTop (100).removeFromTop (32).withWidth (220));
-    auto finishButtons = finishArea.reduced (24, 18).withTrimmedTop (100).removeFromTop (32);
+    auto finishButtons = finishArea.reduced (24, 18).withTrimmedTop (92).removeFromTop (32);
     const auto buttonWidth = juce::jmin (150, (finishButtons.getWidth() - 24) / 3);
     pearlWhite.setBounds (finishButtons.removeFromLeft (buttonWidth));
     pearlWhiteNeon.setBounds (finishButtons.withTrimmedLeft (12).removeFromLeft (buttonWidth));
     pearlBlack.setBounds (finishButtons.withTrimmedLeft (24 + buttonWidth).removeFromLeft (buttonWidth));
-    artArea = finishArea.reduced (24, 18).withTrimmedTop (150);
+    artArea = finishArea.reduced (24, 18).withTrimmedTop (136);
     auto artButtons = artArea.withTrimmedTop (74).removeFromTop (32);
     bankArtwork.setBounds (artButtons.removeFromLeft (buttonWidth));
     theGrid.setBounds (artButtons.withTrimmedLeft (12).removeFromLeft (buttonWidth));
@@ -360,5 +387,50 @@ void SettingsPage::resized()
     styleLabelArea = styleRow.removeFromLeft (84);
     const auto styleWidth = juce::jmin (buttonWidth, (styleRow.getWidth() - 12) / 2);
     gridStyle.setBounds (styleRow.removeFromLeft (styleWidth));
-    paintedStyle.setBounds (styleRow.withTrimmedLeft (12).removeFromLeft (styleWidth));
+    customStyle.setBounds (styleRow.withTrimmedLeft (12).removeFromLeft (styleWidth));
+    // 1.57.0: YOUR ART, its name and the bank over a row of four keys.
+    auto artRow = artArea.withTrimmedTop (154).removeFromTop (32);
+    yourArtLabel = artRow.removeFromLeft (84);
+    const auto keyWidth = juce::jmin (buttonWidth, (artRow.getWidth() - 16) / 3);
+    for (auto* button : { &loadFaceplate, &loadTall, &removeArt })
+    {
+        button->setBounds (artRow.removeFromLeft (keyWidth));
+        artRow.removeFromLeft (8);
+    }
+}
+
+// 1.57.0: the loaded preset's bank (YOUR ART loads its pictures).
+int SettingsPage::currentBank() const
+{
+    const auto rig = processor.getCurrentRig();
+    for (const auto& entry : processor.getRigLibrary().getEntries())
+        if ((rig.isUserRig() && entry.file == rig.file) || (! rig.isUserRig() && entry.isFactory && entry.factoryKey == rig.factoryName))
+            return entry.rig.bank;
+    return 0;   // an unsaved sound: bank A
+}
+
+void SettingsPage::loadArt (bool wide)
+{
+    const auto bank = currentBank();
+    const auto install = [this, bank, wide] (const juce::File& file)
+    {
+        if (file == juce::File())
+            return;
+        juce::String error;
+        if (customart::install (bank, wide, file, error))
+            Finish::setArtStyle (Finish::ArtStyle::custom, ! (bool) chooseArtForTest);   // a picture loaded: shown at once
+        else
+            juce::AlertWindow::showMessageBoxAsync (juce::MessageBoxIconType::WarningIcon, "COULDN'T LOAD THE PICTURE", error);
+        repaint();
+    };
+    if (chooseArtForTest)
+    {
+        install (chooseArtForTest (wide));
+        return;
+    }
+    chooser = std::make_unique<juce::FileChooser> (wide ? "A faceplate picture for " + Rig::bankName (bank) + " (best 2130 x 428)"
+                                                        : "A tall picture for " + Rig::bankName (bank) + " (best 1100 x 1260)",
+                                                   juce::File::getSpecialLocation (juce::File::userPicturesDirectory), "*.png;*.jpg;*.jpeg");
+    chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                          [install] (const juce::FileChooser& fc) { install (fc.getResult()); });
 }

@@ -38,7 +38,9 @@ namespace expansions
           "magnet-driven bass strings, bowed metal, a giant reed) and inhuman, synthesized rhythms. Three columns: the "
           "heat, the cold, the dream. Built round POLYMETER (1.4.0) and MACRO 3, POLYMETER: the held notes struck "
           "again in 4, 3, 5 and 7 at once. Some play free sample libraries (Squidpipes, VCSL, Big Rusty Drums, the "
-          "Sonatina orchestra's cello and choir). Our own sounds." },
+          "Sonatina orchestra's cello and choir). Our own sounds. Then Zampler's Oasis Of Percussion, as sampled, and (1.57.0) "
+          "Viking Vocals' SAND DUNE: five held voices and nine phrase sets, made from your own copy by make_sand_dune_sfz.py "
+          "(the \"Viking Sand Dune\" folder in PR7-K's Libraries folder; without it, silent)." },
         { "LIGHTCYCLE", "LC",
           "Zampler's Starwave (1.12.0): 34 of its '80s and synthwave synth patches, chosen by ear, each exactly as it was "
           "sampled, with echoes and reverb. Needs your own copy of Starwave in PR7-K's Libraries folder (silent without "

@@ -2,6 +2,7 @@
 
 #include "ParagonArt.h"
 #include "Finish.h"
+#include "CustomArt.h"
 #include "rigs/Expansions.h"
 
 #include "Parameters.h"
@@ -449,15 +450,22 @@ void RigBrowser::confirmDelete()
 
 namespace
 {
-    // A bank's picture by its file's prefix ("art" or "wide"): PAINTED's version when that style is chosen and the bank
-    // has one (1.55.0), else the GRID picture every bank has.
+    // A bank's picture by its file's prefix ("art" or "wide"). Under CUSTOM (1.57.0; PAINTED in 1.55.0): your own
+    // picture for the bank (any bank, A-E too), else its built-in painted one where it has one; else the GRID picture
+    // every expansion has.
     juce::Image expansionPicture (const char* prefix, int bank)
     {
-        if (bank < Rig::numBanks || bank >= Rig::numBanksWithExpansions())
+        if (bank < 0 || bank >= Rig::numBanksWithExpansions())
+            return {};
+        const auto custom = Finish::artStyle() == Finish::ArtStyle::custom;
+        if (custom)
+            if (auto own = customart::load (bank, juce::String (prefix) == "wide"); own.isValid())
+                return own;
+        if (bank < Rig::numBanks)
             return {};
         const auto stem = juce::String (prefix) + "_" + juce::String (expansions::list[(size_t) (bank - Rig::numBanks)].code);
         int size = 0;
-        if (Finish::artStyle() == Finish::ArtStyle::painted)
+        if (custom)
             if (const auto* data = ParagonArt::getNamedResource ((stem + "_painted_jpg").toRawUTF8(), size))
                 return juce::ImageCache::getFromMemory (data, size);
         if (const auto* data = ParagonArt::getNamedResource ((stem + "_jpg").toRawUTF8(), size))
@@ -482,10 +490,11 @@ bool RigBrowser::hasPaintedArtwork (int bank)
 
 void RigBrowser::updateArtwork()
 {
-    if (bankFilter == artworkBank && Finish::artStyle() == artworkStyle)
+    if (bankFilter == artworkBank && Finish::artStyle() == artworkStyle && customart::version() == artworkVersion)
         return;
     artworkBank = bankFilter;
     artworkStyle = Finish::artStyle();
+    artworkVersion = customart::version();
     artwork = artworkFor (bankFilter);
     repaint (list.getBounds());
 }

@@ -72,7 +72,7 @@ TEST_CASE ("Render the editor to a PNG", "[.][snapshot]")
         Finish::set (finish == "white" ? Finish::Type::pearlWhite : finish == "neon" ? Finish::Type::pearlWhiteNeon : Finish::Type::pearlBlack, false);
 
     // PARAGON_SNAPSHOT_ARTSTYLE=painted: the expansions' PAINTED pictures (1.55.0), not remembered.
-    Finish::setArtStyle (env ("PARAGON_SNAPSHOT_ARTSTYLE") == "painted" ? Finish::ArtStyle::painted : Finish::ArtStyle::grid, false);
+    Finish::setArtStyle (env ("PARAGON_SNAPSHOT_ARTSTYLE") == "painted" || env ("PARAGON_SNAPSHOT_ARTSTYLE") == "custom" ? Finish::ArtStyle::custom : Finish::ArtStyle::grid, false);
 
     MainView::offerLibrary = false;   // (no window asking to download the piano)
     // PARAGON_SNAPSHOT_LIBRARIES: a folder holding the Salamander's, linked in so the piano presets play.

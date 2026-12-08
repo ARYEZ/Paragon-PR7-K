@@ -2,6 +2,26 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.57.0
+
+**SANDSEA gets the Viking Vocals SAND DUNE presets** (your ask: "add them to SANDSEA"). Your five held voices and nine phrase sets are now built-in SANDSEA presets, SS115-SS128, after Oasis Of Percussion.
+
+- **They work the way the Zampler presets do.** PR7-K ships none of Viking Vocals' audio, only the presets' settings. They play the "Viking Sand Dune" folder that make_sand_dune_sfz.py made from your own SAND DUNE, in PR7-K's Libraries folder. Without that folder they're silent and say what they need.
+- **The voices** (Ethereal Choir, Sands Of Time, Lyric Desert, Banshee, Forgotten Cries) are held notes that keep singing while you hold the key.
+- **The phrases** put one whole recorded phrase on each key from C2.
+- **MACRO 3 is POLYMETER**, as on the rest of SANDSEA. All the way left, it changes nothing. Turned up, it strikes the held voices, or the phrases, again in several meters at once. In your bank E presets MACRO 3 was ENSEMBLE (more singers); that's gone here.
+- **The copies in bank E (86-99) can be deleted.** The built-in ones play the same files with the same settings.
+
+**ART STYLE: CUSTOM replaces PAINTED, so you can use your own pictures** (your ask). SETTINGS > FINISH has a new row, YOUR ART:
+
+- **FACEPLATE...** loads a picture for the faceplate. Best at 2130 x 428, about 5 to 1. Other shapes are filled and cropped from the centre.
+- **TALL...** loads a picture for behind the preset list. Best at 1100 x 1260.
+- **REMOVE** takes both away again.
+- **Each picture is for the bank of the preset that's loaded**, banks A-E included. The key lights up while that bank has one.
+- **Where they're kept:** your pictures are copied into the Artwork folder inside the presets folder (for example "SLINGBLADE faceplate.png"), so they stay if you move the originals. You can also put files there yourself under those names.
+- **Under CUSTOM, each bank shows** your own picture where you've loaded one, else its built-in painted picture (NEW EDEN, MIDNIGHT SUN, SLINGBLADE's faceplate), else its grid picture.
+- **If you had PAINTED chosen,** PR7-K opens with CUSTOM chosen.
+
 ## 1.56.0
 
 **MIDNIGHT SUN** (your theme and name): a new expansion, a dark late-'90s club night in the rain with something dangerous in the crowd. It has 123 presets.

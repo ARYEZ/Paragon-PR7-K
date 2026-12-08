@@ -103,6 +103,7 @@ private:
     juce::Image artwork;          // the shown bank's picture, painted behind the list's rows
     int artworkBank = -2;
     Finish::ArtStyle artworkStyle = Finish::ArtStyle::grid;   // 1.55.0: the style the picture was taken in
+    int artworkVersion = -1;                                  // 1.57.0: customart::version() it was taken at
     void updateArtwork();
     juce::Rectangle<int> artworkBounds() const noexcept;
     std::unique_ptr<juce::AlertWindow> dialog;

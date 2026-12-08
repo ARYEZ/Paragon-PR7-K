@@ -659,7 +659,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // SANDSEA (1.40.0): the eight kept presets, then all of Harmony Of Realms (less its ten patches filed twice)
             // and Oasis Of Percussion.
-            REQUIRE (rigs.size() == 8 + 106);   // (1.52.0) Harmony Of Realms SANCTUM's
+            REQUIRE (rigs.size() == 8 + 106 + 14);   // (1.52.0) Harmony Of Realms SANCTUM's; (1.57.0) SAND DUNE's 14
             int harmony = 0, oasis = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -672,6 +672,17 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             CHECK (harmony == 0);
             CHECK (oasis == 106);
+            int viking = 0;
+            for (const auto& r : rigs)
+                if (r.tags.contains ("Viking Vocals"))
+                {
+                    ++viking;
+                    REQUIRE (r.sfz.size() == 1);
+                    CHECK (r.sfz.at (0).startsWith ("{sfz:Viking Sand Dune}/"));
+                    CHECK (libraries::libraryFor (r.sfz.at (0)) == &libraries::vikingSandDune());
+                }
+            CHECK (viking == 14);
+            CHECK (rigs.back().name == "Vocal Whisper Phrases");
             CHECK (rigs[0].name == "Desert Cry");
             CHECK (rigs[7].name == "Fretless Slide");
             continue;
@@ -1194,7 +1205,7 @@ TEST_CASE ("SANDSEA: MACRO 3 is POLYMETER on every preset, resting at its left; 
             CHECK (ModDestinations::find (r.destination) != nullptr);
         }
     }
-    CHECK (count == 8 + 106);   // (1.40.0) eight kept presets, then Oasis Of Percussion (Harmony Of Realms: SANCTUM's since 1.52.0)
+    CHECK (count == 8 + 106 + 14);   // (1.57.0) and SAND DUNE's voices and phrases   // (1.40.0) eight kept presets, then Oasis Of Percussion (Harmony Of Realms: SANCTUM's since 1.52.0)
     CHECK (sampled == 2);       // Herald Pipes, Resonator Plate
     CHECK (used.size() == 2);   // Squidpipes and VCSL
 }
@@ -3398,6 +3409,7 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 5, &libraries::zamplerEternalDrones(), { ParamIDs::blackholeOn } },
                          { 47, &libraries::zamplerHarmonyOfRealms(), { ParamIDs::spectreOn } },  // SANCTUM (1.52.0; SANDSEA's until then)
                          { 3, &libraries::zamplerOasisOfPercussion(), { ParamIDs::polyOn } },
+                         { 3, &libraries::vikingSandDune(), { ParamIDs::polyOn } },   // SANDSEA (1.57.0): the owner's SAND DUNE
                          // HARDWIRED (1.41.0): three packs, SCRATCH or FLIP (switching off the one that isn't on changes nothing)
                          { 6, &libraries::zamplerAnalogWarrior(), { ParamIDs::scratchOn, ParamIDs::flipOn } },
                          { 25, &libraries::zamplerCorrosive(), { ParamIDs::echoOn } },   // HYPERDRIVE (1.52.0; HARDWIRED's until then)
@@ -6496,7 +6508,7 @@ TEST_CASE ("Expansions: ART STYLE PAINTED shows a bank's painted pictures where 
     CHECK_FALSE (RigBrowser::hasPaintedArtwork (Rig::numBanks));   // NEON RAIN: grid pictures only, so far
     CHECK_FALSE (RigBrowser::hasPaintedArtwork (0));
 
-    Finish::setArtStyle (Finish::ArtStyle::painted, false);
+    Finish::setArtStyle (Finish::ArtStyle::custom, false);
     const auto paintedTall = RigBrowser::artworkFor (newEden), paintedWide = RigBrowser::wideArtworkFor (newEden);
     REQUIRE (paintedTall.isValid());
     REQUIRE (paintedWide.isValid());
