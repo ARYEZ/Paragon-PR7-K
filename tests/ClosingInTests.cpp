@@ -212,7 +212,7 @@ TEST_CASE ("CLOSING IN in the plugin: its parameters, the matrix, the SIGNATURE 
     STATIC_REQUIRE (ModDestinations::effect ("closeAmount") >= 0);
     STATIC_REQUIRE (ModDestinations::effect ("closeGrowl") >= 0);
     STATIC_REQUIRE (ModDestinations::effect ("closeStrike") >= 0);
-    CHECK (signatureNames()[signatureNames().size() - 1] == "CLOSING IN");
+    CHECK (signatureNames()[signatureNames().size() - 2] == "CLOSING IN");
     CHECK (effects::ClosingIn::lengthNames == juce::StringArray { "1 BAR", "2 BARS", "4 BARS" });
 
     processor.setPlayConfigDetails (0, 2, sampleRate, blockSize);
