@@ -1053,3 +1053,68 @@ TEST_CASE ("YOUR ART: a picture of your own loaded for the preset's bank shows o
     blue.deleteFile();
     junk.deleteFile();
 }
+
+TEST_CASE ("YOUR ART's FOLDER: pictures named for a bank in the chosen folder show by themselves under CUSTOM, found again when added by hand", "[ui]")
+{
+    // (1.58.0, the owner's ask) Two temporary folders: the stand-in Artwork folder and a folder of your own.
+    juce::TemporaryFile tempArtwork, tempMine;
+    const auto artwork = tempArtwork.getFile();
+    const auto mine = tempMine.getFile();
+    artwork.createDirectory();
+    mine.createDirectory();
+    customart::setFolderForTest (artwork);
+    struct Restore { ~Restore() { customart::setChosenFolder ({}); customart::setFolderForTest ({}); Finish::setArtStyle (Finish::ArtStyle::grid, false); } } restore;
+
+    const auto write = [] (const juce::File& f, juce::Colour colour)
+    {
+        juce::Image image (juce::Image::RGB, 2130, 428, true);
+        juce::Graphics (image).fillAll (colour);
+        f.deleteFile();
+        juce::FileOutputStream out (f);
+        juce::PNGImageFormat png;
+        REQUIRE (png.writeImageToStream (image, out));
+    };
+    const auto isGreen = [] (juce::Colour c) { return std::abs (c.getRed() - 0x10) < 10 && std::abs (c.getGreen() - 0xc0) < 10 && std::abs (c.getBlue() - 0x20) < 10; };
+    int bank = -1;
+    for (int b = Rig::numBanks; b < Rig::numBanksWithExpansions(); ++b)
+        if (Rig::bankName (b) == "SLINGBLADE")
+            bank = b;
+    REQUIRE (bank >= 0);
+
+    // In your folder before it's chosen, under a loose spelling of the name.
+    write (mine.getChildFile ("slingblade_Faceplate.png"), juce::Colour (0xff10c020));
+
+    Window w;
+    w.view->showPage (MainView::Page::settings);
+    auto& page = w.view->getSettingsPage();
+    CHECK (customart::fileFor (bank, true) == juce::File());
+
+    // FOLDER...: chosen, it's where pictures are looked for, ART STYLE goes to CUSTOM, the picture shows.
+    page.chooseArtFolderForTest = [&] { return mine; };
+    page.getArtFolderButton().onClick();
+    CHECK (customart::folder() == mine);
+    CHECK (Finish::artStyle() == Finish::ArtStyle::custom);
+    CHECK (customart::fileFor (bank, true) == mine.getChildFile ("slingblade_Faceplate.png"));
+    CHECK (isGreen (RigBrowser::wideArtworkFor (bank).getPixelAt (1000, 200)));
+
+    // A picture added by hand while PR7-K is open: the next look at the folder finds it and tells the windows.
+    CHECK_FALSE (customart::rescan());
+    const auto before = customart::version();
+    write (mine.getChildFile ("SLINGBLADE tall.PNG"), juce::Colour (0xff1020c0));
+    CHECK (customart::rescan());
+    CHECK (customart::version() != before);
+    CHECK (customart::fileFor (bank, false) == mine.getChildFile ("SLINGBLADE tall.PNG"));
+    CHECK (RigBrowser::artworkFor (bank).getPixelAt (500, 200).getBlue() > 150);
+
+    // Your folder gone (an unplugged drive): the Artwork folder meanwhile, and it says so.
+    mine.deleteRecursively();
+    CHECK (customart::chosenFolderMissing());
+    CHECK (customart::folder() == artwork);
+    CHECK (customart::fileFor (bank, true) == juce::File());
+
+    // Back to the Artwork folder.
+    page.chooseArtFolderForTest = [] { return juce::File(); };
+    page.getArtFolderButton().onClick();
+    CHECK (customart::chosenFolder() == juce::File());
+    CHECK_FALSE (customart::chosenFolderMissing());
+}

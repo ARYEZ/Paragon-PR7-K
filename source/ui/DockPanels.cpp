@@ -78,7 +78,7 @@ SettingsPage::SettingsPage (ParagonX1AudioProcessor& p)
     customStyle.onClick = [] { Finish::setArtStyle (Finish::ArtStyle::custom); };
     // 1.57.0: YOUR ART.
     loadFaceplate.setTooltip ("Load a picture for the faceplate of the loaded preset's bank (best 2130 x 428, about 5 to 1; JPEG or PNG). "
-                              "Kept in the Artwork folder inside the presets folder; lit while one is loaded");
+                              "Copied into your pictures' folder (FOLDER...); lit while one is there");
     loadTall.setTooltip ("Load a picture for behind the preset list of the loaded preset's bank (best 1100 x 1260; JPEG or PNG)");
     removeArt.setTooltip ("Remove this bank's own pictures (it shows its built-in ones again)");
     loadFaceplate.onClick = [this] { loadArt (true); };
@@ -89,7 +89,11 @@ SettingsPage::SettingsPage (ParagonX1AudioProcessor& p)
         customart::remove (currentBank(), false);
         repaint();
     };
-    for (auto* button : { &loadFaceplate, &loadTall, &removeArt })
+    // 1.58.0: the folder the pictures are looked for in.
+    artFolder.setTooltip ("Choose the folder PR7-K looks in for your pictures, named \"<BANK> faceplate\" and \"<BANK> tall\" "
+                          "(PNG or JPEG, e.g. \"SLINGBLADE faceplate.png\"); every one found shows under CUSTOM by itself");
+    artFolder.onClick = [this] { chooseArtFolder(); };
+    for (auto* button : { &loadFaceplate, &loadTall, &removeArt, &artFolder })
     {
         styleButton (*button, false);
         addAndMakeVisible (*button);
@@ -245,6 +249,7 @@ void SettingsPage::showFinish()
     styleButton (customStyle, Finish::artStyle() == Finish::ArtStyle::custom);
     styleButton (loadFaceplate, customart::fileFor (currentBank(), true) != juce::File());   // 1.57.0: lit when loaded
     styleButton (loadTall, customart::fileFor (currentBank(), false) != juce::File());
+    styleButton (artFolder, customart::chosenFolder() != juce::File());
     repaint();
 }
 
@@ -300,6 +305,14 @@ void SettingsPage::paint (juce::Graphics& g)
         g.setColour (ParagonColours::textDim);
         g.setFont (juce::FontOptions (11.0f));
         g.drawFittedText ("FOR " + Rig::bankName (currentBank()), label.withTrimmedRight (6), juce::Justification::topLeft, 1, 0.6f);
+        // 1.58.0: where they're looked for.
+        g.setFont (juce::FontOptions (12.0f));
+        const auto missing = customart::chosenFolderMissing();
+        g.setColour (missing ? ParagonColours::glow : ParagonColours::textDim);
+        g.drawFittedText (missing ? "FOLDER NOT FOUND: " + customart::chosenFolder().getFullPathName() + " (using the Artwork folder meanwhile)"
+                                  : "LOOKS IN: " + customart::folder().getFullPathName() + "   (\"" + Rig::bankName (currentBank()) + " faceplate.png\", \""
+                                        + Rig::bankName (currentBank()) + " tall.png\")",
+                          artFolderText, juce::Justification::centredLeft, 2, 0.7f);
     }
     section (rigsArea, "PRESETS", "Your presets are files in this folder, so you can back them up or share them:\n"
                                   + processor.getRigLibrary().getFolder().getFullPathName());
@@ -336,7 +349,7 @@ void SettingsPage::paint (juce::Graphics& g)
 void SettingsPage::resized()
 {
     auto area = getLocalBounds();
-    auto top = area.removeFromTop (area.getHeight() / 2 + 18);   // (1.57.0: room for YOUR ART)
+    auto top = area.removeFromTop (area.getHeight() / 2 + 46);   // (1.57.0: room for YOUR ART; 1.58.0: its folder)
     area.removeFromTop (12);
     const auto third = (top.getWidth() - 24) / 3;   // 0.74.1: TUNE, PRESETS, FINISH
     tuneArea = top.removeFromLeft (third);
@@ -391,12 +404,50 @@ void SettingsPage::resized()
     // 1.57.0: YOUR ART, its name and the bank over a row of four keys.
     auto artRow = artArea.withTrimmedTop (154).removeFromTop (32);
     yourArtLabel = artRow.removeFromLeft (84);
-    const auto keyWidth = juce::jmin (buttonWidth, (artRow.getWidth() - 16) / 3);
-    for (auto* button : { &loadFaceplate, &loadTall, &removeArt })
+    const auto keyWidth = juce::jmin (buttonWidth, (artRow.getWidth() - 24) / 4);
+    for (auto* button : { &loadFaceplate, &loadTall, &removeArt, &artFolder })
     {
         button->setBounds (artRow.removeFromLeft (keyWidth));
         artRow.removeFromLeft (8);
     }
+    artFolderText = artArea.withTrimmedTop (190).removeFromTop (28);
+}
+
+// 1.58.0: FOLDER...: choose where the pictures are looked for, or go back to the Artwork folder.
+void SettingsPage::chooseArtFolder()
+{
+    const auto use = [this] (const juce::File& folder)
+    {
+        customart::setChosenFolder (folder);
+        if (folder != juce::File())
+            Finish::setArtStyle (Finish::ArtStyle::custom, ! (bool) chooseArtFolderForTest);   // a folder chosen: shown at once
+        showFinish();
+    };
+    if (chooseArtFolderForTest)
+    {
+        use (chooseArtFolderForTest());
+        return;
+    }
+    juce::PopupMenu menu;
+    menu.addItem (1, "Choose a folder...");
+    menu.addItem (2, "Use the Artwork folder in the presets folder", customart::chosenFolder() != juce::File());
+    menu.addItem (3, "Open the folder");
+    menu.showMenuAsync (juce::PopupMenu::Options().withTargetComponent (artFolder), [this, use] (int choice)
+    {
+        if (choice == 1)
+        {
+            chooser = std::make_unique<juce::FileChooser> ("The folder your pictures are in", customart::folder());
+            chooser->launchAsync (juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+                                  [use] (const juce::FileChooser& fc) { if (fc.getResult().isDirectory()) use (fc.getResult()); });
+        }
+        else if (choice == 2)
+            use ({});
+        else if (choice == 3)
+        {
+            customart::folder().createDirectory();
+            customart::folder().startAsProcess();
+        }
+    });
 }
 
 // 1.57.0: the loaded preset's bank (YOUR ART loads its pictures).

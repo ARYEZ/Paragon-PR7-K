@@ -2,6 +2,19 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.58.0
+
+### YOUR ART finds your pictures in a folder of your own
+
+- **FOLDER...** in SETTINGS > FINISH's YOUR ART row chooses the folder PR7-K looks in for your pictures (or goes back to
+  the Artwork folder in the presets folder, or opens it). Set it once: every picture in it named for a bank,
+  "<BANK> faceplate" and "<BANK> tall" (PNG or JPEG, for example "SLINGBLADE faceplate.png", "NEON RAIN tall.jpg"),
+  shows under CUSTOM by itself, with nothing to load one by one. Choosing a folder switches ART STYLE to CUSTOM.
+- Names are matched loosely: any mix of capitals, and "_" or "-" for spaces ("slingblade_faceplate.JPG" works).
+- Pictures added, replaced or deleted in the folder while PR7-K is open show within about two seconds.
+- The folder is remembered on this computer. If it can't be found (an unplugged drive), the row says so in red and the
+  Artwork folder is used until it's back. FACEPLATE... and TALL... now copy into your chosen folder.
+
 ## 1.57.0
 
 **SANDSEA gets the Viking Vocals SAND DUNE presets** (your ask: "add them to SANDSEA"). Your five held voices and nine phrase sets are now built-in SANDSEA presets, SS115-SS128, after Oasis Of Percussion.

@@ -419,6 +419,12 @@ void MainView::offerMissingLibrary()
 void MainView::timerCallback()
 {
     refreshRig();
+    // 1.58.0: under CUSTOM, the pictures' folder looked at again every 2 s, so pictures put there by hand show.
+    if (Finish::artStyle() == Finish::ArtStyle::custom && ++artScanTicks >= 10)
+    {
+        artScanTicks = 0;
+        customart::rescan();
+    }
     undoButton.setEnabled (audioProcessor.canUndo());
     redoButton.setEnabled (audioProcessor.canRedo());
 

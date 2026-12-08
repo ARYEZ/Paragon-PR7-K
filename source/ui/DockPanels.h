@@ -63,7 +63,9 @@ private:
     juce::TextButton gridStyle { "GRID" }, customStyle { "CUSTOM" };            // 1.55.0: ART STYLE (CUSTOM was PAINTED)
     juce::Rectangle<int> styleLabelArea;
     // 1.57.0: YOUR ART, the loaded preset's bank's own pictures (CustomArt.h).
-    juce::TextButton loadFaceplate { "FACEPLATE..." }, loadTall { "TALL..." }, removeArt { "REMOVE" };
+    juce::TextButton loadFaceplate { "FACEPLATE..." }, loadTall { "TALL..." }, removeArt { "REMOVE" }, artFolder { "FOLDER..." };
+    juce::Rectangle<int> artFolderText;
+    void chooseArtFolder();
     juce::Rectangle<int> yourArtLabel;
     int currentBank() const;
     void loadArt (bool wide);
@@ -84,7 +86,9 @@ public:
     juce::TextButton& getArtStyleButton (bool custom) noexcept { return custom ? customStyle : gridStyle; }   // for tests
     juce::TextButton& getRemoveArtButton() noexcept { return removeArt; }   // for tests
     juce::TextButton& getArtLoadButton (bool wide) noexcept { return wide ? loadFaceplate : loadTall; }   // for tests
-    std::function<juce::File (bool wide)> chooseArtForTest;   // tests: the file LOAD would pick, without a dialog
+    std::function<juce::File (bool wide)> chooseArtForTest;
+    juce::TextButton& getArtFolderButton() noexcept { return artFolder; }   // for tests
+    std::function<juce::File()> chooseArtFolderForTest;   // tests: the folder FOLDER... would pick (none: back to the Artwork folder)   // tests: the file LOAD would pick, without a dialog
     juce::ToggleButton& getAutoUpdatesToggle() noexcept { return autoUpdates; }
     UpdatePanel& getUpdatePanel() noexcept { return updatePanel; }
 private:

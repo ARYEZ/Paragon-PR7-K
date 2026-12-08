@@ -10,11 +10,24 @@
 // has one, else its grid picture.
 namespace customart
 {
-    // The Artwork folder (the presets folder's "Artwork"); tests point it at a temporary folder.
+    // Where the pictures are looked for: the folder chosen in SETTINGS (1.58.0, the owner's ask: set once, every
+    // properly named picture in it found by itself), else the presets folder's "Artwork". A chosen folder that isn't
+    // there (an unplugged drive) falls back to the Artwork folder until it's back. Tests point it at a temporary folder.
     juce::File folder();
     void setFolderForTest (const juce::File&);
 
-    // The file a bank's picture is kept in, if there is one ("wide": the faceplate's, else the tall one).
+    // The folder chosen in SETTINGS (none: the Artwork folder), saved on this computer.
+    juce::File chosenFolder();
+    void setChosenFolder (const juce::File&);
+    // A folder is chosen but can't be found.
+    bool chosenFolderMissing();
+
+    // Looks at the folder again (from the window's timer): pictures added, replaced or taken away there by hand, or
+    // the chosen folder coming back, are shown without loading them. True when something changed.
+    bool rescan();
+
+    // The file a bank's picture is kept in, if there is one ("wide": the faceplate's, else the tall one). Names match
+    // whatever their case, and "_" or "-" count as spaces ("slingblade_faceplate.JPG" is SLINGBLADE's).
     juce::File fileFor (int bank, bool wide);
     // What a bank's picture file is called, less its extension ("SLINGBLADE faceplate").
     juce::String stemFor (int bank, bool wide);

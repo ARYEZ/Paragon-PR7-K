@@ -28,20 +28,102 @@ namespace customart
             return c;
         }
         bool validBank (int bank) { return bank >= 0 && bank < Rig::numBanksWithExpansions(); }
+
+        constexpr auto folderKey = "customArtFolder";
+        struct Chosen { bool read = false; juce::File folder; };
+        Chosen& chosen()
+        {
+            static Chosen c;
+            if (! c.read)
+            {
+                c.read = true;
+                const auto path = Finish::getSetting (folderKey);
+                if (juce::File::isAbsolutePath (path))
+                    c.folder = juce::File (path);
+            }
+            return c;
+        }
+
+        bool isPicture (const juce::File& f)
+        {
+            const auto ext = f.getFileExtension().toLowerCase();
+            for (auto* e : extensions)
+                if (ext == e)
+                    return true;
+            return false;
+        }
+
+        // "SLINGBLADE_Faceplate" and "slingblade  faceplate" both read "slingblade faceplate".
+        juce::String normalised (juce::String name)
+        {
+            name = name.toLowerCase().replaceCharacters ("_-", "  ").trim();
+            while (name.contains ("  "))
+                name = name.replace ("  ", " ");
+            return name;
+        }
+
+        // The pictures in the folder: what rescan compares.
+        juce::String signature()
+        {
+            juce::String s (folder().getFullPathName());
+            for (const auto& f : folder().findChildFiles (juce::File::findFiles, false, "*"))
+                if (isPicture (f))
+                    s << "|" << f.getFileName() << ":" << f.getLastModificationTime().toMilliseconds() << ":" << f.getSize();
+            return s;
+        }
+        juce::String& lastSignature()
+        {
+            static juce::String s;
+            return s;
+        }
+
+        void changed()
+        {
+            ++counter();
+            lastSignature() = signature();
+            Finish::changes().sendSynchronousChangeMessage();
+        }
     }
 
     juce::File folder()
     {
+        if (chosen().folder != juce::File() && chosen().folder.isDirectory())
+            return chosen().folder;
         if (overrideFolder() != juce::File())
-            return overrideFolder();
+            return overrideFolder();   // tests: in place of the presets folder's Artwork
         return RigLibrary::defaultFolder().getChildFile ("Artwork");
     }
 
     void setFolderForTest (const juce::File& f)
     {
         overrideFolder() = f;
+        chosen().read = true;
+        chosen().folder = juce::File();
         cache().clear();
         ++counter();
+        lastSignature() = signature();
+    }
+
+    juce::File chosenFolder() { return chosen().folder; }
+
+    void setChosenFolder (const juce::File& f)
+    {
+        chosen().folder = f;
+        if (overrideFolder() == juce::File())   // (tests don't touch this computer's settings)
+            Finish::setSetting (folderKey, f == juce::File() ? juce::String() : f.getFullPathName());
+        cache().clear();
+        changed();
+    }
+
+    bool chosenFolderMissing() { return chosen().folder != juce::File() && ! chosen().folder.isDirectory(); }
+
+    bool rescan()
+    {
+        const auto now = signature();
+        if (now == lastSignature())
+            return false;
+        changed();
+        return true;
     }
 
     juce::String stemFor (int bank, bool wide)
@@ -59,6 +141,13 @@ namespace customart
             if (f.existsAsFile())
                 return f;
         }
+        // Not under its exact name: the same name in another case or with "_" / "-" for spaces.
+        const auto wanted = normalised (stemFor (bank, wide));
+        auto files = folder().findChildFiles (juce::File::findFiles, false, "*");
+        files.sort();
+        for (const auto& f : files)
+            if (isPicture (f) && normalised (f.getFileNameWithoutExtension()) == wanted)
+                return f;
         return {};
     }
 
@@ -102,7 +191,7 @@ namespace customart
             ext = ".png";   // (another format JUCE reads, e.g. GIF: kept under a name PR7-K looks for)
         if (! folder().createDirectory())
         {
-            error = "The Artwork folder couldn't be made (" + folder().getFullPathName() + ").";
+            error = "The pictures' folder couldn't be made (" + folder().getFullPathName() + ").";
             return false;
         }
         const auto target = folder().getChildFile (stemFor (bank, wide) + ext);
@@ -127,8 +216,7 @@ namespace customart
             }
         }
         cache().erase (target.getFullPathName());
-        ++counter();
-        Finish::changes().sendSynchronousChangeMessage();
+        changed();
         return true;
     }
 
@@ -137,20 +225,15 @@ namespace customart
         if (! validBank (bank))
             return;
         auto removed = false;
-        for (auto* ext : extensions)
+        for (auto f = fileFor (bank, wide); f != juce::File(); f = fileFor (bank, wide))
         {
-            const auto f = folder().getChildFile (stemFor (bank, wide) + ext);
-            if (f.existsAsFile())
-            {
-                cache().erase (f.getFullPathName());
-                removed = f.deleteFile() || removed;
-            }
+            cache().erase (f.getFullPathName());
+            if (! f.deleteFile())
+                break;
+            removed = true;
         }
         if (removed)
-        {
-            ++counter();
-            Finish::changes().sendSynchronousChangeMessage();
-        }
+            changed();
     }
 
     int version() { return counter(); }
