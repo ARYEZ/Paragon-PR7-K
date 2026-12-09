@@ -67,11 +67,12 @@ namespace expansions
           "over cold, rumbling electronics, hypnotic analog pulses, glitchy broken textures and buzzing grit. Built round "
           "PROXIMITY (0.65.0), the sound of playing heard up close, and MACRO 3, CLOSER. Then Zampler's Model 1978, as sampled "
           "(your own copy)." },
-        { "NIGHTDRIVE", "ND",
-          "Inspired by the score and soundtrack of a 2011 neo-noir film about a getaway driver: late-night retro "
-          "synthwave, all the way up: lush chorused polysynths, glassy '80s keys, pulsing octave basses, "
-          "dreamy romantic leads, big reverbs and echoes. Built round HAZE (0.66.0), your sound sweeping past like "
-          "streetlights, and MACRO 3, HAZE. Our own sounds." },
+        { "TOMORROWLAND", "TL",   // (NIGHTDRIVE, "ND", until 1.61.0: the owner's re-theme)
+          "Inspired by the old optimistic retro-future rides of the early '80s: a gentle glide through tomorrow, past "
+          "glowing homes of the future, a city under the sea, a farm run by robots in the desert and a colony among the "
+          "stars, all to warm, hopeful synths. Lush chorused polysynths, glassy keys, pulsing octave basses and soaring "
+          "themes in big reverbs and echoes, the sound of a summer night at the park. Built round HAZE (0.66.0), "
+          "scenes gliding past the ride car, and MACRO 3, HAZE. Our own sounds." },
         { "UNSPOKEN", "UN",
           "Inspired by the score of a 2016 film about first contact and a language that changes how you see time: "
           "human voices breathing, murmuring and stuttering in eerie layers, vast swelling drones, circular phrases "

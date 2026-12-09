@@ -1339,18 +1339,18 @@ TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at 
     CHECK (count == 7 + 38 + 28);   // (1.44.0) the 7 the owner kept, then the 38 of Model 1978 the owner kept; (1.52.0) Explorer
 }
 
-TEST_CASE ("NIGHTDRIVE: MACRO 3 is HAZE on every preset, no movement at its left", "[rigs][expansions][haze]")
+TEST_CASE ("TOMORROWLAND (was NIGHTDRIVE): MACRO 3 is HAZE on every preset, no movement at its left", "[rigs][expansions][haze]")
 {
     int count = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 9)   // NIGHTDRIVE: the tenth expansion
+        if (rig.bank != Rig::numBanks + 9)   // TOMORROWLAND (NIGHTDRIVE until 1.61.0): the tenth expansion
             continue;
         ++count;
         INFO (rig.name);
         CHECK (rig.modulation.macroNames[2] == "HAZE");
         if (rig.number <= 18)
-            CHECK (rig.notes.contains ("HAZE (streetlights passing, plus "));
+            CHECK (rig.notes.contains ("HAZE (scenes gliding past the ride car, plus "));
         else
             CHECK (rig.sfz.at (0).startsWith ("{sfz:Zampler Wave Runner"));   // (1.45.0) the Wave Runner packs
         CHECK (rig.parameters.at (ParamIDs::hazeOn) == 1.0f);
@@ -5879,7 +5879,7 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
             // A minor: a hook over Am - F - C - G.
             line ({ { 0, 1.5, 69 }, { 1.5, 0.5, 72 }, { 2, 2, 76 }, { 4, 1.5, 77 }, { 5.5, 0.5, 76 }, { 6, 2, 72 },
                     { 8, 1.5, 72 }, { 9.5, 0.5, 74 }, { 10, 2, 76 }, { 12, 1, 74 }, { 13, 1, 72 }, { 14, 2, 71 } }, 100);
-            if (rig.name != "Night Cruise")
+            if (rig.name != "Tomorrow's Theme")
                 wheel (8.0, 14.0, 100);
             length = 19.0 * beat;
         }
@@ -5892,14 +5892,14 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
                 chord (e, at (c * 4), at (c * 4 + 3.9), notes, 95);
                 ++c;
             }
-            if (rig.name == "Midnight Strings")
+            if (rig.name == "Starliner Strings")
                 pressure (8.0, 15.0, 100);
             length = 21.0 * beat;
         }
         else if (night && type == "Bass")
         {
             const int roots[] = { 33, 29, 36, 31 };
-            if (rig.name == "Octave Drive")
+            if (rig.name == "Octave Monorail")
                 for (int c = 0; c < 4; ++c)
                     chord (e, at (c * 4), at (c * 4 + 3.9), { roots[c] }, 110);
             else
@@ -6565,7 +6565,7 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
     // (1.25.0) The owner's design: each expansion a picture and its title in the list's empty middle, drawn as approved
     // a batch at a time (tools/expansion_art). Batches 1-6 (1.25.0-1.30.0): all forty-eight expansions; CYBERDYNE (1.42.0).
     const char* drawn[] { "NEON RAIN", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE",
-                          "NEGATIVE SPACE", "NIGHTDRIVE", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
+                          "NEGATIVE SPACE", "TOMORROWLAND", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
                           "PSI STORM", "BLOODWAVE", "DUSTFALL", "SUPERPOSITION", "SEVERED", "SLINGBLADE", "PARADOX", "MELTDOWN",
                           "ATOMIC AGE", "HYPERDRIVE", "EPIC 88", "MAESTRO", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
                           "GUNSLINGER", "WETWARE", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",

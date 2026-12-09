@@ -193,7 +193,7 @@ namespace
             { "Chrome Pluck", -3.4f },
             { "Condensation Drip", -5.4f },
             { "Control Room Mallet", -6.6f },
-            { "Dashboard Pulse", -10.1f },
+            { "Control Room Pulse", -10.1f },
             { "Deep Pizzicato", -3.2f },
             { "Desert Oud", -4.2f },
             { "Detuned Upright", 0.0f },
@@ -242,7 +242,7 @@ namespace
             { "Staccato Horns", -3.4f },
             { "Starlight Harp", -9.3f },
             { "Street Zither", -2.3f },
-            { "Tail Light Bell", -13.8f },
+            { "Space Colony Bell", -13.8f },
             { "Tank Twang", -7.2f },
             { "Tape Loop Pluck", -5.4f },
             { "Ticking Pizzicato", -6.2f },
@@ -3461,10 +3461,12 @@ namespace
         b.rig.modulation.macroNames[2] = "HAZE";
         const auto oldText = "SPACE, " + oldJob;
         jassert (b.rig.notes.contains (oldText));
-        b.rig.notes = b.rig.notes.replace (oldText, "SPACE, HAZE (streetlights passing, plus " + oldJob + ")");
+        b.rig.notes = b.rig.notes.replace (oldText, "SPACE, HAZE (scenes gliding past the ride car, plus " + oldJob + ")");
     }
 
-    // NIGHTDRIVE (the owner's name): inspired by the score and soundtrack of a 2011 neo-noir film about a getaway
+    // TOMORROWLAND (1.61.0, the owner's re-theme and name, was NIGHTDRIVE): an optimistic early-'80s retro-future
+    // ride; the sounds as they were, eight noir names made retro-future. Before: NIGHTDRIVE (the owner's name):
+    // inspired by the score and soundtrack of a 2011 neo-noir film about a getaway
     // driver: late-night retro synthwave, turned all the way up (the owner's ask): warm analog polysynths, chorus on
     // everything, big reverbs and echoes, pulsing octave basses, glassy '80s keys, punchy drum-machine beats, dreamy,
     // romantic leads. No title, characters, songs or artists: our own sounds.
@@ -3473,8 +3475,8 @@ namespace
         using SP9 = synth::mod::ShapePoint;
 
         // ---- LEADS -------------------------------------------------------------------------------------------
-        auto cruise = x.make ("Night Cruise", 1, { "Lead", "Unison", "Glide", "Chorus" },
-            "A smooth, singing synthwave lead: two saws in a soft unison through a warm filter, a slow glide between "
+        auto cruise = x.make ("Tomorrow's Theme", 1, { "Lead", "Unison", "Glide", "Chorus" },
+            "The ride's soaring theme, singing about tomorrow: two saws in a soft unison through a warm filter, a slow glide between "
             "notes, vibrato coming in late, a wide chorus, dotted-eighth echoes and a big hall. MACROS: BRIGHT, SPACE, "
             "VIBRATO.");
         cruise.osc (0, "UniVoices", 2.0f).osc (0, "UniMix", 0.5f).osc (0, "UniDetune", 0.12f).osc (0, "UniSpread", 0.6f)
@@ -3542,8 +3544,8 @@ namespace
         x.add (romance);
 
         // ---- PADS --------------------------------------------------------------------------------------------
-        auto haze = x.make ("Neon Haze", 4, { "Pad", "Polysynth", "Chorus", "Unison" },
-            "A lush '80s polysynth pad: five saws and a pulse in a wide unison, the filter opening gently as the chord "
+        auto haze = x.make ("Glowing Dome", 4, { "Pad", "Polysynth", "Chorus", "Unison" },
+            "A lush '80s polysynth pad, warm as a glowing dome of the future: five saws and a pulse in a wide unison, the filter opening gently as the chord "
             "swells in, through two choruses (MOD and MOD 2) into a huge hall. MACROS: BRIGHT, SPACE, LUSH (more "
             "detune).");
         haze.osc (0, "UniVoices", 5.0f).osc (0, "UniMix", 0.7f).osc (0, "UniDetune", 0.15f).osc (0, "UniSpread", 1.0f)
@@ -3563,8 +3565,8 @@ namespace
         passing (haze, "LUSH (more detune)", { 2, 0.6f, 0.35f, 0.35f, 0.9f, 0.4f });
         x.add (haze);
 
-        auto strings = x.make ("Midnight Strings", 5, { "Pad", "Strings", "Ensemble", "Swell" },
-            "Dreamy string-machine strings: saws a hair apart bowing in slowly, a bright but soft top, through a fast, "
+        auto strings = x.make ("Starliner Strings", 5, { "Pad", "Strings", "Ensemble", "Swell" },
+            "Dreamy string-machine strings for a starliner gliding to the colonies: saws a hair apart bowing in slowly, a bright but soft top, through a fast, "
             "shimmering ensemble chorus and a slower one on top of it, into a big hall. Press into the keys after "
             "playing (aftertouch) to swell. MACROS: BRIGHT, SPACE, ENSEMBLE (deeper shimmer).");
         strings.osc (0, "UniVoices", 3.0f).osc (0, "UniMix", 0.6f).osc (0, "UniDetune", 0.1f).osc (0, "UniSpread", 0.8f)
@@ -3608,8 +3610,8 @@ namespace
         x.add (afterglow);
 
         // ---- BASSES ------------------------------------------------------------------------------------------
-        auto octave = x.make ("Octave Drive", 7, { "Bass", "Arp", "Octave", "Pulse" },
-            "The classic synthwave octave bass: hold a note and ARP 1 bounces it between its root and the octave in "
+        auto octave = x.make ("Octave Monorail", 7, { "Bass", "Arp", "Octave", "Pulse" },
+            "The classic synthwave octave bass, a monorail humming along its track: hold a note and ARP 1 bounces it between its root and the octave in "
             "sixteenths, in time with your song, a saw and a pulse with a snappy filter, a sine underneath. MACROS: "
             "BRIGHT, SPACE, SNAP (more filter snap).");
         octave.osc (0, "Volume", 0.55f).osc (0, "Arp", 1.0f).osc (0, "SendReverb", 0.1f)
@@ -3761,8 +3763,8 @@ namespace
         x.add (cassette);
 
         // ---- ARPS --------------------------------------------------------------------------------------------
-        auto lights = x.make ("Highway Lights", 13, { "Arp", "Pluck", "Chorus", "Delay" },
-            "Lights streaming past: hold a chord and ARP 1 runs it up three octaves in sixteenths as bright, chorused "
+        auto lights = x.make ("Skyway Lights", 13, { "Arp", "Pluck", "Chorus", "Delay" },
+            "The lights of a skyway city streaming past the ride car: hold a chord and ARP 1 runs it up three octaves in sixteenths as bright, chorused "
             "pulse plucks, in time with your song, multiplied by dotted-eighth ping-pong echoes into a hall. MACROS: "
             "BRIGHT, SPACE, SPARKLE (a sine an octave up).");
         lights.osc (0, "Wave", pulse).osc (0, "Width", 0.3f).osc (0, "Volume", 0.5f).osc (0, "Arp", 1.0f)
@@ -3783,8 +3785,8 @@ namespace
         passing (lights, "SPARKLE (a sine an octave up)", { 0, 0.6f, 0.45f, 0.3f, 0.9f, 0.5f });
         x.add (lights);
 
-        auto runner = x.make ("Night Runner", 14, { "Arp", "Pluck", "Sequencer", "Driving" },
-            "Driving through the night: ARP 1 runs the chord you hold in sixteenths on a chorused saw pluck, in time with "
+        auto runner = x.make ("Ride Into Tomorrow", 14, { "Arp", "Pluck", "Sequencer", "Driving" },
+            "Gliding on into tomorrow: ARP 1 runs the chord you hold in sixteenths on a chorused saw pluck, in time with "
             "your song. MACROS: BRIGHT, SPACE, SNAP.");
         runner.osc (0, "UniVoices", 2.0f).osc (0, "UniMix", 0.5f).osc (0, "UniDetune", 0.1f).osc (0, "UniSpread", 0.6f)
               .osc (0, "Volume", 0.5f).osc (0, "Arp", 1.0f)
@@ -3849,8 +3851,8 @@ namespace
         passing (chrome, "SNAP (a sharper snap)", { 0, 0.5f, 0.35f, 0.25f, 0.8f, 0.5f });
         pkAdd (x, chrome);
 
-        auto dashboard = x.make ("Dashboard Pulse", 17, { "Pluck", "PWM", "Pulse", "Haze" },
-            "Dashboard lights blinking in the rain: a pulse whose width sweeps slowly (LFO 1, a warm, moving pulse-width "
+        auto dashboard = x.make ("Control Room Pulse", 17, { "Pluck", "PWM", "Pulse", "Haze" },
+            "The lights of a future home's control room blinking: a pulse whose width sweeps slowly (LFO 1, a warm, moving pulse-width "
             "tone), the filter snapping shut, eighth-note echoes, a chorus. MACROS: BRIGHT, SPACE, WIDTH (a thinner "
             "pulse). MOD WHEEL: more resonance.");
         dashboard.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.6f)
@@ -3874,8 +3876,8 @@ namespace
         passing (dashboard, "WIDTH (a thinner pulse)", { 1, 0.55f, 0.4f, 0.3f, 0.8f, 0.45f });
         pkAdd (x, dashboard);
 
-        auto bell = x.make ("Tail Light Bell", 18, { "Pluck", "FM", "Bell", "Haze" },
-            "A soft red bell glowing as cars pass: a sine struck by FM from oscillator 2 at 1.41 times its pitch (a "
+        auto bell = x.make ("Space Colony Bell", 18, { "Pluck", "FM", "Bell", "Haze" },
+            "A soft bell ringing across a space colony: a sine struck by FM from oscillator 2 at 1.41 times its pitch (a "
             "tubular, slightly hollow bell), the FM fading over half a second, a long ring, ping-pong echoes. MACROS: "
             "BRIGHT, SPACE, SHINE (more FM).");
         bell.osc (0, "Wave", sine).osc (0, "Volume", 0.7f).osc (0, "PhaseRand", 0.0f)
@@ -3983,7 +3985,7 @@ namespace
             route (b, "macro3", ParamIDs::hazeWhoosh, l.whooshTop);
             macros (b, "ECHO", "SPACE", "HAZE");
         };
-        const juce::String hazeText ("HAZE (the sound sweeping past like streetlights; none at all at the left).");
+        const juce::String hazeText ("HAZE (the sound gliding past like the scenes of a ride; none at all at the left).");
         zamplerBank (x, libraries::zamplerWaveRunner(), waveRunner, "Wave Runner", hazeText, hazeFinish, 18);
         // (1.52.0) Wave Runner II moved to BLOODWAVE (the balancing).
     }

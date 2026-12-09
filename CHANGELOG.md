@@ -2,6 +2,25 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.61.0
+
+### NIGHTDRIVE is now TOMORROWLAND
+
+Your re-theme: the bank now takes its spirit from the old optimistic retro-future rides of the early '80s, a gentle
+glide through tomorrow to warm, hopeful synths, instead of the neo-noir night drive. The sounds are unchanged.
+
+- **The bank is TOMORROWLAND**, its slots TL01, TL02... (they were ND01...). New description.
+- **New pictures:** from a ride car at dusk, the glowing track curving towards a city of tomorrow (a great lattice
+  dome, needle towers with saucers, a monorail sweeping in, a robot farm's glass domes, a wheel-shaped colony in the
+  summer sky), over THE GRID's floor; the title in a thin geometric '80s-future face.
+- **Eight presets renamed** (the same sounds): Night Cruise is Tomorrow's Theme, Neon Haze is Glowing Dome, Midnight
+  Strings is Starliner Strings, Octave Drive is Octave Monorail, Highway Lights is Skyway Lights, Night Runner is Ride
+  Into Tomorrow, Dashboard Pulse is Control Room Pulse, Tail Light Bell is Space Colony Bell. Their notes, and MACRO 3
+  HAZE's (now scenes gliding past the ride car), follow the new theme.
+- If you'd favourited or renamed any of those eight, do it again: favourites and your own names are kept by a preset's
+  built-in name. Projects using one of them load its sound as saved but won't find it in the browser by its old name.
+  YOUR ART pictures for the bank want the new name ("TOMORROWLAND faceplate.png").
+
 ## 1.60.0
 
 ### Bank A, ORIGIN and OFFWORLD are one bank now: the new ORIGIN
