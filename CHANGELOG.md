@@ -2,6 +2,20 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.59.0
+
+### Two expansions renamed
+
+- **CYBERDYNE is now MACHINE SUPREMACY.** Its presets show as MS01, MS02... (they were CY01...). Its pictures carry
+  the new name: on two lines in the preset list's picture, so it fits.
+- **The old MACHINE SUPREMACY (the neon megacity: the street, the towers and the net, MACRO 3 JACK-IN) is now
+  WETWARE**, the old cyberpunk word for the human brain wired to machines. Its presets show as WW01, WW02... and its
+  pictures carry the new name.
+- Nothing about the sounds changes. Projects, favourites and your renamed presets still find every preset: they're
+  kept by the preset's own name, not the bank's.
+- If you've loaded YOUR ART pictures for either bank, rename the files to the new bank names ("MACHINE SUPREMACY
+  faceplate.png", "WETWARE tall.jpg"...).
+
 ## 1.58.0
 
 ### YOUR ART finds your pictures in a folder of your own

@@ -198,7 +198,7 @@ namespace expansions
           "and ganjo, its harmonica, bells and woodblocks the Versilian Community Sample Library, its trumpet, strings "
           "and choir the Sonatina Symphonic Orchestra and its piano the Salamander Grand, once downloaded (free). Our "
           "own sounds and phrases." },
-        { "MACHINE SUPREMACY", "MS",
+        { "WETWARE", "WW",   // (MACHINE SUPREMACY, "MS", until 1.59.0: the owner's rename)
           "Inspired by the sound of a neon megacity's future: a street lead's sneer, a cold corporate sync lead, a signal "
           "breaking up in the wires; smog, penthouse glass and a corrupted choir; a pumping club bass, a smooth reese and "
           "an FM growl; a punk guitar, glass-elevator keys and dead-pixel keys; a street beat, a boardroom sequence and a "
@@ -324,7 +324,7 @@ namespace expansions
           "dark atmospheres, basses and bells, each exactly as it was sampled, with echoes and reverb. Needs your own copy "
           "of Aenigma in PR7-K's Libraries folder (silent without it). MACRO 3, SPECTRE: a whispered ghost following the "
           "sound, none at all at its left." },
-        { "CYBERDYNE", "CY",
+        { "MACHINE SUPREMACY", "MS",   // (CYBERDYNE, "CY", until 1.59.0: the owner's rename)
           "Inspired by a story of a machine sent back in time to hunt one woman, the war it came from and the people who "
           "fight it: a hard-synced lead with a servo's settle, one lonely melody left in the ruins and a driving chase "
           "lead; a field of chrome machines at dawn, a lullaby in a bunker and the night the sky caught fire; a hydraulic "

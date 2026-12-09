@@ -253,13 +253,13 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 48)
         {
-            // CYBERDYNE (1.43.0): its 18 synth presets, then all of Brute Matrix (Analog Titans is Analog Warrior's copy).
+            // MACHINE SUPREMACY (CYBERDYNE until 1.59.0; 1.43.0): its 18 synth presets, then all of Brute Matrix (Analog Titans is Analog Warrior's copy).
             REQUIRE (rigs.size() == 18 + 51 + 39);   // (1.51.0) and Magnificent Seven (its pads and keys since 1.52.0)
             int brute = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
-                CHECK (rigs[i].getSlotName() == "CY" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].getSlotName() == "MS" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 brute += rigs[i].tags.contains ("Brute Matrix") ? 1 : 0;
                 CHECK ((i < 18) == ! (rigs[i].tags.contains ("Brute Matrix") || rigs[i].tags.contains ("Magnificent Seven")));
@@ -575,12 +575,12 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 33)
         {
-            // MACHINE SUPREMACY (1.51.0): its 18 presets, then 120 of Electro Titan and 99 of Bass Bvrst.
+            // WETWARE (MACHINE SUPREMACY until 1.59.0; 1.51.0): its 18 presets, then 120 of Electro Titan and 99 of Bass Bvrst.
             REQUIRE (rigs.size() == 18 + 120 - 26);   // (1.52.0) Electro Titan less its keys and instruments; Bass Bvrst moved
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
-                CHECK (rigs[i].getSlotName() == "MS" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].getSlotName() == "WW" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 CHECK ((i < 18) == ! (rigs[i].tags.contains ("Electro Titan") || rigs[i].tags.contains ("Bass Bvrst")));
             }
@@ -2126,7 +2126,7 @@ TEST_CASE ("GUNSLINGER: MACRO 3 is CANYON on every preset, resting at its left; 
     CHECK (used.size() == 8);   // the guitars, the archtop, the bass, both banjos, VCSL, the orchestra and the Salamander
 }
 
-TEST_CASE ("MACHINE SUPREMACY: MACRO 3 is JACK-IN on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][jackin]")
+TEST_CASE ("WETWARE: MACRO 3 is JACK-IN on every preset, resting at its left; the libraries' versions are real", "[rigs][expansions][jackin]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0, sampled = 0, zampler = 0;
@@ -2754,7 +2754,7 @@ TEST_CASE ("MIDNIGHT SUN: MACRO 3 is BLOODRUSH on every preset and nothing else"
     CHECK (patterns.size() == 4);
 }
 
-TEST_CASE ("CYBERDYNE: MACRO 3 is RELENTLESS on every preset, both rhythms used, every note able to be struck", "[rigs][expansions][relentless]")
+TEST_CASE ("MACHINE SUPREMACY (was CYBERDYNE): MACRO 3 is RELENTLESS on every preset, both rhythms used, every note able to be struck", "[rigs][expansions][relentless]")
 {
     // 1.42.0: RELENTLESS on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
     // nothing else; both PATTERNs used across the bank; every preset keeps some sustain (a note at sustain 0 ends and
@@ -6542,9 +6542,9 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
                           "NEGATIVE SPACE", "NIGHTDRIVE", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
                           "PSI STORM", "BLOODWAVE", "DUSTFALL", "SUPERPOSITION", "SEVERED", "SLINGBLADE", "PARADOX", "MELTDOWN",
                           "ATOMIC AGE", "HYPERDRIVE", "EPIC 88", "MAESTRO", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
-                          "GUNSLINGER", "MACHINE SUPREMACY", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",
+                          "GUNSLINGER", "WETWARE", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",
                           "OFFWORLD", "STEEL TITANS", "WICKED GAME", "RONIN", "NIGHT REIGN", "SUNTHRONE", "GAME OVER", "SANCTUM",
-                          "CYBERDYNE", "PRIME TIME", "MIDNIGHT SUN" };
+                          "MACHINE SUPREMACY", "PRIME TIME", "MIDNIGHT SUN" };   // (1.59.0: CYBERDYNE renamed MACHINE SUPREMACY, the old one WETWARE)
     for (int k = 0; k < 51; ++k)
     {
         const auto bank = Rig::numBanks + k;

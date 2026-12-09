@@ -2035,8 +2035,8 @@ def machinesupremacy():
     sc.glow.paste(ImageChops.add(sc.glow.crop((0, hz, W, H)), ImageChops.multiply(rg, Image.new('RGB', rg.size, (80, 80, 80)))), (0, hz))
     for side in (-1, 1): sc.tube([(vx + side * 30, hz), (vx + side * 360, H)], dim(ORANGE, 0.4), 1, 4)
     rain(sc, 600, seed=19)
-    s, a, sh = title('MACHINE SUPREMACY', 'Bungee-Regular.ttf', 78, 100, 'tube', spacing=4)
-    compose(38, sc.render(), s, a, sh, 'machinesupremacy', 'MS')
+    s, a, sh = title('WETWARE', 'Bungee-Regular.ttf', 78, 100, 'tube', spacing=4)   # (MACHINE SUPREMACY until 1.59.0)
+    compose(38, sc.render(), s, a, sh, 'machinesupremacy', 'WW')
 
 def lastday():
     # A sealed city of the 1970s future: domes linked by tubes and a monorail, a glowing sun-disc over a pyramid
@@ -3045,8 +3045,8 @@ def cyberdyne():
             c0 = (x + qx * R * 1.4, y + qy * R * 1.4)
             sc.tube([(c0[0], c0[1] - qy * R * 0.35), c0, (c0[0] - qx * R * 0.35, c0[1])], RED, 2, 6)
         sc.tube([(x - R * 1.8, y), (x - R * 0.6, y)], dim(RED, 0.8), 1, 4); sc.tube([(x + R * 0.6, y), (x + R * 1.8, y)], dim(RED, 0.8), 1, 4)
-    s, a, sh = title('CYBERDYNE', 'LexendZetta%5Bwght%5D.ttf', 74, 92, 'stripe', spacing=4, variation=[800])
-    compose(53, sc.render(), s, a, sh, 'cyberdyne', 'CY')
+    s, a, sh = title('MACHINE SUPREMACY', 'LexendZetta%5Bwght%5D.ttf', 74, 92, 'stripe', spacing=4, variation=[800])   # (CYBERDYNE until 1.59.0)
+    compose(53, sc.render(), s, a, sh, 'cyberdyne', 'MS')
 
 
 

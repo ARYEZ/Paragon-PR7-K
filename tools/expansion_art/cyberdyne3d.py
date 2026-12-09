@@ -1,4 +1,4 @@
-# CYBERDYNE's pictures in 3D (the owner's ask: every expansion in the style of CHROMEFURY's chase and PLAYGROUND):
+# MACHINE SUPREMACY's pictures in 3D (the bank called CYBERDYNE until 1.59.0; its title renamed then) (the owner's ask: every expansion in the style of CHROMEFURY's chase and PLAYGROUND):
 # the war to come as approved (a ruined skyline burning, laser fire across a smoke-red sky, a gunship with its
 # searchlight, a tracked war machine with twin guns, rubble on the grid, ranks of machines marching at you with red
 # eyes, a reticle locked on the nearest), now built in depth (neon3d.py). All our own shapes (no film's designs).
@@ -226,19 +226,22 @@ out = ImageChops.add(out, rg.filter(ImageFilter.GaussianBlur(12 * S)))
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
-TARGS = ('CYBERDYNE', 'LexendZetta%5Bwght%5D.ttf', 74, 92, 'stripe'); TKW = {'spacing': 4, 'variation': [800]}
-s, al, sh = g['title'](*TARGS, **TKW)
+TARGS = ('MACHINE SUPREMACY', 'LexendZetta%5Bwght%5D.ttf', 74, 92, 'stripe'); TKW = {'spacing': 4, 'variation': [800]}
+# The tall picture's title on two lines (one line ran off both edges in this wide font).
+s1, a1, h1 = g['title']('MACHINE', *TARGS[1:3], 60, *TARGS[4:], **TKW)
+s2, a2, h2 = g['title']('SUPREMACY', *TARGS[1:3], 150, *TARGS[4:], **TKW)
+s, al, sh = np.maximum(s1, s2), np.maximum(a1, a2), np.maximum(h1, h2)
 if MODE == 'tall':
     flat = np.zeros((1260, 1100, 3), np.float32) + np.array(g['LIST_BG'], np.float32)
     res = g['blend'](flat, scene, s, al, sh * 0.6, 0.62)
-    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/art_CY.jpg', quality=86, optimize=True, progressive=True)
+    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/art_MS.jpg', quality=86, optimize=True, progressive=True)
 else:
     WIDE = os.path.join(HERE, 'wide.py')
     wsrc = open(WIDE).read(); wsrc = wsrc[:wsrc.index("for fn, code, y0, y1, hzT, withStars in SPEC:")]
     w = {'__file__': WIDE}
     sys.argv = ['wide.py', FONTS, OUT]
     exec(compile(wsrc, 'wide.py', 'exec'), w)
-    S_, A_, SH_ = w['wideTitle'](('title', TARGS, TKW))
+    S_, A_, SH_ = w['wideTitle'](('title', TARGS, TKW), lines=['MACHINE', 'SUPREMACY'])
     sa = np.asarray(scene, np.float32); xs_ = np.arange(sa.shape[1])[None, :, None]
     sa = sa * (0.15 + 0.85 * np.clip((xs_ - 1150) / 750, 0, 1)) ** 1.6
-    w['finish'](sa, (S_, A_, SH_ * 0), 'CY')
+    w['finish'](sa, (S_, A_, SH_ * 0), 'MS')

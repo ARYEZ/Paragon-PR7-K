@@ -1,4 +1,4 @@
-# MACHINE SUPREMACY's pictures in 3D (the owner's ask: every expansion in the style of CHROMEFURY's chase and
+# WETWARE's pictures in 3D (the bank called MACHINE SUPREMACY until 1.59.0; its title renamed then) (the owner's ask: every expansion in the style of CHROMEFURY's chase and
 # PLAYGROUND): the picture as approved (down a rain-soaked neon street at night, towers covered in signs, cables
 # overhead, and at the street's end a colossal sentinel machine rising over the city, one red eye-slit, drones round
 # its head, the wet street holding the reflection), now built in depth (neon3d.py): towers either side as solid
@@ -130,18 +130,18 @@ for _ in range(900 if MODE == 'tall' else 1100):
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 g['W'], g['H'] = 1100, 1260
-s, al, sh = g['title']('MACHINE SUPREMACY', 'Bungee-Regular.ttf', 78, 100, 'tube', spacing=4)
+s, al, sh = g['title']('WETWARE', 'Bungee-Regular.ttf', 78, 100, 'tube', spacing=4)
 if MODE == 'tall':
     flat = np.zeros((1260, 1100, 3), np.float32) + np.array(g['LIST_BG'], np.float32)
     res = g['blend'](flat, scene, s, al, sh * 0.6, 0.62)
-    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/art_MS.jpg', quality=86, optimize=True, progressive=True)
+    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/art_WW.jpg', quality=86, optimize=True, progressive=True)
 else:
     WIDE = os.path.join(HERE, 'wide.py')
     wsrc = open(WIDE).read(); wsrc = wsrc[:wsrc.index("for fn, code, y0, y1, hzT, withStars in SPEC:")]
     w = {'__file__': WIDE}
     sys.argv = ['wide.py', FONTS, OUT]
     exec(compile(wsrc, 'wide.py', 'exec'), w)
-    S_, A_, SH_ = w['wideTitle'](('title', ('MACHINE SUPREMACY', 'Bungee-Regular.ttf', 78, 100, 'tube'), {'spacing': 4}), lines=['MACHINE', 'SUPREMACY'])
+    S_, A_, SH_ = w['wideTitle'](('title', ('WETWARE', 'Bungee-Regular.ttf', 78, 100, 'tube'), {'spacing': 4}))
     sa = np.asarray(scene, np.float32); xs_ = np.arange(sa.shape[1])[None, :, None]
     sa = sa * (0.15 + 0.85 * np.clip((xs_ - 1150) / 500, 0, 1)) ** 1.4
-    w['finish'](sa, (S_, A_, SH_ * 0), 'MS')
+    w['finish'](sa, (S_, A_, SH_ * 0), 'WW')
