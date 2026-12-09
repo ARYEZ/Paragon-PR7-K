@@ -609,7 +609,7 @@ TEST_CASE ("The faceplate shows an expansion preset's bank picture in THE GRID's
                 return &entry;
         return nullptr;
     };
-    for (const auto bank : { Rig::numBanks + 0, Rig::numBanks + 21, Rig::numBanks + 47 })
+    for (const auto bank : { Rig::numBanks + 0, Rig::numBanks + 21, Rig::numBanks + 46 })
     {
         INFO (Rig::bankName (bank));
         const auto* entry = firstOf (bank);
@@ -629,8 +629,15 @@ TEST_CASE ("The faceplate shows an expansion preset's bank picture in THE GRID's
         CHECK (shot.getPixelAt (shot.getWidth() / 2, shot.getHeight() / 2).getBrightness()
                == Catch::Approx (wide.getPixelAt (wide.getWidth() / 2, wide.getHeight() / 2).getBrightness()).margin (0.12));
     }
-    const auto* bankA = firstOf (0);
+    REQUIRE (w.processor.saveCurrentRigAs ("A Plain One"));   // (1.60.0) bank A holds only the user's presets
+    const RigLibrary::Entry* bankA = nullptr;
+    for (const auto& entry : w.processor.getRigLibrary().getEntries())
+        if (entry.rig.name == "A Plain One")
+            bankA = &entry;
     REQUIRE (bankA != nullptr);
+    const auto file = bankA->file;
+    struct Remove { juce::File f; ~Remove() { f.deleteFile(); } } remove { file };   // (the presets folder is the real one here)
+    CHECK (bankA->rig.bank == 0);
     w.processor.loadRig (*bankA);
     w.view->refreshRigForTest();
     CHECK_FALSE (grid.showsArtwork());
@@ -728,6 +735,7 @@ TEST_CASE ("ART STYLE: CUSTOM puts a bank's painted picture on the faceplate (no
 
 TEST_CASE ("THE GRID: the full faceplate hides the lower panels and the mod sources, the neon keyboard under it; the sparks follow the newest note's envelopes", "[ui]")
 {
+    Finish::setFaceArtwork (false, false);   // (1.60.0) Init is ORIGIN's now, whose picture would cover the walls
     Window w;
     w.processor.setPlayConfigDetails (0, 2, 48000.0, 256);
     w.processor.prepareToPlay (48000.0, 256);
@@ -831,6 +839,7 @@ TEST_CASE ("THE GRID: the full faceplate hides the lower panels and the mod sour
     for (int tick = 0; tick < 12; ++tick)
         grid.updateForTest();
     CHECK (grid.getSpark (1).x < 0.0f);
+    Finish::setFaceArtwork (true, false);
 }
 
 TEST_CASE ("The front panel's EXPR wheel swells the volume like an expression pedal, unless the preset routes EXPRESSION", "[ui]")

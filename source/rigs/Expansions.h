@@ -15,13 +15,14 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 51> list
+    inline constexpr std::array<Expansion, 50> list
     {{
         { "NEON RAIN", "NR",
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
           "strings, a distant thunder bass, brassy night keys and a slow chord sequence), then 38 patches from Zampler's "
           "Alpha Juno, the ones you chose, each exactly as it was sampled, with echoes and reverb. Needs your own copy of "
-          "Alpha Juno in PR7-K's Libraries folder for those. MACRO 3, GRAVITY: the sound frozen into a slowly sinking "
+          "Alpha Juno in PR7-K's Libraries folder for those; then Zampler's Synth Classics II, and (1.60.0) the leads, pads "
+          "and effects of Enter The Overheim, as sampled (their own folders). MACRO 3, GRAVITY: the sound frozen into a slowly sinking "
           "haze behind you (BLACKHOLE); none at all at the left." },
         { "HELLFORGE", "HF",
           "Zampler's Viral Injection (1.13.0): 27 of its leads, pads, effects and synths, chosen by ear, each exactly as "
@@ -150,8 +151,10 @@ namespace expansions
           "The piano bank, rebuilt in 1.24.0 from GRAND CINEMA: thirteen of its cinematic pianos (felt melodies, octave "
           "themes, a reversed swell, vast halls, driving ostinatos, a detuned upright), each playing the Salamander Grand "
           "once it's downloaded (free) and PR7-K's own piano until then, then 17 pianos from the owner's own copy of "
-          "Zampler's Patched Grand, as they were sampled (needs its folder in PR7-K's Libraries). MACRO 3, BLOOM: the "
-          "strings ringing along and a hall opening out (none at all at the left)." },
+          "Zampler's Patched Grand, as they were sampled (needs its folder in PR7-K's Libraries), then the seven "
+          "Salamander pianos that were bank A's (1.60.0: the Salamander Grand itself, felt, pop, tape, ambient, with a "
+          "pad, with a light trail; they need the Salamander downloaded). MACRO 3, BLOOM: the strings ringing along and "
+          "a hall opening out (none at all at the left); the seven from bank A keep their own MACRO 3." },
         { "MAESTRO", "MA",
           "The epic film-trailer orchestra: heroic horns, soaring violins, a lone trumpet, trembling strings, a vast "
           "choir, brass hits, driving cello ostinatos, timpani, celesta, harps and ticking strings. The mod wheel is the "
@@ -253,25 +256,16 @@ namespace expansions
           "fiddle, cello, strings, choir, bass, pianos, banjo, guitar and music box play the Sonatina Symphonic "
           "Orchestra, Meatbass, the Salamander Grand, the Kay banjo, Shinyguitar and VCSL once downloaded (free). Our "
           "own sounds." },
-        { "ORIGIN", "OG",
-          "Back to where it started: a bank in the spirit of bank A's Supersaw Lead and Unison Strings. One oscillator, "
-          "one idea, plain waves (saw, pulse, triangle, sine); the movement from the oscillator itself, unison detune "
-          "and spread, vibrato that fades in, each copy drifting on its own like a player in a section; one filter and "
-          "one amp envelope, tuned with care; no effects stacked on top. A wide supersaw lead, a singing pulse lead and "
-          "a soft triangle solo; a low cello section, a warm square pad and a vast pad stacked in octaves; a wide saw "
-          "bass, a punchy square bass and a pure sine sub; saw keys that bloom, a pulse organ and soft tines; supersaw, "
-          "pulse and glass arps; supersaw, pulse and bell plucks. MACRO 3, WIDTH: the unison opened up, from focused to "
-          "huge. Our own sounds." },
-        { "OFFWORLD", "OW",
-          "Our emulation of a famous 1970s two-line polysynth: in every voice two complete lines of synthesis, each "
-          "its own oscillator, a resonant high-pass into a resonant low-pass moved by one envelope, rising from below "
-          "and settling; line II detuned against line I; key pressure brightening the filters and bringing in "
-          "vibrato; a ribbon (the pitch wheel) that bends two up and falls octaves down. The cinematic brass lead, a "
-          "singing lead for ribbon dives and a breathy flute; the big two-line brass pad, lush strings through the "
-          "chorus and a slow dark pad; a round brass bass, a hollow high-pass bass and a soft plucked one; an electric "
-          "piano, ring-modulator bells and a bright clav; brass stabs, a ring-mod arp and glassy lines; a koto, a wood "
-          "mallet and a harp. Built on FILTER 2 (0.96.0). MACRO 3, LINES: line II detuned further and brought up, the "
-          "instrument's own thickening. Our own sounds; no product named." },
+        { "ORIGIN", "OG",   // (1.60.0: bank A's presets and OFFWORLD's combined into it; OFFWORLD's place removed)
+          "Where PR7-K started, all in one bank (1.60.0). First ORIGIN's own 18: plain waves, one idea each, in the "
+          "spirit of Supersaw Lead and Unison Strings (MACRO 3, WIDTH: the unison opened up). Then OFFWORLD's 18, our "
+          "emulation of a famous 1970s two-line polysynth: two complete lines of synthesis in every voice, each through "
+          "its own resonant high-pass and low-pass, line II detuned against line I (MACRO 3, LINES: line II detuned "
+          "further and brought up). Then the plugin's first sounds, bank A's until 1.60.0: Init, the starting points, "
+          "the wavetable, FM, drawn and formant showcases, the effects demos and the twelve ORBIT presets (each keeps "
+          "its own macros). Last, the basses and keys of Zampler's Enter The Overheim, as they were sampled (needs your "
+          "own copy in PR7-K's Libraries folder; its leads, pads and effects are NEON RAIN's). Our own sounds; no "
+          "product named." },
         { "STEEL TITANS", "ST",
           "Giant machines and the drop: dubstep and festival anthems in one bank. The heroes: a huge supersaw anthem "
           "lead, chords pumping on every beat, a bright house piano and chopped vocals. The villains: a screeching FM "

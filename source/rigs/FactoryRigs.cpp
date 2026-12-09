@@ -22,7 +22,7 @@
 
 using namespace rigbuilder;
 
-std::vector<Rig> makeFactoryRigs()
+std::vector<Rig> makeClassicRigs()
 {
     using synth::FilterType;
     std::vector<Rig> rigs;

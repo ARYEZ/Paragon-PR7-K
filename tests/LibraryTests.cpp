@@ -602,7 +602,7 @@ TEST_CASE ("Libraries: the expansions' pianos play their synthesized fallback un
             || rig.bank == Rig::numBanks + 35    // (0.89.0: PLAYGROUND's Pawn Shop Piano, the same)
             || rig.bank == Rig::numBanks + 37    // (0.91.0: DARK DESCENT's Rationed Piano, the same)
             || rig.bank == Rig::numBanks + 38    // (0.92.0: HIGHNOON's Player Piano and Unwound Piano, the same)
-            || rig.bank == Rig::numBanks + 42)   // (1.0.0: WICKED GAME's Campfire Piano, the same)
+            || rig.bank == Rig::numBanks + 41)   // (1.0.0: WICKED GAME's Campfire Piano, the same)
             continue;
         withPiano.add (rig.name);
         INFO (rig.name);
@@ -879,7 +879,7 @@ TEST_CASE ("Render the piano presets", "[.pianorender]")
             if (e.type == 0)
                 e.velocity = 1.0f;
     const auto only = juce::SystemStats::getEnvironmentVariable ("PARAGON_RENDER_ONLY", {});
-    for (const auto& rig : makeFactoryRigs())
+    for (const auto& rig : makeClassicRigs())
     {
         if (rig.sfz.empty() || (only.isNotEmpty() && ! only.containsIgnoreCase (rig.name)))
             continue;

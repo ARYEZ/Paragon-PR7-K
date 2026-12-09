@@ -89,7 +89,7 @@ TEST_CASE ("Every factory rig is valid", "[rigs]")
     ParagonX1AudioProcessor processor;
     juce::StringArray names, slots;
 
-    for (const auto& rig : makeFactoryRigs())
+    for (const auto& rig : makeClassicRigs())
     {
         INFO (rig.name);
         names.addIfNotAlreadyThere (rig.name);
@@ -107,13 +107,13 @@ TEST_CASE ("Every factory rig is valid", "[rigs]")
         }
     }
 
-    CHECK (names.size() == (int) makeFactoryRigs().size());   // unique names
-    CHECK (slots.size() == (int) makeFactoryRigs().size());   // no two in the same slot
+    CHECK (names.size() == (int) makeClassicRigs().size());   // unique names
+    CHECK (slots.size() == (int) makeClassicRigs().size());   // no two in the same slot
 }
 
 TEST_CASE ("PR7-K's factory presets: Init at A01, then starting points that say what they are; PR7-E's mixing rigs are gone", "[rigs]")
 {
-    const auto rigs = makeFactoryRigs();
+    const auto rigs = makeClassicRigs();
     REQUIRE (rigs.size() >= 8);
     CHECK (rigs.front().name == "Init");
     CHECK (rigs.front().getSlotName() == "A01");
@@ -146,7 +146,7 @@ TEST_CASE ("Every factory preset plays: a note sounds, stays clean, and fades aw
         REQUIRE (libraries.getChildFile (salamander.folder)
                      .createSymbolicLink (r.processor.getLibrariesFolder().getChildFile (salamander.folder), true));
     }
-    for (const auto& rig : makeFactoryRigs())
+    for (const auto& rig : makeClassicRigs())
     {
         INFO (rig.name);
         r.processor.loadRig (r.entryNamed (rig.name));
@@ -348,7 +348,7 @@ TEST_CASE ("Rigs are sorted by bank and number, and < > wrap round", "[rigs]")
 
     Rig late;
     late.name = "Late";
-    late.bank = Rig::numBanks - 1;   // the last user bank: after every factory rig in A, before the expansions
+    late.bank = Rig::numBanks - 1;   // the last user bank: before the expansions
     late.number = 50;
     library.saveAsNew (late);
 
@@ -364,7 +364,7 @@ TEST_CASE ("Rigs are sorted by bank and number, and < > wrap round", "[rigs]")
     CHECK (library.step (&entries.front(), -1) == &entries.back());
     CHECK (library.step (nullptr, 1) == &entries.front());
 
-    CHECK (library.nextFreeNumber (0) == 60);   // the factory presets fill A01 to A59 (the pianos A41-A47, the Orbit tables A48-A59)
+    CHECK (library.nextFreeNumber (0) == 1);   // (1.60.0) bank A's factory presets are ORIGIN's and EPIC 88's now
 }
 
 TEST_CASE ("Saving and loading a preset restores the sound but not the global settings", "[rigs]")
@@ -457,17 +457,15 @@ TEST_CASE ("< and > step through the presets in order", "[rigs]")
 {
     RigRig r;
     r.processor.loadRig (r.entryNamed ("Init"));
-    REQUIRE (r.processor.saveCurrentRigAs ("Second"));   // filed after bank A's factory presets, at A60
-    REQUIRE (r.processor.saveCurrentRigAs ("Third"));    // A61
-    CHECK (r.entryNamed ("Second").rig.getSlotName() == "A60");
-    r.processor.loadRig (r.entryNamed ("Orbit Arp"));   // A59, the last factory preset in bank A
-    r.processor.stepRig (1);
-    CHECK (r.processor.getCurrentRig().name == "Second");
+    REQUIRE (r.processor.saveCurrentRigAs ("Second"));   // (1.60.0) bank A holds no factory presets: at A01
+    REQUIRE (r.processor.saveCurrentRigAs ("Third"));    // A02
+    CHECK (r.entryNamed ("Second").rig.getSlotName() == "A01");
+    r.processor.loadRig (r.entryNamed ("Second"));
     r.processor.stepRig (1);
     CHECK (r.processor.getCurrentRig().name == "Third");
     r.processor.stepRig (1);   // on into the expansions' banks (1.42.0: A-Z by name, so ASCENSION first)
     CHECK (r.processor.getCurrentRig().name == "Monk Solo");
-    r.processor.loadRig (r.entryNamed ("Init"));
+    r.processor.loadRig (r.entryNamed ("Second"));
     r.processor.stepRig (-1);   // and from the first back round to the last
     CHECK (r.processor.getCurrentRig().name == r.processor.getRigLibrary().getEntries().back().rig.name);   // the last expansion's last
 }
@@ -491,13 +489,13 @@ TEST_CASE ("RIG up and down jump to the first preset of the next or previous ban
             banks.push_back (e.rig.bank);
     REQUIRE (banks.size() > 3);
 
-    p.loadRig (r.entryNamed ("Orbit Arp"));   // the last of bank A
+    p.loadRig (entries.front());              // (1.60.0) the first bank's first (bank A holds none now)
     p.stepRigBank (1);
     CHECK (p.getCurrentRig().name == firstOf (banks[1]));
-    p.loadRig (entries[3]);                    // mid bank A: down goes round to the last bank's first
+    p.loadRig (entries[3]);                    // mid first bank: down goes round to the last bank's first
     p.stepRigBank (-1);
     CHECK (p.getCurrentRig().name == firstOf (banks.back()));
-    p.stepRigBank (1);                         // and up from the last bank round to bank A's first
+    p.stepRigBank (1);                         // and up from the last bank round to the first's first
     CHECK (p.getCurrentRig().name == entries.front().rig.name);
 
     // Every bank in turn, then back down the same way.
@@ -634,7 +632,7 @@ TEST_CASE ("A project saved with the old drums loads without them", "[rigs]")
     CHECK (loaded.getParameters().getParameter ("drumsOn") == nullptr);
 
     // A preset file with a drum sample and drum patterns: read, the drum parts skipped.
-    juce::XmlElement rigXml (*makeFactoryRigs().front().toXml());
+    juce::XmlElement rigXml (*makeClassicRigs().front().toXml());
     auto* drum = rigXml.createNewChildElement ("DrumSample");
     drum->setAttribute ("slot", 1);
     auto rig = Rig::fromXml (rigXml);

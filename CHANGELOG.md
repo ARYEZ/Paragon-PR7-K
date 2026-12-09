@@ -2,6 +2,26 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.60.0
+
+### Bank A, ORIGIN and OFFWORLD are one bank now: the new ORIGIN
+
+Your ask: bank A, ORIGIN and OFFWORLD combined into a new ORIGIN. Every preset sounds exactly as it did, macros and
+all; only where it's filed changed.
+
+- **ORIGIN (OG01-OG123):** ORIGIN's own 18 first (OG01-OG18), then OFFWORLD's 18 two-line presets (OG19-OG36), then
+  bank A's sounds (OG37-OG88: Init, the starting points, the showcases and the twelve ORBIT presets), then Enter The
+  Overheim's 35 basses and keys (OG89-OG123).
+- **NEON RAIN (NR01-NR98):** Enter The Overheim's 22 leads, 12 pads and 4 effects moved here (NR61-NR98), your split:
+  they have NEON RAIN's MACRO 3, GRAVITY (none at all at the left, so each sounds exactly as sampled).
+- **EPIC 88 (EP01-EP37):** bank A's seven Salamander pianos (Salamander Grand, Felt Grand, Pop Grand, Tape Piano,
+  Ambient Piano, Piano And Pad, Starlight Piano) are EP31-EP37, keeping their own macros.
+- **OFFWORLD is gone from the list**, and bank A holds no built-in presets now: it's yours, like B-E. A preset you
+  save goes in A01 onwards.
+
+Your projects, favourites and renamed presets still find every preset: they keep the preset's name, not its slot.
+OFFWORLD's artwork went with it (if you gave OFFWORLD pictures of your own, they're no longer shown).
+
 ## 1.59.0
 
 ### Two expansions renamed

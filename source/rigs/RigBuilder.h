@@ -13,7 +13,7 @@ namespace rigbuilder
     struct Builder
     {
         // The preset lives on the heap (0.78.0): a Rig is several KB, and the factory and expansion functions hold
-        // dozens of builders at once. On the stack they took makeFactoryRigs to 418 KB of a Windows thread's 1 MB, and a
+        // dozens of builders at once. On the stack they took makeFactoryRigs (now makeClassicRigs) to 418 KB of a Windows thread's 1 MB, and a
         // deep test crashed there (Linux has 8 MB). Copies copy the preset.
         std::unique_ptr<Rig> storage = std::make_unique<Rig>();
         Rig& rig = *storage;

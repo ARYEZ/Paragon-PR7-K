@@ -44,9 +44,7 @@ void RigLibrary::rescan()
     loadFactoryFavourites();
     loadFactoryNames();
 
-    auto factory = makeFactoryRigs();
-    for (auto& rig : makeExpansionRigs())
-        factory.push_back (std::move (rig));
+    auto factory = makeExpansionRigs();   // (1.60.0) bank A's old presets are ORIGIN's and EPIC 88's now
     for (auto& rig : factory)
     {
         const auto key = rig.name;

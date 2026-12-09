@@ -539,6 +539,83 @@ namespace
 
     // Packs shared between expansions (1.52.0, the balancing: a pack, or its presets of some types, moved from an
     // expansion with too many presets to one with few; each bank takes the presets it plays by type).
+    // (1.60.0) Enter The Overheim, shared: its basses and keys in ORIGIN, its leads, pads and FX in NEON RAIN.
+    static const Patch overheim[] {
+        { "Lead", "Acid Saw", "LD Acid Saw", 1.69f },
+        { "Lead", "Always In Place", "LD Always In Place", -1.21f },
+        { "Lead", "Crispee", "LD Crispee", 0.31f },
+        { "Lead", "Decent Sirena", "LD Decent Sirena", -1.84f },
+        { "Lead", "Eighties Pop", "LD Eighties Pop", 0.36f },
+        { "Lead", "Heavy Stuff", "LD Heavy Stuff", -1.68f },
+        { "Lead", "Kreissaege", "LD Kreissaege", 2.87f },
+        { "Lead", "Ladder Mood", "LD Moogy Mood", 6.18f },
+        { "Lead", "Plastic Flute", "LD Plastic Flute", -0.58f },
+        { "Lead", "Plastic Harp", "LD Plastic Harp", 2.32f },
+        { "Lead", "Pulse Lead", "LD Pulse Lead", -7.68f },
+        { "Lead", "Rusty Flute", "LD Rusty Flute", -3.27f },
+        { "Lead", "Sine Flute", "LD Sine Flute", -6.51f },
+        { "Lead", "Sub Or Leader", "LD Sub Or Leader", -1.61f },
+        { "Lead", "Super Raw", "LD Super Raw MF", -3.50f },
+        { "Lead", "Synco", "LD Synco", -2.47f },
+        { "Lead", "The Captain", "LD The Captain", -0.89f },
+        { "Lead", "The Fatness", "LD The Fatness", -6.63f },
+        { "Lead", "The Sentinel", "LD The Sentinel", -0.67f },
+        { "Lead", "Tronica", "LD Tronica", 1.34f },
+        { "Lead", "Undisputed King", "LD Undisputed King", 1.38f },
+        { "Lead", "Under Lead", "LD Unterheim", -3.04f },
+        { "Pad", "Bright Future Pad", "PD Bright Future", -2.97f },
+        { "Pad", "Deep Pad", "PD Deep Pad", -8.37f },
+        { "Pad", "Distrance", "PD Distrance", -3.53f },
+        { "Pad", "Gentle Man", "PD Gentle Man", -2.56f },
+        { "Pad", "Icy Winds", "PD Icy Winds", -4.34f },
+        { "Pad", "Mighty Pad", "PD Mighty Pad", -7.18f },
+        { "Pad", "Moody Night", "PD Moody Night", -6.08f },
+        { "Pad", "Natural Beauty", "PD Natural Beauty", -1.00f },
+        { "Pad", "Overswell", "PD Oberswell", -1.19f },
+        { "Pad", "Phase Of Life", "PD Phase Of Life", -1.64f },
+        { "Pad", "Spooky Town", "PD Spooky Town", -4.61f },
+        { "Pad", "The Runner", "PD The Runner", -5.30f },
+        { "FX", "Another World FX", "FX Another World", 0.75f },
+        { "FX", "Drum Expander", "FX Drum Expander", 12.00f },
+        { "FX", "Malfunction", "FX Malfunction", -4.55f },
+        { "FX", "Random FX", "FX Random 1a", 0.75f },
+        { "Bass", "Analogos", "BS Analogos", -2.64f },
+        { "Bass", "Atlantis Bass", "BS Atlantis", -6.75f },
+        { "Bass", "Bangin Bass", "BS Bangin Bass", -4.67f },
+        { "Bass", "Believe In Squash", "BS Believe In OTT", -7.32f },
+        { "Bass", "Big Reese", "BS Big Reese", -3.66f },
+        { "Bass", "Boxy Bass", "BS Boxy", -1.50f },
+        { "Bass", "Crawler Bass", "BS Crawler", 12.00f },
+        { "Bass", "Deep Down In Hell", "BS Deep Down In Hell", 8.26f },
+        { "Bass", "Dicker Brummer", "BS Dicker Brummer", -1.50f },
+        { "Bass", "Dynamic Bass", "BS Dynamic", 7.49f },
+        { "Bass", "Fat Filter I", "BS Fat Filter I", 12.00f },
+        { "Bass", "Fat Filter II", "BS Fat Filter II", 8.04f },
+        { "Bass", "Fatboy", "BS Fatboy", 2.61f },
+        { "Bass", "Nice And Strong", "BS Nice And Strong", -4.97f },
+        { "Bass", "No Mercy", "BS No Mercy", -1.97f },
+        { "Bass", "Passive Aggressive Bass", "BS Passive Aggressive", 3.57f },
+        { "Bass", "Rumpelbass", "BS Rumpelbass", -4.21f },
+        { "Bass", "Sattbass", "BS Sattbass", 8.92f },
+        { "Bass", "Slap Bass", "BS Slap", -3.34f },
+        { "Bass", "Sweeper Bass", "BS Sweeper", 7.39f },
+        { "Bass", "The Dark Cult", "BS The Dark Cult", 0.74f },
+        { "Bass", "Thick Bass", "BS Thick Bass", -3.29f },
+        { "Bass", "Thin Synth Bass", "BS Thin Synth", -3.76f },
+        { "Bass", "Vintage Bass", "BS Vintage I", 8.14f },
+        { "Keys", "Accident Keys", "SY Accident", -2.67f },
+        { "Keys", "Bells With Balls", "SY Bells With Balls", -5.82f },
+        { "Keys", "Belly Keys", "SY Belly", -7.02f },
+        { "Keys", "Key Command", "SY Key Command", 0.79f },
+        { "Keys", "Klimbimbette", "SY Klimbimbette", -1.68f },
+        { "Keys", "Pearly Bells", "SY Pearly Bells", 4.76f },
+        { "Keys", "Rave Saw", "SY Rave Saw", -3.69f },
+        { "Keys", "Reso Voice", "SY Reso Voice", 5.34f },
+        { "Keys", "Roma Keys", "SY Roma", 2.53f },
+        { "Keys", "Synthz Stringz", "SY Synthz Stringz", -0.50f },
+        { "Keys", "Thick Click", "SY Thick Click", 1.20f },
+    };
+
     static const Patch bassBvrst[] {
         { "Lead", "Agro Botanic Lead", "LD Agro Botanic", -3.92f },
         { "Lead", "Archon", "LD Archon", 1.11f },
@@ -22147,7 +22224,10 @@ namespace
             { "Keys", "Lovely Keys", "SY Lovely", -1.39f },
             { "Keys", "Plucky Classic", "SY Plucky", 2.60f },
         };
-        zamplerBank (x, libraries::zamplerSynthClassics2(), synthClassics2, "Synth Classics II", packText, packFinish, 7 + 38);
+        const auto last = zamplerBank (x, libraries::zamplerSynthClassics2(), synthClassics2, "Synth Classics II", packText, packFinish, 7 + 38);
+        // (1.60.0, the owner's split) Enter The Overheim's leads, pads and FX (from OFFWORLD, now ORIGIN), with GRAVITY.
+        zamplerBank (x, libraries::zamplerEnterTheOverheim(), overheim, "Enter The Overheim", packText, packFinish, last,
+                     onlyTypes ({ "Lead", "Pad", "FX" }));
     }
 
     // LAST DAY (1.19.0, rebuilt: bank Rig::numBanks + 34, LD01-LD34; the owner's ask: "the combination of presets from
@@ -25309,81 +25389,6 @@ namespace
         // (1.51.0) Zampler's Enter The Overheim after the bank's own: every patch as sampled (four whose recordings other
         // banks already play left out). MACRO 3 LINES is LEGION here: more players of the same line join, each a little
         // late and out of tune (at the left none at all: the patch as sampled; no LIMITER, so nothing else changes).
-        static const Patch overheim[] {
-            { "Lead", "Acid Saw", "LD Acid Saw", 1.69f },
-            { "Lead", "Always In Place", "LD Always In Place", -1.21f },
-            { "Lead", "Crispee", "LD Crispee", 0.31f },
-            { "Lead", "Decent Sirena", "LD Decent Sirena", -1.84f },
-            { "Lead", "Eighties Pop", "LD Eighties Pop", 0.36f },
-            { "Lead", "Heavy Stuff", "LD Heavy Stuff", -1.68f },
-            { "Lead", "Kreissaege", "LD Kreissaege", 2.87f },
-            { "Lead", "Ladder Mood", "LD Moogy Mood", 6.18f },
-            { "Lead", "Plastic Flute", "LD Plastic Flute", -0.58f },
-            { "Lead", "Plastic Harp", "LD Plastic Harp", 2.32f },
-            { "Lead", "Pulse Lead", "LD Pulse Lead", -7.68f },
-            { "Lead", "Rusty Flute", "LD Rusty Flute", -3.27f },
-            { "Lead", "Sine Flute", "LD Sine Flute", -6.51f },
-            { "Lead", "Sub Or Leader", "LD Sub Or Leader", -1.61f },
-            { "Lead", "Super Raw", "LD Super Raw MF", -3.50f },
-            { "Lead", "Synco", "LD Synco", -2.47f },
-            { "Lead", "The Captain", "LD The Captain", -0.89f },
-            { "Lead", "The Fatness", "LD The Fatness", -6.63f },
-            { "Lead", "The Sentinel", "LD The Sentinel", -0.67f },
-            { "Lead", "Tronica", "LD Tronica", 1.34f },
-            { "Lead", "Undisputed King", "LD Undisputed King", 1.38f },
-            { "Lead", "Under Lead", "LD Unterheim", -3.04f },
-            { "Pad", "Bright Future Pad", "PD Bright Future", -2.97f },
-            { "Pad", "Deep Pad", "PD Deep Pad", -8.37f },
-            { "Pad", "Distrance", "PD Distrance", -3.53f },
-            { "Pad", "Gentle Man", "PD Gentle Man", -2.56f },
-            { "Pad", "Icy Winds", "PD Icy Winds", -4.34f },
-            { "Pad", "Mighty Pad", "PD Mighty Pad", -7.18f },
-            { "Pad", "Moody Night", "PD Moody Night", -6.08f },
-            { "Pad", "Natural Beauty", "PD Natural Beauty", -1.00f },
-            { "Pad", "Overswell", "PD Oberswell", -1.19f },
-            { "Pad", "Phase Of Life", "PD Phase Of Life", -1.64f },
-            { "Pad", "Spooky Town", "PD Spooky Town", -4.61f },
-            { "Pad", "The Runner", "PD The Runner", -5.30f },
-            { "FX", "Another World FX", "FX Another World", 0.75f },
-            { "FX", "Drum Expander", "FX Drum Expander", 12.00f },
-            { "FX", "Malfunction", "FX Malfunction", -4.55f },
-            { "FX", "Random FX", "FX Random 1a", 0.75f },
-            { "Bass", "Analogos", "BS Analogos", -2.64f },
-            { "Bass", "Atlantis Bass", "BS Atlantis", -6.75f },
-            { "Bass", "Bangin Bass", "BS Bangin Bass", -4.67f },
-            { "Bass", "Believe In Squash", "BS Believe In OTT", -7.32f },
-            { "Bass", "Big Reese", "BS Big Reese", -3.66f },
-            { "Bass", "Boxy Bass", "BS Boxy", -1.50f },
-            { "Bass", "Crawler Bass", "BS Crawler", 12.00f },
-            { "Bass", "Deep Down In Hell", "BS Deep Down In Hell", 8.26f },
-            { "Bass", "Dicker Brummer", "BS Dicker Brummer", -1.50f },
-            { "Bass", "Dynamic Bass", "BS Dynamic", 7.49f },
-            { "Bass", "Fat Filter I", "BS Fat Filter I", 12.00f },
-            { "Bass", "Fat Filter II", "BS Fat Filter II", 8.04f },
-            { "Bass", "Fatboy", "BS Fatboy", 2.61f },
-            { "Bass", "Nice And Strong", "BS Nice And Strong", -4.97f },
-            { "Bass", "No Mercy", "BS No Mercy", -1.97f },
-            { "Bass", "Passive Aggressive Bass", "BS Passive Aggressive", 3.57f },
-            { "Bass", "Rumpelbass", "BS Rumpelbass", -4.21f },
-            { "Bass", "Sattbass", "BS Sattbass", 8.92f },
-            { "Bass", "Slap Bass", "BS Slap", -3.34f },
-            { "Bass", "Sweeper Bass", "BS Sweeper", 7.39f },
-            { "Bass", "The Dark Cult", "BS The Dark Cult", 0.74f },
-            { "Bass", "Thick Bass", "BS Thick Bass", -3.29f },
-            { "Bass", "Thin Synth Bass", "BS Thin Synth", -3.76f },
-            { "Bass", "Vintage Bass", "BS Vintage I", 8.14f },
-            { "Keys", "Accident Keys", "SY Accident", -2.67f },
-            { "Keys", "Bells With Balls", "SY Bells With Balls", -5.82f },
-            { "Keys", "Belly Keys", "SY Belly", -7.02f },
-            { "Keys", "Key Command", "SY Key Command", 0.79f },
-            { "Keys", "Klimbimbette", "SY Klimbimbette", -1.68f },
-            { "Keys", "Pearly Bells", "SY Pearly Bells", 4.76f },
-            { "Keys", "Rave Saw", "SY Rave Saw", -3.69f },
-            { "Keys", "Reso Voice", "SY Reso Voice", 5.34f },
-            { "Keys", "Roma Keys", "SY Roma", 2.53f },
-            { "Keys", "Synthz Stringz", "SY Synthz Stringz", -0.50f },
-            { "Keys", "Thick Click", "SY Thick Click", 1.20f },
-        };
         const auto linesFinish = [] (Builder& b, const juce::String& type)
         {
             const auto bass = type == "Bass", slow = type == "Pad";
@@ -25394,7 +25399,8 @@ namespace
             macros (b, "ECHO", "SPACE", "LINES");
         };
         const juce::String packText ("LINES (more players of the line joining it, each a little late and out of tune: none at all at the left).");
-        zamplerBank (x, libraries::zamplerEnterTheOverheim(), overheim, "Enter The Overheim", packText, linesFinish, 18);
+        zamplerBank (x, libraries::zamplerEnterTheOverheim(), overheim, "Enter The Overheim", packText, linesFinish, 18,
+                     onlyTypes ({ "Bass", "Keys" }));   // (1.60.0) its leads, pads and FX NEON RAIN's
         // (1.52.0) Explorer (here in 1.51.0) moved to NEGATIVE SPACE (the balancing).
     }
 
@@ -25416,6 +25422,58 @@ namespace
          .set (ParamIDs::wobbleShape, (float) w.shape).set (ParamIDs::wobbleLow, w.low).set (ParamIDs::wobbleRange, w.range)
          .set (ParamIDs::wobbleResonance, w.resonance).set (ParamIDs::wobbleTalk, w.talk).set (ParamIDs::wobbleDrive, w.drive);
         route (b, "macro3", ParamIDs::wobbleAmount, w.top);
+    }
+
+    // ORIGIN (1.60.0, the owner's ask: "I want the three expansions BANK A, ORIGIN and OFFWORLD all be combined into
+    // the new version of ORIGIN"): ORIGIN's own 18 first (OG01-OG18), then OFFWORLD's 18, then bank A's sounds less its
+    // seven Salamander pianos (those went to EPIC 88: `classicPianos`), then OFFWORLD's Enter The Overheim. Every
+    // preset exactly as it was, its own MACRO 3 kept (WIDTH, LINES, bank A's own jobs); only the slots change. Tagged
+    // "Offworld" / "Classic" so the tests can find each part. OFFWORLD's place in the list is gone (the banks after it
+    // moved down one: nothing saved keeps an expansion's number).
+    bool isClassicPiano (const Rig& rig) { return rig.sfz.count (0) > 0 && rig.sfz.at (0).isNotEmpty(); }
+
+    void originCombined (Expansion x)
+    {
+        const auto start = x.rigs.size();
+        origin (x);
+        const auto offworldStart = x.rigs.size();
+        offworld (x);
+        const auto isOverheim = [] (const Rig& r) { return r.tags.contains ("Enter The Overheim"); };
+        for (auto i = offworldStart; i < x.rigs.size(); ++i)
+            if (! isOverheim (x.rigs[i]))
+                x.rigs[i].tags.add ("Offworld");
+        for (auto& rig : makeClassicRigs())
+        {
+            if (isClassicPiano (rig))
+                continue;
+            rig.bank = x.bank;
+            rig.tags.add (expansions::list[(size_t) (x.bank - Rig::numBanks)].name);
+            rig.tags.add ("Classic");
+            x.rigs.push_back (std::move (rig));
+        }
+        std::stable_partition (x.rigs.begin() + (std::ptrdiff_t) start, x.rigs.end(), [&] (const Rig& r) { return ! isOverheim (r); });
+        int number = 0;
+        for (auto i = start; i < x.rigs.size(); ++i)
+            x.rigs[i].number = ++number;
+    }
+
+    // (1.60.0) bank A's seven Salamander pianos (A41-A47), after EPIC 88's own, as they were.
+    void classicPianos (Expansion x)
+    {
+        int number = 0;
+        for (const auto& rig : x.rigs)
+            if (rig.bank == x.bank)
+                number = juce::jmax (number, rig.number);
+        for (auto& rig : makeClassicRigs())
+        {
+            if (! isClassicPiano (rig))
+                continue;
+            rig.bank = x.bank;
+            rig.number = ++number;
+            rig.tags.add (expansions::list[(size_t) (x.bank - Rig::numBanks)].name);
+            rig.tags.add ("Classic");
+            x.rigs.push_back (std::move (rig));
+        }
     }
 
     void steelTitans (Expansion x)
@@ -26645,18 +26703,18 @@ std::vector<Rig> makeExpansionRigs()
     finalDivide ({ Rig::numBanks + 36, rigs });
     darkDescent ({ Rig::numBanks + 37, rigs });
     highNoon ({ Rig::numBanks + 38, rigs });
-    origin ({ Rig::numBanks + 39, rigs });
-    offworld ({ Rig::numBanks + 40, rigs });
-    steelTitans ({ Rig::numBanks + 41, rigs });
-    wickedGame ({ Rig::numBanks + 42, rigs });
-    ronin ({ Rig::numBanks + 43, rigs });
-    nightReign ({ Rig::numBanks + 44, rigs });
-    sunthrone ({ Rig::numBanks + 45, rigs });
-    gameOver ({ Rig::numBanks + 46, rigs });
-    sanctum ({ Rig::numBanks + 47, rigs });
-    cyberdyne ({ Rig::numBanks + 48, rigs });
-    primeTime ({ Rig::numBanks + 49, rigs });
-    midnightSun ({ Rig::numBanks + 50, rigs });
+    originCombined ({ Rig::numBanks + 39, rigs });   // (1.60.0) with OFFWORLD's and bank A's presets
+    steelTitans ({ Rig::numBanks + 40, rigs });
+    wickedGame ({ Rig::numBanks + 41, rigs });
+    ronin ({ Rig::numBanks + 42, rigs });
+    nightReign ({ Rig::numBanks + 43, rigs });
+    sunthrone ({ Rig::numBanks + 44, rigs });
+    gameOver ({ Rig::numBanks + 45, rigs });
+    sanctum ({ Rig::numBanks + 46, rigs });
+    cyberdyne ({ Rig::numBanks + 47, rigs });
+    primeTime ({ Rig::numBanks + 48, rigs });
+    midnightSun ({ Rig::numBanks + 49, rigs });
+    classicPianos ({ Rig::numBanks + 26, rigs });   // (1.60.0) bank A's Salamander pianos, after EPIC 88's own
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
     return rigs;

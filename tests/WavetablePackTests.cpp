@@ -272,7 +272,7 @@ TEST_CASE ("Render the Orbit wavetable presets", "[.orbitrender]")
     };
 
     const auto beatSeconds = 60.0 / 100.0;
-    for (const auto& rig : makeFactoryRigs())
+    for (const auto& rig : makeClassicRigs())
     {
         if (rig.wavetableRefs.empty())
             continue;
