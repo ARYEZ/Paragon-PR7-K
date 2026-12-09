@@ -56,7 +56,8 @@ jobs:
         run: |
           curl -sSL -o pluginval.zip \
             "https://github.com/Tracktion/pluginval/releases/download/${PLUGINVAL_VERSION}/${{ matrix.pluginval_zip }}"
-          unzip -q pluginval.zip
+          # (1.61.0) GitHub's Windows runner no longer has unzip: 7-Zip it there
+          if command -v unzip >/dev/null 2>&1; then unzip -q pluginval.zip; else 7z x -y pluginval.zip >/dev/null; fi
           PLUGIN="build/ParagonX1_artefacts/Release/VST3/Paragon PR7-K.vst3"
           RUN="${{ matrix.pluginval_bin }} --strictness-level 10 --validate-in-process --validate"
           if [ "$RUNNER_OS" = "Linux" ]; then

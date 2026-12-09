@@ -4,6 +4,9 @@ Each version's notes appear on its GitHub Release page.
 
 ## 1.61.0
 
+1.60.0 never published (GitHub's Windows build machine had lost its unzip command, so the plug-in checker
+couldn't be fetched; every test passed). This release carries both: 1.60.0's notes follow TOMORROWLAND's.
+
 ### NIGHTDRIVE is now TOMORROWLAND
 
 Your re-theme: the bank now takes its spirit from the old optimistic retro-future rides of the early '80s, a gentle
@@ -21,7 +24,7 @@ glide through tomorrow to warm, hopeful synths, instead of the neo-noir night dr
   built-in name. Projects using one of them load its sound as saved but won't find it in the browser by its old name.
   YOUR ART pictures for the bank want the new name ("TOMORROWLAND faceplate.png").
 
-## 1.60.0
+### From 1.60.0
 
 ### Bank A, ORIGIN and OFFWORLD are one bank now: the new ORIGIN
 
