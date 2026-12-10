@@ -3478,7 +3478,7 @@ namespace
         route (bird, "lfo1", ParamIDs::fltCutoff, 0.03f);
         route (bird, "lfo1", ParamIDs::osc (1, "Fine"), 0.08f);
         route (bird, "modWheel", ParamIDs::fltCutoff, 0.05f);
-        route (bird, "macro1", ParamIDs::fltResonance, 0.12f);
+        route (bird, "macro1", ParamIDs::fltRes, 0.12f);
         delay (bird, "1/4 dotted", 0.35f, 0.18f, true, 3.0f);
         finish (bird, jungle, RT::hall, 0.75f, 0.22f);
         bird.set (ParamIDs::patchLevel, 0.0f);
@@ -3630,7 +3630,7 @@ namespace
                  .mono (25.0f);
         lfo (generator, 0, LW::triangle, 0.3f);
         route (generator, "lfo1", ParamIDs::fltCutoff, 0.06f);
-        route (generator, "modWheel", ParamIDs::fltResonance, 0.25f);
+        route (generator, "modWheel", ParamIDs::fltRes, 0.25f);
         route (generator, "macro1", ParamIDs::shp (0, "Drive"), 0.3f);
         finish (generator, station, RT::room, 0.35f, 0.04f);
         generator.set (ParamIDs::patchLevel, 0.0f);
@@ -3756,7 +3756,7 @@ namespace
              .ampEnvelope (1.0f, 150.0f, 0.2f, 120.0f);
         arpOn (timer, { 0 }, AM::up, "1/16", 2.0f, 0.45f);
         route (timer, "modWheel", ParamIDs::fltCutoff, 0.2f);
-        route (timer, "macro1", ParamIDs::fltResonance, 0.2f);
+        route (timer, "macro1", ParamIDs::fltRes, 0.2f);
         delay (timer, "1/8 dotted", 0.25f, 0.12f, false, 4.0f);
         finish (timer, station, RT::room, 0.4f, 0.12f);
         timer.set (ParamIDs::patchLevel, 0.0f);
@@ -3772,8 +3772,8 @@ namespace
         on (clicking, 1, saw, 0.12f);
         clicking.osc (1, "Transpose", -24.0f).osc (1, "Filter", 0.0f);
         arpOn (clicking, { 0 }, AM::random, "1/32", 2.0f, 0.3f);
-        route (clicking, "modWheel", ParamIDs::fltResonance, 0.15f);
-        route (clicking, "macro1", ParamIDs::fltResonance, 0.15f);
+        route (clicking, "modWheel", ParamIDs::fltRes, 0.15f);
+        route (clicking, "macro1", ParamIDs::fltRes, 0.15f);
         delay (clicking, "1/8", 0.3f, 0.12f, true, 3.0f);
         finish (clicking, whisper, RT::hall, 0.6f, 0.18f);
         clicking.set (ParamIDs::patchLevel, 0.0f);
