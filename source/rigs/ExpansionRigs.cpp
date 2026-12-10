@@ -539,6 +539,110 @@ namespace
 
     // Packs shared between expansions (1.52.0, the balancing: a pack, or its presets of some types, moved from an
     // expansion with too many presets to one with few; each bank takes the presets it plays by type).
+    // (1.62.0) The Legend, shared: its leads, pads and FX in LAST LIGHT, its basses and keys in STOLEN SKY.
+    static const Patch legend[] {
+        { "Lead", "Digital Banjo", "LD Digital Banjo", -5.15f },
+        { "Lead", "Got Five", "LD Got Five", -2.56f },
+        { "Lead", "Got Seven", "LD Got Seven", -2.41f },
+        { "Lead", "Got Six", "LD Got Six", -3.64f },
+        { "Lead", "Immense Power", "LD Immense Power", -0.17f },
+        { "Lead", "Instant Tech", "LD Instant Tech", 1.73f },
+        { "Lead", "Let It Run", "LD Let It Run", -2.84f },
+        { "Lead", "Mouse From Mars", "LD Mouse From Mars", 3.97f },
+        { "Lead", "Overdriver", "LD Overdriver", -7.72f },
+        { "Lead", "Rocky Rocksen", "LD Rocky Rocksen", -4.98f },
+        { "Lead", "Rubberband", "LD Rubberband", -2.41f },
+        { "Lead", "Seniori Aggressi", "LD Seniori Aggressi", -1.81f },
+        { "Lead", "Stable Noise", "LD Stable Noise", 2.39f },
+        { "Lead", "Vollautomat", "LD Vollautomat", -0.47f },
+        { "Pad", "Balance Of Life", "PD Balance Of Life", -5.19f },
+        { "Pad", "Busy Bees", "PD Busy Bees", 8.62f },
+        { "Pad", "Eden", "PD Eden", -5.51f },
+        { "Pad", "Paraglider", "PD Paraglider", -1.66f },
+        { "Pad", "Silhouettes", "PD Silhouettes", 3.24f },
+        { "Pad", "Sneaky Snake", "PD Sneaky Snake", 4.14f },
+        { "Pad", "Sunny Side Of The Moon", "PD Sunny Side Of The Moon", -4.31f },
+        { "Pad", "The Grail", "PD The Grail", 2.26f },
+        { "Pad", "The Universe Is Flat", "PD The Universe Is Flat", -3.33f },
+        { "Pad", "Your Expedition", "PD Your Expedition", -0.47f },
+        { "FX", "Boom Goes Bass", "FX Boom Goes Bass", -9.61f },
+        { "FX", "Laserz", "FX Laserz", -1.52f },
+        { "Bass", "All That Goodness I", "BS All That Goodness I", -4.11f },
+        { "Bass", "All That Goodness II", "BS All That Goodness II", -3.89f },
+        { "Bass", "Bass Chord", "BS Bass Chord", -3.67f },
+        { "Bass", "Bit Biter", "BS Bit Biter", -5.87f },
+        { "Bass", "Do You Feel The Funk", "BS Do You Feel The Funk", -4.99f },
+        { "Bass", "Drum And Bass And Bass", "BS Drum And Bass And Bass", -2.61f },
+        { "Bass", "Edgy", "BS Edgy", -2.08f },
+        { "Bass", "Goliath", "BS Goliath", -0.93f },
+        { "Bass", "Illectro", "BS Illectro", -3.45f },
+        { "Bass", "New Quality", "BS New Quality", -4.28f },
+        { "Bass", "On The Move", "BS On The Move", 0.75f },
+        { "Bass", "Overloader", "BS Overloader", -4.34f },
+        { "Bass", "Psychic Widening", "BS Psychic Widening", -0.33f },
+        { "Bass", "Rauschebart", "BS Rauschebart", -4.54f },
+        { "Bass", "Roughneck", "BS Roughneck", -3.26f },
+        { "Bass", "Straight From Tape", "BS Straight From Tape", -3.75f },
+        { "Bass", "Talking Mood", "BS Talking Mood", -3.84f },
+        { "Bass", "The Legend Extends", "BS The Legend Extends", -5.03f },
+        { "Bass", "Trade Of All Jacks", "BS Trade Of All Jacks", -4.81f },
+        { "Bass", "Whistler", "BS Whistler", 4.03f },
+        { "Bass", "Your New Crush", "BS Your New Crush", -1.75f },
+        { "Keys", "Axelef", "SY Axelef", -0.17f },
+        { "Keys", "Bells From Behind", "SY Bells From Behind The Moog", 0.01f },
+        { "Keys", "Intimidating", "SY Intimidating", -8.77f },
+        { "Keys", "Little Fluffy", "SY Little Fluffy", 3.32f },
+        { "Keys", "Shivers", "SY Shivers", 10.18f },
+        { "Keys", "Thick Needles", "SY Thick Needles", 0.04f },
+        { "Keys", "Triple With Cheese", "SY Triple With Cheese", 4.49f },
+    };
+
+    // (1.62.0) Space Trip, shared: its pads in ATOMIC AGE, the rest in SUPERPOSITION.
+    static const Patch spaceTrip[] {
+        { "Lead", "Bottle Lead", "LD Bottle Lead", -2.82f },
+        { "Lead", "Building Up", "LD Building Up", 0.04f },
+        { "Lead", "Luscious Lead", "LD Luscious", 0.50f },
+        { "Lead", "Vintage Space Lead", "LD Vintage", -2.89f },
+        { "Lead", "Zet It Up", "LD Zet It Up", -4.02f },
+        { "Pad", "Computer Mode", "PD Computer Mode", -6.46f },
+        { "Pad", "Fluffy Things", "PD Fluffy Things", -8.68f },
+        { "Pad", "Glitter And Glemmer", "PD Glitter And Glemmer", -7.71f },
+        { "Pad", "Mighty Magic Pad", "PD Mighty Magic", -6.09f },
+        { "Pad", "Multi Choir A", "PD Multi Choir A", -1.65f },
+        { "Pad", "Multi Choir B", "PD Multi Choir B", -0.57f },
+        { "Pad", "Multi Choir C", "PD Multi Choir C", -3.71f },
+        { "Pad", "Multi Choir D", "PD Multi Choir D", -4.69f },
+        { "Pad", "Multi Choir E", "PD Multi Choir E", -5.22f },
+        { "Pad", "Multi Choir F", "PD Multi Choir F", -5.59f },
+        { "Pad", "Rich Harmony", "PD Rich Harmony", -5.46f },
+        { "Pad", "Scanner Pad", "PD Scanner - Carbon", 6.91f },
+        { "Pad", "Singersynth 1", "PD Singersynth 1", -5.19f },
+        { "Pad", "Singersynth 2", "PD Singersynth 2", -3.28f },
+        { "Pad", "Space Choir", "PD Space Choir", 1.63f },
+        { "Pad", "Space Monks", "PD Space Monks", -4.58f },
+        { "Pad", "Space Music", "PD Space Music", -3.25f },
+        { "Pad", "Spaced Out", "PD Spaced Out", -4.32f },
+        { "Pad", "Summertime Pad", "PD Summertime - Kaleidon", -5.44f },
+        { "Pad", "Synth Choir A", "PD Synth Choir A", -1.41f },
+        { "Pad", "Synth Choir B", "PD Synth Choir B", -2.09f },
+        { "Pad", "Synth Choir C", "PD Synth Choir C", -5.10f },
+        { "Pad", "Synth Choir D", "PD Synth Choir D", -4.48f },
+        { "Pad", "Synth Choir E", "PD Synth Choir E", 3.99f },
+        { "Pad", "Theatralis", "PD Theatralis", -8.29f },
+        { "Pad", "Traene Pad", "PD Traene - Kaleidon", -6.94f },
+        { "Pad", "Unstabilisator", "PD Unstabilisator", -5.38f },
+        { "Pad", "Virtual Joystick", "PD Virtual Joystic", 5.06f },
+        { "Pad", "Wide Strings Pad", "PD Wide Strings - Kaleidon", -1.81f },
+        { "Pad", "World Of Piece", "PD World Of Piece", -5.52f },
+        { "Pad", "Digital Flute Pad", "PD XT Flute", -4.69f },
+        { "Bass", "Crusher Bass", "BS Crusher", -1.39f },
+        { "Bass", "Space Saw Bass", "BS Pure Saw", -5.21f },
+        { "Keys", "Flatland Keys", "SY CS80 Flatland", -0.01f },
+        { "Keys", "Digaphon Keys", "SY S1000 Digaphon", 1.32f },
+        { "Keys", "Omega Keys", "SY S1000 Omega", 1.73f },
+        { "Keys", "Yaaaay Keys", "SY Yaaaay", -8.65f },
+    };
+
     // (1.60.0) Enter The Overheim, shared: its basses and keys in ORIGIN, its leads, pads and FX in NEON RAIN.
     static const Patch overheim[] {
         { "Lead", "Acid Saw", "LD Acid Saw", 1.69f },
@@ -2213,63 +2317,8 @@ namespace
         };
         const auto gravityText = "GRAVITY (the sound stretched into a slowly sinking haze; none at all at the left).";
 
-        static const Patch legend[] {
-            { "Lead", "Digital Banjo", "LD Digital Banjo", -5.15f },
-            { "Lead", "Got Five", "LD Got Five", -2.56f },
-            { "Lead", "Got Seven", "LD Got Seven", -2.41f },
-            { "Lead", "Got Six", "LD Got Six", -3.64f },
-            { "Lead", "Immense Power", "LD Immense Power", -0.17f },
-            { "Lead", "Instant Tech", "LD Instant Tech", 1.73f },
-            { "Lead", "Let It Run", "LD Let It Run", -2.84f },
-            { "Lead", "Mouse From Mars", "LD Mouse From Mars", 3.97f },
-            { "Lead", "Overdriver", "LD Overdriver", -7.72f },
-            { "Lead", "Rocky Rocksen", "LD Rocky Rocksen", -4.98f },
-            { "Lead", "Rubberband", "LD Rubberband", -2.41f },
-            { "Lead", "Seniori Aggressi", "LD Seniori Aggressi", -1.81f },
-            { "Lead", "Stable Noise", "LD Stable Noise", 2.39f },
-            { "Lead", "Vollautomat", "LD Vollautomat", -0.47f },
-            { "Pad", "Balance Of Life", "PD Balance Of Life", -5.19f },
-            { "Pad", "Busy Bees", "PD Busy Bees", 8.62f },
-            { "Pad", "Eden", "PD Eden", -5.51f },
-            { "Pad", "Paraglider", "PD Paraglider", -1.66f },
-            { "Pad", "Silhouettes", "PD Silhouettes", 3.24f },
-            { "Pad", "Sneaky Snake", "PD Sneaky Snake", 4.14f },
-            { "Pad", "Sunny Side Of The Moon", "PD Sunny Side Of The Moon", -4.31f },
-            { "Pad", "The Grail", "PD The Grail", 2.26f },
-            { "Pad", "The Universe Is Flat", "PD The Universe Is Flat", -3.33f },
-            { "Pad", "Your Expedition", "PD Your Expedition", -0.47f },
-            { "FX", "Boom Goes Bass", "FX Boom Goes Bass", -9.61f },
-            { "FX", "Laserz", "FX Laserz", -1.52f },
-            { "Bass", "All That Goodness I", "BS All That Goodness I", -4.11f },
-            { "Bass", "All That Goodness II", "BS All That Goodness II", -3.89f },
-            { "Bass", "Bass Chord", "BS Bass Chord", -3.67f },
-            { "Bass", "Bit Biter", "BS Bit Biter", -5.87f },
-            { "Bass", "Do You Feel The Funk", "BS Do You Feel The Funk", -4.99f },
-            { "Bass", "Drum And Bass And Bass", "BS Drum And Bass And Bass", -2.61f },
-            { "Bass", "Edgy", "BS Edgy", -2.08f },
-            { "Bass", "Goliath", "BS Goliath", -0.93f },
-            { "Bass", "Illectro", "BS Illectro", -3.45f },
-            { "Bass", "New Quality", "BS New Quality", -4.28f },
-            { "Bass", "On The Move", "BS On The Move", 0.75f },
-            { "Bass", "Overloader", "BS Overloader", -4.34f },
-            { "Bass", "Psychic Widening", "BS Psychic Widening", -0.33f },
-            { "Bass", "Rauschebart", "BS Rauschebart", -4.54f },
-            { "Bass", "Roughneck", "BS Roughneck", -3.26f },
-            { "Bass", "Straight From Tape", "BS Straight From Tape", -3.75f },
-            { "Bass", "Talking Mood", "BS Talking Mood", -3.84f },
-            { "Bass", "The Legend Extends", "BS The Legend Extends", -5.03f },
-            { "Bass", "Trade Of All Jacks", "BS Trade Of All Jacks", -4.81f },
-            { "Bass", "Whistler", "BS Whistler", 4.03f },
-            { "Bass", "Your New Crush", "BS Your New Crush", -1.75f },
-            { "Keys", "Axelef", "SY Axelef", -0.17f },
-            { "Keys", "Bells From Behind", "SY Bells From Behind The Moog", 0.01f },
-            { "Keys", "Intimidating", "SY Intimidating", -8.77f },
-            { "Keys", "Little Fluffy", "SY Little Fluffy", 3.32f },
-            { "Keys", "Shivers", "SY Shivers", 10.18f },
-            { "Keys", "Thick Needles", "SY Thick Needles", 0.04f },
-            { "Keys", "Triple With Cheese", "SY Triple With Cheese", 4.49f },
-        };
-        zamplerBank (x, libraries::zamplerTheLegend(), legend, "The Legend", gravityText, finish, number);
+        const auto afterLegend = zamplerBank (x, libraries::zamplerTheLegend(), legend, "The Legend", gravityText, finish, number,
+                                              exceptTypes ({ "Bass", "Keys" }));
 
         static const Patch drones[] {
             { "Lead", "Accordia", "LD Accordia", -1.82f },
@@ -2327,8 +2376,7 @@ namespace
             { "Atmos", "Water Element", "AT Water Element", -1.13f },
             { "Atmos", "Your Inner Self", "AT Your Inner Self", 0.52f },
         };
-        zamplerBank (x, libraries::zamplerEternalDrones(), drones, "Eternal Drones", gravityText, finish,
-                     number + (int) std::size (legend));
+        zamplerBank (x, libraries::zamplerEternalDrones(), drones, "Eternal Drones", gravityText, finish, afterLegend);
     }
 
 
@@ -8447,50 +8495,6 @@ namespace
         // (1.51.0) Zampler's Space Trip and Morphologies after the bank's own, every patch as sampled (the ones other banks already
         // play left out). MACRO 3 is SPLIT as LEGION here, resting at SIZE 0 (untouched): turning it up splits the sound into more
         // versions of itself round it, each a little late and out of tune.
-        static const Patch spaceTrip[] {
-            { "Lead", "Bottle Lead", "LD Bottle Lead", -2.82f },
-            { "Lead", "Building Up", "LD Building Up", 0.04f },
-            { "Lead", "Luscious Lead", "LD Luscious", 0.50f },
-            { "Lead", "Vintage Space Lead", "LD Vintage", -2.89f },
-            { "Lead", "Zet It Up", "LD Zet It Up", -4.02f },
-            { "Pad", "Computer Mode", "PD Computer Mode", -6.46f },
-            { "Pad", "Fluffy Things", "PD Fluffy Things", -8.68f },
-            { "Pad", "Glitter And Glemmer", "PD Glitter And Glemmer", -7.71f },
-            { "Pad", "Mighty Magic Pad", "PD Mighty Magic", -6.09f },
-            { "Pad", "Multi Choir A", "PD Multi Choir A", -1.65f },
-            { "Pad", "Multi Choir B", "PD Multi Choir B", -0.57f },
-            { "Pad", "Multi Choir C", "PD Multi Choir C", -3.71f },
-            { "Pad", "Multi Choir D", "PD Multi Choir D", -4.69f },
-            { "Pad", "Multi Choir E", "PD Multi Choir E", -5.22f },
-            { "Pad", "Multi Choir F", "PD Multi Choir F", -5.59f },
-            { "Pad", "Rich Harmony", "PD Rich Harmony", -5.46f },
-            { "Pad", "Scanner Pad", "PD Scanner - Carbon", 6.91f },
-            { "Pad", "Singersynth 1", "PD Singersynth 1", -5.19f },
-            { "Pad", "Singersynth 2", "PD Singersynth 2", -3.28f },
-            { "Pad", "Space Choir", "PD Space Choir", 1.63f },
-            { "Pad", "Space Monks", "PD Space Monks", -4.58f },
-            { "Pad", "Space Music", "PD Space Music", -3.25f },
-            { "Pad", "Spaced Out", "PD Spaced Out", -4.32f },
-            { "Pad", "Summertime Pad", "PD Summertime - Kaleidon", -5.44f },
-            { "Pad", "Synth Choir A", "PD Synth Choir A", -1.41f },
-            { "Pad", "Synth Choir B", "PD Synth Choir B", -2.09f },
-            { "Pad", "Synth Choir C", "PD Synth Choir C", -5.10f },
-            { "Pad", "Synth Choir D", "PD Synth Choir D", -4.48f },
-            { "Pad", "Synth Choir E", "PD Synth Choir E", 3.99f },
-            { "Pad", "Theatralis", "PD Theatralis", -8.29f },
-            { "Pad", "Traene Pad", "PD Traene - Kaleidon", -6.94f },
-            { "Pad", "Unstabilisator", "PD Unstabilisator", -5.38f },
-            { "Pad", "Virtual Joystick", "PD Virtual Joystic", 5.06f },
-            { "Pad", "Wide Strings Pad", "PD Wide Strings - Kaleidon", -1.81f },
-            { "Pad", "World Of Piece", "PD World Of Piece", -5.52f },
-            { "Pad", "Digital Flute Pad", "PD XT Flute", -4.69f },
-            { "Bass", "Crusher Bass", "BS Crusher", -1.39f },
-            { "Bass", "Space Saw Bass", "BS Pure Saw", -5.21f },
-            { "Keys", "Flatland Keys", "SY CS80 Flatland", -0.01f },
-            { "Keys", "Digaphon Keys", "SY S1000 Digaphon", 1.32f },
-            { "Keys", "Omega Keys", "SY S1000 Omega", 1.73f },
-            { "Keys", "Yaaaay Keys", "SY Yaaaay", -8.65f },
-        };
         static const Patch morphologies[] {
             { "Lead", "Biiiig One", "LD Biiiig One", -2.50f },
             { "Lead", "Bit Guitar", "LD Bit Guitar", 0.34f },
@@ -8562,8 +8566,9 @@ namespace
             macros (b, "ECHO", "SPACE", "SPLIT");
         };
         const juce::String zText ("SPLIT (the sound split into more versions of itself round it; none at all at the left).");
-        zamplerBank (x, libraries::zamplerSpaceTrip(), spaceTrip, "Space Trip", zText, zFinish, 18);
-        zamplerBank (x, libraries::zamplerMorphologies(), morphologies, "Morphologies", zText, zFinish, 60);
+        const auto afterTrip = zamplerBank (x, libraries::zamplerSpaceTrip(), spaceTrip, "Space Trip", zText, zFinish, 18,
+                                            exceptTypes ({ "Pad" }));
+        zamplerBank (x, libraries::zamplerMorphologies(), morphologies, "Morphologies", zText, zFinish, afterTrip);
     }
 
     // SLINGBLADE (1.15.0, in the 0.51.0-1.14.0 bank's place: bank Rig::numBanks + 21, SB01-SB54; the owner's ask:
@@ -10344,7 +10349,8 @@ namespace
             macros (b, "ECHO", "SPACE", "SPRING");
         };
         const juce::String zText ("SPRING (a spring reverb tank brought in, dripping; none at all at the left).");
-        zamplerBank (x, libraries::zamplerMellotronOrchestra(), reelOrchestra, "Tape Orchestra", zText, zFinish, 18);
+        const auto afterReels = zamplerBank (x, libraries::zamplerMellotronOrchestra(), reelOrchestra, "Tape Orchestra", zText, zFinish, 18);
+        zamplerBank (x, libraries::zamplerSpaceTrip(), spaceTrip, "Space Trip", zText, zFinish, afterReels, onlyTypes ({ "Pad" }));
     }
 
     // HYPERDRIVE's orchestra (0.73.0): an orchestral preset's version on the Sonatina Symphonic Orchestra, played
@@ -12843,7 +12849,8 @@ namespace
             macros (b, "ECHO", "SPACE", "AFTERMATH");
         };
         const juce::String zText ("AFTERMATH (sealed into a bunker: the room closes in, the top darkens, the machinery hums; none at all at the left).");
-        zamplerBank (x, libraries::zamplerSolarEclipse(), solarEclipse, "Solar Eclipse", zText, zFinish, 18);
+        const auto afterEclipse = zamplerBank (x, libraries::zamplerSolarEclipse(), solarEclipse, "Solar Eclipse", zText, zFinish, 18);
+        zamplerBank (x, libraries::zamplerTheLegend(), legend, "The Legend", zText, zFinish, afterEclipse, onlyTypes ({ "Bass", "Keys" }));
     }
 
     // ---- DROWNED DECO (0.80.0) -----------------------------------------------------------------------------------

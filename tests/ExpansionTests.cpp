@@ -336,7 +336,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 19)
         {
             // SUPERPOSITION (1.51.0): its 18 presets, then Space Trip and Morphologies.
-            REQUIRE (rigs.size() == 120);
+            REQUIRE (rigs.size() == 120 - 31);   // (1.62.0) Space Trip's pads ATOMIC AGE's
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -375,13 +375,13 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 24)
         {
             // ATOMIC AGE (1.51.0): its 18 presets, then Tape Orchestra.
-            REQUIRE (rigs.size() == 69);
+            REQUIRE (rigs.size() == 69 + 31);   // (1.62.0) and Space Trip's pads
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "AA" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Tape Orchestra")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Tape Orchestra") || rigs[i].tags.contains ("Space Trip")));
             }
             continue;
         }
@@ -401,13 +401,13 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 29)
         {
             // STOLEN SKY (1.51.0): its 18 presets, then Solar Eclipse.
-            REQUIRE (rigs.size() == 69);
+            REQUIRE (rigs.size() == 69 + 28);   // (1.62.0) and The Legend's basses and keys
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "SK" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Solar Eclipse")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Solar Eclipse") || rigs[i].tags.contains ("The Legend")));
             }
             continue;
         }
@@ -702,7 +702,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // LAST LIGHT (1.40.0): the eleven kept presets, then all of The Legend and Eternal Drones less the copies
             // (54 of 55 and 54 of 74).
-            REQUIRE (rigs.size() == 119);
+            REQUIRE (rigs.size() == 119 - 28);   // (1.62.0) The Legend's basses and keys STOLEN SKY's
             std::map<juce::String, int> perType;
             int legend = 0, drones = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
@@ -714,7 +714,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 legend += rigs[i].tags.contains ("The Legend") ? 1 : 0;
                 drones += rigs[i].tags.contains ("Eternal Drones") ? 1 : 0;
             }
-            CHECK (legend == 54);
+            CHECK (legend == 54 - 28);
             CHECK (drones == 54);
             CHECK (rigs[0].name == "Lonely Signal");
             CHECK (rigs[10].name == "Tesseract");
@@ -1480,7 +1480,7 @@ TEST_CASE ("ATOMIC AGE: MACRO 3 is SPRING on every preset, the tank brought in b
                                          { return r.source == "macro3" && r.destination == ParamIDs::springMix && r.amount >= 0.3f; });
         CHECK (routed);
     }
-    CHECK (count == 18 + 51);   // (1.51.0) the bank's own, then the tape-replay orchestra's 51
+    CHECK (count == 18 + 51 + 31);   // (1.51.0) the bank's own, then the tape-replay orchestra's 51; (1.62.0) Space Trip's pads
 }
 
 TEST_CASE ("SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO 3 SPECTRE resting at its left", "[rigs][expansions][spectre]")
@@ -1906,7 +1906,7 @@ TEST_CASE ("STOLEN SKY: MACRO 3 is AFTERMATH on every preset, resting at its lef
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 51);   // (1.51.0) the bank's own, then Solar Eclipse's 51
+    CHECK (count == 18 + 51 + 28);   // (1.51.0) the bank's own, then Solar Eclipse's 51; (1.62.0) The Legend's basses and keys
     CHECK (sampled == 9);   // five pianos on the Salamander, four on the orchestra
 }
 
@@ -3483,8 +3483,10 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 38, &libraries::zamplerElectricProphet(), { ParamIDs::ragtimeOn } },
                          { 36, &libraries::zamplerGlamour(), { ParamIDs::crossOn } },
                          { 29, &libraries::zamplerSolarEclipse(), { ParamIDs::aftermathOn } },
+                         { 29, &libraries::zamplerTheLegend(), { ParamIDs::aftermathOn } },   // its basses and keys (1.62.0)
                          { 27, &libraries::zamplerTrapOrchestra(), { ParamIDs::legionOn } },
                          { 24, &libraries::zamplerMellotronOrchestra(), { ParamIDs::springOn } },
+                         { 24, &libraries::zamplerSpaceTrip(), { ParamIDs::springOn } },   // its pads (1.62.0)
                          { 22, &libraries::zamplerTapeSynths(), { ParamIDs::echoOn } },
                          { 20, &libraries::zamplerEnsoniqSq1(), { ParamIDs::sortOn } },
                          { 19, &libraries::zamplerSpaceTrip(), { ParamIDs::legionOn } },

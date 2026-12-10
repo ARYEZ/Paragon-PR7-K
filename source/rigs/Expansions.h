@@ -50,7 +50,7 @@ namespace expansions
           "Inspired by the score of a film about space, time and leaving the people you love: a soft cinematic felt "
           "piano, an enormous church organ, aching strings, a ticking clock and vast cold spaces. Sad and longing. "
           "Built round BLACKHOLE (0.62.0), the last moments stretched into a haze, and MACRO 3, GRAVITY. Since 1.40.0 "
-          "also all of Zampler's The Legend and Eternal Drones, each patch as sampled (needs your own copies in PR7-K's "
+          "also Zampler's The Legend (its leads, pads and effects; its basses and keys are STOLEN SKY's) and Eternal Drones, each patch as sampled (needs your own copies in PR7-K's "
           "Libraries folder)." },
         { "HARDWIRED", "HW",
           "Late-'90s cyberpunk as its records sounded: rave breakbeat punk (sirens, hoovers, reese basses, chord "
@@ -118,7 +118,8 @@ namespace expansions
           "Inspired by the score of a 2024 science-fiction series about a physicist thrown into other versions of his "
           "own life, searching for the way home: cold, cerebral and quietly dreadful, the same sound in many versions "
           "(copies drifting apart, notes never the same twice, patterns that never repeat), and under it the warm "
-          "thread of home. Our own sounds." },
+          "thread of home. Our own sounds, then Zampler's Space Trip (less its pads, which are ATOMIC AGE's) and "
+          "Morphologies (needs your own copies in PR7-K's Libraries folder)." },
         { "SEVERED", "SV",
           "Inspired by a series about office workers whose work memories are split from their home lives, in three "
           "columns: the floor (bright and sterile), outside (the cold, grieving town in winter) and the founder's "
@@ -143,7 +144,8 @@ namespace expansions
           "Inspired by the retro-futurist mid-century look of a 2024 series, played for its bright side: 1950s "
           "atomic-age optimism, space-age lounge and exotica, doo-wop \"oohs\", a B-movie sci-fi singing sine, cheerful "
           "jingles and a dusty desert-western twang. Built round NUCLEARSPRING (0.69.0), a vintage spring reverb tank, "
-          "and MACRO 3, SPRING. Our own sounds." },
+          "and MACRO 3, SPRING. Our own sounds, then Zampler's Tape Orchestra and the pads of its "
+          "Space Trip (needs your own copies in PR7-K's Libraries folder)." },
         { "HYPERDRIVE", "HD",
           "Your own copy of Zampler's Trance Future: the 40 patches you starred, each exactly as it was sampled, with the "
           "DELAY and REVERB on. MACRO 3 is ECHOES: what you played coming back in time with the song, none at all at the "
@@ -177,7 +179,8 @@ namespace expansions
           "arps and cold, emotional pianos for the end of the world. Built round AFTERMATH (0.79.0) and MACRO 3, "
           "AFTERMATH: from under the open sky into a sealed concrete bunker. Its pianos play the Salamander Grand, and its "
           "strings, solo violin, flute and low strings the Sonatina Symphonic Orchestra, once downloaded (free). Our own "
-          "sounds." },
+          "sounds, then Zampler's Solar Eclipse and the basses and keys of its The Legend (needs your own copies in "
+          "PR7-K's Libraries folder)." },
         { "DROWNED DECO", "DD",
           "A city built under the sea in the 1940s, sunk: rebuilt in 1.24.0 as five of its own presets (the chandelier "
           "strings, the flooding halls, the abyssal choir, the trench drone, the sonar sweep) and then 21 basses from the "

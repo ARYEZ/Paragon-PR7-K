@@ -2,6 +2,21 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.62.0
+
+### Two more packs shared between expansions
+
+Your pick of the splits offered, so the thinner themed banks get closer to about 100 presets each:
+
+- **Space Trip's 31 pads move to ATOMIC AGE** (its '50s space-age dream), with MACRO 3 SPRING. ATOMIC AGE 69 > 100 presets,
+  SUPERPOSITION 120 > 89 (it keeps Space Trip's leads, basses and keys, and Morphologies).
+- **The Legend's 28 basses and keys move to STOLEN SKY** (the bunker under the false sky), with MACRO 3 AFTERMATH.
+  STOLEN SKY 69 > 97 presets, LAST LIGHT 119 > 91 (it keeps The Legend's leads, pads and effects, and Eternal Drones).
+
+The moved presets keep their names, so favourites and your renames still find them; each sounds exactly as sampled
+with its new bank's MACRO 3 all the way left. The banks after them are renumbered (LAST LIGHT's Eternal Drones,
+SUPERPOSITION's Morphologies).
+
 ## 1.61.0
 
 1.60.0 never published (GitHub's Windows build machine had lost its unzip command, so the plug-in checker
