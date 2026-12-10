@@ -145,7 +145,15 @@ jobs:
             echo "Tag ${GITHUB_REF_NAME} doesn't match the VERSION in CMakeLists.txt (${VERSION})" >&2
             exit 1
           fi
-          if gh release view "$TAG" > /dev/null 2>&1; then
+          # A draft left by a failed try (GitHub answered HTTP 500 to 1.64.0's
+          # first create, leaving an empty draft) isn't a release: clear it.
+          DRAFT=$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null || echo none)
+          if [[ "$DRAFT" == "true" ]]; then
+            echo "${TAG} is only an unpublished draft from a failed try; deleting it."
+            gh release delete "$TAG" --yes
+            DRAFT=none
+          fi
+          if [[ "$DRAFT" == "false" ]]; then
             echo "${TAG} is already released; nothing to do."
             echo "publish=false" >> "$GITHUB_OUTPUT"
           else
@@ -192,7 +200,19 @@ jobs:
         run: |
           TAG="${{ steps.version.outputs.tag }}"
           # --target creates the tag on this exact commit if it doesn't exist yet.
-          gh release create "$TAG" release/*.zip \
-            --target "$GITHUB_SHA" \
-            --title "Paragon PR7-K ${TAG}" \
-            --notes-file notes.md
+          # GitHub's API sometimes answers a create with HTTP 500 and leaves an
+          # empty draft: delete any draft and try again, up to three times.
+          for try in 1 2 3; do
+            if gh release create "$TAG" release/*.zip \
+                --target "$GITHUB_SHA" \
+                --title "Paragon PR7-K ${TAG}" \
+                --notes-file notes.md; then
+              exit 0
+            fi
+            echo "Creating the release failed (try ${try}); clearing any draft and trying again."
+            if [[ "$(gh release view "$TAG" --json isDraft -q .isDraft 2>/dev/null)" == "true" ]]; then
+              gh release delete "$TAG" --yes || true
+            fi
+            sleep 20
+          done
+          exit 1
