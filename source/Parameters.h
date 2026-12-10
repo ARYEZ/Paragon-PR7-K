@@ -734,6 +734,16 @@ namespace ParamIDs
     inline constexpr auto dustCrumble = "dustCrumble";    // 0 to 1: how long a chosen note takes to crumble away
     inline constexpr auto dustGrain   = "dustGrain";      // 0 to 1: the grains it breaks into, fine to coarse
     inline constexpr auto dustAsh     = "dustAsh";        // 0 to 1: the ash it leaves (effects::Dust)
+    // SEVEN SEALS (1.64.0, version hint 78, effects::SevenSeals): RAPTURE's signature: seven stages of the end of the
+    // world opened one at a time by AMOUNT. In presets.
+    inline constexpr auto sealsOn       = "sealsOn";
+    inline constexpr auto sealsAmount   = "sealsAmount";     // 0 to 1: the seals opened (the macro's)
+    inline constexpr auto sealsDark     = "sealsDark";       // 0 to 1: DARKNESS, 4 kHz down to 500 Hz
+    inline constexpr auto sealsQuake    = "sealsQuake";      // 0 to 1: QUAKE's shaking
+    inline constexpr auto sealsTrumpets = "sealsTrumpets";   // 0 to 1: TRUMPETS' level
+    inline constexpr auto sealsChoir    = "sealsChoir";      // 0 to 1: CHOIR's singing
+    inline constexpr auto sealsStorm    = "sealsStorm";      // 0 to 1: STORM's size, 3 to 12 s
+    inline constexpr auto sealsThunder  = "sealsThunder";    // 0 to 1: JUDGMENT's thunder on the bar lines
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";

@@ -423,6 +423,26 @@ TEST_CASE ("SFZ: controllers through their curves; includes found from the main 
     CHECK_THAT (frequency (out[0], 960, out[0].size()), WithinAbs (hzOf (60), hzOf (60) * 0.001));
 }
 
+TEST_CASE ("SFZ: SET_HDCCn starts a controller in high resolution; the orchestra's piano is centred (1.64.0)", "[sfz]")
+{
+    // The orchestra's grand piano: PAN_ONCC10=100 through built-in curve 1 (-1 to 1), CC10 set to 0.5 by SET_HDCC10.
+    // Read as 0 it was hard left; at 0.5 both sides play the same.
+    Folder f;
+    writeSine (f.dir.getChildFile ("piano.wav"), hzOf (60), 0.5);
+    const auto inst = synth::sfz::load (writeSfz (f.dir,
+        "<control> set_hdcc10=0.5 set_hdcc1=1\n"
+        "<global> pan_oncc10=100 pan_curvecc10=1\n"
+        "<region> sample=piano.wav key=60 pitch_keycenter=60\n"));
+    REQUIRE (inst != nullptr);
+    REQUIRE (inst->regions.size() == 1);
+    CHECK (std::abs (inst->regions[0].pan) < 0.01f);
+    CHECK (inst->setCc1 == 127);
+    SfzPlayer p (inst.get());
+    p.on (60);
+    const auto out = p.render (0.3);
+    CHECK_THAT (rms (out[1], 960, out[1].size()) / rms (out[0], 960, out[0].size()), WithinAbs (1.0, 0.02));
+}
+
 TEST_CASE ("SFZ: CUTOFF on another controller at its starting value; TRIGGER=LEGATO layers left out (0.83.0)", "[sfz]")
 {
     // Squidpipes: a 250 Hz one-pole opened to 6000 cents more (32x: 8 kHz) by CC120, set to 127; its slurred-note layers

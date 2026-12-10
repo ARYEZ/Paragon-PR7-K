@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 51> list
+    inline constexpr std::array<Expansion, 52> list
     {{
         { "NEON RAIN", "NR",
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
@@ -355,5 +355,13 @@ namespace expansions
           "a heartbeat slowing, ash). Then three risers and three downshifters, all from the synth. Built round DUST "
           "(1.63.0) and MACRO 3, DUST: a share of the notes you play crumble away on the song's grid lines, half of them "
           "at full. Our own sounds. Then Zampler's The Icon and Maxifreak, as sampled (your own copies)." },
+        { "RAPTURE", "RP",
+          "The end of days in three acts: the vanishing (a bell of a lead gone in an instant, a choir rising away, a "
+          "sub lifted up, an empty church, a blink of sparks, a harp in an emptied room), the tribulation (a silver "
+          "tongue promising peace, a bitter star, a pale horse, the news on every screen, a ticking clock, a swarm of "
+          "locusts) and the return (the last trumpet, a golden city, a cornerstone, every bell ringing, a morning star, "
+          "harps of gold). Built round SEVEN SEALS (1.64.0) and MACRO 3, SEALS: seven stages of the end of the world "
+          "opened one at a time, rumble, darkness, quake, trumpets, choir, storm and judgment. Our own sounds. Then "
+          "Zampler's Dark Orchestra and Hybrid Orchestra, as sampled (your own copies)." },
     }};
 }

@@ -2,6 +2,60 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.64.0
+
+### A new expansion: RAPTURE
+
+Your theme and name: the end of days in the books' three acts, the faithful vanishing in an instant, the world left
+behind living through the tribulation, and the return. No book, character, place or quote on the plugin. 91 presets
+(RP01-RP91):
+
+- **18 of our own** in three columns. The vanishing (light, wonder, a sudden emptiness): Twinkling, Vanished Choir,
+  Taken Up, Empty Church, Blink Of An Eye, Empty Seats. The tribulation (a false peace, then dread): Silver Tongue,
+  Wormwood, Pale Horse, World Broadcast, Doomsday Clock, Locust Swarm. The return (triumph): Last Trumpet, Golden City,
+  Cornerstone, Heaven's Bells, Morning Star, Harp Of Gold.
+- **Then Zampler's Dark Orchestra (36) and Hybrid Orchestra (37)**, each exactly as sampled. Like the other Zampler
+  banks they need your own copies: put the folders "Zampler Dark Orchestra" and "Zampler Hybrid Orchestra" in the
+  Libraries folder.
+  - Left out are the patches whose recordings another bank already plays: Dark Orchestra's atmospheres and FX (REFRACTION
+    and MELTDOWN have them), its C-bass legato, acoustic guitar, bells, English horn, French horns and harp (NEW EDEN),
+    and its congas and timpani (SANDSEA); Hybrid Orchestra's Big Section, Lowender, Staccato Trap, Wooden Chest II,
+    Brass Drop, Fanbrasstic, Lead Piano, Shami Zen, Harp Insects, Hyperborea and Malletrition (NEW EDEN and RONIN).
+    Some of your 35 Dark Orchestra picks are among them (Ghosts Everywhere, Moving Mountains, The Darkness, Infected
+    Core, Stuck In A Loop, C-Bass Legato, Acoustic Guitar, Bells): they're still in PR7-K, in those banks.
+  - Renamed: Sweet Brute Bass, EDM Hook Lead, Hunter's Horn, Brass No. 5, Female Hum, Dark Bassoon, Dark Concert Piano,
+    Dark Grand II.
+- **New pictures:** a town at night on THE GRID, a church in its middle, beams of light rising from its streets into a
+  break in the storm clouds; an arc of seven seals across the sky, the first broken open and blazing, the rest still
+  shut; burning stars falling on the right. The title in a blackletter, the lettering of old printed bibles.
+
+### SEVEN SEALS, the new signature effect (RAPTURE's MACRO 3)
+
+Seven stages of the end of the world, opened one at a time as MACRO 3 (AMOUNT) rises, each over its own seventh of the
+knob. All the way left nothing happens; each seal adds its layer to the one before:
+
+1. **RUMBLE:** a deep rumble under the sound, as loud as your playing lets it be.
+2. **DARKNESS:** the top falls away (DARKNESS sets how far: 4 kHz down to 500 Hz).
+3. **QUAKE:** the ground shakes: the pitch wanders a little and the level trembles.
+4. **TRUMPETS:** a brassy herald an octave above what you play.
+5. **CHOIR:** the sound sung, through a choir's vowels.
+6. **STORM:** a vast dark space (3 to 12 seconds) and a wind that follows the music.
+7. **JUDGMENT:** the sound driven hard, and thunder on every bar line, in time with the song.
+
+- The level is kept as the seals open, so the sound doesn't jump in volume. Silence stays silent: nothing is added
+  when you're not playing.
+- It's in the SIGNATURE slot (OMEN / WRATH / JUDGMENT keys open three, five or all seven; AMOUNT and STORM knobs), with
+  its own page: seven wax seals on a scroll, broken and glowing as they open, the storm's clouds and a flash on each
+  thunder strike. AMOUNT, CHOIR and STORM are matrix destinations.
+
+### Fixed: the orchestra's grand piano leaned to the left
+
+On presets playing the orchestra library's grand piano (HEXTECH's Heartbreak Piano and MAESTRO's Trailer Piano, with the
+library installed) about three quarters of the sound came from the left speaker. The piano's file starts its pan control
+in the middle, but writes that in the high-resolution form of the setting (`set_hdcc10=0.5`, a fraction from 0 to 1
+rather than a step from 0 to 127), which PR7-K didn't read, so the control started at 0: hard left. PR7-K now reads both
+forms, and the piano is centred.
+
 ## 1.63.0
 
 ### A new expansion: BALANCE

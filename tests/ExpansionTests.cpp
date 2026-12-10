@@ -568,6 +568,22 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (fatty == 32);
             continue;
         }
+        if (x == 51)
+        {
+            // RAPTURE (1.64.0): its 18 synth presets, then Dark Orchestra's 36 and Hybrid Orchestra's 37.
+            REQUIRE (rigs.size() == 18 + 36 + 37);
+            int dark = 0;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "RP" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                dark += rigs[i].tags.contains ("Dark Orchestra") ? 1 : 0;
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Dark Orchestra") || rigs[i].tags.contains ("Hybrid Orchestra")));
+            }
+            CHECK (dark == 36);
+            continue;
+        }
         if (x == 50)
         {
             // BALANCE (1.63.0): its 18 synth presets and 6 risers and downshifters, then The Icon's 63 and Maxifreak's 55.
@@ -2854,6 +2870,60 @@ TEST_CASE ("BALANCE: MACRO 3 is DUST on every preset and nothing else; three ris
     CHECK (whens.size() == 4);
 }
 
+TEST_CASE ("RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else", "[rigs][expansions][sevenseals]")
+{
+    // 1.64.0: SEVEN SEALS on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and
+    // to nothing else; the three columns each six presets; the arps keep a keys layer.
+    int count = 0, sampled = 0;
+    std::map<juce::String, int> columns;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 51)   // RAPTURE: the fifty-second expansion
+            continue;
+        INFO (rig.name);
+        const auto value = [&] (const juce::String& id, float otherwise)
+        {
+            const auto it = rig.parameters.find (id);
+            return it == rig.parameters.end() ? otherwise : it->second;
+        };
+        CHECK (value (ParamIDs::sealsOn, 0.0f) == 1.0f);
+        CHECK (value (ParamIDs::sealsAmount, 1.0f) == 0.0f);
+        CHECK (rig.modulation.macroNames[2] == "SEALS");
+        CHECK (rig.notes.contains ("SEVEN SEALS"));
+        int toAmount = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::sealsAmount);
+                CHECK (r.amount == 1.0f);
+                ++toAmount;
+            }
+        CHECK (toAmount == 1);
+        if (rig.number > 18)
+        {
+            ++sampled;
+            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Dark Orchestra}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Hybrid Orchestra}/")));
+            continue;
+        }
+        ++count;
+        CHECK (rig.sampled == nullptr);
+        for (const auto* column : { "The Vanishing", "The Tribulation", "The Return" })
+            columns[column] += rig.tags.contains (column) ? 1 : 0;
+        if (value (ParamIDs::arp (0, "On"), 0.0f) > 0.5f)
+        {
+            auto keys = false;
+            for (int o = 0; o < synth::numOscillators; ++o)
+                keys = keys || (value (ParamIDs::osc (o, "On"), o == 0 ? 1.0f : 0.0f) > 0.5f && value (ParamIDs::osc (o, "Arp"), 0.0f) < 0.5f);
+            CHECK (keys);
+        }
+    }
+    CHECK (count == 18);
+    CHECK (sampled == 36 + 37);
+    CHECK (columns["The Vanishing"] == 6);
+    CHECK (columns["The Tribulation"] == 6);
+    CHECK (columns["The Return"] == 6);
+}
+
 TEST_CASE ("MACHINE SUPREMACY (was CYBERDYNE): MACRO 3 is RELENTLESS on every preset, both rhythms used, every note able to be struck", "[rigs][expansions][relentless]")
 {
     // 1.42.0: RELENTLESS on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
@@ -3535,6 +3605,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 49, &libraries::zamplerDeephouseFactory(), { ParamIDs::rushOn } },
                          { 50, &libraries::zamplerTheIcon(), { ParamIDs::dustOn } },   // BALANCE (1.63.0)
                          { 50, &libraries::zamplerMaxifreak(), { ParamIDs::dustOn } },
+                         { 51, &libraries::zamplerDarkOrchestra(), { ParamIDs::sealsOn } },   // RAPTURE (1.64.0)
+                         { 51, &libraries::zamplerHybridOrchestra(), { ParamIDs::sealsOn } },
                          { 23, &libraries::zamplerSynthMonsters(), { ParamIDs::infernalOn } },   // its FX: MELTDOWN (1.52.0)
                          { 18, &libraries::zamplerBlackHole(), { ParamIDs::colossusOn } },      // DUSTFALL (1.51.0)
                          { 33, &libraries::zamplerElectroTitan(), { ParamIDs::jackinOn } },     // MACHINE SUPREMACY (1.51.0)
@@ -3844,7 +3916,7 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         const auto reign = rig.bank == Rig::numBanks + 43;     // NIGHT REIGN: 112 BPM in D harmonic minor, Dm Bb Gm A
         const auto sun = rig.bank == Rig::numBanks + 44;       // SUNTHRONE: 100 BPM in E minor, Em C Am B, call and response
         const auto game = rig.bank == Rig::numBanks + 45;      // GAME OVER: 150 BPM in A minor, Am F C G (chords held for CARTRIDGE's turns)
-        const auto cyber = rig.bank == Rig::numBanks + 47 || rig.bank == Rig::numBanks + 48 || rig.bank == Rig::numBanks + 49 || rig.bank == Rig::numBanks + 50;   // CYBERDYNE and PRIME TIME (1.51.0): 95 BPM in F minor, Fm Db Bbm C (held, for RELENTLESS)
+        const auto cyber = rig.bank == Rig::numBanks + 47 || rig.bank == Rig::numBanks + 48 || rig.bank == Rig::numBanks + 49 || rig.bank == Rig::numBanks + 50 || rig.bank == Rig::numBanks + 51;   // CYBERDYNE and PRIME TIME (1.51.0): 95 BPM in F minor, Fm Db Bbm C (held, for RELENTLESS)
         p.song.bpm = hell ? 140.0 : star ? 100.0 : sand ? 90.0 : data ? 120.0 : last ? 70.0 : sim ? 130.0 : dream ? 80.0
                    : night ? 100.0 : unspoken ? 70.0 : shrine ? 72.0 : stowaway ? 60.0 : fury ? 140.0 : ascent ? 80.0 : refract ? 75.0 : psi ? 120.0 : blood ? 120.0 : dust ? 70.0 : super ? 90.0 : sev ? 96.0 : sling ? 110.0 : para ? 80.0 : melt ? 66.0 : atomic ? 116.0 : hyper ? 104.0 : cinema ? 72.0 : maestro ? 90.0 : twin ? 95.0 : stolen ? 72.0 : drowned ? 92.0 : eden ? 108.0 : gun ? 96.0 : machine ? 128.0 : lastday ? 100.0 : play ? 108.0 : divide ? 84.0 : descent ? 96.0 : noon ? 96.0 : steel ? 140.0 : wicked ? 128.0 : ronin ? 84.0 : reign ? 112.0 : sun ? 100.0 : game ? 150.0 : cyber ? 95.0 : 85.0;
         const auto beat = 60.0 / p.song.bpm;
@@ -6668,8 +6740,8 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
                           "ATOMIC AGE", "HYPERDRIVE", "EPIC 88", "MAESTRO", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
                           "GUNSLINGER", "WETWARE", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",
                           "STEEL TITANS", "WICKED GAME", "RONIN", "NIGHT REIGN", "SUNTHRONE", "GAME OVER", "SANCTUM",
-                          "MACHINE SUPREMACY", "PRIME TIME", "MIDNIGHT SUN", "BALANCE" };   // (1.59.0: CYBERDYNE renamed MACHINE SUPREMACY, the old one WETWARE)
-    for (int k = 0; k < 51; ++k)
+                          "MACHINE SUPREMACY", "PRIME TIME", "MIDNIGHT SUN", "BALANCE", "RAPTURE" };   // (1.59.0: CYBERDYNE renamed MACHINE SUPREMACY, the old one WETWARE)
+    for (int k = 0; k < 52; ++k)
     {
         const auto bank = Rig::numBanks + k;
         INFO (Rig::bankName (bank));
@@ -6685,9 +6757,9 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
         CHECK (wide.getHeight() == 428);
     }
     CHECK_FALSE (RigBrowser::wideArtworkFor (0).isValid());
-    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 51).isValid());
+    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 52).isValid());
     CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
-    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 51).isValid());   // nor a bank past the last expansion
+    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 52).isValid());   // nor a bank past the last expansion
     CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());
 
     ParagonX1AudioProcessor processor;

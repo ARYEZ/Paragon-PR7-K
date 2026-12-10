@@ -105,6 +105,7 @@ add_executable(ParagonX1Tests
     ClosingInTests.cpp
     BloodrushTests.cpp
     DustTests.cpp
+    SevenSealsTests.cpp
     PressTests.cpp
     PolymeterTests.cpp
     OrnamentTests.cpp

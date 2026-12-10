@@ -4,6 +4,7 @@
 #include "dsp/synth/OscModulation.h"
 #include "dsp/synth/Wavetable.h"
 #include "dsp/synth/VoiceFilter.h"
+#include "dsp/effects/SevenSeals.h"
 
 namespace
 {
@@ -635,6 +636,24 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
                                  return s < 1.0f ? juce::String (juce::roundToInt (s * 1000.0f)) + " MS" : juce::String (s, 1) + " S"; }, stageDust);
         add (layout, dustGrain, "Dust Grain", { 0.0f, 1.0f }, d.grain, asPercent, stageDust);
         add (layout, dustAsh, "Dust Ash", { 0.0f, 1.0f }, d.ash, asPercent, stageDust);
+    }
+    // SEVEN SEALS (1.64.0): seven stages of the end of the world, one knob; in presets. Off and at 0.
+    {
+        constexpr int stageSeals = 78;
+        const effects::SevenSeals::Settings d;
+        addSwitch (layout, sealsOn, "Seven Seals On", d.on, stageSeals);
+        add (layout, sealsAmount, "Seven Seals Amount", { 0.0f, 1.0f }, 0.0f,
+             [] (float v, int) { const auto k = effects::SevenSeals::sealsOpen (v);
+                                 return k == 0 ? juce::String ("SEALED") : juce::String (k) + " " + effects::SevenSeals::sealNames[k - 1]; }, stageSeals);
+        add (layout, sealsDark, "Seven Seals Darkness", { 0.0f, 1.0f }, d.dark,
+             [] (float v, int) { const auto hz = effects::SevenSeals::darkHz (v);
+                                 return hz >= 1000.0f ? juce::String (hz / 1000.0f, 1) + " KHZ" : juce::String (juce::roundToInt (hz)) + " HZ"; }, stageSeals);
+        add (layout, sealsQuake, "Seven Seals Quake", { 0.0f, 1.0f }, d.quake, asPercent, stageSeals);
+        add (layout, sealsTrumpets, "Seven Seals Trumpets", { 0.0f, 1.0f }, d.trumpets, asPercent, stageSeals);
+        add (layout, sealsChoir, "Seven Seals Choir", { 0.0f, 1.0f }, d.choir, asPercent, stageSeals);
+        add (layout, sealsStorm, "Seven Seals Storm", { 0.0f, 1.0f }, d.storm,
+             [] (float v, int) { return juce::String (effects::SevenSeals::stormSeconds (v), 1) + " S"; }, stageSeals);
+        add (layout, sealsThunder, "Seven Seals Thunder", { 0.0f, 1.0f }, d.thunder, asPercent, stageSeals);
     }
 
     // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.

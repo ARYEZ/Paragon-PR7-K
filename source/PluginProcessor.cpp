@@ -352,6 +352,7 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->flip.prepare (sampleRate, preparedBlockSize);
     rack->closingIn.prepare (sampleRate, preparedBlockSize);
     rack->dust.prepare (sampleRate, preparedBlockSize);
+    rack->sevenSeals.prepare (sampleRate, preparedBlockSize);
     rack->infernalBefore.setSize (2, preparedBlockSize);
     for (auto& bus : rack->buses)
     {
@@ -1681,6 +1682,20 @@ synth::dust::Settings ParagonX1AudioProcessor::getDustSettings() const noexcept
     return r;
 }
 
+effects::SevenSeals::Settings ParagonX1AudioProcessor::getSevenSealsSettings() const noexcept
+{
+    effects::SevenSeals::Settings r;
+    r.on = isOn (ParamIDs::sealsOn);
+    r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("sealsAmount"), ParamIDs::sealsAmount));
+    r.dark = param (ParamIDs::sealsDark);
+    r.quake = param (ParamIDs::sealsQuake);
+    r.trumpets = param (ParamIDs::sealsTrumpets);
+    r.choir = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("sealsChoir"), ParamIDs::sealsChoir));
+    r.storm = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("sealsStorm"), ParamIDs::sealsStorm));
+    r.thunder = param (ParamIDs::sealsThunder);
+    return r;
+}
+
 synth::ornament::Settings ParagonX1AudioProcessor::getOrnamentSettings() const noexcept
 {
     synth::ornament::Settings s;
@@ -2154,6 +2169,7 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
             const auto dusting = getDustSettings();   // 1.63.0: the ash of DUST's crumbling notes
             rack->dust.process (block, { dusting.on, dusting.ash }, engine.getDustAsh());
         }
+        rack->sevenSeals.process (block, getSevenSealsSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 1.64.0: the seals
         rack->crackle.process (block, getCrackleSettings());   // 0.56.0: a counter's clicks
         rack->downpour.addTo (block);                          // 0.57.0: the rain
         // 1.7.0: the trance gate, last, so the reverb, echoes and signature effects are chopped with the sound.

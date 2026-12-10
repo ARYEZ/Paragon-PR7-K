@@ -658,13 +658,27 @@ namespace synth::sfz
         };
         if (const auto it = control.find ("set_cc1"); it != control.end())
             inst->setCc1 = juce::jlimit (0, 127, it->second.getIntValue());
+        else if (const auto hd = control.find ("set_hdcc1"); hd != control.end())
+            inst->setCc1 = juce::jlimit (0, 127, juce::roundToInt (hd->second.getFloatValue() * 127.0f));
         // Every other controller's starting value (0.82.0): SET_CCn, 0 where not given. Only the mod wheel and the pedal
         // move live; the rest stay where the file sets them, and the regions are chosen and levelled by those values.
+        // 1.64.0: SET_HDCCn too, the same in high resolution (0 to 1): the orchestra's grand piano sets its PAN controller
+        // to 0.5, the middle, so; read as 0 it went hard left through its curve (most of the piano in the left speaker).
+        // Kept in 0-127 like the rest: 0.5 lands on 64, a hair (under 1%) right of the exact middle.
         std::array<int, 128> ccStart {};
         for (const auto& [name, value] : control)
+        {
             if (name.startsWith ("set_cc"))
+            {
                 if (const auto cc = name.fromFirstOccurrenceOf ("set_cc", false, false).getIntValue(); cc >= 0 && cc < 128)
                     ccStart[(size_t) cc] = juce::jlimit (0, 127, value.getIntValue());
+            }
+            else if (name.startsWith ("set_hdcc"))
+            {
+                if (const auto cc = name.fromFirstOccurrenceOf ("set_hdcc", false, false).getIntValue(); cc >= 0 && cc < 128)
+                    ccStart[(size_t) cc] = juce::jlimit (0, 127, juce::roundToInt (value.getFloatValue() * 127.0f));
+            }
+        }
         const auto folder = sfzFile.getParentDirectory();
 
         juce::AudioFormatManager formats;

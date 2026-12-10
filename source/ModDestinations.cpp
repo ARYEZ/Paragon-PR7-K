@@ -122,7 +122,8 @@ namespace ModDestinations
                 { "FX Relentless", "Amount" }, { "FX Relentless", "Accent" }, { "FX Relentless", "Lift" },
                 { "FX Closing In", "Amount" }, { "FX Closing In", "Growl" }, { "FX Closing In", "Strike" },
                 { "FX Bloodrush", "Amount" }, { "FX Bloodrush", "Swing" }, { "FX Bloodrush", "Lift" },
-                { "FX Dust", "Amount" }, { "FX Dust", "Crumble" }, { "FX Dust", "Ash" } };
+                { "FX Dust", "Amount" }, { "FX Dust", "Crumble" }, { "FX Dust", "Ash" },
+                { "FX Seven Seals", "Amount" }, { "FX Seven Seals", "Choir" }, { "FX Seven Seals", "Storm" } };
             static_assert (std::size (effects) == (size_t) numEffects);
             for (int k = 0; k < numEffects; ++k)
                 d.push_back ({ effectIds[k], effects[k].first, effects[k].second, {}, k });

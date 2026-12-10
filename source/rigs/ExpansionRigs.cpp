@@ -17452,6 +17452,541 @@ namespace
         zamplerBank (x, libraries::zamplerMaxifreak(), maxifreak, "Maxifreak", bankText, bankFinish, last);
     }
 
+    // Zampler's Dark Orchestra (RAPTURE, 1.64.0): every patch less those whose recordings a built bank already plays
+    // (its atmospheres and FX: REFRACTION's Game Of Drones and MELTDOWN's FXplosion II; its C-bass legato, acoustic
+    // guitar, bells, English horn, French horns and harp: NEW EDEN's Trap Empire; its congas and timpani: SANDSEA's
+    // Oasis Of Percussion). Renamed: Female Hum, Dark Bassoon, Dark Concert Piano, Dark Grand II.
+    static const Patch darkOrchestra[] {
+            { "Pad", "Choir Ahs I", "PD Choir Ahs I", -2.92f },
+            { "Pad", "Choir Ahs II", "PD Choir Ahs II", -4.04f },
+            { "Pad", "Choir Ahs III", "PD Choir Ahs III", -3.61f },
+            { "Pad", "Female Hum", "PD Female Mmm", -4.25f },
+            { "Bass", "Acoustic Bass", "BS Acoustic Bass", -3.83f },
+            { "Bass", "Arco Bass", "BS Arco Bass", -0.79f },
+            { "Bass", "Bass Clarinet", "BS Bass Clarinet", 8.03f },
+            { "Bass", "C-Bass Detache", "BS C-Bass Detache", 0.51f },
+            { "Bass", "C-Bass Pizzicato", "BS C-Bass Pizzicato", -3.60f },
+            { "Bass", "C-Bass Tremolo", "BS C-Bass Tremolo", 1.23f },
+            { "Bass", "Contrabassoon", "BS Contrabassoon", 1.73f },
+            { "Bass", "Dark Bass", "BS Dark Bass", -1.82f },
+            { "Bass", "Dark Celli", "BS Dark Celli", 0.35f },
+            { "Bass", "Dark Violas", "BS Dark Violas", 0.72f },
+            { "Instrument", "Octave Pad", "GT Octave Pad", 8.10f },
+            { "Instrument", "Twelve String", "GT Twelve String", 12.00f },
+            { "Instrument", "Dark Bassoon", "IN Bassoon", -4.48f },
+            { "Instrument", "Chamber Wind", "IN Chamber Wind", 1.21f },
+            { "Instrument", "Clarinet I", "IN Clarinet I", -2.18f },
+            { "Instrument", "Clarinet II", "IN Clarinet II", -2.45f },
+            { "Instrument", "Dark Concert Piano", "IN Concert Piano", 1.85f },
+            { "Instrument", "Flute", "IN Flute", 0.14f },
+            { "Instrument", "Glockenspiel", "IN Glockenspiel", 4.40f },
+            { "Instrument", "Dark Grand II", "IN Grand II", 3.16f },
+            { "Instrument", "Trumpet", "IN Trumpet", -3.44f },
+            { "Instrument", "Xylophone", "IN Xylophone", 9.43f },
+            { "Instrument", "Arco Marcato", "ST Arco Marcato", 9.90f },
+            { "Instrument", "Cello", "ST Cello", -1.96f },
+            { "Instrument", "Cello Detache", "ST Cello Detache", 10.05f },
+            { "Instrument", "Cello Legato", "ST Cello Legato", -0.38f },
+            { "Instrument", "Cello Pizzicato", "ST Cello Pizzicato", 10.68f },
+            { "Instrument", "Cello Tremolo", "ST Cello Tremolo", 0.04f },
+            { "Instrument", "Strings Marcato", "ST Strings Marcato", 8.95f },
+            { "Instrument", "Viola Tremolo", "ST Viola Tremolo", 5.01f },
+            { "Instrument", "Violin Pizzicato", "ST Violin Pizzicato", 12.00f },
+            { "Instrument", "Violin Tremolo", "ST Violin Tremolo", 3.41f },
+    };
+
+    // Zampler's Hybrid Orchestra (RAPTURE, 1.64.0): every patch less those whose recordings a built bank already plays
+    // (NEW EDEN's Trap Empire and RONIN's Nordic Nature: Big Section, Lowender, Staccato Trap, Wooden Chest II, Brass
+    // Drop, Fanbrasstic, Lead Piano, Shami Zen, Harp Insects, Hyperborea, Malletrition). Renamed: Sweet Brute Bass, EDM
+    // Hook Lead, Hunter's Horn, Brass No. 5.
+    static const Patch hybridOrchestra[] {
+            { "Lead", "Airy Baritone", "LD Airy Baritone", -0.19f },
+            { "Lead", "Assault Trumpets", "LD Assault Trumpets", 0.46f },
+            { "Lead", "Brass No. 5", "LD Brass No5", 0.79f },
+            { "Lead", "Drumaphon", "LD Drumaphon", 1.68f },
+            { "Lead", "EDM Hook Lead", "LD EDM Hooker", 0.93f },
+            { "Lead", "Foghorn", "LD Foghorn", -3.02f },
+            { "Lead", "French Ethics", "LD French Ethics", 0.01f },
+            { "Lead", "Grand Swarm", "LD Grand Swarm", 1.26f },
+            { "Lead", "Growling Brass", "LD Growling Brass", 0.93f },
+            { "Lead", "Neurobrass", "LD Neurobrass", 0.54f },
+            { "Lead", "Hunter's Horn", "LD Predators Horn", -1.50f },
+            { "Lead", "Rainy Cellos", "LD Rainy Cellos", 2.00f },
+            { "Lead", "Tromdrone", "LD Tromdrone", -0.65f },
+            { "Lead", "Violent Viola", "LD Violent Viola", 1.12f },
+            { "Lead", "Wave Horns", "LD Wave Horns", 1.25f },
+            { "Pad", "Big Bell Strings", "PD Big Bell Strings", -4.31f },
+            { "Pad", "Blinkstringz", "PD Blinkstringz", -6.78f },
+            { "Pad", "Cicadas", "PD Cicadas", -4.92f },
+            { "Pad", "East Coast Ensemble", "PD East Coast Ensemble", -6.35f },
+            { "Pad", "Elementals", "PD Elementals", -5.78f },
+            { "Pad", "Enhanced Stringz", "PD Enhanced Stringz", -4.85f },
+            { "Pad", "Female Bells", "PD Female Bells", -6.38f },
+            { "Pad", "Fully Analog Choir", "PD Fully Analog Choir", -1.33f },
+            { "Pad", "Majestic Choir", "PD Majestic Choir", -3.00f },
+            { "Pad", "Moving Brass", "PD Moving Brass", -4.10f },
+            { "Pad", "Visionary Strings", "PD Visionary Strings", -7.05f },
+            { "Bass", "Bass Box", "BS Bass Box", -3.05f },
+            { "Bass", "Brain Tines", "BS Brain Tines", -1.86f },
+            { "Bass", "Contra Collage", "BS Contra Collage", -0.73f },
+            { "Bass", "Digital Pizz", "BS Digital Pizz", -3.55f },
+            { "Bass", "Enhanced Contra", "BS Enhanced Contra", 0.25f },
+            { "Bass", "Sweet Brute Bass", "BS Sweet Bastard", 0.50f },
+            { "Keys", "Analog Trumpet", "SY Analog Trumpet", -0.16f },
+            { "Keys", "Picky Pizzy", "SY Picky Pizzy", 1.04f },
+            { "Keys", "Pizzy Bells", "SY Pizzy Bells", 2.45f },
+            { "Keys", "Rumble Mallet", "SY Rumble Mallet", 3.38f },
+            { "Keys", "Wooden Chest I", "SY Wooden Chest I", 6.04f },
+    };
+
+    // RAPTURE (1.64.0, the owner's theme and name: a series of end-times novels from the late 1990s and 2000s, the
+    // faithful vanishing in an instant and the world left behind living through the tribulation that follows; no book,
+    // character, place or quote on the plugin). Three columns in every category, the books' three acts: the vanishing
+    // (light, wonder and a sudden emptiness), the tribulation (a false peace, then dread, war and plagues) and the
+    // return (triumph: trumpets, a full choir, bells). MACRO 3 SEVEN SEALS on every preset: seven stages of the end of
+    // the world opened one at a time (rumble, darkness, quake, trumpets, choir, storm, judgment). Our own sounds. Then
+    // Zampler's Dark Orchestra and Hybrid Orchestra, as sampled.
+    struct Seal
+    {
+        float dark = 0.5f, quake = 0.5f, trumpets = 0.5f, choir = 0.6f, storm = 0.5f, thunder = 0.6f;
+    };
+    void seals (Builder& b, Seal s)
+    {
+        b.set (ParamIDs::sealsOn, 1.0f).set (ParamIDs::sealsAmount, 0.0f).set (ParamIDs::sealsDark, s.dark)
+         .set (ParamIDs::sealsQuake, s.quake).set (ParamIDs::sealsTrumpets, s.trumpets).set (ParamIDs::sealsChoir, s.choir)
+         .set (ParamIDs::sealsStorm, s.storm).set (ParamIDs::sealsThunder, s.thunder);
+        route (b, "macro3", ParamIDs::sealsAmount, 1.0f);   // the macro is AMOUNT: the seals opened
+    }
+
+    void rapture (Expansion x)
+    {
+        using LW = synth::mod::LfoWave;
+        using AM = synth::arp::Mode;
+        using SP = synth::mod::ShapePoint;
+        constexpr auto triangle = (float) synth::OscWave::triangle;
+        const Seal vanishing { 0.4f, 0.35f, 0.4f, 0.75f, 0.6f, 0.45f };
+        const Seal tribulation { 0.65f, 0.75f, 0.45f, 0.45f, 0.5f, 0.75f };
+        const Seal ret { 0.35f, 0.4f, 0.75f, 0.65f, 0.55f, 0.6f };
+        const auto unison = [] (Builder& b, int o, int voices, float mix, float detune, float spread)
+        {
+            b.osc (o, "UniVoices", (float) voices).osc (o, "UniMix", mix).osc (o, "UniDetune", detune).osc (o, "UniSpread", spread);
+        };
+        const auto on = [] (Builder& b, int o, float wave, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        };
+        const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Gain", 0.0f).osc (o, "Noise", 0.5f).osc (o, "NoiseColour", colour)
+             .osc (o, "NoiseWidth", 2.0f).osc (o, "Volume", volume);
+        };
+        const auto voice = [] (Builder& b, float vowel, float size, float sharp)
+        {
+            b.set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, vowel).set (ParamIDs::voiceSize, size).set (ParamIDs::voiceSharp, sharp);
+        };
+        const auto lfo = [] (Builder& b, int l, LW wave, float hz)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), hz)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
+        {
+            for (const auto o : oscs)
+                b.osc (o, "Arp", 1.0f);
+            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
+             .set (ParamIDs::arp (0, "Gate"), gate);
+        };
+        const auto fm = [] (Builder& b, int o, float ratio, float amount)
+        {
+            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        const auto finish = [] (Builder& b, RT room, float size, float mix)
+        {
+            macros (b, "BRIGHT", "SPACE", "SEALS");
+            reverb (b, room, size, mix, 25.0f, 4.5f);
+            space (b);
+        };
+
+        // ---- LEADS -------------------------------------------------------------------------------------------
+        auto twinkling = x.make ("Twinkling", 1, { "Lead", "The Vanishing", "FM", "Bell" },
+            "Gone in the twinkling of an eye: a bright FM bell of a lead, struck and ringing, a faint octave and a fifth "
+            "shining above every note, a cathedral around it. Turn up SEVEN SEALS and the end of the world opens under it "
+            "a seal at a time. MOD WHEEL: a slow vibrato. MACROS: BRIGHT, SPACE, SEALS.");
+        twinkling.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f)
+                 .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 19.0f).osc (0, "Ch1Fine", 4.0f).osc (0, "Ch1Vol", 0.18f).osc (0, "Ch1Pan", 0.4f)
+                 .osc (0, "VibAmount", 0.0f).osc (0, "VibRate", 5.0f);
+        fm (twinkling, 0, 4.0f, 0.18f);
+        pkShot (twinkling, 0, { SP { 0.0f, 1.0f, -0.5f }, SP { 0.6f, 0.0f, 0.0f } });
+        route (twinkling, "env1", ParamIDs::osc (0, "FmAmount"), 0.25f);
+        twinkling.filter (FilterType::lp12, 6000.0f, 0.0f, 0.0f).set (ParamIDs::fltKey, 0.5f)
+                 .ampEnvelope (2.0f, 900.0f, 0.55f, 700.0f)
+                 .mono (40.0f);
+        route (twinkling, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (twinkling, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (twinkling, "1/8 dotted", 0.35f, 0.16f, true, 4.0f);
+        finish (twinkling, RT::cathedral, 0.75f, 0.22f);
+        seals (twinkling, vanishing);
+        twinkling.set (ParamIDs::patchLevel, -0.2f);
+        x.add (twinkling);
+
+        auto tongue = x.make ("Silver Tongue", 2, { "Lead", "The Tribulation", "Sync", "Glide" },
+            "The smooth voice that promises peace: a synced saw whose sync sweeps up as each note starts, three voices "
+            "barely apart, gliding, polished and a little too sweet, a plate around it. MOD WHEEL: more sync. MACROS: "
+            "BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        tongue.osc (0, "Wave", saw).osc (0, "Volume", 0.42f)
+              .osc (0, "SyncAmount", 0.15f).osc (0, "SyncEnv", 0.35f).osc (0, "SyncEnvTime", 0.35f).osc (0, "SyncEnvCurve", -0.4f);
+        unison (tongue, 0, 3, 0.6f, 0.07f, 0.6f);
+        on (tongue, 1, sine, 0.2f);
+        tongue.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f);
+        tongue.filter (FilterType::lp24, 3200.0f, 0.15f, 0.0f).set (ParamIDs::fltKey, 0.4f)
+              .ampEnvelope (8.0f, 600.0f, 0.85f, 400.0f)
+              .mono (90.0f);
+        route (tongue, "modWheel", ParamIDs::osc (0, "SyncAmount"), 0.3f);
+        route (tongue, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (tongue, "1/4", 0.3f, 0.14f, false, 4.0f);
+        finish (tongue, RT::plate, 0.6f, 0.18f);
+        seals (tongue, tribulation);
+        tongue.set (ParamIDs::patchLevel, 1.0f);
+        x.add (tongue);
+
+        auto trumpet = x.make ("Last Trumpet", 3, { "Lead", "The Return", "Brass", "Voice" },
+            "The trumpet that ends it: saws through a filter that bites at the start of every note and a brassy AH from "
+            "the VOICE filter, a vibrato that comes in as the note is held, a short glide, a vast hall. MOD WHEEL: "
+            "brighter, louder brass. MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        trumpet.osc (0, "Wave", saw).osc (0, "Volume", 0.45f)
+               .osc (0, "VibAmount", 14.0f).osc (0, "VibRate", 5.4f).osc (0, "VibFade", 600.0f).osc (0, "VibCurve", 0.5f);
+        unison (trumpet, 0, 2, 0.5f, 0.06f, 0.3f);
+        trumpet.filter (FilterType::lp24, 1400.0f, 0.1f, 0.45f).filterEnvelope (25.0f, 350.0f, 0.4f, 300.0f)
+               .set (ParamIDs::fltKey, 0.5f).set (ParamIDs::fltEnvVel, 0.4f)
+               .ampEnvelope (18.0f, 400.0f, 0.85f, 260.0f)
+               .mono (35.0f);
+        voice (trumpet, 0.5f, 0.45f, 0.6f);
+        route (trumpet, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (trumpet, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (trumpet, RT::hall, 0.8f, 0.2f);
+        seals (trumpet, ret);
+        trumpet.set (ParamIDs::patchLevel, 1.0f);
+        x.add (trumpet);
+
+        // ---- PADS --------------------------------------------------------------------------------------------
+        auto vanished = x.make ("Vanished Choir", 4, { "Pad", "The Vanishing", "Voice", "Choir" },
+            "Voices rising out of the room and gone: a choir of saws and breath through the VOICE filter, each singer "
+            "with their own vibrato, the vowel opening from a hum to AH as you hold, swelling in slowly, a cathedral. "
+            "MOD WHEEL: the vowel brighter. MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        vanished.osc (0, "Wave", saw).osc (0, "Volume", 0.32f);
+        pkSection (vanished, 0, 6, 0.12f, 12.0f, 5.2f, 800.0f);
+        noiseOsc (vanished, 1, 0.05f, 0.08f);
+        voice (vanished, 0.0f, 0.7f, 0.35f);
+        vanished.set (ParamIDs::env (0, "Mode"), (float) synth::mod::EnvelopeMode::oneShot);
+        vanished.rig.modulation.envelopes[0] = { { SP { 0.0f, 0.0f, 0.3f }, SP { 1.2f, 1.0f, 0.0f } }, -1, -1, -1 };
+        route (vanished, "env1", ParamIDs::voiceVowel, 0.5f);
+        vanished.filter (FilterType::lp12, 5000.0f, 0.0f, 0.0f)
+                .ampEnvelope (1200.0f, 1500.0f, 0.9f, 2000.0f);
+        route (vanished, "modWheel", ParamIDs::voiceVowel, 0.25f);
+        route (vanished, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (vanished, RT::cathedral, 0.85f, 0.28f);
+        seals (vanished, vanishing);
+        vanished.set (ParamIDs::patchLevel, -5.7f);
+        x.add (vanished);
+
+        auto wormwood = x.make ("Wormwood", 5, { "Pad", "The Tribulation", "Tritone", "Metal" },
+            "A bitter star falling: a dark saw pad with a quiet tritone in every note (the chorder), a ring of metal "
+            "under it, the filter breathing slowly as if the air had turned to poison, a long dark hall. MOD WHEEL: "
+            "more metal. MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        wormwood.osc (0, "Wave", saw).osc (0, "Volume", 0.35f)
+                .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 6.0f).osc (0, "Ch1Vol", 0.22f).osc (0, "Ch1Pan", 0.3f);
+        unison (wormwood, 0, 5, 0.7f, 0.15f, 0.9f);
+        on (wormwood, 1, sine, 0.25f);
+        wormwood.osc (1, "Transpose", -12.0f).osc (1, "AmAmount", 0.25f).osc (1, "ModGrid", 0.0f).osc (1, "ModRate", 0.683f);
+        wormwood.filter (FilterType::lp24, 900.0f, 0.3f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+                .ampEnvelope (900.0f, 2000.0f, 0.85f, 2500.0f);
+        lfo (wormwood, 0, LW::sine, 0.09f);
+        route (wormwood, "lfo1", ParamIDs::fltCutoff, 0.15f);
+        route (wormwood, "modWheel", ParamIDs::osc (1, "AmAmount"), 0.4f);
+        route (wormwood, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (wormwood, RT::hall, 0.85f, 0.25f);
+        seals (wormwood, tribulation);
+        wormwood.set (ParamIDs::patchLevel, -8.4f);
+        x.add (wormwood);
+
+        auto golden = x.make ("Golden City", 6, { "Pad", "The Return", "Unison", "Majestic" },
+            "A city of light coming down: a wide, bright pad of seven saws with a fifth and an octave in every note (the "
+            "chorder), opening slowly as you hold it, a shimmer of a sine two octaves up, a vast hall. MOD WHEEL: opens "
+            "it further. MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        golden.osc (0, "Wave", saw).osc (0, "Volume", 0.3f)
+              .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.5f).osc (0, "Ch1Pan", -0.3f)
+              .osc (0, "Ch2On", 1.0f).osc (0, "Ch2Coarse", 12.0f).osc (0, "Ch2Vol", 0.4f).osc (0, "Ch2Pan", 0.3f);
+        unison (golden, 0, 7, 0.75f, 0.2f, 1.0f);
+        on (golden, 1, sine, 0.06f);
+        golden.osc (1, "Transpose", 24.0f).osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        golden.filter (FilterType::lp24, 1500.0f, 0.1f, 0.35f).filterEnvelope (2500.0f, 3000.0f, 0.7f, 2500.0f)
+              .set (ParamIDs::fltKey, 0.3f)
+              .ampEnvelope (700.0f, 2000.0f, 0.9f, 2500.0f);
+        route (golden, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (golden, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (golden, RT::hall, 0.9f, 0.26f);
+        seals (golden, ret);
+        golden.set (ParamIDs::patchLevel, -8.8f);
+        x.add (golden);
+
+        // ---- BASSES ------------------------------------------------------------------------------------------
+        auto taken = x.make ("Taken Up", 7, { "Bass", "The Vanishing", "Sine", "Rising" },
+            "Lifted away: a soft round sine sub, and above it a triangle an octave up that rises a fifth as you hold the "
+            "note (the PITCH envelope on that one alone), as if pulled upward. MOD WHEEL: more of the rising voice. "
+            "MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        taken.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f).osc (0, "PitchEnv", 0.0f);
+        on (taken, 1, triangle, 0.18f);
+        taken.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        taken.set (ParamIDs::pitchEnvOn, 1.0f).set (ParamIDs::pitchEnvRange, 7.0f);
+        taken.rig.modulation.pitchEnvelope = { { SP { 0.0f, 0.5f, -0.3f }, SP { 1.6f, 1.0f, 0.0f } }, -1, -1, -1 };
+        taken.filter (FilterType::lp12, 1200.0f, 0.0f, 0.0f).set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (6.0f, 800.0f, 0.85f, 350.0f)
+             .mono (20.0f);
+        route (taken, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (taken, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (taken, RT::hall, 0.6f, 0.12f);
+        seals (taken, vanishing);
+        taken.set (ParamIDs::patchLevel, -0.5f);
+        x.add (taken);
+
+        auto horse = x.make ("Pale Horse", 8, { "Bass", "The Tribulation", "Reese", "Drive" },
+            "Death on a pale horse: two saws drifting apart into a dark reese, a tube shaper driving it, the filter "
+            "slowly searching, a sine an octave under it to hold the ground. MOD WHEEL: opens it into a snarl. "
+            "MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        horse.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        unison (horse, 0, 2, 0.85f, 0.22f, 0.4f);
+        on (horse, 1, sine, 0.35f);
+        horse.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        horse.filter (FilterType::lp24, 500.0f, 0.3f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+             .ampEnvelope (4.0f, 600.0f, 0.9f, 250.0f)
+             .shaper (0, synth::ShaperModel::tube, 0.35f, true)
+             .mono (30.0f);
+        lfo (horse, 0, LW::triangle, 0.3f);
+        route (horse, "lfo1", ParamIDs::fltCutoff, 0.1f);
+        route (horse, "modWheel", ParamIDs::fltCutoff, 0.3f);
+        route (horse, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (horse, RT::room, 0.5f, 0.1f);
+        seals (horse, tribulation);
+        horse.set (ParamIDs::patchLevel, -4.1f);
+        x.add (horse);
+
+        auto cornerstone = x.make ("Cornerstone", 9, { "Bass", "The Return", "Square", "Solid" },
+            "The stone the builders rejected: a solid square bass, a sine under it, the filter opening a little on every "
+            "note and closing, no glide, no doubt. MOD WHEEL: a harder edge. MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        cornerstone.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.4f);
+        on (cornerstone, 1, sine, 0.35f);
+        cornerstone.osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        cornerstone.filter (FilterType::lp12, 600.0f, 0.15f, 0.35f).filterEnvelope (2.0f, 280.0f, 0.2f, 200.0f)
+                   .set (ParamIDs::fltKey, 0.4f).set (ParamIDs::fltEnvVel, 0.5f)
+                   .ampEnvelope (2.0f, 500.0f, 0.85f, 200.0f);
+        route (cornerstone, "modWheel", ParamIDs::fltEnv, 0.25f);
+        route (cornerstone, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (cornerstone, RT::room, 0.45f, 0.08f);
+        seals (cornerstone, ret);
+        cornerstone.set (ParamIDs::patchLevel, -1.1f);
+        x.add (cornerstone);
+
+        // ---- KEYS --------------------------------------------------------------------------------------------
+        auto church = x.make ("Empty Church", 10, { "Keys", "The Vanishing", "Organ", "Sine" },
+            "Sunday morning and the pews are empty: an organ of pure sine stops (8', 4', 2 2/3', 2'), cold and still, a "
+            "breath of air as each pipe speaks, a cathedral that rings on with no one in it. MOD WHEEL: the upper stops. "
+            "MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        church.osc (0, "Wave", sine).osc (0, "Volume", 0.35f).osc (0, "PhaseRand", 0.0f);
+        on (church, 1, sine, 0.2f);
+        church.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        on (church, 2, sine, 0.08f);
+        church.osc (2, "Transpose", 19.0f).osc (2, "PhaseRand", 0.0f);
+        on (church, 3, sine, 0.08f);
+        church.osc (3, "Transpose", 24.0f).osc (3, "PhaseRand", 0.0f);
+        pkStrike (church, 4, 0, 0.05f, 60.0f, 0.1f);
+        church.filter (FilterType::lp12, 8000.0f, 0.0f, 0.0f)
+              .ampEnvelope (25.0f, 200.0f, 1.0f, 350.0f);
+        route (church, "modWheel", ParamIDs::osc (3, "Volume"), 0.15f);
+        route (church, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (church, RT::cathedral, 0.85f, 0.25f);
+        seals (church, vanishing);
+        church.set (ParamIDs::patchLevel, -7.7f);
+        x.add (church);
+
+        auto broadcast = x.make ("World Broadcast", 11, { "Keys", "The Tribulation", "FM", "Radio" },
+            "The news on every screen at once: an electric piano struck by FM, squeezed through a band like a radio's, a "
+            "hiss of static under it, a short slap of a room. MOD WHEEL: opens the band. MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        broadcast.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f);
+        fm (broadcast, 0, 1.0f, 0.15f);
+        pkShot (broadcast, 0, { SP { 0.0f, 1.0f, -0.6f }, SP { 0.5f, 0.0f, 0.0f } });
+        route (broadcast, "env1", ParamIDs::osc (0, "FmAmount"), 0.3f);
+        noiseOsc (broadcast, 1, 0.025f, 0.0f);
+        broadcast.filter (FilterType::bp12, 1300.0f, 0.2f, 0.0f).set (ParamIDs::fltKey, 0.2f)
+                 .ampEnvelope (2.0f, 1600.0f, 0.3f, 400.0f);
+        pkVelocity (broadcast, 0.0f, 0.2f, 0.6f);
+        route (broadcast, "modWheel", ParamIDs::fltCutoff, 0.3f);
+        route (broadcast, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (broadcast, "1/8", 0.2f, 0.1f, false, 3.0f);
+        finish (broadcast, RT::room, 0.4f, 0.12f);
+        seals (broadcast, tribulation);
+        broadcast.set (ParamIDs::patchLevel, 1.5f);
+        x.add (broadcast);
+
+        auto bells = x.make ("Heaven's Bells", 12, { "Keys", "The Return", "Additive", "Bells" },
+            "Every bell ringing at once: a struck bar's partials (1, 2.76, 5.40, 8.93), each its own oscillator dying at "
+            "its own speed, the high ones first, a strike of noise, a vast ringing hall. MOD WHEEL: more of the high "
+            "partials. MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        bells.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
+        const float partial[] = { 17.57f, 29.20f, 37.88f }, partialSeconds[] = { 2.2f, 1.2f, 0.6f }, partialVolume[] = { 0.3f, 0.18f, 0.1f };
+        for (int k = 0; k < 3; ++k)
+        {
+            on (bells, k + 1, sine, 0.0f);
+            bells.osc (k + 1, "Transpose", std::floor (partial[k])).osc (k + 1, "Fine", 100.0f * (partial[k] - std::floor (partial[k])))
+                 .osc (k + 1, "PhaseRand", 0.0f);
+            pkPartial (bells, k + 1, k, partialVolume[k], partialSeconds[k]);
+        }
+        pkStrike (bells, 4, 3, 0.08f, 20.0f, 0.2f);
+        bells.filter (FilterType::lp12, 9000.0f, 0.0f, 0.0f)
+             .ampEnvelope (1.0f, 4000.0f, 0.0f, 1500.0f);
+        route (bells, "modWheel", ParamIDs::osc (2, "Volume"), 0.1f);
+        route (bells, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (bells, RT::hall, 0.85f, 0.25f);
+        seals (bells, ret);
+        bells.set (ParamIDs::patchLevel, -8.8f);
+        bells.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // in-phase partials stack on a chord
+        x.add (bells);
+
+        // ---- ARPS --------------------------------------------------------------------------------------------
+        auto blink = x.make ("Blink Of An Eye", 13, { "Arp", "The Vanishing", "Triangle", "Sparkle" },
+            "Over in an instant: held notes thrown up three octaves in thirty-second notes, glassy triangles that die as "
+            "fast as they're struck, the held chord under them as a soft sine, bouncing echoes into a cathedral. MOD "
+            "WHEEL: brighter sparks. MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        blink.osc (0, "Wave", triangle).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
+        pkShot (blink, 0, { SP { 0.0f, 1.0f, -0.5f }, SP { 0.12f, 0.0f, 0.0f } });
+        on (blink, 1, sine, 0.12f);
+        blink.osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        arpOn (blink, { 0 }, AM::up, "1/32", 3.0f, 0.5f);
+        blink.filter (FilterType::lp12, 4000.0f, 0.0f, 0.3f).filterEnvelope (1.0f, 120.0f, 0.0f, 100.0f)
+             .set (ParamIDs::fltKey, 0.5f)
+             .ampEnvelope (1.0f, 300.0f, 0.4f, 500.0f);
+        route (blink, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (blink, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (blink, "1/8 dotted", 0.4f, 0.2f, true, 4.0f);
+        finish (blink, RT::cathedral, 0.8f, 0.22f);
+        seals (blink, vanishing);
+        blink.set (ParamIDs::patchLevel, -2.5f);
+        x.add (blink);
+
+        auto clock = x.make ("Doomsday Clock", 14, { "Arp", "The Tribulation", "Pulse", "Ticking" },
+            "Minutes to midnight: a narrow pulse ticking through the held notes in sixteenths, down and up, each tick "
+            "with a click of noise, the held chord a dark saw under it. MOD WHEEL: opens the ticks. MACROS: BRIGHT, "
+            "SPACE, SEALS (SEVEN SEALS).");
+        clock.osc (0, "Wave", pulse).osc (0, "Width", 0.18f).osc (0, "Volume", 0.4f);
+        pkStrike (clock, 1, 0, 0.12f, 8.0f, 0.0f);
+        on (clock, 2, saw, 0.12f);
+        unison (clock, 2, 3, 0.6f, 0.1f, 0.6f);
+        arpOn (clock, { 0, 1 }, AM::downUp, "1/16", 2.0f, 0.4f);
+        clock.filter (FilterType::lp24, 1800.0f, 0.2f, 0.3f).filterEnvelope (1.0f, 90.0f, 0.0f, 80.0f)
+             .set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (1.0f, 200.0f, 0.5f, 200.0f);
+        route (clock, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (clock, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (clock, "1/8", 0.25f, 0.12f, true, 3.5f);
+        finish (clock, RT::room, 0.5f, 0.12f);
+        seals (clock, tribulation);
+        clock.set (ParamIDs::patchLevel, 2.0f);
+        x.add (clock);
+
+        auto star = x.make ("Morning Star", 15, { "Arp", "The Return", "Saw", "Fifths" },
+            "The bright morning star rising: a saw arpeggio up and down two octaves in eighths, a fifth above every note "
+            "(the chorder), the held chord a soft unison saw under it, a vast hall. MOD WHEEL: opens the filter. "
+            "MACROS: BRIGHT, SPACE, SEALS (SEVEN SEALS).");
+        star.osc (0, "Wave", saw).osc (0, "Volume", 0.35f)
+            .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.45f);
+        on (star, 1, saw, 0.12f);
+        unison (star, 1, 5, 0.7f, 0.12f, 0.9f);
+        arpOn (star, { 0 }, AM::upDown, "1/8", 2.0f, 0.7f);
+        star.filter (FilterType::lp24, 2400.0f, 0.15f, 0.25f).filterEnvelope (2.0f, 250.0f, 0.4f, 200.0f)
+            .set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (3.0f, 400.0f, 0.6f, 500.0f);
+        route (star, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (star, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (star, "1/4", 0.3f, 0.14f, true, 4.0f);
+        finish (star, RT::hall, 0.8f, 0.22f);
+        seals (star, ret);
+        star.set (ParamIDs::patchLevel, 2.0f);
+        x.add (star);
+
+        // ---- PLUCKS ------------------------------------------------------------------------------------------
+        auto seats = x.make ("Empty Seats", 16, { "Pluck", "The Vanishing", "Harp", "Saw" },
+            "A note in an emptied room: a harp-like pluck, a saw through a filter that snaps shut, a soft noise as the "
+            "string is taken, gone quickly into a long cathedral. MOD WHEEL: a longer pluck. MACROS: BRIGHT, SPACE, "
+            "SEALS (SEVEN SEALS).");
+        seats.osc (0, "Wave", saw).osc (0, "Volume", 0.45f);
+        on (seats, 1, triangle, 0.2f);
+        seats.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        pkStrike (seats, 2, 0, 0.06f, 15.0f, 0.3f);
+        seats.filter (FilterType::lp24, 600.0f, 0.1f, 0.5f).filterEnvelope (1.0f, 220.0f, 0.0f, 200.0f)
+             .set (ParamIDs::fltKey, 0.6f).set (ParamIDs::fltEnvVel, 0.4f)
+             .ampEnvelope (1.0f, 900.0f, 0.15f, 700.0f);
+        route (seats, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (seats, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (seats, RT::cathedral, 0.8f, 0.24f);
+        seals (seats, vanishing);
+        seats.set (ParamIDs::patchLevel, 2.8f);
+        x.add (seats);
+
+        auto locusts = x.make ("Locust Swarm", 17, { "Pluck", "The Tribulation", "Pulse", "Buzz" },
+            "A plague out of the pit: a narrow pulse in five buzzing voices, each wing beating its own fast vibrato, "
+            "struck short and hard through a band-pass, a dry room. MOD WHEEL: a thicker swarm. MACROS: BRIGHT, SPACE, "
+            "SEALS (SEVEN SEALS).");
+        locusts.osc (0, "Wave", pulse).osc (0, "Width", 0.12f).osc (0, "Volume", 0.42f)
+               .osc (0, "VibMode", (float) synth::VibratoMode::independent).osc (0, "VibAmount", 30.0f).osc (0, "VibRate", 13.0f);
+        unison (locusts, 0, 5, 0.85f, 0.3f, 0.9f);
+        locusts.filter (FilterType::bp12, 1500.0f, 0.3f, 0.35f).filterEnvelope (1.0f, 160.0f, 0.1f, 120.0f)
+               .set (ParamIDs::fltKey, 0.6f)
+               .ampEnvelope (1.0f, 350.0f, 0.15f, 250.0f);
+        route (locusts, "modWheel", ParamIDs::osc (0, "UniDetune"), 0.3f);
+        route (locusts, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (locusts, RT::room, 0.45f, 0.1f);
+        seals (locusts, tribulation);
+        locusts.set (ParamIDs::patchLevel, 4.4f);
+        x.add (locusts);
+
+        auto harp = x.make ("Harp Of Gold", 18, { "Pluck", "The Return", "Triangle", "Shimmer" },
+            "Golden harps: a triangle and a sine an octave up, plucked bright and ringing, an octave above every note "
+            "(the chorder) a few cents sharp for the shimmer, a long hall. MOD WHEEL: brighter strings. MACROS: BRIGHT, "
+            "SPACE, SEALS (SEVEN SEALS).");
+        harp.osc (0, "Wave", triangle).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f)
+            .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 12.0f).osc (0, "Ch1Fine", 5.0f).osc (0, "Ch1Vol", 0.3f).osc (0, "Ch1Pan", 0.35f);
+        on (harp, 1, sine, 0.2f);
+        harp.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        pkBend (harp, 0.3f, 0.04f, -0.5f);
+        harp.filter (FilterType::lp12, 2500.0f, 0.0f, 0.4f).filterEnvelope (1.0f, 400.0f, 0.2f, 300.0f)
+            .set (ParamIDs::fltKey, 0.5f).set (ParamIDs::fltEnvVel, 0.4f)
+            .ampEnvelope (1.0f, 1600.0f, 0.1f, 900.0f);
+        route (harp, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (harp, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (harp, RT::hall, 0.8f, 0.22f);
+        seals (harp, ret);
+        harp.set (ParamIDs::patchLevel, -1.1f);
+        x.add (harp);
+
+        // Zampler's Dark Orchestra and Hybrid Orchestra, each patch as sampled (less those whose recordings a built bank
+        // already plays), SEVEN SEALS at 0 for MACRO 3.
+        const auto bankText = juce::String ("SEVEN SEALS (seven stages of the end of the world opened one at a time: "
+                                            "rumble, darkness, quake, trumpets, choir, storm, judgment).");
+        const std::function<void (Builder&, const juce::String&)> bankFinish = [=] (Builder& b, const juce::String& type)
+        {
+            macros (b, "ECHO", "SPACE", "SEALS");
+            if (type == "Pad" || type == "FX" || type == "Atmos")
+                seals (b, vanishing);
+            else if (type == "Bass" || type == "Drums")
+                seals (b, tribulation);
+            else
+                seals (b, ret);
+        };
+        auto last = zamplerBank (x, libraries::zamplerDarkOrchestra(), darkOrchestra, "Dark Orchestra", bankText, bankFinish, 18);
+        zamplerBank (x, libraries::zamplerHybridOrchestra(), hybridOrchestra, "Hybrid Orchestra", bankText, bankFinish, last);
+    }
+
     // NIGHT REIGN (1.6.0, the owner's theme and name: a vampire's castle, played as symphonic metal, a huge gothic
     // choir at its heart). Three columns in every category: the cathedral (the choir, the organ, the bells), the
     // ballroom (the violin, the strings, the harpsichord, a masked dance), the crypt (the guitars, the requiem, the
@@ -27428,6 +27963,7 @@ std::vector<Rig> makeExpansionRigs()
     primeTime ({ Rig::numBanks + 48, rigs });
     midnightSun ({ Rig::numBanks + 49, rigs });
     balance ({ Rig::numBanks + 50, rigs });
+    rapture ({ Rig::numBanks + 51, rigs });
     classicPianos ({ Rig::numBanks + 26, rigs });   // (1.60.0) bank A's Salamander pianos, after EPIC 88's own
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
