@@ -4,15 +4,16 @@ Each version's notes appear on its GitHub Release page.
 
 ## 1.65.0
 
-### MAESTRO takes in EPIC 88's pianos, and Zampler's Grand Concert Harp
+### MAESTRO becomes PANGEA, with EPIC 88's pianos and Zampler's Grand Concert Harp
 
-Your ask: the harps added to the piano bank, and the piano bank merged into MAESTRO, so the cinematic orchestra, the
-pianos and the harps are one bank. MAESTRO keeps everything it had (its 18 trailer-orchestra presets and Trap
-Orchestra's 99, MACRO 3 LEGION) and grows from 117 presets to 171:
+Your ask and name: a lost world of giants, scored as a heroic adventure with its moments of quiet wonder (nothing from
+any film on the plugin). The harps added to the piano bank, and the piano bank merged into MAESTRO, renamed PANGEA:
+the big scenes are MAESTRO's heroic orchestra, the quiet wonder its pianos and harps. It keeps everything MAESTRO had
+(its 18 orchestral presets and Trap Orchestra's 99, MACRO 3 LEGION) and grows from 117 presets to 171, PA01-PA171:
 
-- **The pianos (MA118-MA154):** EPIC 88's thirty (thirteen cinematic pianos on the Salamander Grand, 17 from Zampler's
+- **The pianos (PA118-PA154):** EPIC 88's thirty (thirteen cinematic pianos on the Salamander Grand, 17 from Zampler's
   Patched Grand) and the seven Salamander pianos that were bank A's, as they were, MACRO 3 BLOOM.
-- **The harps (MA155-MA171):** Zampler's Grand Concert Harp. Its 76 patches turn out to be eleven instruments: the pack
+- **The harps (PA155-PA171):** Zampler's Grand Concert Harp. Its 76 patches turn out to be eleven instruments: the pack
   files one program under up to 35 names (its 10 Concert, 5 Folk, 10 Space and 10 Strummed harps are one file; its
   Plucked, Reversed and Looped harps one file each), and its 16 atmospheres are recordings other banks already play.
   So the eleven, each exactly as sampled: Concert Harp, Plucked Harp, Reversed Harp, Looped Harp, Celtic Harp, Harp
@@ -21,9 +22,13 @@ Orchestra's 99, MACRO 3 LEGION) and grows from 117 presets to 171:
   it's strummed on every beat), Glissando Harp (a chord swept up three octaves), Dream Harp (a slow chorus and a soft
   hall) and Echo Harp (dotted-eighth echoes). MACRO 3 BLOOM. They need your copy: the folder "Zampler Grand Concert
   Harp" in the Libraries folder.
+- **New pictures:** dusk in a lost valley on THE GRID, a volcano smoking under a red sun with lava running down
+  its sides, three long-necked giants wading across, winged creatures above, a glowing river winding to you, giant
+  ferns framing the corners; the title in a chunky adventure font.
+- **Your own pictures:** a YOUR ART picture named for MAESTRO (or EPIC 88) needs renaming to PANGEA.
 - **EPIC 88 is gone from the list**, and RAPTURE takes its place in PR7-K's numbering (nothing you see changes: the
   expansions are listed A-Z). Your projects, favourites and renamed presets still find the pianos, which kept their
-  names; their slots are now MA numbers.
+  names; their slots are now PA numbers.
 
 ## 1.64.0
 

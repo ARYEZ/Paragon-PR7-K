@@ -2424,7 +2424,7 @@ BATCH2 = [('negativespace', negativespace), ('tomorrowland', nightdrive), ('unsp
           ('stowaway', stowaway), ('chromefury', chromefury), ('ascension', ascension), ('refraction', refraction)]
 BATCH3 = [('psistorm', psistorm), ('bloodwave', bloodwave), ('dustfall', dustfall), ('superposition', superposition),
           ('severed', severed), ('slingblade', slingblade), ('paradox', paradox), ('meltdown', meltdown)]
-BATCH4 = [('atomicage', atomicage), ('hyperdrive', hyperdrive), ('maestro', maestro),
+BATCH4 = [('atomicage', atomicage), ('hyperdrive', hyperdrive), ('pangea', maestro),
           ('hextech', hextech), ('stolensky', stolensky), ('drowneddeco', drowneddeco), ('neweden', neweden)]
 def offworld():
     # Off world: an alien plain under a ringed planet rising, two small moons, a colony of domes and spires on the
