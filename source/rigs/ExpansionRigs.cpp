@@ -16995,12 +16995,14 @@ namespace
         x.add (will);
 
         auto signal = x.make ("Last Signal", 3, { "Lead", "The Aftermath", "Sine", "Lonely" },
-            "The last voice on an empty channel: a thin pure sine with a slow vibrato that comes in late, a breath of "
-            "static under it, long ping-pong echoes into a cathedral. DUST breaks the notes into grains on the half "
+            "The last voice on an empty channel: a thin pure sine with a slow vibrato that comes in late, a ghost tone "
+            "high above it, bright static under it, long ping-pong echoes into a cathedral. DUST breaks the notes into grains on the half "
             "bar. MOD WHEEL: deeper vibrato. MACROS: BRIGHT, SPACE, DUST.");
         signal.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f)
               .osc (0, "VibAmount", 10.0f).osc (0, "VibRate", 4.6f).osc (0, "VibFade", 1200.0f).osc (0, "VibCurve", 0.5f);
-        noiseOsc (signal, 1, 0.02f, 0.05f);
+        noiseOsc (signal, 1, 0.035f, 0.0f);
+        on (signal, 2, sine, 0.07f);
+        signal.osc (2, "Transpose", 31.0f).osc (2, "PhaseRand", 0.0f);   // a ghost two octaves and a fifth up
         signal.filter (FilterType::lp12, 3000.0f, 0.0f, 0.0f).set (ParamIDs::fltKey, 0.5f)
               .ampEnvelope (40.0f, 800.0f, 0.85f, 900.0f)
               .mono (60.0f);
@@ -17074,20 +17076,22 @@ namespace
 
         // ---- BASSES ------------------------------------------------------------------------------------------
         auto zero = x.make ("Zero Sum", 7, { "Bass", "The Plan", "Sine", "Sub" },
-            "Nothing gained, nothing lost: a pure sine sub with the faintest sine an octave up so it speaks on small "
-            "speakers, a clean round start, nothing else. DUST takes notes on the half bar. MOD WHEEL: more of the "
-            "octave. MACROS: BRIGHT, SPACE, DUST.");
+            "Nothing gained, nothing lost: a pure sine sub that thuds in from a fifth above, a narrow buzzing pulse "
+            "under a low filter so it speaks on small speakers, nothing else. DUST takes notes on the half bar. MOD "
+            "WHEEL: more buzz. MACROS: BRIGHT, SPACE, DUST.");
         zero.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f);
-        on (zero, 1, sine, 0.08f);
-        zero.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
-        zero.filter (FilterType::lp12, 1200.0f, 0.0f, 0.0f).set (ParamIDs::fltKey, 0.4f)
+        zero.osc (0, "Filter", 0.0f);
+        on (zero, 1, pulse, 0.12f);
+        zero.osc (1, "Width", 0.12f);
+        pkBend (zero, 7.0f, 0.05f, -0.7f);
+        zero.filter (FilterType::lp24, 700.0f, 0.2f, 0.0f).set (ParamIDs::fltKey, 0.4f)
             .ampEnvelope (4.0f, 400.0f, 0.9f, 120.0f)
             .mono (15.0f);
         route (zero, "modWheel", ParamIDs::osc (1, "Volume"), 0.12f);
         route (zero, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (zero, RT::room, 0.25f, 0.0f);
         dust (zero, { q2, 0.3f, 0.3f, 0.3f });
-        zero.set (ParamIDs::patchLevel, -0.1f);
+        zero.set (ParamIDs::patchLevel, 1.1f);
         x.add (zero);
 
         auto inevitable = x.make ("Inevitable", 8, { "Bass", "The Titan", "Pulse", "Heavy" },
@@ -17324,6 +17328,7 @@ namespace
         finish (storm, RT::hall, 0.8f, 0.24f);
         dust (storm, { bars2, 0.5f, 0.5f, 0.5f });
         storm.set (ParamIDs::patchLevel, 5.7f);
+        storm.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for a held chord
         x.add (storm);
 
         auto ascent = x.make ("Final Ascent", 20, { "FX", "Riser", "Pitch", "Sine" },
@@ -17344,6 +17349,7 @@ namespace
         finish (ascent, RT::hall, 0.7f, 0.2f);
         dust (ascent, { bar, 0.5f, 0.5f, 0.5f });
         ascent.set (ParamIDs::patchLevel, -3.4f);
+        ascent.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for a held chord
         x.add (ascent);
 
         auto rising = x.make ("Rising Will", 21, { "FX", "Riser", "Pulse", "Tremolo" },
@@ -17365,6 +17371,7 @@ namespace
         finish (rising, RT::room, 0.5f, 0.14f);
         dust (rising, { bar, 0.5f, 0.5f, 0.5f });
         rising.set (ParamIDs::patchLevel, 1.0f);
+        rising.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for a held chord
         x.add (rising);
 
         auto collapse = x.make ("Collapse", 22, { "FX", "Downshifter", "Saw", "Drop" },
@@ -17385,6 +17392,7 @@ namespace
         finish (collapse, RT::hall, 0.7f, 0.2f);
         dust (collapse, { bar, 0.5f, 0.5f, 0.5f });
         collapse.set (ParamIDs::patchLevel, 2.9f);
+        collapse.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for a held chord
         x.add (collapse);
 
         auto freefall = x.make ("Freefall", 23, { "FX", "Downshifter", "Sine", "Sweep" },
@@ -17404,7 +17412,8 @@ namespace
         delay (freefall, "1/8 dotted", 0.35f, 0.16f, true, 3.5f);
         finish (freefall, RT::hall, 0.75f, 0.22f);
         dust (freefall, { bar, 0.5f, 0.5f, 0.5f });
-        freefall.set (ParamIDs::patchLevel, 0.0f);
+        freefall.set (ParamIDs::patchLevel, 2.0f);
+        freefall.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for a held chord
         x.add (freefall);
 
         auto worldsFall = x.make ("Worlds Fall", 24, { "FX", "Downshifter", "Impact", "Sub" },
@@ -17420,8 +17429,9 @@ namespace
         route (worldsFall, "modWheel", ParamIDs::shp (0, "Drive"), 0.3f);
         route (worldsFall, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (worldsFall, RT::cathedral, 0.9f, 0.3f);
-        dust (worldsFall, { bar, 0.5f, 0.5f, 0.5f });
+        dust (worldsFall, { q4, 0.3f, 0.6f, 0.6f });
         worldsFall.set (ParamIDs::patchLevel, 0.5f);
+        worldsFall.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling for a held chord
         x.add (worldsFall);
 
         // Zampler's The Icon and Maxifreak, each patch as sampled, DUST at 0 for MACRO 3: the leads and keys on the beat,
