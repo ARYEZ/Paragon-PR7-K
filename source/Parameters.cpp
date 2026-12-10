@@ -622,6 +622,20 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, rushAccent, "Bloodrush Accent", { 0.0f, 1.0f }, d.accent, asPercent, stageBloodrush);
         add (layout, rushLift, "Bloodrush Lift", { 0.0f, 1.0f }, d.lift, asPercent, stageBloodrush);
     }
+    // DUST (1.63.0): a share of the notes crumble away in time with the song; in presets. Off and at 0.
+    {
+        constexpr int stageDust = 77;
+        const synth::dust::Settings d;
+        addSwitch (layout, dustOn, "Dust On", d.on, stageDust);
+        add (layout, dustAmount, "Dust Amount", { 0.0f, 1.0f }, 0.0f,
+             [] (float v, int) { return v < 0.001f ? juce::String ("OFF") : juce::String (juce::roundToInt (v * 50.0f)) + "% GONE"; }, stageDust);
+        addChoice (layout, dustWhen, "Dust When", synth::dust::divisionNames, d.division, stageDust);
+        add (layout, dustCrumble, "Dust Crumble", { 0.0f, 1.0f }, d.crumble,
+             [] (float v, int) { const auto s = synth::dust::crumbleSeconds (v);
+                                 return s < 1.0f ? juce::String (juce::roundToInt (s * 1000.0f)) + " MS" : juce::String (s, 1) + " S"; }, stageDust);
+        add (layout, dustGrain, "Dust Grain", { 0.0f, 1.0f }, d.grain, asPercent, stageDust);
+        add (layout, dustAsh, "Dust Ash", { 0.0f, 1.0f }, d.ash, asPercent, stageDust);
+    }
 
     // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.
     {

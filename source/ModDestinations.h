@@ -125,7 +125,9 @@ namespace ModDestinations
                                                  // 1.51.0: CLOSING IN: how near, the growl, the strike
                                                  "closeAmount", "closeGrowl", "closeStrike",
                                                  // 1.56.0: BLOODRUSH: how many strikes, the swing, the lift
-                                                 "rushAmount", "rushSwing", "rushLift" };
+                                                 "rushAmount", "rushSwing", "rushLift",
+                                                 // 1.63.0: DUST: how many notes go, how fast they crumble, the ash
+                                                 "dustAmount", "dustCrumble", "dustAsh" };
     inline constexpr int numEffects = (int) std::size (effectIds);
     // A source only a note has (it can't move an effect). LFOs and envelopes set to VOICE are a note's too, but that's
     // a setting, checked as they play.

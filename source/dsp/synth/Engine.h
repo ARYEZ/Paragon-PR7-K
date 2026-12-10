@@ -295,6 +295,15 @@ namespace synth
             float ragGain = 1.0f;                                            // ...the damper's lift (1: none)
             std::uint8_t polyMask = 0;                                       // POLYMETER (1.4.0): the meters (bits) this note plays
             double polyLastAge = -1.0;                                       // ...its seqAge when last struck by them
+            std::int64_t dustLine = 0;                                       // DUST (1.63.0): the grid line its strike fell in
+            int dustNote = -1;                                               // ...the note it was judged for (-1: not yet)
+            double dustArm = -1.0;                                           // ...the beat its crumble starts on (< 0: not chosen)
+            bool dustCrumbling = false;                                      // ...crumbling now
+            float dustProgress = 0.0f;                                       // ...how far, 0 to 1 (1: gone)
+            float dustGain = 1.0f;                                           // ...its gain now (1: untouched)
+            float dustGate = 1.0f;                                           // ...its grain open (1) or closed (0)
+            int dustGrainLeft = 0;                                           // ...samples left of the grain
+            std::uint32_t dustRandom = 1;                                    // ...its own grains' random choices
             float panLeft = 1.0f, panRight = 1.0f;      // the AMP's PAN, KEYTRACK and SPREAD for this note
             float notePan = 0.0f;                       // ...as a position, -1 to 1 (modulation moves it from here)
 
@@ -607,6 +616,17 @@ namespace synth
         bool rushPlaying = false;
         std::int64_t rushLastStep = std::numeric_limits<std::int64_t>::min();
         SharedInt rushStrikeCount {}, rushStepShown {};
+        // DUST (1.63.0): the song position at each interval's start, its own count while stopped; the ash the notes
+        // crumbling leave in the last process (their level x how far through, summed), and for the page: notes
+        // crumbling now, notes gone, notes chosen so far.
+        std::array<double, maxIntervals> dustBeats {};
+        double dustClock = 0.0, dustSecondsPerBeat = 0.5;
+        bool dustPlaying = false;
+        float dustAsh = 0.0f;
+        double dustAshSum = 0.0;
+        float dustStep = 0.0f, dustGrainSamples = 480.0f, dustEdge = 0.03f, dustRestore = 0.0003f;   // the AMP loop's, per sample
+        SharedInt dustCrumblingShown {}, dustGoneShown {}, dustChosenCount {};
+        void judgeDust (Voice&, const dust::Settings&, int interval) noexcept;
         // POLYMETER (1.4.0): each interval's strikes (bits 0-3 by meter, bits 4-7 that meter's own beat or the cycle's
         // start) and lifts (bits by meter), its own count while stopped, the beat each meter last struck (never twice),
         // and for the page: where in the cycle, each meter's strikes so far and its lowest note.
@@ -648,6 +668,11 @@ namespace synth
         int getRelentlessStep() const noexcept { return relStepShown.load(); }   // 0-15 in the cycle, -1 resting
         int getBloodrushStrikes() const noexcept { return rushStrikeCount.load() + 1; }
         int getBloodrushStep() const noexcept { return rushStepShown.load(); }   // 0-15 in the cycle, -1 resting
+        // DUST: the ash the crumbling notes left in the last process (0 none); notes crumbling now; gone; chosen so far.
+        float getDustAsh() const noexcept { return dustAsh; }
+        int getDustCrumbling() const noexcept { return dustCrumblingShown.load(); }
+        int getDustGone() const noexcept { return dustGoneShown.load(); }
+        int getDustChosen() const noexcept { return dustChosenCount.load(); }
         // POLYMETER: where in the cycle (0-9999; -1 still), strikes made so far (0 until the first), each meter's
         // strikes so far, and the lowest note on each meter (-1 none).
         int getPolyPhase() const noexcept { return polyPhaseShown.load(); }

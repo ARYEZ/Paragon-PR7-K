@@ -143,6 +143,8 @@ namespace libraries
     const Library& zamplerSynthMonsters();       // (1.51.0) PRIME TIME's
     const Library& zamplerDeluxeHouzeJunkie();   // (1.56.0) MIDNIGHT SUN's
     const Library& zamplerDeephouseFactory();    // (1.56.0) MIDNIGHT SUN's
+    const Library& zamplerTheIcon();             // (1.63.0) BALANCE's
+    const Library& zamplerMaxifreak();
     const Library& zamplerTrapEmpire();          // (1.51.0)
     const Library& zamplerMatriark();            // (1.51.0)
     const Library& zamplerSynthClassics();       // (1.51.0)

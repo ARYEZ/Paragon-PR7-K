@@ -45,6 +45,7 @@
 #include "dsp/effects/Scratch.h"
 #include "dsp/effects/Flip.h"
 #include "dsp/effects/ClosingIn.h"
+#include "dsp/effects/Dust.h"
 #include "dsp/effects/Modulation.h"
 #include "dsp/effects/MasterLimiter.h"
 #include "dsp/effects/MultibandComp.h"
@@ -152,6 +153,7 @@ struct Rack
     effects::Scratch scratch;         // HARDWIRED
     effects::Flip flip;               // HARDWIRED
     effects::ClosingIn closingIn;     // 1.51.0 (PRIME TIME)
+    effects::Dust dust;               // 1.63.0 (BALANCE): DUST's ash
 
     // THE INSERT BUSES (stage 7d): A to D, each PR7-G's DRIVE and GLITCH (mono there: one a side here), MOD and LO-FI,
     // on the oscillators routed to it, before the sends (the bus sends at its own amounts) and the mix.

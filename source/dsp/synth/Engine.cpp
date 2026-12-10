@@ -345,6 +345,11 @@ namespace synth
         dcPole = (float) (1.0 - juce::MathConstants<double>::twoPi * 5.0 / sampleRate);
         ragDown = (float) (1.0 - std::exp (-1.0 / (0.0012 * sampleRate)));   // RAGTIME: the damper lifts in about 1 ms...
         ragUp = (float) (1.0 - std::exp (-1.0 / (0.002 * sampleRate)));      // ...and the strike comes back in about 2
+        dustEdge = (float) (1.0 - std::exp (-1.0 / (0.0008 * sampleRate)));                         // DUST: a grain's edges
+        dustChosenCount.store (0);
+        dustCrumblingShown.store (0);
+        dustGoneShown.store (0);
+        dustRestore = (float) (1.0 - std::exp (-1.0 / (dust::restoreSeconds / 3.0 * sampleRate)));   // ...a note let off coming back
         (void) tables::get (tables::Wave::saw, 0);   // builds the tables now, not on the first note
         for (auto& voice : voices)
         {
@@ -381,6 +386,7 @@ namespace synth
         relLastStep = std::numeric_limits<std::int64_t>::min();
         rushClock = 0.0;
         rushLastStep = std::numeric_limits<std::int64_t>::min();
+        dustClock = 0.0;
         polyClock = 0.0;
         polyLastBeat.fill (-1.0e30);
         travelClock.fill (0.0);
@@ -458,6 +464,7 @@ namespace synth
             seqStepsPerSample = 1.0 / (secondsPerStep * sampleRate);
         }
 
+        dustAshSum = 0.0;   // DUST: the ash the crumbling notes leave in this process (summed in the AMP loop)
         std::fill (left, left + numSamples, 0.0f);
         std::fill (right, right + numSamples, 0.0f);
         outputBase = left;
@@ -534,6 +541,16 @@ namespace synth
         };
         ampSparkShown.store (newest != nullptr ? spark (newest->amp) : -1);
         filterSparkShown.store (newest != nullptr && newest->filter.isActive() ? spark (newest->filter) : -1);
+
+        // DUST: the ash left (per sample, for the processor's effects::Dust), and for the page the notes crumbling
+        // and the notes gone.
+        dustAsh = numSamples > 0 ? (float) (dustAshSum / (double) numSamples) : 0.0f;
+        int crumbling = 0, gone = 0;
+        for (const auto& v : voices)
+            if (v.playing && v.dustCrumbling)
+                ++(v.dustProgress >= 1.0f ? gone : crumbling);
+        dustCrumblingShown.store (crumbling);
+        dustGoneShown.store (gone);
     }
 
     void Engine::handle (const juce::MidiMessage& message, const Settings& settings) noexcept
@@ -647,6 +664,7 @@ namespace synth
             relClock = 0.0;   // ...and RELENTLESS's
             relLastStep = std::numeric_limits<std::int64_t>::min();
             rushClock = 0.0;   // ...and BLOODRUSH's
+            dustClock = 0.0;   // ...and DUST's
             rushLastStep = std::numeric_limits<std::int64_t>::min();
             polyClock = 0.0;   // ...and POLYMETER's
             polyLastBeat.fill (-1.0e30);
@@ -947,6 +965,11 @@ namespace synth
         voice.ornStart = 0.0;
         voice.ornStyle = voice.ornNote = -1;
         voice.ragGain = 1.0f;     // RAGTIME: no lift on a new note
+        voice.dustNote = -1;      // DUST: judged afresh (in renderVoice), untouched until then
+        voice.dustArm = -1.0;
+        voice.dustCrumbling = false;
+        voice.dustProgress = 0.0f;
+        voice.dustGain = voice.dustGate = 1.0f;
         voice.cartHoldLeft = 0;   // CARTRIDGE: its loudness taken at once
         // AFTERGLOW: this note's own character (drawn always, from its own numbers: used only while it's on).
         voice.glowTune = nextGlow();
@@ -1457,6 +1480,21 @@ namespace synth
                         pressBeats[(size_t) i] = followSong ? modulation.ppq + (samplesIntoBlock + start + at) * beatsPerSample : pressClock + at * beatsPerSample;
                 pressLetGo = (float) (1.0 - std::exp (-(double) controlInterval / (press::letGoSeconds * sampleRate)));
                 pressClock += length * beatsPerSample;
+            }
+            // DUST (1.63.0): the same, for its grid lines; and the crumble's speed, grain and glides for the AMP loop.
+            {
+                const auto& ds = settings.dust;
+                dustPlaying = ds.playing();
+                const auto bpm = juce::jmax (1.0, modulation.bpm);
+                const auto beatsPerSample = bpm / 60.0 / sampleRate;
+                const auto followSong = modulation.ppq >= 0.0;
+                dustSecondsPerBeat = 60.0 / bpm;
+                if (dustPlaying)
+                    for (int i = 0, at = 0; at < length; ++i, at += controlInterval)
+                        dustBeats[(size_t) i] = followSong ? modulation.ppq + (samplesIntoBlock + start + at) * beatsPerSample : dustClock + at * beatsPerSample;
+                dustStep = (float) (1.0 / (dust::crumbleSeconds (ds.crumble) * sampleRate));
+                dustGrainSamples = (float) (dust::grainSeconds (ds.grain) * sampleRate);
+                dustClock += length * beatsPerSample;
             }
             // ORNAMENT (1.6.0): the same, for its steps.
             {
@@ -1990,6 +2028,51 @@ namespace synth
         voice.pressTime += (double) n / sampleRate;
     }
 
+    void Engine::judgeDust (Voice& voice, const dust::Settings& ds, int interval) noexcept
+    {
+        // SIROCCO's answers and release tails aren't judged.
+        if (voice.source == answerSource || voice.source == tailSource)
+            return;
+        const auto letOff = [&voice]
+        {
+            voice.dustArm = -1.0;
+            voice.dustCrumbling = false;
+            voice.dustProgress = 0.0f;   // (its gain comes back in the AMP loop)
+        };
+        if (! dustPlaying)
+        {
+            letOff();
+            return;
+        }
+        const auto beat = dustBeats[(size_t) juce::jlimit (0, maxIntervals - 1, interval)];
+        const auto perLine = dust::beatsPerLine (ds.division);
+        if (voice.dustNote != voice.note)
+        {
+            voice.dustNote = voice.note;
+            voice.dustLine = (std::int64_t) std::floor (beat / perLine + 1.0e-9);
+            voice.dustRandom = (std::uint32_t) (dust::hashOf (voice.note + 7, voice.dustLine) * 4294967040.0f) | 1u;
+            letOff();
+        }
+        if (! ds.culled (voice.note, voice.dustLine))
+        {
+            letOff();
+            return;
+        }
+        if (voice.dustCrumbling)
+            return;
+        if (voice.dustArm < 0.0)
+        {
+            // Chosen: it starts to crumble on the next grid line, at least minimumGap from now.
+            voice.dustArm = (std::floor ((beat + dust::minimumGap / dustSecondsPerBeat) / perLine) + 1.0) * perLine;
+            dustChosenCount.store (dustChosenCount.load() + 1);
+        }
+        if (beat >= voice.dustArm - 1.0e-9)
+        {
+            voice.dustCrumbling = true;
+            voice.dustGrainLeft = 0;
+        }
+    }
+
     void Engine::renderVoice (Voice& voice, float* left, float* right, int n, const Settings& unmodulated, int interval) noexcept
     {
         // RAGTIME (0.92.0): a key's note struck again on the roll's step (unless it has only just started: its own
@@ -2126,6 +2209,10 @@ namespace synth
         // line; then its press shaped over time. Nothing at all while it's off and nothing is pressed.
         if (pressPlaying || voice.pressStyle >= 0)
             renderPress (voice, n, unmodulated.press, interval);
+        // DUST: a note judged when first heard while it plays (or when a legato move gives the voice a new note); a
+        // chosen one armed for the next grid line. Nothing at all while it's off and nothing is crumbling.
+        if (dustPlaying || voice.dustCrumbling || voice.dustArm >= 0.0)
+            judgeDust (voice, unmodulated.dust, interval);
         // ORNAMENT: judged the same way; nothing at all while it's off and nothing is ornamented.
         if (ornPlaying || voice.ornStyle >= 0)
             renderOrnament (voice, unmodulated.ornament, interval);
@@ -2368,6 +2455,39 @@ namespace synth
                 if (ragTarget == 1.0f && voice.ragGain > 0.9999f)
                     voice.ragGain = 1.0f;
                 gain *= voice.ragGain;
+            }
+            if (voice.dustCrumbling || voice.dustGain != 1.0f)
+            {
+                // DUST: a chosen note breaking into fewer and fewer grains as it fades; let off, it comes back.
+                auto target = 1.0f;
+                auto glide = dustRestore;
+                if (voice.dustCrumbling)
+                {
+                    const auto p = voice.dustProgress;
+                    if (--voice.dustGrainLeft <= 0)
+                    {
+                        const auto next = [&voice]
+                        {
+                            auto& r = voice.dustRandom;
+                            r ^= r << 13;
+                            r ^= r >> 17;
+                            r ^= r << 5;
+                            return (float) (r >> 8) * (1.0f / 16777216.0f);
+                        };
+                        voice.dustGrainLeft = juce::jmax (1, (int) (dustGrainSamples * (0.5f + next())));
+                        voice.dustGate = next() >= std::pow (p, 0.6f) ? 1.0f : 0.0f;
+                    }
+                    const auto remain = 1.0f - p;
+                    const auto fade = remain * std::sqrt (remain);
+                    target = voice.dustGate * fade;
+                    glide = dustEdge;
+                    dustAshSum += (double) (gain * fade * juce::jmin (1.0f, 8.0f * p));
+                    voice.dustProgress = juce::jmin (1.0f, p + dustStep);
+                }
+                voice.dustGain += (target - voice.dustGain) * glide;
+                if (! voice.dustCrumbling && voice.dustGain > 0.9999f)
+                    voice.dustGain = 1.0f;
+                gain *= voice.dustGain;
             }
             if (voice.spikePosition < 1.0f && ! tail)
             {

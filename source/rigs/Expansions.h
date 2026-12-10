@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 50> list
+    inline constexpr std::array<Expansion, 51> list
     {{
         { "NEON RAIN", "NR",
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
@@ -347,5 +347,13 @@ namespace expansions
           "Built round BLOODRUSH (1.56.0) and MACRO 3, BLOODRUSH: the notes you hold struck again in swung house and "
           "rave rhythms, the offbeats first, then the groove, then rolling sixteenths. Our own sounds. Then Zampler's "
           "Deluxe Houze Junkie and Deephouse Factory, as sampled (your own copies)." },
+        { "BALANCE", "BL",
+          "Cold, certain and unfeeling, the sound of a titan who means to balance everything by ending half of it: the "
+          "plan (a glassy FM lead, frozen wavetable sums, a pure sine sub, a glass machine, a ticking count, a shard), the "
+          "titan (a hard square gliding slowly, a barren metal throne, a stone-heavy bass, a black organ, footsteps "
+          "coming nearer, struck iron) and the aftermath (a last thin signal, a hollow world, an empty orbit, worn keys, "
+          "a heartbeat slowing, ash). Then three risers and three downshifters, all from the synth. Built round DUST "
+          "(1.63.0) and MACRO 3, DUST: a share of the notes you play crumble away on the song's grid lines, half of them "
+          "at full. Our own sounds. Then Zampler's The Icon and Maxifreak, as sampled (your own copies)." },
     }};
 }

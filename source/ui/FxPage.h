@@ -47,6 +47,7 @@
 #include "ui/RelentlessPage.h"
 #include "ui/ClosingInPage.h"
 #include "ui/BloodrushPage.h"
+#include "ui/DustPage.h"
 #include "ui/EqPage.h"
 #include "ui/InsertPages.h"
 #include "ui/LimiterPage.h"
@@ -86,7 +87,7 @@ public:
                       haze,                                                 // 0.66.0 (the SIGNATURE slot)
                       spectre,                                              // 0.67.0 (the SIGNATURE slot)
                       leviathan,                                            // 0.68.0 (the SIGNATURE slot)
-                      nuclearSpring, bloom, legion, overcharge, aftermath, submerge, lockstep, colossus, canyon, jackIn, sweep, redline, freezeTag, crossroads, gearworks, ragtime, sort, wobble, runner, press, polymeter, ornament, tranceGate, talkBack, cartridge, scratch, flip, relentless, closingIn, bloodrush };                                      // 0.69.0 (the SIGNATURE slot)
+                      nuclearSpring, bloom, legion, overcharge, aftermath, submerge, lockstep, colossus, canyon, jackIn, sweep, redline, freezeTag, crossroads, gearworks, ragtime, sort, wobble, runner, press, polymeter, ornament, tranceGate, talkBack, cartridge, scratch, flip, relentless, closingIn, bloodrush, dust };                                      // 0.69.0 (the SIGNATURE slot)
     void show (View);
     View getView() const noexcept { return view; }
 
@@ -133,6 +134,7 @@ public:
     RelentlessPage& getRelentlessPage() noexcept { return relentlessPage; }
     ClosingInPage& getClosingInPage() noexcept { return closingInPage; }
     BloodrushPage& getBloodrushPage() noexcept { return bloodrushPage; }
+    DustPage& getDustPage() noexcept { return dustPage; }
     BloomPage& getBloomPage() noexcept { return bloomPage; }
     LegionPage& getLegionPage() noexcept { return legionPage; }
     OverchargePage& getOverchargePage() noexcept { return overchargePage; }
@@ -168,7 +170,7 @@ private:
     View view = View::rack;
     std::array<std::unique_ptr<RackUnit>, 4> units;
     std::array<std::unique_ptr<RackUnit>, 2> sendUnits;
-    std::array<std::unique_ptr<RackUnit>, 47> modFxUnits;   // MOD, MOD 2, LO-FI, then the SIGNATURE slot's four
+    std::array<std::unique_ptr<RackUnit>, 48> modFxUnits;   // MOD, MOD 2, LO-FI, then the SIGNATURE slot's four
     int signatureShown = 0;
     juce::String followedRig;
     void chooseSignature();
@@ -228,6 +230,7 @@ private:
     RelentlessPage relentlessPage;       // 1.42.0 (CYBERDYNE)
     ClosingInPage closingInPage;         // 1.51.0 (PRIME TIME)
     BloodrushPage bloodrushPage;         // 1.56.0 (MIDNIGHT SUN)
+    DustPage dustPage;                   // 1.63.0 (BALANCE)
     EqPage eqPage;
     DominionPage dominionPage;
     CompPage compPage;

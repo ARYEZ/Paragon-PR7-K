@@ -726,6 +726,14 @@ namespace ParamIDs
     inline constexpr auto rushSwing    = "rushSwing";      // 0 to 1: the odd steps up to a third of a step late
     inline constexpr auto rushAccent   = "rushAccent";     // 0 to 1: strikes off the first tier softer
     inline constexpr auto rushLift     = "rushLift";       // 0 to 1: the damper's lift before each strike
+    // DUST (1.63.0, version hint 77, synth::dust + effects::Dust): BALANCE's signature: a share of the notes sounding
+    // crumble to dust on the song's grid lines, half at full. In presets.
+    inline constexpr auto dustOn      = "dustOn";
+    inline constexpr auto dustAmount  = "dustAmount";     // 0 to 1: the share chosen (half at 1; the macro's)
+    inline constexpr auto dustWhen    = "dustWhen";       // synth::dust::divisionNames
+    inline constexpr auto dustCrumble = "dustCrumble";    // 0 to 1: how long a chosen note takes to crumble away
+    inline constexpr auto dustGrain   = "dustGrain";      // 0 to 1: the grains it breaks into, fine to coarse
+    inline constexpr auto dustAsh     = "dustAsh";        // 0 to 1: the ash it leaves (effects::Dust)
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";

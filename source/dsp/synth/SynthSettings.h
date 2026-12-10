@@ -13,6 +13,7 @@
 #include "Runner.h"
 #include "Relentless.h"
 #include "Bloodrush.h"
+#include "Dust.h"
 #include "Press.h"
 #include "Ornament.h"
 #include "Cartridge.h"
@@ -323,6 +324,7 @@ namespace synth
         runner::Settings runner;     // 1.0.0: RUNNER, every held note struck again, faster by fifths of the knob
         relentless::Settings relentless;   // 1.42.0: RELENTLESS, the held notes struck in a limping march, locked to the bar
         bloodrush::Settings bloodrush;     // 1.56.0: BLOODRUSH, the held notes struck in swung house and rave rhythms
+        dust::Settings dust;               // 1.63.0: DUST, a share of the notes crumbling away in time with the song
         press::Settings press;       // 1.3.0: PRESS, notes pressed up the scale after the strike, in time with the song
         ornament::Settings ornament; // 1.6.0: ORNAMENT, trills, mordents and turns in key, in time with the song
         cartridge::Settings cartridge;   // 1.10.0: CARTRIDGE, the chip's limits (this half: what's played)

@@ -343,6 +343,7 @@ public:
         rack->cartridge.seedRandom ((std::uint32_t) seed);
         rack->scratch.seedRandom ((std::uint32_t) seed);
         rack->closingIn.seedRandom ((std::uint32_t) seed);
+        rack->dust.seedRandom ((std::uint32_t) seed);
         for (auto& bus : rack->buses)
             bus.loFi.seedRandom (seed);
     }
@@ -511,6 +512,11 @@ public:
     const effects::Flip& getFlip() const noexcept { return rack->flip; }
     effects::ClosingIn::Settings getClosingInSettings() const noexcept;          // CLOSING IN (1.51.0)
     const effects::ClosingIn& getClosingIn() const noexcept { return rack->closingIn; }
+    synth::dust::Settings getDustSettings() const noexcept;                      // DUST (1.63.0)
+    const effects::Dust& getDust() const noexcept { return rack->dust; }
+    int getDustCrumbling() const noexcept { return engine.getDustCrumbling(); }
+    int getDustGone() const noexcept { return engine.getDustGone(); }
+    int getDustChosen() const noexcept { return engine.getDustChosen(); }
     // NAVICOMPUTER (0.86.0): its settings as the engine has them, and the step it is on (-1: not moving).
     int getAmpSpark() const noexcept { return engine.getAmpSpark(); }       // THE GRID's spark (0.98.0): Engine::getAmpSpark
     int getFilterSpark() const noexcept { return engine.getFilterSpark(); }

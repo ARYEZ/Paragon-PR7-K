@@ -351,6 +351,7 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->scratch.prepare (sampleRate, preparedBlockSize);
     rack->flip.prepare (sampleRate, preparedBlockSize);
     rack->closingIn.prepare (sampleRate, preparedBlockSize);
+    rack->dust.prepare (sampleRate, preparedBlockSize);
     rack->infernalBefore.setSize (2, preparedBlockSize);
     for (auto& bus : rack->buses)
     {
@@ -1121,6 +1122,7 @@ synth::Settings ParagonX1AudioProcessor::getSynthSettings() const noexcept
         s.runner = getRunnerSettings();
         s.relentless = getRelentlessSettings();
         s.bloodrush = getBloodrushSettings();
+        s.dust = getDustSettings();
         s.press = getPressSettings();
         s.ornament = getOrnamentSettings();
         s.cartridge = getCartridgeSettings();
@@ -1667,6 +1669,18 @@ synth::bloodrush::Settings ParagonX1AudioProcessor::getBloodrushSettings() const
     return r;
 }
 
+synth::dust::Settings ParagonX1AudioProcessor::getDustSettings() const noexcept
+{
+    synth::dust::Settings r;
+    r.on = isOn (ParamIDs::dustOn);
+    r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("dustAmount"), ParamIDs::dustAmount));
+    r.division = juce::jlimit (0, synth::dust::divisionNames.size() - 1, juce::roundToInt (param (ParamIDs::dustWhen)));
+    r.crumble = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("dustCrumble"), ParamIDs::dustCrumble));
+    r.grain = juce::jlimit (0.0f, 1.0f, param (ParamIDs::dustGrain));
+    r.ash = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("dustAsh"), ParamIDs::dustAsh));
+    return r;
+}
+
 synth::ornament::Settings ParagonX1AudioProcessor::getOrnamentSettings() const noexcept
 {
     synth::ornament::Settings s;
@@ -2136,6 +2150,10 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
         rack->scratch.process (block, getScratchSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // the DJ's cuts
         rack->flip.process (block, getFlipSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);         // the sampler's flips
         rack->closingIn.process (block, getClosingInSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 1.51.0: the hunter
+        {
+            const auto dusting = getDustSettings();   // 1.63.0: the ash of DUST's crumbling notes
+            rack->dust.process (block, { dusting.on, dusting.ash }, engine.getDustAsh());
+        }
         rack->crackle.process (block, getCrackleSettings());   // 0.56.0: a counter's clicks
         rack->downpour.addTo (block);                          // 0.57.0: the rain
         // 1.7.0: the trance gate, last, so the reverb, echoes and signature effects are chopped with the sound.

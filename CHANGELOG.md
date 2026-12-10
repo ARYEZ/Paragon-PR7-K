@@ -2,6 +2,49 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.63.0
+
+### A new expansion: BALANCE
+
+Your theme and name: cold, certain and unfeeling, the sound of a titan who means to balance everything by ending half
+of it. No orchestra: synthetic, hard-edged sounds, glassy digital tones, metallic FM, pure sines and steely squares,
+slow and certain, with a lot of empty space. 142 presets (BL01-BL142):
+
+- **18 of our own** in three columns. The plan: Cold Arithmetic, Frozen Calculus, Zero Sum, Glass Machine, Cold
+  Countdown, Shard. The titan: Iron Will, Barren Throne, Inevitable, Black Organ, Gathering Steps, Cold Iron. The
+  aftermath: Last Signal, Hollow World, Empty Orbit, Fading Keys, Last Heartbeat, Ash Pluck. (Countdown and Ash Fall
+  were already taken by other banks, so they're Cold Countdown and Ash Pluck.)
+- **Three risers and three downshifters**, all from the synth, filed as FX. Hold one note:
+  - Gathering Storm: noise and detuned saws climb an octave over 8 seconds, spreading wider as they go.
+  - Final Ascent: a sine and a hollow square climb two octaves over 6 seconds, the filter opening.
+  - Rising Will: a saw stuttering in sixteenths, in time with the song, climbs a fifth over 8 seconds.
+  - Collapse: a wide wall of saws falls two octaves in 3 seconds, the filter closing on it.
+  - Freefall: a sine and a rush of air fall four octaves in 4 seconds.
+  - Worlds Fall: an impact, a deep sine dropping two octaves under a burst of noise into a vast cathedral.
+- **Then every patch of Zampler's The Icon (63) and Maxifreak (55)**, each exactly as sampled. Like the other Zampler
+  banks they need your own copies: put the folders "Zampler The Icon" and "Zampler MaxiFreak" in the Libraries folder.
+  The Icon's Weighty Drum is left out (SANDSEA already plays the same recording). Renamed off songs, products and other
+  banks' presets: Rafter Lead, Candle Flicker, Talking Machine FX, Funk Machine Lead, Machinery Keys, and a word added
+  where a name clashed (Critical Mass Lead, Fatboy Bass, Underwater Pad, Freak Crusher Bass...).
+- **New pictures:** a colossal ancient balance scale on THE GRID under a dead, ringed planet; one pan holds a small city,
+  lit and whole, the other the same city crumbling into dust that drifts away; the skyline behind it whole on the left
+  and fading to ash on the right.
+
+### DUST, the new signature effect (BALANCE's MACRO 3)
+
+A share of the notes you play crumble away to dust, in time with the song. MACRO 3 is AMOUNT: nothing happens at the
+left; at the right, half of the notes go.
+
+- **Which notes:** fixed by the note and where it falls in the song, so the same passage always loses the same notes.
+  Turning AMOUNT up over a held chord takes more of it; turning it back down brings the notes back.
+- **WHEN:** a chosen note plays whole until the next grid line (1/4, 1/2, 1 BAR or 2 BARS), then crumbles.
+- **CRUMBLE:** how long it takes to be gone (0.2 to 6 seconds). It breaks into grains, fewer and fewer of them sounding
+  as it fades. **GRAIN** sets their size, fine sand to coarse chunks.
+- **ASH:** the fine crackle of ash it leaves as it goes. None when nothing is crumbling, so silence stays silent.
+- It's in the SIGNATURE slot (FEW / MANY / HALF keys, AMOUNT and CRUMBLE knobs), with its own page: a field of points,
+  one for each note, the share that goes drifting away as ash. AMOUNT, CRUMBLE and ASH are matrix destinations.
+- Off, or AMOUNT at 0, nothing is touched (checked sample for sample). The notes that aren't chosen play on untouched.
+
 ## 1.62.0
 
 ### Two more packs shared between expansions
