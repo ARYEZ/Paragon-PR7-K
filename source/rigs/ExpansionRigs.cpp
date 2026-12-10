@@ -26762,7 +26762,7 @@ namespace
             { "Instrument", "Concert Harp", "Concert Harp 01 Yenera", -1.90f },
             { "Pluck", "Plucked Harp", "Plucked Harp 01 Floralis", -0.50f },
             { "Instrument", "Reversed Harp", "Reversed Harp 01 Elise", 2.85f },
-            { "Pad", "Looped Harp", "Looped Harp 01 Therase", 0.20f },
+            { "Pad", "Looped Harp", "Looped Harp 01 Therase", -0.20f },
             { "Instrument", "Celtic Harp", "Celtic Harp", -2.80f },
             { "Pad", "Harp Choir Male", "Harp Choir Male", -1.83f },
             { "Pad", "Harp Choir Mixed", "Harp Choir Mixed", -1.98f },
