@@ -62,11 +62,12 @@ namespace expansions
           "crawl and running at different speeds at once, relentless string ostinatos over heavy minor chords, a twangy "
           "reverb-soaked guitar, sparse piano and ticking clocks. Built round REMNANT (0.64.0), layers of your sound "
           "beneath it, each deeper one slower, and MACRO 3, DREAM. Our own sounds." },
-        { "NEGATIVE SPACE", "NS",
-          "Inspired by the modern dark-ambient film and TV scores of the 2010s: a fragile, intimate felt piano close up "
-          "over cold, rumbling electronics, hypnotic analog pulses, glitchy broken textures and buzzing grit. Built round "
-          "PROXIMITY (0.65.0), the sound of playing heard up close, and MACRO 3, CLOSER. Then Zampler's Model 1978, as sampled "
-          "(your own copy)." },
+        { "NOWHERE", "NW",   // (NEGATIVE SPACE, "NS", until 1.66.0: the owner's re-theme)
+          "Inspired by the eerie, threatening side of a long-running island-mystery TV series: something moving in the "
+          "jungle at night, ritual drums getting closer, buried 1970s rooms with their hum, alarms and a record left "
+          "playing, and whispers just out of reach. No strings or brass. Fragile felt pianos for the quiet griefs, cold "
+          "electronics, and MACRO 3, CLOSER, bringing it all right up to you. Then Zampler's Model 1978 and Explorer, and "
+          "atmospheres and drums from Revenge Of The Maya Gods and Synth Massive, as sampled (your own copies)." },
         { "TOMORROWLAND", "TL",   // (NIGHTDRIVE, "ND", until 1.61.0: the owner's re-theme)
           "Inspired by the old optimistic retro-future rides of the early '80s: a gentle glide through tomorrow, past "
           "glowing homes of the future, a city under the sea, a farm run by robots in the desert and a colony among the "

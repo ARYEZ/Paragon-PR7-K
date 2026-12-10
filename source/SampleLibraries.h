@@ -146,6 +146,8 @@ namespace libraries
     const Library& zamplerTheIcon();             // (1.63.0) BALANCE's
     const Library& zamplerMaxifreak();
     const Library& zamplerGrandConcertHarp();    // (1.65.0) MAESTRO's harps
+    const Library& zamplerRevengeOfTheMayaGods();   // (1.66.0) NOWHERE's jungle atmospheres and drums
+    const Library& zamplerSynthMassive();        // (1.66.0) NOWHERE's station atmospheres
     const Library& zamplerDarkOrchestra();       // (1.64.0) RAPTURE's
     const Library& zamplerHybridOrchestra();
     const Library& zamplerTrapEmpire();          // (1.51.0)

@@ -30,7 +30,7 @@ SPEC = [
     ('neonrain', 'NR', 130, 860, 820, True), ('hellforge', 'HF', 100, 950, -1, False), ('starcourt', 'SC', 330, 900, 820, True),
     ('sandsea', 'SS', 280, 900, -1, True), ('lightcycle', 'LC', 640, 1120, 780, True), ('lastlight', 'LL', 380, 1150, -1, True),
     ('hardwired', 'HW', 300, 1000, 760, False), ('dreamstate', 'DR', 320, 1000, 800, True),
-    ('negativespace', 'NS', 450, 1050, -1, False), ('tomorrowland', 'TL', 200, 950, 640, True), ('unspoken', 'UN', 200, 1050, -1, False),
+    ('nowhere', 'NW', 450, 1050, -1, False), ('tomorrowland', 'TL', 200, 950, 640, True), ('unspoken', 'UN', 200, 1050, -1, False),
     ('cybershrine', 'CS', 150, 950, -1, True), ('stowaway', 'SW', 180, 1050, -1, False), ('chromefury', 'CF', 250, 1100, -1, False),
     ('ascension', 'AS', 300, 1000, -1, True), ('refraction', 'RF', 300, 1000, -1, True),
     ('psistorm', 'PS', 150, 1000, 600, True), ('bloodwave', 'BW', 150, 1100, -1, False), ('dustfall', 'DF', 80, 1100, -1, False),
@@ -51,7 +51,7 @@ OPTIONS = {
     'playground': dict(sky=0.3),                                          # its left edge is the red light's glare
     'finaldivide': dict(fade=90, y=(330, 1000)),                          # more of the dawn farmland on the left
     'cyberdyne': dict(sky=0.45, lines=['MACHINE', 'SUPREMACY']),                                          # the smoke's bands across the sky
-    'negativespace': dict(smoothSky=True, noShade=True),                 # an even darkness: no band behind the title
+    'nowhere': dict(smoothSky=True, noShade=True),                 # an even darkness: no band behind the title
 }
 
 DRAWN_TITLES = {'refraction', 'playground', 'highnoon'}

@@ -648,19 +648,20 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 8)
         {
-            // NEGATIVE SPACE (1.44.0): the 7 presets the owner kept, then the 38 of Model 1978 the owner kept.
-            REQUIRE (rigs.size() == 7 + 38 + 28);   // (1.52.0) and Explorer
+            // NOWHERE (NEGATIVE SPACE until 1.66.0): the 7 presets the owner kept, (1.66.0) its own 18, the 38 of
+            // Model 1978 the owner kept, (1.52.0) Explorer, (1.66.0) Revenge Of The Maya Gods' 16 and Synth Massive's 5.
+            REQUIRE (rigs.size() == 7 + 18 + 38 + 28 + 16 + 5);
             int model = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
-                CHECK (rigs[i].getSlotName() == "NS" + juce::String (i + 1).paddedLeft ('0', 2));
-                CHECK (rigs[i].tags.contains ("NEGATIVE SPACE"));
+                CHECK (rigs[i].getSlotName() == "NW" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("NOWHERE"));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 if (rigs[i].sampled != nullptr)
                     CHECK (rigs[i].sampled->number == rigs[i].number);
                 model += rigs[i].tags.contains ("Model 1978") ? 1 : 0;
-                CHECK ((i < 7) == ! (rigs[i].tags.contains ("Model 1978") || rigs[i].tags.contains ("Explorer")));
+                CHECK ((i < 25) == rigs[i].sfz.empty());   // (1.66.0) the kept 7 and the new 18 are synthesized
             }
             CHECK (model == 38);
             continue;
@@ -1337,7 +1338,7 @@ TEST_CASE ("DREAMSTATE: MACRO 3 is DREAM on every preset, no layers at its left"
     CHECK (count == 18 + 66);   // (1.51.0) the bank's own, then The Analogon's 66
 }
 
-TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at its left", "[rigs][expansions][proximity]")
+TEST_CASE ("NOWHERE (NEGATIVE SPACE until 1.66.0): MACRO 3 is CLOSER on every preset, nothing added at its left", "[rigs][expansions][proximity]")
 {
     int count = 0;
     for (const auto& rig : makeExpansionRigs())
@@ -1350,8 +1351,11 @@ TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at 
         // (1.43.0) the kept presets keep their old MACRO 3 job alongside; Model 1978's patches have CLOSER alone
         if (rig.number <= 7)
             CHECK (rig.notes.contains ("CLOSER (the sound of playing, up close, plus "));
+        else if (rig.number <= 25)
+            CHECK (rig.notes.contains ("CLOSER"));   // (1.66.0) NOWHERE's own 18
         else
-            CHECK (fromAny (rig.sfz.at (0), { &libraries::zamplerModel1978(), &libraries::zamplerExplorer() }));   // (1.52.0) Explorer too
+            CHECK (fromAny (rig.sfz.at (0), { &libraries::zamplerModel1978(), &libraries::zamplerExplorer(),
+                                              &libraries::zamplerRevengeOfTheMayaGods(), &libraries::zamplerSynthMassive() }));
         CHECK (rig.parameters.at (ParamIDs::proximityOn) == 1.0f);
         for (const auto* id : { ParamIDs::proximityNoise, ParamIDs::proximityRoom, ParamIDs::proximityClose })
         {
@@ -1361,7 +1365,7 @@ TEST_CASE ("NEGATIVE SPACE: MACRO 3 is CLOSER on every preset, nothing added at 
             CHECK (routed);
         }
     }
-    CHECK (count == 7 + 38 + 28);   // (1.44.0) the 7 the owner kept, then the 38 of Model 1978 the owner kept; (1.52.0) Explorer
+    CHECK (count == 7 + 18 + 38 + 28 + 16 + 5);   // (1.66.0) NOWHERE's own 18, Maya Gods' 16, Synth Massive's 5
 }
 
 TEST_CASE ("TOMORROWLAND (was NIGHTDRIVE): MACRO 3 is HAZE on every preset, no movement at its left", "[rigs][expansions][haze]")
@@ -3628,7 +3632,9 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 47, &libraries::zamplerMagnificentSeven(), { ParamIDs::relentlessOn } },
                          { 4, &libraries::zamplerMagnificentSeven(), { ParamIDs::trailOn } },   // its leads and basses: LIGHTCYCLE (1.52.0)
                          { 23, &libraries::zamplerFxplosion2(), { ParamIDs::infernalOn } },
-                         { 8, &libraries::zamplerExplorer(), { ParamIDs::proximityOn } },   // NEGATIVE SPACE (1.52.0)
+                         { 8, &libraries::zamplerExplorer(), { ParamIDs::proximityOn } },   // NOWHERE (1.52.0)
+                         { 8, &libraries::zamplerRevengeOfTheMayaGods(), { ParamIDs::proximityOn } },   // NOWHERE (1.66.0)
+                         { 8, &libraries::zamplerSynthMassive(), { ParamIDs::proximityOn } },           // NOWHERE (1.66.0)
                          { 15, &libraries::zamplerGameOfDrones(), { ParamIDs::trailOn } },   // REFRACTION (1.52.0)
                          { 30, &libraries::zamplerBassThrill(), { ParamIDs::submergeOn } },
                          { 14, &libraries::zamplerHyperVox(), { ParamIDs::legionOn } },
@@ -6743,7 +6749,7 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
     // (1.25.0) The owner's design: each expansion a picture and its title in the list's empty middle, drawn as approved
     // a batch at a time (tools/expansion_art). Batches 1-6 (1.25.0-1.30.0): all forty-eight expansions; CYBERDYNE (1.42.0).
     const char* drawn[] { "NEON RAIN", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE",
-                          "NEGATIVE SPACE", "TOMORROWLAND", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
+                          "NOWHERE", "TOMORROWLAND", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
                           "PSI STORM", "BLOODWAVE", "DUSTFALL", "SUPERPOSITION", "SEVERED", "SLINGBLADE", "PARADOX", "MELTDOWN",
                           "ATOMIC AGE", "HYPERDRIVE", "RAPTURE", "PANGEA", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
                           "GUNSLINGER", "WETWARE", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",

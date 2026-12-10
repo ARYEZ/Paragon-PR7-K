@@ -2420,7 +2420,7 @@ def origin():
     s, a, sh = title('ORIGIN', 'Outfit%5Bwght%5D.ttf', 150, 110, 'tube', spacing=40, variation=[300])
     compose(44, sc.render(), s, a, sh, 'origin', 'OG')
 
-BATCH2 = [('negativespace', negativespace), ('tomorrowland', nightdrive), ('unspoken', unspoken), ('cybershrine', cybershrine),
+BATCH2 = [('nowhere', negativespace), ('tomorrowland', nightdrive), ('unspoken', unspoken), ('cybershrine', cybershrine),
           ('stowaway', stowaway), ('chromefury', chromefury), ('ascension', ascension), ('refraction', refraction)]
 BATCH3 = [('psistorm', psistorm), ('bloodwave', bloodwave), ('dustfall', dustfall), ('superposition', superposition),
           ('severed', severed), ('slingblade', slingblade), ('paradox', paradox), ('meltdown', meltdown)]
