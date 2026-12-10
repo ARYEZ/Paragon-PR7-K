@@ -17636,7 +17636,7 @@ namespace
             "barely apart, gliding, polished and a little too sweet, a plate around it. MOD WHEEL: more sync. MACROS: "
             "BRIGHT, SPACE, SEALS (SEVEN SEALS).");
         tongue.osc (0, "Wave", saw).osc (0, "Volume", 0.42f)
-              .osc (0, "SyncAmount", 0.15f).osc (0, "SyncEnv", 0.35f).osc (0, "SyncEnvTime", 0.35f).osc (0, "SyncEnvCurve", -0.4f);
+              .osc (0, "SyncAmount", 0.15f).osc (0, "SyncEnv", 0.35f).osc (0, "SyncEnvTime", 350.0f).osc (0, "SyncEnvCurve", -0.4f);
         unison (tongue, 0, 3, 0.6f, 0.07f, 0.6f);
         on (tongue, 1, sine, 0.2f);
         tongue.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f);
