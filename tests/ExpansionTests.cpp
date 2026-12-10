@@ -374,9 +374,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
-                CHECK (rigs[i].getSlotName() == "MA" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].getSlotName() == "PA" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK (rigs[i].tags.contains ("MAESTRO"));
+                CHECK (rigs[i].tags.contains ("PANGEA"));   // (1.65.0) MAESTRO renamed
                 CHECK_FALSE (rigs[i].tags.contains ("EPIC 88"));
                 if (i < 117)
                     CHECK ((i < 18) == ! rigs[i].tags.contains ("Trap Orchestra"));
@@ -1658,7 +1658,7 @@ TEST_CASE ("HYPERDRIVE: the owner's Trance Future patches as sampled, no stand-i
     }
 }
 
-TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; every preset has a real orchestra version", "[rigs][expansions][legion]")
+TEST_CASE ("PANGEA (MAESTRO until 1.65.0): MACRO 3 is LEGION on every preset, resting at its left; every preset has a real orchestra version", "[rigs][expansions][legion]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0, sampled = 0;
@@ -3389,7 +3389,7 @@ TEST_CASE ("FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its 
     CHECK (used.size() == 5);   // Shinyguitar, the orchestra, Meatbass, VCSL, the Kay banjo
 }
 
-TEST_CASE ("MAESTRO's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with real piano versions, then the owner's Patched Grand patches as sampled; MACRO 3 BLOOM resting at its left", "[rigs][expansions][bloom]")
+TEST_CASE ("PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with real piano versions, then the owner's Patched Grand patches as sampled; MACRO 3 BLOOM resting at its left", "[rigs][expansions][bloom]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0, classic = 0;
@@ -6732,7 +6732,7 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
     const char* drawn[] { "NEON RAIN", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE",
                           "NEGATIVE SPACE", "TOMORROWLAND", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
                           "PSI STORM", "BLOODWAVE", "DUSTFALL", "SUPERPOSITION", "SEVERED", "SLINGBLADE", "PARADOX", "MELTDOWN",
-                          "ATOMIC AGE", "HYPERDRIVE", "RAPTURE", "MAESTRO", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
+                          "ATOMIC AGE", "HYPERDRIVE", "RAPTURE", "PANGEA", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
                           "GUNSLINGER", "WETWARE", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",
                           "STEEL TITANS", "WICKED GAME", "RONIN", "NIGHT REIGN", "SUNTHRONE", "GAME OVER", "SANCTUM",
                           "MACHINE SUPREMACY", "PRIME TIME", "MIDNIGHT SUN", "BALANCE" };   // (1.65.0: RAPTURE in EPIC 88's place)   // (1.59.0: CYBERDYNE renamed MACHINE SUPREMACY, the old one WETWARE)

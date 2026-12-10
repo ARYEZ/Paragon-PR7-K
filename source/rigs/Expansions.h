@@ -159,15 +159,15 @@ namespace expansions
           "harps of gold). Built round SEVEN SEALS (1.64.0) and MACRO 3, SEALS: seven stages of the end of the world "
           "opened one at a time, rumble, darkness, quake, trumpets, choir, storm and judgment. Our own sounds. Then "
           "Zampler's Dark Orchestra and Hybrid Orchestra, as sampled (your own copies)." },
-        { "MAESTRO", "MA",
-          "The epic film-trailer orchestra: heroic horns, soaring violins, a lone trumpet, trembling strings, a vast "
-          "choir, brass hits, driving cello ostinatos, timpani, celesta, harps and ticking strings. The mod wheel is the "
-          "dynamics on every preset. Built round LEGION (0.76.0) and MACRO 3, LEGION: from one player to a full section. "
-          "Every preset plays the Sonatina Symphonic Orchestra once it's downloaded (free), and PR7-K's own synthesized "
-          "orchestra until then. Our own sounds. Then Zampler's Trap Orchestra, as sampled. Then the pianos (1.65.0, "
-          "EPIC 88's: thirteen cinematic pianos on the Salamander Grand, 17 from Zampler's Patched Grand, the seven "
-          "Salamander pianos that were bank A's) and the harps (Zampler's Grand Concert Harp: its eleven instruments as "
-          "sampled, then six of our own harps made from them); the pianos and harps' MACRO 3 is BLOOM." },
+        { "PANGEA", "PA",   // (1.65.0) MAESTRO renamed, with EPIC 88's pianos and the harps
+          "A lost world of giants, scored as a heroic adventure with its moments of quiet wonder (the owner's theme). The "
+          "big scenes: heroic horns, soaring violins, a lone trumpet, trembling strings, a vast choir, brass hits, driving "
+          "cello ostinatos, timpani, celesta and ticking strings, the mod wheel the dynamics on every one, MACRO 3 LEGION "
+          "(from one player to a full section); each plays the Sonatina Symphonic Orchestra once it's downloaded (free) "
+          "and PR7-K's own orchestra until then. Then Zampler's Trap Orchestra, as sampled. The quiet wonder: pianos "
+          "(thirteen cinematic pianos on the Salamander Grand, 17 from Zampler's Patched Grand, the seven Salamander "
+          "pianos that were bank A's) and harps (Zampler's Grand Concert Harp: its eleven instruments as sampled, then "
+          "six of our own made from them), MACRO 3 BLOOM. Our own sounds." },
         { "HEXTECH", "HX",
           "The city of inventors above and the chemical city below, rebuilt in 1.23.0 on the owner's own copy of "
           "Zampler's Trickster: seven of the old bank's presets (the gilded fanfare, the punk fuse lead, the toxic fog, "
