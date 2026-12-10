@@ -3468,8 +3468,8 @@ namespace
             "wave, a dark wet jungle around it. MOD WHEEL: a wider, wilder waver. MACROS: DREAD (more resonance), "
             "SPACE, CLOSER.");
         noiseOsc (bird, 0, 0.9f, 0.05f);
-        on (bird, 1, sine, 0.12f);
-        bird.osc (1, "PhaseRand", 0.0f);
+        on (bird, 1, sine, 0.45f);
+        bird.osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
         bird.filter (FilterType::bp12, 900.0f, 0.82f, 0.0f).set (ParamIDs::fltKey, 1.0f)
             .ampEnvelope (60.0f, 600.0f, 0.8f, 700.0f)
             .mono (90.0f);
@@ -3481,7 +3481,7 @@ namespace
         route (bird, "macro1", ParamIDs::fltRes, 0.12f);
         delay (bird, "1/4 dotted", 0.35f, 0.18f, true, 3.0f);
         finish (bird, jungle, RT::hall, 0.75f, 0.22f);
-        bird.set (ParamIDs::patchLevel, 0.0f);
+        bird.set (ParamIDs::patchLevel, 0.5f);
         x.add (bird);
 
         auto alarm = x.make ("Station Alarm", ++n, { "Lead", "Station", "Square", "Alarm" },
@@ -3502,7 +3502,7 @@ namespace
         alarm.osc (0, "VibRate", 9.0f);
         route (alarm, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (alarm, station, RT::room, 0.5f, 0.18f);
-        alarm.set (ParamIDs::patchLevel, 0.0f);
+        alarm.set (ParamIDs::patchLevel, 3.2f);
         x.add (alarm);
 
         auto whisperLead = x.make ("Whisper Voice", ++n, { "Lead", "Whispers", "Voice", "Breath" },
@@ -3523,7 +3523,7 @@ namespace
         route (whisperLead, "macro1", ParamIDs::voiceSharp, 0.3f);
         delay (whisperLead, "1/2", 0.3f, 0.15f, true, 3.0f);
         finish (whisperLead, whisper, RT::cathedral, 0.8f, 0.26f);
-        whisperLead.set (ParamIDs::patchLevel, 0.0f);
+        whisperLead.set (ParamIDs::patchLevel, 6.4f);
         x.add (whisperLead);
 
         // ---- PADS --------------------------------------------------------------------------------------------
@@ -3543,7 +3543,7 @@ namespace
         route (fog, "modWheel", ParamIDs::osc (2, "Volume"), 0.12f);
         route (fog, "macro1", ParamIDs::fltCutoff, -0.2f);
         finish (fog, jungle, RT::hall, 0.9f, 0.3f);
-        fog.set (ParamIDs::patchLevel, 0.0f);
+        fog.set (ParamIDs::patchLevel, -5.9f);
         x.add (fog);
 
         auto hum = x.make ("Fluorescent Hum", ++n, { "Pad", "Station", "Pulse", "Buzz" },
@@ -3562,7 +3562,7 @@ namespace
         route (hum, "modWheel", ParamIDs::osc (1, "Volume"), 0.12f);
         route (hum, "macro1", ParamIDs::osc (0, "Width"), -0.06f);
         finish (hum, station, RT::room, 0.6f, 0.2f);
-        hum.set (ParamIDs::patchLevel, 0.0f);
+        hum.set (ParamIDs::patchLevel, -2.4f);
         x.add (hum);
 
         auto trees = x.make ("Voices In The Trees", ++n, { "Pad", "Whispers", "Voice", "Noise" },
@@ -3585,13 +3585,13 @@ namespace
         route (trees, "macro1", ParamIDs::voiceSize, -0.25f);
         delay (trees, "1/2 dotted", 0.4f, 0.2f, true, 3.0f);
         finish (trees, whisper, RT::cathedral, 0.9f, 0.3f);
-        trees.set (ParamIDs::patchLevel, 0.0f);
+        trees.set (ParamIDs::patchLevel, 3.7f);
         x.add (trees);
 
         // ---- BASSES ------------------------------------------------------------------------------------------
         auto pulseBass = x.make ("Island Pulse", ++n, { "Bass", "Jungle", "Sine", "Heartbeat" },
-            "The ground itself throbbing: a sine sub struck twice in every beat like a heartbeat (the step "
-            "sequencer), a soft skin's thud on each, the low end swelling and falling away. MOD WHEEL: a harder thud. "
+            "The ground itself throbbing: a sine sub swelling and falling away on every beat like a heartbeat, "
+            "a soft skin's thud on each, a little warmth from a triangle above. MOD WHEEL: a harder thud. "
             "MACROS: DREAD (deeper), SPACE, CLOSER.");
         pulseBass.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f).osc (0, "Filter", 0.0f);
         on (pulseBass, 1, triangle, 0.2f);
@@ -3600,20 +3600,12 @@ namespace
                  .ampEnvelope (3.0f, 500.0f, 0.85f, 200.0f)
                  .mono (0.0f);
         pkBend (pulseBass, 5.0f, 0.06f, -0.6f);
-        pulseBass.set (ParamIDs::seqOn, 1.0f).set (ParamIDs::seqDivision, division ("1/8")).set (ParamIDs::seqVolMix, 0.85f)
-                 .set (ParamIDs::seqContour, 0.5f).set (ParamIDs::seqLength, 4.0f).set (ParamIDs::seqDecay, 220.0f);
-        pulseBass.set (ParamIDs::seqGate, 1.0f);
-        for (int row = 0; row < 2; ++row)
-            for (int k = 0; k < synth::seq::maxSteps; ++k)
-            {
-                auto& step = pulseBass.rig.modulation.stepPattern.rows[(size_t) row][(size_t) k];
-                step.on = (k % 4) < 2;
-                step.level = (k % 4) == 0 ? 1.0f : 0.75f;
-            }
+        synced (pulseBass, 0, LW::sawDown, "1/4");      // a beat that thuds and falls away
+        route (pulseBass, "lfo1", ParamIDs::osc (0, "Volume"), 0.25f);
         route (pulseBass, "modWheel", ParamIDs::fltEnv, 0.25f);
         route (pulseBass, "macro1", ParamIDs::fltCutoff, -0.15f);
         finish (pulseBass, lowEnd, RT::room, 0.3f, 0.04f);
-        pulseBass.set (ParamIDs::patchLevel, 0.0f);
+        pulseBass.set (ParamIDs::patchLevel, 3.2f);
         x.add (pulseBass);
 
         auto generator = x.make ("Generator Room", ++n, { "Bass", "Station", "Saw", "Drive" },
@@ -3633,7 +3625,7 @@ namespace
         route (generator, "modWheel", ParamIDs::fltRes, 0.25f);
         route (generator, "macro1", ParamIDs::shp (0, "Drive"), 0.3f);
         finish (generator, station, RT::room, 0.35f, 0.04f);
-        generator.set (ParamIDs::patchLevel, 0.0f);
+        generator.set (ParamIDs::patchLevel, 1.7f);
         x.add (generator);
 
         auto current = x.make ("Deep Current", ++n, { "Bass", "Whispers", "FM", "Dark" },
@@ -3652,7 +3644,7 @@ namespace
         route (current, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.2f);
         route (current, "macro1", ParamIDs::fltCutoff, -0.15f);
         finish (current, lowEnd, RT::hall, 0.4f, 0.05f);
-        current.set (ParamIDs::patchLevel, 0.0f);
+        current.set (ParamIDs::patchLevel, 5.3f);
         x.add (current);
 
         // ---- KEYS --------------------------------------------------------------------------------------------
@@ -3673,7 +3665,7 @@ namespace
         route (marimba, "macro1", ParamIDs::fltCutoff, -0.2f);
         delay (marimba, "1/4 dotted", 0.3f, 0.15f, true, 3.0f);
         finish (marimba, jungle, RT::hall, 0.6f, 0.2f);
-        marimba.set (ParamIDs::patchLevel, 0.0f);
+        marimba.set (ParamIDs::patchLevel, 3.6f);
         x.add (marimba);
 
         auto record = x.make ("Empty Record Room", ++n, { "Keys", "Station", "Lo-Fi", "Electric Piano" },
@@ -3696,7 +3688,7 @@ namespace
               .set (ParamIDs::lofiAmount, 3.5f).set (ParamIDs::lofiMix, 0.6f).set (ParamIDs::lofiNoise, 0.0f);
         route (record, "macro1", ParamIDs::lofiAmount, 0.3f);
         finish (record, station, RT::room, 0.45f, 0.16f);
-        record.set (ParamIDs::patchLevel, 0.0f);
+        record.set (ParamIDs::patchLevel, 2.5f);
         x.add (record);
 
         auto celesta = x.make ("Static Celesta", ++n, { "Keys", "Whispers", "Bell", "Glass" },
@@ -3741,7 +3733,7 @@ namespace
         route (heartbeat, "modWheel", ParamIDs::osc (1, "Volume"), 0.2f);
         route (heartbeat, "macro1", ParamIDs::fltCutoff, -0.15f);
         finish (heartbeat, jungle, RT::hall, 0.7f, 0.18f);
-        heartbeat.set (ParamIDs::patchLevel, 0.0f);
+        heartbeat.set (ParamIDs::patchLevel, -3.0f);
         x.add (heartbeat);
 
         auto timer = x.make ("Reset Timer", ++n, { "Arp", "Station", "Square", "Sequence" },
@@ -3759,16 +3751,16 @@ namespace
         route (timer, "macro1", ParamIDs::fltRes, 0.2f);
         delay (timer, "1/8 dotted", 0.25f, 0.12f, false, 4.0f);
         finish (timer, station, RT::room, 0.4f, 0.12f);
-        timer.set (ParamIDs::patchLevel, 0.0f);
+        timer.set (ParamIDs::patchLevel, 3.4f);
         x.add (timer);
 
         auto clicking = x.make ("Clicking Shadow", ++n, { "Arp", "Whispers", "Noise", "Clicks" },
             "Something big and mechanical moving through the trees: fast, rattling clicks of noise through a "
             "resonant band on the notes, at random, speeding into ratchets, a low growl from the keys under it. Hold a "
             "chord. MOD WHEEL: a harsher rattle. MACROS: DREAD (more resonance), SPACE, CLOSER.");
-        noiseOsc (clicking, 0, 0.8f, 0.0f);
-        clicking.filter (FilterType::bp24, 1200.0f, 0.75f, 0.0f).set (ParamIDs::fltKey, 1.0f)
-                .ampEnvelope (0.5f, 30.0f, 0.0f, 25.0f);
+        noiseOsc (clicking, 0, 2.0f, 0.0f);
+        clicking.filter (FilterType::bp12, 1200.0f, 0.5f, 0.0f).set (ParamIDs::fltKey, 1.0f)
+                .ampEnvelope (0.5f, 70.0f, 0.0f, 50.0f);
         on (clicking, 1, saw, 0.12f);
         clicking.osc (1, "Transpose", -24.0f).osc (1, "Filter", 0.0f);
         arpOn (clicking, { 0 }, AM::random, "1/32", 2.0f, 0.3f);
@@ -3776,7 +3768,7 @@ namespace
         route (clicking, "macro1", ParamIDs::fltRes, 0.15f);
         delay (clicking, "1/8", 0.3f, 0.12f, true, 3.0f);
         finish (clicking, whisper, RT::hall, 0.6f, 0.18f);
-        clicking.set (ParamIDs::patchLevel, 0.0f);
+        clicking.set (ParamIDs::patchLevel, 12.0f);
         x.add (clicking);
 
         // ---- PLUCKS ------------------------------------------------------------------------------------------
@@ -3797,7 +3789,7 @@ namespace
         route (vine, "macro1", ParamIDs::fltCutoff, -0.15f);
         delay (vine, "1/8 dotted", 0.35f, 0.16f, true, 3.0f);
         finish (vine, jungle, RT::hall, 0.6f, 0.18f);
-        vine.set (ParamIDs::patchLevel, 0.0f);
+        vine.set (ParamIDs::patchLevel, -2.9f);
         x.add (vine);
 
         auto teletype = x.make ("Teletype Pluck", ++n, { "Pluck", "Station", "Crush", "Click" },
@@ -3813,7 +3805,7 @@ namespace
         route (teletype, "modWheel", ParamIDs::osc (0, "Crush"), 0.3f);
         route (teletype, "macro1", ParamIDs::osc (0, "Crush"), 0.25f);
         finish (teletype, station, RT::room, 0.3f, 0.1f);
-        teletype.set (ParamIDs::patchLevel, 0.0f);
+        teletype.set (ParamIDs::patchLevel, 1.9f);
         x.add (teletype);
 
         auto hollowPluck = x.make ("Hollow Pluck", ++n, { "Pluck", "Whispers", "Ring", "Metal" },
@@ -3832,7 +3824,7 @@ namespace
         route (hollowPluck, "macro1", ParamIDs::pitchEnvRange, 0.1f);
         delay (hollowPluck, "1/4", 0.4f, 0.2f, true, 3.0f);
         finish (hollowPluck, whisper, RT::cathedral, 0.75f, 0.22f);
-        hollowPluck.set (ParamIDs::patchLevel, 0.0f);
+        hollowPluck.set (ParamIDs::patchLevel, -0.1f);
         x.add (hollowPluck);
     }
 

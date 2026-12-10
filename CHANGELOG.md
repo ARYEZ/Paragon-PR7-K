@@ -2,6 +2,28 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.66.0
+
+### NEGATIVE SPACE becomes NOWHERE
+
+Your ask: the bank re-themed after the eerie, threatening side of a long-running island-mystery series, no strings or
+brass, orchestral-style percussion yes, MACRO 3 still CLOSER. Nothing from the series is named on the plugin.
+
+- **NW01-NW07:** the seven presets you kept, unchanged.
+- **NW08-NW25: 18 new presets** in three columns:
+  - **The jungle:** Night Bird, Canopy Fog, Island Pulse, Bone Marimba, Jungle Heartbeat, Vine Pluck.
+  - **The station:** Station Alarm, Fluorescent Hum, Generator Room, Empty Record Room, Reset Timer, Teletype Pluck.
+  - **The whispers:** Whisper Voice, Voices In The Trees, Deep Current, Static Celesta, Clicking Shadow, Hollow Pluck.
+  - MACRO 1 is DREAD on these (darker or more threatening, each its own way); their levels are set from measurements.
+- **Model 1978 and Explorer** as before.
+- **New: 21 atmospheres and drums as sampled**, 16 from Zampler's Revenge Of The Maya Gods and 5 from Synth Massive
+  (checked sample by sample: none of them is a recording another bank already plays). They need the folders
+  "Zampler Revenge Of The Maya Gods" and "Zampler Synth Massive" in your Libraries folder. Renamed: Frozen Halls (a film's
+  title), Dark Matter Drone (another bank has a Dark Matter).
+- **New pictures:** a beach at night, a wrecked airliner, the jungle wall, dark smoke rising from the trees and a steel
+  door in the ground, open, its light pouring out.
+- Your own pictures for NEGATIVE SPACE (YOUR ART) need renaming to NOWHERE.
+
 ## 1.65.0
 
 ### MAESTRO becomes PANGEA, with EPIC 88's pianos and Zampler's Grand Concert Harp
