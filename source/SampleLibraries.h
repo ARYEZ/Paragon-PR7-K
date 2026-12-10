@@ -145,6 +145,7 @@ namespace libraries
     const Library& zamplerDeephouseFactory();    // (1.56.0) MIDNIGHT SUN's
     const Library& zamplerTheIcon();             // (1.63.0) BALANCE's
     const Library& zamplerMaxifreak();
+    const Library& zamplerGrandConcertHarp();    // (1.65.0) MAESTRO's harps
     const Library& zamplerDarkOrchestra();       // (1.64.0) RAPTURE's
     const Library& zamplerHybridOrchestra();
     const Library& zamplerTrapEmpire();          // (1.51.0)

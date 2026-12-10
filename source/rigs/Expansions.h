@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 52> list
+    inline constexpr std::array<Expansion, 51> list
     {{
         { "NEON RAIN", "NR",
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
@@ -150,20 +150,24 @@ namespace expansions
           "Your own copy of Zampler's Trance Future: the 40 patches you starred, each exactly as it was sampled, with the "
           "DELAY and REVERB on. MACRO 3 is ECHOES: what you played coming back in time with the song, none at all at the "
           "left. Needs the \"Zampler Trance Future\" folder in PR7-K's Libraries folder." },
-        { "EPIC 88", "EP",
-          "The piano bank, rebuilt in 1.24.0 from GRAND CINEMA: thirteen of its cinematic pianos (felt melodies, octave "
-          "themes, a reversed swell, vast halls, driving ostinatos, a detuned upright), each playing the Salamander Grand "
-          "once it's downloaded (free) and PR7-K's own piano until then, then 17 pianos from the owner's own copy of "
-          "Zampler's Patched Grand, as they were sampled (needs its folder in PR7-K's Libraries), then the seven "
-          "Salamander pianos that were bank A's (1.60.0: the Salamander Grand itself, felt, pop, tape, ambient, with a "
-          "pad, with a light trail; they need the Salamander downloaded). MACRO 3, BLOOM: the strings ringing along and "
-          "a hall opening out (none at all at the left); the seven from bank A keep their own MACRO 3." },
+        // (1.65.0) RAPTURE in EPIC 88's place: EPIC 88's pianos went into MAESTRO.
+        { "RAPTURE", "RP",
+          "The end of days in three acts: the vanishing (a bell of a lead gone in an instant, a choir rising away, a "
+          "sub lifted up, an empty church, a blink of sparks, a harp in an emptied room), the tribulation (a silver "
+          "tongue promising peace, a bitter star, a pale horse, the news on every screen, a ticking clock, a swarm of "
+          "locusts) and the return (the last trumpet, a golden city, a cornerstone, every bell ringing, a morning star, "
+          "harps of gold). Built round SEVEN SEALS (1.64.0) and MACRO 3, SEALS: seven stages of the end of the world "
+          "opened one at a time, rumble, darkness, quake, trumpets, choir, storm and judgment. Our own sounds. Then "
+          "Zampler's Dark Orchestra and Hybrid Orchestra, as sampled (your own copies)." },
         { "MAESTRO", "MA",
           "The epic film-trailer orchestra: heroic horns, soaring violins, a lone trumpet, trembling strings, a vast "
           "choir, brass hits, driving cello ostinatos, timpani, celesta, harps and ticking strings. The mod wheel is the "
           "dynamics on every preset. Built round LEGION (0.76.0) and MACRO 3, LEGION: from one player to a full section. "
           "Every preset plays the Sonatina Symphonic Orchestra once it's downloaded (free), and PR7-K's own synthesized "
-          "orchestra until then. Our own sounds." },
+          "orchestra until then. Our own sounds. Then Zampler's Trap Orchestra, as sampled. Then the pianos (1.65.0, "
+          "EPIC 88's: thirteen cinematic pianos on the Salamander Grand, 17 from Zampler's Patched Grand, the seven "
+          "Salamander pianos that were bank A's) and the harps (Zampler's Grand Concert Harp: its eleven instruments as "
+          "sampled, then six of our own harps made from them); the pianos and harps' MACRO 3 is BLOOM." },
         { "HEXTECH", "HX",
           "The city of inventors above and the chemical city below, rebuilt in 1.23.0 on the owner's own copy of "
           "Zampler's Trickster: seven of the old bank's presets (the gilded fanfare, the punk fuse lead, the toxic fog, "
@@ -355,13 +359,6 @@ namespace expansions
           "a heartbeat slowing, ash). Then three risers and three downshifters, all from the synth. Built round DUST "
           "(1.63.0) and MACRO 3, DUST: a share of the notes you play crumble away on the song's grid lines, half of them "
           "at full. Our own sounds. Then Zampler's The Icon and Maxifreak, as sampled (your own copies)." },
-        { "RAPTURE", "RP",
-          "The end of days in three acts: the vanishing (a bell of a lead gone in an instant, a choir rising away, a "
-          "sub lifted up, an empty church, a blink of sparks, a harp in an emptied room), the tribulation (a silver "
-          "tongue promising peace, a bitter star, a pale horse, the news on every screen, a ticking clock, a swarm of "
-          "locusts) and the return (the last trumpet, a golden city, a cornerstone, every bell ringing, a morning star, "
-          "harps of gold). Built round SEVEN SEALS (1.64.0) and MACRO 3, SEALS: seven stages of the end of the world "
-          "opened one at a time, rumble, darkness, quake, trumpets, choir, storm and judgment. Our own sounds. Then "
-          "Zampler's Dark Orchestra and Hybrid Orchestra, as sampled (your own copies)." },
+
     }};
 }

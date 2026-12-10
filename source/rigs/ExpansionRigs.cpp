@@ -26724,6 +26724,121 @@ namespace
         }
     }
 
+    // MAESTRO's pianos and harps (1.65.0, the owner's ask: Zampler's Grand Concert Harp added to EPIC 88, and EPIC 88
+    // merged into MAESTRO). After MAESTRO's own and Trap Orchestra: EPIC 88's thirty (renumbered, their Salamander
+    // versions too), bank A's seven Salamander pianos, then the harps. The pack's 76 patches are eleven instruments: it
+    // files one program under up to 35 names (its Concert, Folk, Space and Strummed harps are one file; its Plucked,
+    // Reversed and Looped harps one file each; their differences were Zampler's own effect settings, not in the pack),
+    // and its 16 atmospheres are recordings other packs hold (Dark Orchestra, Eternal Drones, FXplosion II, Game Of
+    // Drones). So the eleven as sampled, then six harps of our own on its concert harp (the owner's choice), each named
+    // as ours. The harps' MACRO 3 is BLOOM, as the pianos'.
+    void maestroPianosAndHarps (Expansion x)
+    {
+        const auto lastSlot = [&x]
+        {
+            int number = 0;
+            for (const auto& rig : x.rigs)
+                if (rig.bank == x.bank)
+                    number = juce::jmax (number, rig.number);
+            return number;
+        };
+        const auto base = lastSlot();
+        std::vector<Rig> pianos;
+        epic88 ({ x.bank, pianos });
+        for (auto& rig : pianos)
+        {
+            rig.number += base;
+            if (rig.sampled != nullptr)
+            {
+                auto sampled = *rig.sampled;
+                sampled.number = rig.number;
+                rig.sampled = std::make_shared<const Rig> (std::move (sampled));
+            }
+            x.rigs.push_back (std::move (rig));
+        }
+        classicPianos (x);
+
+        static const Patch harps[] {
+            { "Instrument", "Concert Harp", "Concert Harp 01 Yenera", 0.0f },
+            { "Pluck", "Plucked Harp", "Plucked Harp 01 Floralis", 0.0f },
+            { "Instrument", "Reversed Harp", "Reversed Harp 01 Elise", 0.0f },
+            { "Pad", "Looped Harp", "Looped Harp 01 Therase", 0.0f },
+            { "Instrument", "Celtic Harp", "Celtic Harp", 0.0f },
+            { "Pad", "Harp Choir Male", "Harp Choir Male", 0.0f },
+            { "Pad", "Harp Choir Mixed", "Harp Choir Mixed", 0.0f },
+            { "Instrument", "Harp Duet Three", "Harp Duett Three", 0.0f },
+            { "Instrument", "Harp Duet Five", "Harp Duett Five", 0.0f },
+            { "Instrument", "Harp Duet Seven", "Harp Duett Seven", 0.0f },
+            { "Pad", "Harp Strings", "Harp Strings", 0.0f },
+            // Ours, on the concert harp:
+            { "Instrument", "Folk Harp", "Concert Harp 01 Yenera", 0.0f },
+            { "Instrument", "Cosmic Harp", "Concert Harp 01 Yenera", 0.0f },
+            { "Instrument", "Strummed Harp", "Concert Harp 01 Yenera", 0.0f },
+            { "Instrument", "Glissando Harp", "Concert Harp 01 Yenera", 0.0f },
+            { "Instrument", "Dream Harp", "Concert Harp 01 Yenera", 0.0f },
+            { "Instrument", "Echo Harp", "Concert Harp 01 Yenera", 0.0f },
+        };
+        const juce::String bloomText ("BLOOM (the strings ringing along and a hall opening out; none at all at the left).");
+        zamplerBank (x, libraries::zamplerGrandConcertHarp(), harps, "Grand Concert Harp", bloomText,
+                     [bloomText] (Builder& b, const juce::String& type)
+        {
+            bloom (b, { 0.6f, 0.5f, 0.5f, 0.3f, 0.45f, 0.8f, type == "Pad" ? 0.5f : 0.6f });
+            macros (b, "ECHO", "SPACE", "BLOOM");
+            const auto name = b.rig.name;
+            const auto ours = [&b, &bloomText] (const juce::String& what)
+            {
+                b.rig.notes = "Our own harp on Grand Concert Harp's concert harp: " + what + " Needs Zampler's Grand "
+                              "Concert Harp: its folder \"Zampler Grand Concert Harp\" in PR7-K's Libraries folder (without "
+                              "it, silent). MACROS: ECHO (more and longer echoes), SPACE (more and bigger reverb), " + bloomText;
+                b.rig.tags.add ("Ours");
+            };
+            const auto onArp = [&b] (synth::arp::Mode mode, const char* speed, float octaves, float gate, float strum)
+            {
+                b.osc (0, "Arp", 1.0f)
+                 .set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+                 .set (ParamIDs::arp (0, "Division"), division (speed)).set (ParamIDs::arp (0, "Octaves"), octaves)
+                 .set (ParamIDs::arp (0, "Gate"), gate).set (ParamIDs::arp (0, "Strum"), strum);
+            };
+            if (name == "Folk Harp")
+            {
+                ours ("warmer and closer, the top rounded off as gut strings in a small room.");
+                b.osc (0, "Filter", 1.0f).set (ParamIDs::fltOn, 1.0f)
+                 .set (ParamIDs::fltType, (float) FilterType::lp12)
+                 .set (ParamIDs::fltCutoff, 2600.0f).set (ParamIDs::fltKey, 0.5f)
+                 .set (ParamIDs::reverbSize, 0.25f).set (ParamIDs::reverbMix, 0.2f);
+            }
+            else if (name == "Cosmic Harp")
+            {
+                ours ("in a vast space, dotted echoes crossing side to side and a long, wide reverb.");
+                b.set (ParamIDs::reverbSize, 0.85f).set (ParamIDs::reverbMix, 0.45f)
+                 .set (ParamIDs::delaySync, (float) effects::Delay::syncNames.indexOf ("1/4 dotted"))
+                 .set (ParamIDs::delayPingPong, 1.0f).set (ParamIDs::delayFeedback, 0.45f).set (ParamIDs::delayMix, 0.3f);
+            }
+            else if (name == "Strummed Harp")
+            {
+                ours ("hold a chord and it's strummed on every beat, low strings to high, in time with the song.");
+                onArp (synth::arp::Mode::poly, "1/4", 1.0f, 1.0f, 0.6f);
+            }
+            else if (name == "Glissando Harp")
+            {
+                ours ("hold a chord and it sweeps up three octaves in thirty-second notes, a harp's glissando, again and again.");
+                onArp (synth::arp::Mode::up, "1/32", 3.0f, 0.9f, 0.0f);
+            }
+            else if (name == "Dream Harp")
+            {
+                ours ("a slow chorus shimmering round it and a soft hall, a harp in a dream.");
+                b.set (ParamIDs::modOn, 1.0f).set (ParamIDs::modType, (float) effects::Modulation::Type::chorus)
+                 .set (ParamIDs::modMix, 0.5f).set (ParamIDs::reverbSize, 0.6f).set (ParamIDs::reverbMix, 0.35f);
+            }
+            else if (name == "Echo Harp")
+            {
+                ours ("each note answered by dotted-eighth echoes bouncing side to side.");
+                b.set (ParamIDs::delaySync, (float) effects::Delay::syncNames.indexOf ("1/8 dotted"))
+                 .set (ParamIDs::delayPingPong, 1.0f).set (ParamIDs::delayFeedback, 0.45f).set (ParamIDs::delayMix, 0.45f);
+            }
+        }, lastSlot());
+    }
+
     void steelTitans (Expansion x)
     {
         using DM = effects::Drive::Model;
@@ -27938,8 +28053,9 @@ std::vector<Rig> makeExpansionRigs()
     meltdown ({ Rig::numBanks + 23, rigs });
     atomicAge ({ Rig::numBanks + 24, rigs });
     hyperdrive ({ Rig::numBanks + 25, rigs });
-    epic88 ({ Rig::numBanks + 26, rigs });
+    rapture ({ Rig::numBanks + 26, rigs });   // (1.65.0) in EPIC 88's place: EPIC 88 went into MAESTRO
     maestro ({ Rig::numBanks + 27, rigs });
+    maestroPianosAndHarps ({ Rig::numBanks + 27, rigs });   // (1.65.0) EPIC 88's pianos, bank A's, the harps
     hextech ({ Rig::numBanks + 28, rigs });
     stolenSky ({ Rig::numBanks + 29, rigs });
     drownedDeco ({ Rig::numBanks + 30, rigs });
@@ -27963,8 +28079,6 @@ std::vector<Rig> makeExpansionRigs()
     primeTime ({ Rig::numBanks + 48, rigs });
     midnightSun ({ Rig::numBanks + 49, rigs });
     balance ({ Rig::numBanks + 50, rigs });
-    rapture ({ Rig::numBanks + 51, rigs });
-    classicPianos ({ Rig::numBanks + 26, rigs });   // (1.60.0) bank A's Salamander pianos, after EPIC 88's own
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
     return rigs;

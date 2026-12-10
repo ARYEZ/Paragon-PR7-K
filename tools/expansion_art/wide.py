@@ -36,7 +36,7 @@ SPEC = [
     ('psistorm', 'PS', 150, 1000, 600, True), ('bloodwave', 'BW', 150, 1100, -1, False), ('dustfall', 'DF', 80, 1100, -1, False),
     ('superposition', 'SP', 200, 1150, -1, False), ('severed', 'SV', 100, 1050, -1, False), ('slingblade', 'SB', 0, 0, -1, True),
     ('paradox', 'PX', 150, 1150, -1, False), ('meltdown', 'MD', 100, 1000, -1, True),
-    ('atomicage', 'AA', 250, 950, 900, True), ('hyperdrive', 'HD', 100, 1000, -1, False), ('epic88', 'EP', 300, 1050, -1, False),
+    ('atomicage', 'AA', 250, 950, 900, True), ('hyperdrive', 'HD', 100, 1000, -1, False),
     ('maestro', 'MA', 300, 1200, -1, False), ('hextech', 'HX', 200, 1000, -1, False), ('stolensky', 'SK', 150, 1050, -1, False),
     ('drowneddeco', 'DD', 300, 1200, -1, False), ('neweden', 'NE', 200, 1150, -1, False),
     ('gunslinger', 'GS', 250, 1000, -1, False), ('machinesupremacy', 'WW', 80, 1000, -1, False), ('lastday', 'LD', 300, 1050, 900, True),

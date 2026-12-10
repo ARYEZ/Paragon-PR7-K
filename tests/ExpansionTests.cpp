@@ -231,26 +231,6 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Arp"] == 1);
             continue;
         }
-        if (x == 26)
-        {
-            // EPIC 88 (1.24.0, GRAND CINEMA's place): the thirteen kept pianos, then the 17 Patched Grand patches.
-            REQUIRE (rigs.size() == 30 + 7);   // (1.60.0) and bank A's seven Salamander pianos
-            std::map<juce::String, int> perType;
-            for (size_t i = 0; i < rigs.size(); ++i)
-            {
-                CHECK (rigs[i].number == (int) i + 1);
-                CHECK (rigs[i].getSlotName() == "EP" + juce::String (i + 1).paddedLeft ('0', 2));
-                CHECK (rigs[i].tags.contains ("EPIC 88"));
-                ++perType[typeOf (rigs[i])];
-            }
-            CHECK (perType["Lead"] == 3);
-            CHECK (perType["Pad"] == 3);
-            CHECK (perType["Bass"] == 1);
-            CHECK (perType["Keys"] == 20 + 7);
-            CHECK (perType["Arp"] == 2);
-            CHECK (perType["Pluck"] == 1);
-            continue;
-        }
         if (x == 47)
         {
             // MACHINE SUPREMACY (CYBERDYNE until 1.59.0; 1.43.0): its 18 synth presets, then all of Brute Matrix (Analog Titans is Analog Warrior's copy).
@@ -387,15 +367,26 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 27)
         {
-            // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra and Trap Empire.
-            REQUIRE (rigs.size() == 117);   // (1.52.0) Trap Empire NEW EDEN's
+            // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra (Trap Empire NEW EDEN's since 1.52.0); then (1.65.0)
+            // EPIC 88's thirty pianos, bank A's seven Salamander pianos, Grand Concert Harp's eleven and our six harps.
+            REQUIRE (rigs.size() == 117 + 30 + 7 + 11 + 6);
+            int harps = 0, ours = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "MA" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Trap Orchestra") || rigs[i].tags.contains ("Trap Empire")));
+                CHECK (rigs[i].tags.contains ("MAESTRO"));
+                CHECK_FALSE (rigs[i].tags.contains ("EPIC 88"));
+                if (i < 117)
+                    CHECK ((i < 18) == ! rigs[i].tags.contains ("Trap Orchestra"));
+                const auto harp = rigs[i].tags.contains ("Grand Concert Harp");
+                CHECK (harp == (i >= 117 + 37));
+                harps += harp ? 1 : 0;
+                ours += rigs[i].tags.contains ("Ours") ? 1 : 0;
             }
+            CHECK (harps == 17);
+            CHECK (ours == 6);
             continue;
         }
         if (x == 29)
@@ -568,7 +559,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (fatty == 32);
             continue;
         }
-        if (x == 51)
+        if (x == 26)   // (1.65.0) in EPIC 88's place
         {
             // RAPTURE (1.64.0): its 18 synth presets, then Dark Orchestra's 36 and Hybrid Orchestra's 37.
             REQUIRE (rigs.size() == 18 + 36 + 37);
@@ -1674,6 +1665,8 @@ TEST_CASE ("MAESTRO: MACRO 3 is LEGION on every preset, resting at its left; eve
     for (const auto& rig : makeExpansionRigs())
     {
         if (rig.bank != Rig::numBanks + 27)   // MAESTRO: the twenty-eighth expansion
+            continue;
+        if (rig.number > 117)   // (1.65.0) the pianos and harps (BLOOM)
             continue;
         ++count;
         INFO (rig.name);
@@ -2878,7 +2871,7 @@ TEST_CASE ("RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else", "
     std::map<juce::String, int> columns;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 51)   // RAPTURE: the fifty-second expansion
+        if (rig.bank != Rig::numBanks + 26)   // RAPTURE: EPIC 88's place since 1.65.0
             continue;
         INFO (rig.name);
         const auto value = [&] (const juce::String& id, float otherwise)
@@ -3396,14 +3389,14 @@ TEST_CASE ("FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its 
     CHECK (used.size() == 5);   // Shinyguitar, the orchestra, Meatbass, VCSL, the Kay banjo
 }
 
-TEST_CASE ("EPIC 88: thirteen kept pianos with real piano versions, then the owner's Patched Grand patches as sampled; MACRO 3 BLOOM resting at its left", "[rigs][expansions][bloom]")
+TEST_CASE ("MAESTRO's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with real piano versions, then the owner's Patched Grand patches as sampled; MACRO 3 BLOOM resting at its left", "[rigs][expansions][bloom]")
 {
     ParagonX1AudioProcessor processor;
     int count = 0, classic = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 26)   // EPIC 88 (GRAND CINEMA until 1.24.0): the twenty-seventh expansion
-            continue;
+        if (rig.bank != Rig::numBanks + 27 || rig.number <= 117 || rig.tags.contains ("Grand Concert Harp"))
+            continue;   // (1.65.0) MAESTRO's pianos: EPIC 88's (GRAND CINEMA until 1.24.0), after MAESTRO's own 117
         ++count;
         INFO (rig.name);
         static const char* kept[] { "Lone Melody", "Octave Theme", "Halo Lead", "Piano Over Strings", "Reverse Swell",
@@ -3413,7 +3406,7 @@ TEST_CASE ("EPIC 88: thirteen kept pianos with real piano versions, then the own
         {
             // (1.60.0) bank A's Salamander pianos, after the rest, as they were: the Salamander itself, their own macros.
             ++classic;
-            CHECK (rig.number == 30 + classic);
+            CHECK (rig.number == 117 + 30 + classic);
             CHECK (rig.sampled == nullptr);
             REQUIRE (rig.sfz.count (0) == 1);
             CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::salamanderGrand());
@@ -3583,7 +3576,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 34, &libraries::zamplerCastor(), { ParamIDs::sweepOn } },
                          { 0, &libraries::zamplerAlphaJuno(), { ParamIDs::blackholeOn } },
                          { 28, &libraries::zamplerTrickster(), { ParamIDs::overchargeOn } },
-                         { 26, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } },
+                         { 27, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } },   // (1.65.0) MAESTRO's pianos
+                         { 27, &libraries::zamplerGrandConcertHarp(), { ParamIDs::bloomOn } },   // (1.65.0) MAESTRO's harps
                          { 30, &libraries::zamplerNeurobass(), { ParamIDs::submergeOn } },
                          { 15, &libraries::zamplerAlchemist(), { ParamIDs::trailOn } },
                          { 10, &libraries::zamplerTitanium(), { ParamIDs::leviathanOn } },
@@ -3605,8 +3599,8 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 49, &libraries::zamplerDeephouseFactory(), { ParamIDs::rushOn } },
                          { 50, &libraries::zamplerTheIcon(), { ParamIDs::dustOn } },   // BALANCE (1.63.0)
                          { 50, &libraries::zamplerMaxifreak(), { ParamIDs::dustOn } },
-                         { 51, &libraries::zamplerDarkOrchestra(), { ParamIDs::sealsOn } },   // RAPTURE (1.64.0)
-                         { 51, &libraries::zamplerHybridOrchestra(), { ParamIDs::sealsOn } },
+                         { 26, &libraries::zamplerDarkOrchestra(), { ParamIDs::sealsOn } },   // RAPTURE (1.64.0; 26 since 1.65.0)
+                         { 26, &libraries::zamplerHybridOrchestra(), { ParamIDs::sealsOn } },
                          { 23, &libraries::zamplerSynthMonsters(), { ParamIDs::infernalOn } },   // its FX: MELTDOWN (1.52.0)
                          { 18, &libraries::zamplerBlackHole(), { ParamIDs::colossusOn } },      // DUSTFALL (1.51.0)
                          { 33, &libraries::zamplerElectroTitan(), { ParamIDs::jackinOn } },     // MACHINE SUPREMACY (1.51.0)
@@ -3897,8 +3891,9 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         const auto melt = rig.bank == Rig::numBanks + 23;      // MELTDOWN: 66 BPM in D minor, slow, with half-step clusters
         const auto atomic = rig.bank == Rig::numBanks + 24;    // ATOMIC AGE: 116 BPM in C major, a cheerful lounge, C6 Fmaj7 Dm7 G7
         const auto hyper = rig.bank == Rig::numBanks + 25;     // HYPERDRIVE: 104 BPM in G minor, heroic and marching
-        const auto cinema = rig.bank == Rig::numBanks + 26;    // GRAND CINEMA: 72 BPM in D minor, piano with the pedal
-        const auto maestro = rig.bank == Rig::numBanks + 27;   // MAESTRO: 90 BPM in D minor, the wheel riding the dynamics
+        // GRAND CINEMA / EPIC 88's pianos (MAESTRO's since 1.65.0, with the harps): 72 BPM in D minor, piano with the pedal
+        const auto cinema = rig.bank == Rig::numBanks + 27 && rig.number > 117;
+        const auto maestro = rig.bank == Rig::numBanks + 27 && ! cinema;   // MAESTRO: 90 BPM in D minor, the wheel riding the dynamics
         const auto twin = rig.bank == Rig::numBanks + 28;      // TWIN SPIRES: 95 BPM in E minor, Em C G D
         const auto stolen = rig.bank == Rig::numBanks + 29;    // STOLEN SKY: 72 BPM in B minor, Bm G D A
         const auto drowned = rig.bank == Rig::numBanks + 30;   // DROWNED DECO: 92 BPM in F minor, Fm7 Dbmaj7 Bbm7 C7
@@ -3916,7 +3911,7 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         const auto reign = rig.bank == Rig::numBanks + 43;     // NIGHT REIGN: 112 BPM in D harmonic minor, Dm Bb Gm A
         const auto sun = rig.bank == Rig::numBanks + 44;       // SUNTHRONE: 100 BPM in E minor, Em C Am B, call and response
         const auto game = rig.bank == Rig::numBanks + 45;      // GAME OVER: 150 BPM in A minor, Am F C G (chords held for CARTRIDGE's turns)
-        const auto cyber = rig.bank == Rig::numBanks + 47 || rig.bank == Rig::numBanks + 48 || rig.bank == Rig::numBanks + 49 || rig.bank == Rig::numBanks + 50 || rig.bank == Rig::numBanks + 51;   // CYBERDYNE and PRIME TIME (1.51.0): 95 BPM in F minor, Fm Db Bbm C (held, for RELENTLESS)
+        const auto cyber = rig.bank == Rig::numBanks + 47 || rig.bank == Rig::numBanks + 48 || rig.bank == Rig::numBanks + 49 || rig.bank == Rig::numBanks + 50 || rig.bank == Rig::numBanks + 26;   // CYBERDYNE and PRIME TIME (1.51.0): 95 BPM in F minor, Fm Db Bbm C (held, for RELENTLESS)
         p.song.bpm = hell ? 140.0 : star ? 100.0 : sand ? 90.0 : data ? 120.0 : last ? 70.0 : sim ? 130.0 : dream ? 80.0
                    : night ? 100.0 : unspoken ? 70.0 : shrine ? 72.0 : stowaway ? 60.0 : fury ? 140.0 : ascent ? 80.0 : refract ? 75.0 : psi ? 120.0 : blood ? 120.0 : dust ? 70.0 : super ? 90.0 : sev ? 96.0 : sling ? 110.0 : para ? 80.0 : melt ? 66.0 : atomic ? 116.0 : hyper ? 104.0 : cinema ? 72.0 : maestro ? 90.0 : twin ? 95.0 : stolen ? 72.0 : drowned ? 92.0 : eden ? 108.0 : gun ? 96.0 : machine ? 128.0 : lastday ? 100.0 : play ? 108.0 : divide ? 84.0 : descent ? 96.0 : noon ? 96.0 : steel ? 140.0 : wicked ? 128.0 : ronin ? 84.0 : reign ? 112.0 : sun ? 100.0 : game ? 150.0 : cyber ? 95.0 : 85.0;
         const auto beat = 60.0 / p.song.bpm;
@@ -6737,11 +6732,11 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
     const char* drawn[] { "NEON RAIN", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE",
                           "NEGATIVE SPACE", "TOMORROWLAND", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
                           "PSI STORM", "BLOODWAVE", "DUSTFALL", "SUPERPOSITION", "SEVERED", "SLINGBLADE", "PARADOX", "MELTDOWN",
-                          "ATOMIC AGE", "HYPERDRIVE", "EPIC 88", "MAESTRO", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
+                          "ATOMIC AGE", "HYPERDRIVE", "RAPTURE", "MAESTRO", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
                           "GUNSLINGER", "WETWARE", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",
                           "STEEL TITANS", "WICKED GAME", "RONIN", "NIGHT REIGN", "SUNTHRONE", "GAME OVER", "SANCTUM",
-                          "MACHINE SUPREMACY", "PRIME TIME", "MIDNIGHT SUN", "BALANCE", "RAPTURE" };   // (1.59.0: CYBERDYNE renamed MACHINE SUPREMACY, the old one WETWARE)
-    for (int k = 0; k < 52; ++k)
+                          "MACHINE SUPREMACY", "PRIME TIME", "MIDNIGHT SUN", "BALANCE" };   // (1.65.0: RAPTURE in EPIC 88's place)   // (1.59.0: CYBERDYNE renamed MACHINE SUPREMACY, the old one WETWARE)
+    for (int k = 0; k < 51; ++k)
     {
         const auto bank = Rig::numBanks + k;
         INFO (Rig::bankName (bank));
@@ -6757,9 +6752,9 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
         CHECK (wide.getHeight() == 428);
     }
     CHECK_FALSE (RigBrowser::wideArtworkFor (0).isValid());
-    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 52).isValid());
+    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 51).isValid());
     CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
-    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 52).isValid());   // nor a bank past the last expansion
+    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 51).isValid());   // nor a bank past the last expansion
     CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());
 
     ParagonX1AudioProcessor processor;
