@@ -3673,18 +3673,31 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
             if (! rig.sfz.begin()->second.startsWith ("{sfz:" + juce::String (bank.library->folder) + "}"))
                 continue;   // another pack's patch in the same bank (LAST LIGHT): checked with its own pack
             INFO (rig.name);
-            const auto render = [&] (bool effect)
+            const auto renderIn = [&] (Plugin& q, bool effect)
             {
-                p.load (rig.name);
+                q.load (rig.name);
                 if (! effect)
                     for (const auto& id : bank.without)
-                        p.processor.getParameters().getParameter (id)->setValueNotifyingHost (0.0f);
+                        q.processor.getParameters().getParameter (id)->setValueNotifyingHost (0.0f);
                 Events e;
                 chord (e, 0.0, 2.0, { 57, 60, 64 });
                 std::vector<float> left, right;
-                p.play (3.0, e, &left, &right);
+                q.play (3.0, e, &left, &right);
                 left.insert (left.end(), right.begin(), right.end());
                 return left;
+            };
+            // (1.65.0) PANGEA's own harps keep the CHORUS and the echoes the first render left running (a load doesn't
+            // clear them): each of their renders gets a fresh plugin, the stand-in pack linked in.
+            const auto render = [&] (bool effect)
+            {
+                if (! rig.tags.contains ("Ours"))
+                    return renderIn (p, effect);
+                Plugin q;
+                q.processor.setNonRealtime (true);
+                q.processor.getLibrariesFolder().createDirectory();
+                p.processor.getLibrariesFolder().getChildFile (bank.library->folder)
+                    .createSymbolicLink (q.processor.getLibrariesFolder().getChildFile (bank.library->folder), true);
+                return renderIn (q, effect);
             };
             const auto as = render (true);
             const auto without = render (false);
