@@ -28787,7 +28787,7 @@ namespace
         x.add (blast);
 
         auto mind = x.make ("Mind Control", 2, { "Lead", "Villains", "Acid", "Hypnotic" },
-            "The villain's hypnotic hold: a square through a screaming resonant filter that sways in dotted eighths, a "
+            "The villain's hypnotic hold: a square through a screaming resonant filter that sways in eighths, a "
             "slow vibrato, notes sliding into each other. MACRO 3 brings in the SIDEKICK, a henchman's acid line under "
             "it. MOD WHEEL: more sway. MACROS: BRIGHT, SPACE, SIDEKICK.");
         mind.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.5f)
@@ -28796,7 +28796,7 @@ namespace
             .set (ParamIDs::fltKey, 0.5f)
             .ampEnvelope (4.0f, 600.0f, 0.9f, 250.0f)
             .mono (80.0f);
-        synced (mind, 0, LW::triangle, "1/8 dotted");
+        synced (mind, 0, LW::triangle, "1/8");
         route (mind, "lfo1", ParamIDs::fltCutoff, 0.12f);
         route (mind, "modWheel", ParamIDs::fltCutoff, 0.1f);
         route (mind, "macro1", ParamIDs::fltCutoff, 0.2f);
@@ -28900,12 +28900,13 @@ namespace
         pkBend (strength, 14.0f, 0.04f, -0.7f);
         strength.filter (FilterType::lp24, 900.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.3f)
                 .ampEnvelope (1.0f, 500.0f, 0.75f, 180.0f)
+                .shaper (0, synth::ShaperModel::sineFold, 0.3f, true)
                 .mono (0.0f);
         route (strength, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
         route (strength, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (strength, RT::room, 0.3f, 0.06f);
         sidekick (strength, { machine, same, 0, 0.3f, 0.75f, 0.65f, 0.3f, 0.6f, 0.55f });
-        strength.set (ParamIDs::patchLevel, -0.2f);
+        strength.set (ParamIDs::patchLevel, -3.7f);
         x.add (strength);
 
         auto henchman = x.make ("Acid Henchman", 8, { "Bass", "Villains", "Acid", "Squelch" },
@@ -28927,25 +28928,26 @@ namespace
         x.add (henchman);
 
         auto street = x.make ("Street Level", 9, { "Bass", "City", "Rolling", "Sub" },
-            "Down at street level: a rolling techno sub, a sine with a soft square an octave up that dies a little faster, "
-            "a short tight room. MACRO 3 brings in the SIDEKICK rolling over it. MOD WHEEL: more of the square. "
+            "Down at street level: a rolling techno bass, a narrow pulse snapping through a resonant filter on every note "
+            "over a clean sine an octave down, a short tight room. MACRO 3 brings in the SIDEKICK rolling over it. MOD WHEEL: "
+            "more snap. "
             "MACROS: BRIGHT, SPACE, SIDEKICK.");
-        street.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f);
-        on (street, 1, pulse, 0.0f);
-        street.osc (1, "Transpose", 12.0f).osc (1, "Width", 0.45f);
-        pkPartial (street, 1, 0, 0.14f, 0.3f);
-        street.filter (FilterType::lp12, 700.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+        street.osc (0, "Wave", pulse).osc (0, "Width", 0.3f).osc (0, "Volume", 0.5f);
+        on (street, 1, sine, 0.35f);
+        street.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        street.filter (FilterType::lp24, 320.0f, 0.4f, 0.5f).filterEnvelope (0.0f, 160.0f, 0.2f, 100.0f)
+              .set (ParamIDs::fltKey, 0.4f)
               .ampEnvelope (1.0f, 300.0f, 0.7f, 120.0f)
               .mono (0.0f);
-        route (street, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (street, "modWheel", ParamIDs::fltEnv, 0.25f);
         route (street, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (street, RT::room, 0.25f, 0.05f);
         sidekick (street, { rolling, same, 0, 0.3f, 0.75f, 0.55f, 0.25f, 0.55f, 0.55f });
-        street.set (ParamIDs::patchLevel, 0.9f);
+        street.set (ParamIDs::patchLevel, -0.9f);
         x.add (street);
 
         // ---- KEYS --------------------------------------------------------------------------------------------
-        auto theme = x.make ("Hero Theme", 10, { "Keys", "Heroes", "Stab", "Chord" },
+        auto theme = x.make ("Hero Stab", 10, { "Keys", "Heroes", "Stab", "Chord" },
             "The hero's theme as a techno stab: saws and a fifth in every note (the chorder) through a filter that snaps "
             "shut, short and bright, ping-pong echoes after. MACRO 3 brings in the SIDEKICK under the chords. MOD "
             "WHEEL: a longer stab. MACROS: BRIGHT, SPACE, SIDEKICK.");

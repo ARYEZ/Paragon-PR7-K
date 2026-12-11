@@ -10,7 +10,7 @@ Your theme and name: a superhero city of the 2000s, played as techno and acid (n
 ARCHETYPE has 148 presets, AR01-AR148:
 
 - **AR01-AR18: 18 of our own**, in three columns:
-  - **The heroes:** Energy Blast, Force Field, Super Strength, Hero Theme, Super Speed, Lightning Strike.
+  - **The heroes:** Energy Blast, Force Field, Super Strength, Hero Stab, Super Speed, Lightning Strike.
   - **The villains:** Mind Control, Dark Portal, Acid Henchman, Lair Organ, Doom Machine, Ice Blast.
   - **The city:** Flight Path, Skyline Patrol, Street Level, Signal Tower, Night Watch, Teleport.
 - **Then Zampler's Analog Pressure (86) and Ana Logue (44)**, each patch as sampled. They need the folders

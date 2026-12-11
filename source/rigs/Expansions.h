@@ -362,7 +362,7 @@ namespace expansions
           "at full. Our own sounds. Then Zampler's The Icon and Maxifreak, as sampled (your own copies)." },
         { "ARCHETYPE", "AR",
           "A superhero city at night, played as techno and acid: the heroes (an energy blast, a force field, a punch "
-          "that cracks pavement, the hero's theme, super speed, lightning), the villains (mind control, a dark portal, an "
+          "that cracks pavement, the hero's stab, super speed, lightning), the villains (mind control, a dark portal, an "
           "acid henchman, a lair's organ, a doom machine, an ice blast) and the city (a flight over the rooftops, the "
           "skyline on patrol, the street, a signal tower, the night watch, a teleport). Built round SIDEKICK (1.67.0) and "
           "MACRO 3, SIDEKICK: a partner's acid line in sixteenths on the notes you hold, in time with the song. Our own "
