@@ -3583,7 +3583,7 @@ namespace
         route (trees, "lfo2", ParamIDs::osc (0, "Volume"), 0.25f);
         route (trees, "modWheel", ParamIDs::voiceSharp, -0.3f);
         route (trees, "macro1", ParamIDs::voiceSize, -0.25f);
-        delay (trees, "1/2 dotted", 0.4f, 0.2f, true, 3.0f);
+        delay (trees, "1/2", 0.4f, 0.2f, true, 3.0f);
         finish (trees, whisper, RT::cathedral, 0.9f, 0.3f);
         trees.set (ParamIDs::patchLevel, 3.7f);
         x.add (trees);
