@@ -17,7 +17,7 @@ namespace expansions
 
     inline constexpr std::array<Expansion, 52> list
     {{
-        { "NEON RAIN", "NR",
+        { "OFFWORLD", "OW",   // (1.70.0: NEON RAIN renamed, the owner's ask; was code NR)
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
           "strings, a distant thunder bass, brassy night keys and a slow chord sequence), then 38 patches from Zampler's "
           "Alpha Juno, the ones you chose, each exactly as it was sampled, with echoes and reverb. Needs your own copy of "
@@ -273,7 +273,7 @@ namespace expansions
           "further and brought up). Then the plugin's first sounds, bank A's until 1.60.0: Init, the starting points, "
           "the wavetable, FM, drawn and formant showcases, the effects demos and the twelve ORBIT presets (each keeps "
           "its own macros). Last, the basses and keys of Zampler's Enter The Overheim, as they were sampled (needs your "
-          "own copy in PR7-K's Libraries folder; its leads, pads and effects are NEON RAIN's). Our own sounds; no "
+          "own copy in PR7-K's Libraries folder; its leads, pads and effects are OFFWORLD's (was NEON RAIN)). Our own sounds; no "
           "product named." },
         { "STEEL TITANS", "ST",
           "Giant machines and the drop: dubstep and festival anthems in one bank. The heroes: a huge supersaw anthem "

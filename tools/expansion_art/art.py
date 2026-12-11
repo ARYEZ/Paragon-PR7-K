@@ -294,8 +294,8 @@ def neonrainStreet():
     for _ in range(140):                               # splashes on the street
         x, y, w = rr.randint(0, W), rr.randint(street + 20, H - 10), rr.randint(6, 18)
         sc.t.ellipse([x - w, y - w // 4, x + w, y + w // 4], outline=dim(PINK, 0.5))
-    s, a, sh = title('NEON RAIN', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
-    compose(5, sc.render(), s, a, sh, 'neonrain', 'NR')
+    s, a, sh = title('OFFWORLD', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
+    compose(5, sc.render(), s, a, sh, 'neonrain', 'OW')
 
 def neonrainCity():
     # (1.37.0, mock-up B) the megacity from above at night: dark blocks to the horizon in layers of fog, a few towers
@@ -360,8 +360,8 @@ def neonrainCity():
     for _ in range(2600):
         x, y, L, b = rr.randint(-200, W), rr.randint(-60, H), rr.randint(30, 90), rr.random()
         sc.t.line([(x, y), (x + L * 0.18, y + L)], fill=dim(mix(hue(x / W), WHITE, 0.25), 0.1 + 0.35 * b * b), width=1)
-    s, a, sh = title('NEON RAIN', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
-    compose(5, sc.render(), s, a, sh, 'neonrain', 'NR')
+    s, a, sh = title('OFFWORLD', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
+    compose(5, sc.render(), s, a, sh, 'neonrain', 'OW')
 
 def neonrain():
     # A rain-soaked neon city at night (the scene the owner approved first, kept as drawn).
@@ -446,8 +446,8 @@ def neonrain():
     glowb=ImageChops.add(glow.filter(ImageFilter.GaussianBlur(14)),glow.filter(ImageFilter.GaussianBlur(4)))
     scene=ImageChops.add(ImageChops.add(art,glowb),rain)
     scene=ImageChops.add(scene,glow)
-    s, a, sh = title('NEON RAIN', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
-    compose(5, scene, s, a, sh, 'neonrain', 'NR')
+    s, a, sh = title('OFFWORLD', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube', broken=8)
+    compose(5, scene, s, a, sh, 'neonrain', 'OW')
 
 def starcourt():
     sc = Scene(); r = random.Random(5); hz = 820

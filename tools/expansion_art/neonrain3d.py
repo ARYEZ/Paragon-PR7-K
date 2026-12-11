@@ -1,4 +1,4 @@
-# NEON RAIN's pictures in 3D (the owner's ask: every expansion in the style of CHROMEFURY's chase and PLAYGROUND):
+# OFFWORLD's pictures in 3D (NEON RAIN until 1.70.0) (the owner's ask: every expansion in the style of CHROMEFURY's chase and PLAYGROUND):
 # the rain-soaked megacity from above, as approved in 1.37.0 (towers, flare stacks burning, searchlights, hovercars,
 # rain), now built as solid shapes seen by a perspective camera (neon3d.py): black gloss, neon edges by their place
 # across the picture, lit windows, the glow of what's behind blocked by what's in front. Our own city.
@@ -233,15 +233,15 @@ scene = out.resize((v.W, v.H), Image.LANCZOS)
 
 # ---- the title: Tilt Neon, every letter lit (the half-lit N taken out at the owner's word) ----
 g['W'], g['H'] = 1100, 1260
-s, al, sh = g['title']('NEON RAIN', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube')
+s, al, sh = g['title']('OFFWORLD', 'TiltNeon%5BXROT,YROT%5D.ttf', 165, 150, 'tube')
 if MODE == 'tall':
     flat = np.zeros((1260, 1100, 3), np.float32) + np.array(g['LIST_BG'], np.float32)
     res = g['blend'](flat, scene, s, al, sh * 0.5, 0.62)
-    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/art_NR.jpg', quality=86, optimize=True, progressive=True)
+    Image.fromarray(np.clip(res, 0, 255).astype(np.uint8)).save(f'{OUT}/art_OW.jpg', quality=86, optimize=True, progressive=True)
 else:
     WIDE = os.path.join(HERE, 'wide.py')
     wsrc = open(WIDE).read(); wsrc = wsrc[:wsrc.index("for fn, code, y0, y1, hzT, withStars in SPEC:")]
     w = {'__file__': WIDE}
     sys.argv = ['wide.py', FONTS, OUT]
     exec(compile(wsrc, 'wide.py', 'exec'), w)
-    w['finish'](np.asarray(scene, np.float32), w['wideTitle'](('drawn', (s, al), {})), 'NR')
+    w['finish'](np.asarray(scene, np.float32), w['wideTitle'](('drawn', (s, al), {})), 'OW')

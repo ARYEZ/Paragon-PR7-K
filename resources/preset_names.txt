@@ -1685,104 +1685,104 @@ MS105	Slicer Keys	Liquid Blade Arm
 MS106	Spirit Keys	Human Spirit
 MS107	Tendrites Keys	Tendril Network
 MS108	White Keys	White Hot Flash
-NR01	Brass Requiem	Tyrell Pyramid Brass
-NR02	Smoke And Reeds	Rachael's Saxophone
-NR03	Ion Mist	Off-World Mist
-NR04	Memory Strings	Implanted Memories
-NR05	Distant Thunder	Spinner Thunder
-NR06	Night Shift Keys	Bradbury Night Shift
-NR07	Skyline Sequence	Hades Landscape
-NR08	Alpha Harp	Unicorn Harp
-NR09	Dreamer	Electric Sheep
-NR10	Chorus Lead	Zhora's Snake Dance
-NR11	Poly Noise	Acid Rain Static
-NR12	Sonic State	Esper Enhance
-NR13	Synth Brass	Blade Runner Blues
-NR14	Ambient Pad	Tears In Rain
-NR15	Cosmos	Shoulder Of Orion
-NR16	Dark Strings	Bradbury Stairwell
-NR17	Deep Space	Tannhauser Gate
-NR18	Doom Pad	Retirement Notice
-NR19	Floating Pad	Floating Spinner
-NR20	Hi Strings	Owl In The Pyramid
-NR21	Silk String Pad	Rachael's Hair Down
-NR22	Space Probe	Off-World Colony Ad
-NR23	String Pad	Nexus-6 Strings
-NR24	Sweep Pad	Tyrell Searchlight
-NR25	Tangerines	Neon Geisha Billboard
-NR26	Universe	Attack Ships On Fire
-NR27	Angelic Pad	Fiery The Angels Fell
-NR28	Bursts	Blaster Bursts
-NR29	Stepper	Voight-Kampff Steps
-NR30	Analog Bass	Chinatown Bass
-NR31	Electric Bass	Electric Snake
-NR32	Growling	Leon's Growl
-NR33	Lush Bass	Animoid Row
-NR34	Ladder Bass I	Spinner Bass I
-NR35	Ladder Bass II	Spinner Bass II
-NR36	Ladder Bass III	Spinner Bass III
-NR37	Noise Bass	Rain On Steel
-NR38	Synth Bass	Tyrell Corp Bass
-NR39	Alpha Pluck	Origami Unicorn
-NR40	Bella Bell	Snake Scale Bell
-NR41	Berlin Keys	Pris's Doll House
-NR42	Noisy Synth	Static Of LA 2019
-NR43	Plucky	Origami Chicken
-NR44	Poly Mood	Deckard's Mood
-NR45	Reso Stab	Gaff's Stab
-NR46	Filteria Lead	Nexus Filter
-NR47	Sharp Leader	Roy Batty's Lead
-NR48	Tension Lead	Interrogation Room
-NR49	Ecstatic Lead	More Human Than Human
-NR50	Calm Down Pad	Calm Before Retirement
-NR51	Dantes Pad	Dante's Los Angeles
-NR52	Moving Shadows Pad	Shadows In The Rain
-NR53	Rumbling Space Pad	Rumbling Off-World
-NR54	Smoothness Pad	Smooth Neon Glow
-NR55	Popper Bass	Chew's Eye Lab
-NR56	Aquaria Keys	Rain-Soaked Keys
-NR57	Kopenhamn Keys	Holden's Office
-NR58	Lonely Isle Keys	Lonely Replicant
-NR59	Lovely Keys	Lovely Rachael
-NR60	Plucky Classic	Unicorn Dream
-NR61	Acid Saw	Acid Rain Saw
-NR62	Always In Place	Wake Up Time To Die
-NR63	Crispee	Crisp Photograph
-NR64	Decent Sirena	Police Spinner Siren
-NR65	Eighties Pop	Coca-Cola Blimp
-NR66	Heavy Stuff	Heavy Kowalski
-NR67	Kreissaege	Batty Unleashed
-NR68	Ladder Mood	Penthouse Rooftop
-NR69	Plastic Flute	Artificial Owl
-NR70	Plastic Harp	Replicant Harp
-NR71	Pulse Lead	Four-Year Lifespan
-NR72	Rusty Flute	Rusty Fire Escape
-NR73	Sine Flute	Gaff's Whistle
-NR74	Sub Or Leader	Nexus Leader
-NR75	Super Raw	Raw Kill Order
-NR76	Synco	Dove Released
-NR77	The Captain	Captain Bryant
-NR78	The Fatness	Bryant's Bulk
-NR79	The Sentinel	Rooftop Sentinel
-NR80	Tronica	Tyrell Electronica
-NR81	Undisputed King	God Of Biomechanics
-NR82	Under Lead	Underground Market
-NR83	Bright Future Pad	A New Life Awaits
-NR84	Deep Pad	Deep Pyramid
-NR85	Distrance	Long Way From Home
-NR86	Gentle Man	Mr Tyrell's Calm
-NR87	Icy Winds	Eye Works Freezer
-NR88	Mighty Pad	Mighty Ziggurat
-NR89	Moody Night	Rain Night Noir
-NR90	Natural Beauty	Real Owl Beauty
-NR91	Overswell	Swelling Neon
-NR92	Phase Of Life	Incept Date
-NR93	Spooky Town	Spooky Bradbury
-NR94	The Runner	The Blade Runner
-NR95	Another World FX	Another Off-World
-NR96	Drum Expander	Neon Street Drums
-NR97	Malfunction	Replicant Malfunction
-NR98	Random FX	Spinner Static
+OW01	Brass Requiem	Tyrell Pyramid Brass
+OW02	Smoke And Reeds	Rachael's Saxophone
+OW03	Ion Mist	Off-World Mist
+OW04	Memory Strings	Implanted Memories
+OW05	Distant Thunder	Spinner Thunder
+OW06	Night Shift Keys	Bradbury Night Shift
+OW07	Skyline Sequence	Hades Landscape
+OW08	Alpha Harp	Unicorn Harp
+OW09	Dreamer	Electric Sheep
+OW10	Chorus Lead	Zhora's Snake Dance
+OW11	Poly Noise	Acid Rain Static
+OW12	Sonic State	Esper Enhance
+OW13	Synth Brass	Blade Runner Blues
+OW14	Ambient Pad	Tears In Rain
+OW15	Cosmos	Shoulder Of Orion
+OW16	Dark Strings	Bradbury Stairwell
+OW17	Deep Space	Tannhauser Gate
+OW18	Doom Pad	Retirement Notice
+OW19	Floating Pad	Floating Spinner
+OW20	Hi Strings	Owl In The Pyramid
+OW21	Silk String Pad	Rachael's Hair Down
+OW22	Space Probe	Off-World Colony Ad
+OW23	String Pad	Nexus-6 Strings
+OW24	Sweep Pad	Tyrell Searchlight
+OW25	Tangerines	Neon Geisha Billboard
+OW26	Universe	Attack Ships On Fire
+OW27	Angelic Pad	Fiery The Angels Fell
+OW28	Bursts	Blaster Bursts
+OW29	Stepper	Voight-Kampff Steps
+OW30	Analog Bass	Chinatown Bass
+OW31	Electric Bass	Electric Snake
+OW32	Growling	Leon's Growl
+OW33	Lush Bass	Animoid Row
+OW34	Ladder Bass I	Spinner Bass I
+OW35	Ladder Bass II	Spinner Bass II
+OW36	Ladder Bass III	Spinner Bass III
+OW37	Noise Bass	Rain On Steel
+OW38	Synth Bass	Tyrell Corp Bass
+OW39	Alpha Pluck	Origami Unicorn
+OW40	Bella Bell	Snake Scale Bell
+OW41	Berlin Keys	Pris's Doll House
+OW42	Noisy Synth	Static Of LA 2019
+OW43	Plucky	Origami Chicken
+OW44	Poly Mood	Deckard's Mood
+OW45	Reso Stab	Gaff's Stab
+OW46	Filteria Lead	Nexus Filter
+OW47	Sharp Leader	Roy Batty's Lead
+OW48	Tension Lead	Interrogation Room
+OW49	Ecstatic Lead	More Human Than Human
+OW50	Calm Down Pad	Calm Before Retirement
+OW51	Dantes Pad	Dante's Los Angeles
+OW52	Moving Shadows Pad	Shadows In The Rain
+OW53	Rumbling Space Pad	Rumbling Off-World
+OW54	Smoothness Pad	Smooth Neon Glow
+OW55	Popper Bass	Chew's Eye Lab
+OW56	Aquaria Keys	Rain-Soaked Keys
+OW57	Kopenhamn Keys	Holden's Office
+OW58	Lonely Isle Keys	Lonely Replicant
+OW59	Lovely Keys	Lovely Rachael
+OW60	Plucky Classic	Unicorn Dream
+OW61	Acid Saw	Acid Rain Saw
+OW62	Always In Place	Wake Up Time To Die
+OW63	Crispee	Crisp Photograph
+OW64	Decent Sirena	Police Spinner Siren
+OW65	Eighties Pop	Coca-Cola Blimp
+OW66	Heavy Stuff	Heavy Kowalski
+OW67	Kreissaege	Batty Unleashed
+OW68	Ladder Mood	Penthouse Rooftop
+OW69	Plastic Flute	Artificial Owl
+OW70	Plastic Harp	Replicant Harp
+OW71	Pulse Lead	Four-Year Lifespan
+OW72	Rusty Flute	Rusty Fire Escape
+OW73	Sine Flute	Gaff's Whistle
+OW74	Sub Or Leader	Nexus Leader
+OW75	Super Raw	Raw Kill Order
+OW76	Synco	Dove Released
+OW77	The Captain	Captain Bryant
+OW78	The Fatness	Bryant's Bulk
+OW79	The Sentinel	Rooftop Sentinel
+OW80	Tronica	Tyrell Electronica
+OW81	Undisputed King	God Of Biomechanics
+OW82	Under Lead	Underground Market
+OW83	Bright Future Pad	A New Life Awaits
+OW84	Deep Pad	Deep Pyramid
+OW85	Distrance	Long Way From Home
+OW86	Gentle Man	Mr Tyrell's Calm
+OW87	Icy Winds	Eye Works Freezer
+OW88	Mighty Pad	Mighty Ziggurat
+OW89	Moody Night	Rain Night Noir
+OW90	Natural Beauty	Real Owl Beauty
+OW91	Overswell	Swelling Neon
+OW92	Phase Of Life	Incept Date
+OW93	Spooky Town	Spooky Bradbury
+OW94	The Runner	The Blade Runner
+OW95	Another World FX	Another Off-World
+OW96	Drum Expander	Neon Street Drums
+OW97	Malfunction	Replicant Malfunction
+OW98	Random FX	Spinner Static
 TL01	Tomorrow's Theme	If We Can Dream It
 TL02	Chrome Whistle	Omnisphere Whistle
 TL03	Romance Sync	Horizons Romance

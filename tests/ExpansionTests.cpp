@@ -185,7 +185,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
 {
     REQUIRE (expansions::list.size() >= 1);
     CHECK (Rig::numBanksWithExpansions() == Rig::numBanks + (int) expansions::list.size());
-    CHECK (Rig::bankName (Rig::numBanks) == "NEON RAIN");
+    CHECK (Rig::bankName (Rig::numBanks) == "OFFWORLD");
     CHECK (Rig::bankName (Rig::numBanks - 1) == "E");
     CHECK (Rig::isExpansionBank (Rig::numBanks));
     CHECK_FALSE (Rig::isExpansionBank (Rig::numBanks - 1));
@@ -860,8 +860,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
-                CHECK (rigs[i].getSlotName() == "NR" + juce::String (i + 1).paddedLeft ('0', 2));
-                CHECK (rigs[i].tags.contains ("NEON RAIN"));
+                CHECK (rigs[i].getSlotName() == "OW" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("OFFWORLD"));
                 ++perType[typeOf (rigs[i])];
             }
             CHECK (perType["Lead"] == 8 + 4 + 22);
@@ -1113,7 +1113,7 @@ TEST_CASE ("Every expansion preset's settings, routes and macros are real ones",
     }
 }
 
-TEST_CASE ("NEON RAIN: seven kept presets, then the owner's Alpha Juno patches as sampled, MACRO 3 GRAVITY resting at its left", "[rigs][expansions][blackhole]")
+TEST_CASE ("OFFWORLD (was NEON RAIN): seven kept presets, then the owner's Alpha Juno patches as sampled, MACRO 3 GRAVITY resting at its left", "[rigs][expansions][blackhole]")
 {
     // (1.22.0) Rebuilt: STORM (DOWNPOUR) replaced by GRAVITY (BLACKHOLE at MIX 0) on every preset, the owner's word.
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
@@ -6804,7 +6804,7 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
 {
     // (1.25.0) The owner's design: each expansion a picture and its title in the list's empty middle, drawn as approved
     // a batch at a time (tools/expansion_art). Batches 1-6 (1.25.0-1.30.0): all forty-eight expansions; CYBERDYNE (1.42.0).
-    const char* drawn[] { "NEON RAIN", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE",
+    const char* drawn[] { "OFFWORLD", "HELLFORGE", "STARCOURT", "SANDSEA", "LIGHTCYCLE", "LAST LIGHT", "HARDWIRED", "DREAMSTATE",
                           "NOWHERE", "TOMORROWLAND", "UNSPOKEN", "CYBERSHRINE", "STOWAWAY", "CHROMEFURY", "ASCENSION", "REFRACTION",
                           "PSI STORM", "BLOODWAVE", "DUSTFALL", "SUPERPOSITION", "SEVERED", "SLINGBLADE", "PARADOX", "MELTDOWN",
                           "ATOMIC AGE", "HYPERDRIVE", "RAPTURE", "PANGEA", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",

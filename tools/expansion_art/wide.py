@@ -27,7 +27,7 @@ SAVE = (2130, 428)
 # OPTIONS: sky (how bright the carried sky is, 0.8), fade (the scene's left fade, 220), lines (the title over lines),
 # x0 / x1 (the crop's left and right in the tall scene)
 SPEC = [
-    ('neonrain', 'NR', 130, 860, 820, True), ('hellforge', 'HF', 100, 950, -1, False), ('starcourt', 'SC', 330, 900, 820, True),
+    ('neonrain', 'OW', 130, 860, 820, True), ('hellforge', 'HF', 100, 950, -1, False), ('starcourt', 'SC', 330, 900, 820, True),
     ('sandsea', 'SS', 280, 900, -1, True), ('lightcycle', 'LC', 640, 1120, 780, True), ('lastlight', 'LL', 380, 1150, -1, True),
     ('hardwired', 'HW', 300, 1000, 760, False), ('dreamstate', 'DR', 320, 1000, 800, True),
     ('nowhere', 'NW', 450, 1050, -1, False), ('tomorrowland', 'TL', 200, 950, 640, True), ('unspoken', 'UN', 200, 1050, -1, False),

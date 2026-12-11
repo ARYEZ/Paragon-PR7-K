@@ -1,3 +1,12 @@
+## 1.70.0
+
+### NEON RAIN is now OFFWORLD
+
+Your ask. The bank's sounds, MACRO 3 GRAVITY and every preset's name are unchanged; only the bank's name, its
+slots (NR01 is now OW01) and the title on its two pictures (the same rainy megacity) change. Your projects and
+favourites still find every preset. A YOUR ART picture named for NEON RAIN needs renaming to OFFWORLD
+(for example `OFFWORLD tall.jpg`).
+
 ## 1.69.0
 
 ### DREAMSTATE re-themed to The Sandman
