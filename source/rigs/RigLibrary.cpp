@@ -1,6 +1,7 @@
 #include "RigLibrary.h"
 
 #include "FactoryRigs.h"
+#include <ParagonArt.h>
 
 namespace
 {
@@ -21,6 +22,56 @@ namespace
 RigLibrary::RigLibrary (juce::File folderToUse) : folder (std::move (folderToUse))
 {
     rescan();
+    writeThemedNamesFile();
+}
+
+const std::map<juce::String, juce::String>& RigLibrary::themedNames()
+{
+    static const auto table = []
+    {
+        std::map<juce::String, juce::String> names;
+        int size = 0;
+        const auto* data = ParagonArt::getNamedResource ("preset_names_txt", size);
+        if (data == nullptr)
+            return names;
+        juce::StringArray lines;
+        lines.addLines (juce::String::fromUTF8 (data, size));
+        for (const auto& line : lines)
+        {
+            if (line.startsWithChar ('#'))
+                continue;
+            juce::StringArray cells;
+            cells.addTokens (line, "\t", "");
+            if (cells.size() == 3 && cells[1].trim().isNotEmpty() && cells[2].trim().isNotEmpty())
+                names[cells[1].trim()] = cells[2].trim();
+        }
+        return names;
+    }();
+    return table;
+}
+
+juce::String RigLibrary::themedNamesText() const
+{
+    juce::String text ("Paragon PR7-K: every factory preset's original name and the name it shows now (1.68.0).\n"
+                       "Each preset keeps its original name inside the plugin (projects and favourites find it by that),\n"
+                       "so a bank rebuilt from the same pack gets the same names back. Names you change yourself in the\n"
+                       "browser are kept in factory-names.txt; they win over the themed names and show here too.\n\n"
+                       "BANK\tSLOT\tORIGINAL NAME\tNAME NOW\n");
+    for (const auto& entry : entries)   // already in the browser's order
+        if (entry.isFactory)
+            text << Rig::bankName (entry.rig.bank) << "\t" << entry.rig.getSlotName() << "\t" << entry.factoryKey
+                 << "\t" << entry.rig.name << "\n";
+    return text;
+}
+
+void RigLibrary::writeThemedNamesFile() const
+{
+    if (themedNames().empty() || ! folder.createDirectory())
+        return;
+    const auto file = folder.getChildFile ("Preset Renames.txt");
+    const auto text = themedNamesText();
+    if (file.loadFileAsString() != text)
+        file.replaceWithText (text);
 }
 
 juce::File RigLibrary::defaultFolder()
@@ -52,6 +103,8 @@ void RigLibrary::rescan()
         const auto renamed = factoryNames.find (key);
         if (renamed != factoryNames.end())
             rig.name = renamed->second;
+        else if (const auto themed = themedNames().find (key); themed != themedNames().end())
+            rig.name = themed->second;   // (1.68.0)
         entries.push_back ({ std::move (rig), {}, true, key });
     }
 
@@ -187,6 +240,7 @@ bool RigLibrary::renameFactory (const juce::String& factoryKey, const juce::Stri
         factoryNames[factoryKey] = name;
     saveFactoryNames();
     rescan();
+    writeThemedNamesFile();   // (1.68.0) the list shows your new name too
     return true;
 }
 

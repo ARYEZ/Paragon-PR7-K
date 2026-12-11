@@ -7,6 +7,7 @@
 #include "PluginProcessor.h"
 #include "SampleLibraries.h"
 #include "rigs/FactoryRigs.h"
+#include <set>
 
 using Catch::Matchers::WithinAbs;
 
@@ -48,7 +49,7 @@ namespace
         const RigLibrary::Entry& entryNamed (const juce::String& name)
         {
             for (const auto& entry : processor.getRigLibrary().getEntries())
-                if (entry.rig.name == name)
+                if (entry.rig.name == name || entry.factoryKey == name)
                     return entry;
             FAIL ("No preset called " << name);
             return processor.getRigLibrary().getEntries().front();
@@ -308,11 +309,11 @@ TEST_CASE ("1.40.0: a factory preset can be renamed; it keeps its built-in name 
     {
         RigLibrary reopened (temp.folder);                            // remembered in the folder
         CHECK (reopened.findFactory ("Supersaw Lead")->rig.name == "My Big Lead");
-        REQUIRE (reopened.renameFactory ("Supersaw Lead", "   "));    // empty: the built-in name back
-        CHECK (reopened.findFactory ("Supersaw Lead")->rig.name == "Supersaw Lead");
+        REQUIRE (reopened.renameFactory ("Supersaw Lead", "   "));    // empty: its themed name back (1.68.0)
+        CHECK (reopened.findFactory ("Supersaw Lead")->rig.name == RigLibrary::themedNames().at ("Supersaw Lead"));
     }
     RigLibrary again (temp.folder);
-    CHECK (again.findFactory ("Supersaw Lead")->rig.name == "Supersaw Lead");
+    CHECK (again.findFactory ("Supersaw Lead")->rig.name == RigLibrary::themedNames().at ("Supersaw Lead"));
     CHECK (again.findFactory ("Supersaw Lead")->rig.favourite);
 }
 
@@ -464,7 +465,7 @@ TEST_CASE ("< and > step through the presets in order", "[rigs]")
     r.processor.stepRig (1);
     CHECK (r.processor.getCurrentRig().name == "Third");
     r.processor.stepRig (1);   // on into the expansions' banks (1.42.0: A-Z by name; 1.67.0: ARCHETYPE first)
-    CHECK (r.processor.getCurrentRig().name == "Energy Blast");
+    CHECK (r.processor.getCurrentRig().name == RigLibrary::themedNames().at ("Energy Blast"));
     r.processor.loadRig (r.entryNamed ("Second"));
     r.processor.stepRig (-1);   // and from the first back round to the last
     CHECK (r.processor.getCurrentRig().name == r.processor.getRigLibrary().getEntries().back().rig.name);   // the last expansion's last
@@ -637,4 +638,38 @@ TEST_CASE ("A project saved with the old drums loads without them", "[rigs]")
     drum->setAttribute ("slot", 1);
     auto rig = Rig::fromXml (rigXml);
     CHECK (rig.has_value());
+}
+
+TEST_CASE ("1.68.0: every factory preset shows its themed name, keeps its own as its identity, and the list is written", "[rigs]")
+{
+    const auto& themed = RigLibrary::themedNames();
+    const auto all = makeExpansionRigs();
+    REQUIRE (themed.size() == all.size());                      // one themed name for every preset, no leftovers
+    std::set<juce::String> originals, shown;
+    for (const auto& rig : all)
+        originals.insert (rig.name.toLowerCase());
+    for (const auto& rig : all)
+    {
+        INFO (rig.name);
+        REQUIRE (themed.count (rig.name) == 1);
+        const auto name = themed.at (rig.name);
+        CHECK (name.isNotEmpty());
+        CHECK (name.length() <= 28);
+        CHECK (shown.insert (name.toLowerCase()).second);       // unique, whatever the case
+        CHECK ((originals.count (name.toLowerCase()) == 0 || name.equalsIgnoreCase (rig.name)));
+    }
+    CHECK (themed.at ("Big Rumours") == "Reaper's Fury");       // the owner's own choice
+
+    TempRigFolder temp;
+    RigLibrary library (temp.folder);
+    const auto* entry = library.findFactory ("Big Rumours");
+    REQUIRE (entry != nullptr);
+    CHECK (entry->rig.name == "Reaper's Fury");
+    CHECK (entry->factoryKey == "Big Rumours");
+    CHECK (library.findFactory ("Reaper's Fury") == entry);
+    const auto list = temp.folder.getChildFile ("Preset Renames.txt").loadFileAsString();
+    CHECK (list.contains ("SLINGBLADE\tSB01\tBig Rumours\tReaper's Fury"));
+    REQUIRE (library.renameFactory ("Big Rumours", "My Reaper"));      // your own name wins, and the list shows it
+    CHECK (library.findFactory ("Big Rumours")->rig.name == "My Reaper");
+    CHECK (temp.folder.getChildFile ("Preset Renames.txt").loadFileAsString().contains ("SB01\tBig Rumours\tMy Reaper"));
 }

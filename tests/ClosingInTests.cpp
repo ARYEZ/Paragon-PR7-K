@@ -272,7 +272,7 @@ TEST_CASE ("CLOSING IN demo clips", "[.closingindemo]")
             processor.setPlayHead (&song);
             const RigLibrary::Entry* entry = nullptr;
             for (const auto& e : processor.getRigLibrary().getEntries())
-                if (e.rig.name == preset)
+                if (e.rig.name == preset || e.factoryKey == preset)
                     entry = &e;
             REQUIRE (entry != nullptr);
             processor.loadRig (*entry);

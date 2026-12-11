@@ -5,6 +5,7 @@
 #include "Parameters.h"
 #include "PluginProcessor.h"
 #include "rigs/UndoHistory.h"
+#include "rigs/RigLibrary.h"
 
 using Catch::Matchers::WithinAbs;
 
@@ -119,7 +120,7 @@ TEST_CASE ("Undoing a preset change brings back the previous sound", "[undo][rig
     REQUIRE (bass != nullptr);
     rig.processor.loadRig (*bass);
     rig.processor.flushUndoStep();
-    CHECK (rig.processor.getCurrentRig().name == "Classic Bass");
+    CHECK (rig.processor.getCurrentRig().name == RigLibrary::themedNames().at ("Classic Bass"));
     CHECK_FALSE (rig.processor.isRigModified());
 
     rig.processor.undo();
@@ -128,7 +129,7 @@ TEST_CASE ("Undoing a preset change brings back the previous sound", "[undo][rig
     CHECK (rig.processor.isRigModified());   // it was edited before the preset change
 
     rig.processor.redo();
-    CHECK (rig.processor.getCurrentRig().name == "Classic Bass");
+    CHECK (rig.processor.getCurrentRig().name == RigLibrary::themedNames().at ("Classic Bass"));
     CHECK_FALSE (rig.processor.isRigModified());
 }
 

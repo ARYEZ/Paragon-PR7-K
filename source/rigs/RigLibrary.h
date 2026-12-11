@@ -71,6 +71,16 @@ private:
     void loadFactoryFavourites();
     void saveFactoryFavourites() const;
     void loadFactoryNames();
+public:
+    // (1.68.0, the owner's ask) Every factory preset's themed name, built in: built-in name -> name shown
+    // (resources/preset_names.txt, "slot<TAB>built-in name<TAB>new name" a line). The owner's own renames
+    // (factory-names.txt) still win; the built-in name stays the preset's identity (projects, favourites).
+    static const std::map<juce::String, juce::String>& themedNames();
+    // The table as the owner reads it: bank, slot, original name, name now. Written into the presets folder
+    // as "Preset Renames.txt" whenever it differs from what's there.
+    juce::String themedNamesText() const;
+private:
+    void writeThemedNamesFile() const;
     void saveFactoryNames() const;
 
     juce::File folder;

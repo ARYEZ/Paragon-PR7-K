@@ -2,6 +2,16 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.68.0
+
+### Every factory preset renamed for its bank's theme
+
+Your ask: rename every preset to fit the theme of the expansion it's in, and keep a list of each original name and what it became.
+
+- **All 5,176 expansion presets** show a new name drawn from their bank's film, show or game (SLINGBLADE's first is Reaper's Fury, as you named it). Names were chosen from each preset's type, its description and its original name; they weren't picked by ear.
+- **Nothing you've saved breaks.** Each preset keeps its original name inside the plugin as its identity: projects, favourites and the names you give presets yourself (which still win over these) all find it as before. A bank rebuilt from the same pack gets the same names back.
+- **The list:** "Preset Renames.txt" in the presets folder (beside your own presets) lists every preset's bank, slot, original name and the name it shows now. The plugin writes it each time it opens, and again when you rename one.
+
 ## 1.67.0
 
 ### ARCHETYPE, and its signature effect, SIDEKICK

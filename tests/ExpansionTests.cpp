@@ -85,7 +85,7 @@ namespace
         const RigLibrary::Entry& entryNamed (const juce::String& name)
         {
             for (const auto& entry : processor.getRigLibrary().getEntries())
-                if (entry.rig.name == name)
+                if (entry.rig.name == name || entry.factoryKey == name)   // (1.68.0) the built-in name too
                     return entry;
             FAIL ("No preset called " << name);
             return processor.getRigLibrary().getEntries().front();
@@ -3847,7 +3847,7 @@ TEST_CASE ("Expansion presets come after the user's banks and can't be filed int
     CHECK (entries.back().isFactory);
 
     p.load ("Brass Requiem");
-    CHECK (p.processor.getCurrentRig().name == "Brass Requiem");
+    CHECK (p.processor.getCurrentRig().name == RigLibrary::themedNames().at ("Brass Requiem"));
     REQUIRE (p.processor.saveCurrentRigAs ("My Brass"));
     const auto& saved = p.entryNamed ("My Brass");
     CHECK (saved.rig.bank == 0);
@@ -3871,7 +3871,7 @@ TEST_CASE ("Expansion presets come after the user's banks and can't be filed int
     int first = 0;
     while (Rig::displayOrder (Rig::numBanks + first) != Rig::numBanks)
         ++first;
-    CHECK (p.processor.getCurrentRig().name == expansionRigs (first).front().name);
+    CHECK (p.processor.getCurrentRig().name == RigLibrary::themedNames().at (expansionRigs (first).front().name));
 }
 
 TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays clean, and ends", "[rigs][expansions]")

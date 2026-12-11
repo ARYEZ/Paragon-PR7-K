@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.24)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 
-project(ParagonX1 VERSION 1.67.0 LANGUAGES C CXX)
+project(ParagonX1 VERSION 1.68.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -49,7 +49,8 @@ file(GLOB PARAGON_EXPANSION_ART CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/re
 juce_add_binary_data(ParagonX1Art
     HEADER_NAME ParagonArt.h
     NAMESPACE   ParagonArt
-    SOURCES     ${PARAGON_EXPANSION_ART})
+    SOURCES     ${PARAGON_EXPANSION_ART}
+                resources/preset_names.txt)   # (1.68.0) every factory preset's themed name
 
 target_sources(ParagonX1
     PRIVATE

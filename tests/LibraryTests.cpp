@@ -656,7 +656,7 @@ TEST_CASE ("Libraries: the expansions' pianos play their synthesized fallback un
     processor.waitForSfz();
     CHECK (waveNow() == (float) synth::OscWave::sfz);
     CHECK (processor.getSfzState (0) == ParagonX1AudioProcessor::SfzState::loaded);
-    CHECK (processor.getCurrentRig().name == "Lament Piano");
+    CHECK (processor.getCurrentRig().name == RigLibrary::themedNames().at ("Lament Piano"));
 
     // Loading another with the piano in: straight to its sampled version.
     processor.loadRig (*processor.getRigLibrary().findFactory ("Tesseract"));
@@ -830,6 +830,7 @@ TEST_CASE ("Libraries: the real Salamander Grand download", "[.librarylive]")
 // Clips of the piano presets (not run by default): PARAGON_LIBRARIES (a folder holding the Salamander's), PARAGON_RENDER.
 // Chords with the pedal changed each bar, then a melody over them; 70 BPM in A minor.
 #include "rigs/FactoryRigs.h"
+#include "rigs/RigLibrary.h"
 TEST_CASE ("Render the piano presets", "[.pianorender]")
 {
     MainView::offerLibrary = false;
