@@ -1127,3 +1127,58 @@ TEST_CASE ("YOUR ART's FOLDER: pictures named for a bank in the chosen folder sh
     CHECK (customart::chosenFolder() == juce::File());
     CHECK_FALSE (customart::chosenFolderMissing());
 }
+
+TEST_CASE ("1.68.1: the PRESETS page opens on the preset playing, its bank shown and the preset selected in view", "[ui]")
+{
+    // The owner: on Reaper's Fury (SLINGBLADE's first), the PRESETS tab or the front panel's screen opened the page
+    // at its first bank, as if the plugin had just opened.
+    Window w;
+    auto& browser = w.view->getRigBrowser();
+    auto& library = w.processor.getRigLibrary();
+    for (const auto* key : { "Big Rumours", "Brass Requiem" })
+    {
+        INFO (key);
+        const auto* entry = library.findFactory (key);
+        REQUIRE (entry != nullptr);
+        const auto bank = entry->rig.bank;
+        const auto factoryKey = entry->factoryKey;
+        w.view->showPage (MainView::Page::synth);
+        w.processor.loadRig (*entry);
+        w.view->refreshRigForTest();
+        w.view->showPage (MainView::Page::presets);
+        CHECK (browser.getBankShown() == bank);
+        REQUIRE (browser.getSelectedRowEntry() != nullptr);
+        CHECK (browser.getSelectedRowEntry()->factoryKey == factoryKey);
+        CHECK (browser.isSelectedRowInView());
+    }
+    // A late preset of a long bank (scrolled down to it), and a favourites filter that would hide it is set aside.
+    const RigLibrary::Entry* last = nullptr;
+    for (const auto& entry : library.getEntries())
+        if (entry.isFactory && entry.rig.bank == library.findFactory ("Big Rumours")->rig.bank)
+            last = &entry;
+    REQUIRE (last != nullptr);
+    const auto lastKey = last->factoryKey;
+    browser.showFilter (1, -1);   // FAVOURITES, ALL BANKS
+    w.view->showPage (MainView::Page::synth);
+    w.processor.loadRig (*last);
+    w.view->refreshRigForTest();
+    w.view->showPage (MainView::Page::presets);
+    REQUIRE (browser.getSelectedRowEntry() != nullptr);
+    CHECK (browser.getSelectedRowEntry()->factoryKey == lastKey);
+    CHECK (browser.isSelectedRowInView());
+}
+
+TEST_CASE ("1.68.1: an expansion preset's details tell its bank's story, then its macros, without the Needs line", "[ui]")
+{
+    for (int bank = Rig::numBanks; bank < Rig::numBanksWithExpansions(); ++bank)
+    {
+        INFO (Rig::bankName (bank));
+        CHECK (RigBrowser::bankStory (bank).length() > 200);
+    }
+    CHECK (RigBrowser::bankStory (0).isEmpty());   // banks A-E: your own notes
+    CHECK (RigBrowser::macrosOf ("A sound. Needs Zampler's X: its folder \"X\" (without it, silent). MACROS: ECHO (more), SPACE.")
+           == "MACROS: ECHO (more), SPACE.");
+    CHECK (RigBrowser::macrosOf ("A piano. MACRO 1 ROOM makes it bigger; MACRO 2 SPACE. Needs the Salamander (free; about 742 MB, once).")
+           == "MACRO 1 ROOM makes it bigger; MACRO 2 SPACE.");
+    CHECK (RigBrowser::macrosOf ("No macros here.").isEmpty());
+}

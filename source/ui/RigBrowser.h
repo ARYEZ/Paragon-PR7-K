@@ -29,6 +29,11 @@ public:
     // `bank` -1 for every bank, 0-4 for A-E, then the expansions. (The dock's RIG BROWSER uses this.)
     void showFilter (int filter, int bank);
 
+    // (1.68.1, the owner's ask) Opens on the preset playing: its bank shown and the preset selected and in view, as
+    // the PRESETS tab and the front panel's screen open this page. The FAVOURITES / MY PRESETS / FACTORY choice and the
+    // search stay unless they'd hide it. Nothing changes for a sound that isn't a saved preset (INIT, a MIMIC).
+    void showCurrent();
+
     // MIMIC (0.44.0): its panel, over the preset list.
     void showMimic (bool show = true);
     MimicPanel& getMimicPanel() noexcept { return mimicPanel; }
@@ -44,6 +49,19 @@ public:
     static juce::Image wideArtworkFor (int bank);
     // 1.55.0: whether the bank has PAINTED pictures (both the list's and the faceplate's).
     static bool hasPaintedArtwork (int bank);
+    // (1.68.1, the owner's ask) What an expansion is based on (resources/bank_stories.txt), shown on this page in
+    // place of each preset's own notes; empty for banks A-E. And the MACROS part of a preset's notes, kept under it
+    // (its "Needs ..." sentences left out: loading the preset asks for a missing library anyway).
+    static juce::String bankStory (int bank);
+    static juce::String macrosOf (const juce::String& notes);
+    // (1.68.1) For tests: the bank shown (-1 all), the selected row's preset and whether that row is in view.
+    int getBankShown() const noexcept { return bankFilter; }
+    const RigLibrary::Entry* getSelectedRowEntry() const { return visibleEntry (list.getSelectedRow()); }
+    bool isSelectedRowInView() const
+    {
+        const auto row = list.getSelectedRow();
+        return row >= 0 && list.getRowContainingPosition (2, list.getRowPosition (row, true).getCentreY()) == row;
+    }
 
     void paint (juce::Graphics&) override;
     void resized() override;

@@ -1,3 +1,21 @@
+## 1.68.1
+
+### The PRESETS page opens on the preset you're playing
+
+Your report: on Reaper's Fury (SLINGBLADE), clicking the front panel's screen or the PRESETS tab opened the page at its first bank, as if the plugin had just opened.
+
+- **Now it opens on the preset playing:** its bank is chosen on the left (scrolled into view among the expansions), the preset is selected in the list and scrolled into view, and its details show on the right. It does this every time the page opens, so after changing presets on the front panel the page follows.
+- **Your FAVOURITES / MY PRESETS / FACTORY choice and the search box stay**, unless they would hide the preset playing; then the page shows all presets (and clears the search) so it can be seen.
+### Each expansion's story on the PRESETS page
+
+Your ask: instead of each preset's own long description, a summary of what the expansion is about.
+
+- **The panel on the right now tells the bank's story:** for any factory expansion preset, a short summary of the film, series, book, game or idea the expansion is based on and how the bank turns it into sound, the same for every preset in the bank (52 summaries, written for this copy, with the real titles).
+- **Under it, that preset's MACROS line** (what MACRO 1-3 do on it), kept as you asked. The "Needs ... folder" sentences are gone from it: loading a preset that needs a library still asks for it.
+- **Your own presets** (banks A-E) still show the notes saved with them.
+
+- **The rename hint** under a factory preset now names its themed name (what clearing your own name puts back), not the original one.
+
 # Changelog
 
 Each version's notes appear on its GitHub Release page.

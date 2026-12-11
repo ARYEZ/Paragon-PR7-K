@@ -332,11 +332,18 @@ void RigBrowser::showDetails()
     {
         const auto& rig = entry->rig;
         text << describeBlocks (rig);
-        if (rig.notes.isNotEmpty())
+        const auto story = entry->isFactory ? bankStory (rig.bank) : juce::String();
+        if (story.isNotEmpty())   // (1.68.1) the expansion's story, then what this preset's macros do
+        {
+            text << "\n\n" << story;
+            if (const auto macros = macrosOf (rig.notes); macros.isNotEmpty())
+                text << "\n\n" << macros;
+        }
+        else if (rig.notes.isNotEmpty())
             text << "\n\n" << rig.notes;
         if (entry->isFactory)
             text << "\n\nFactory presets can't be changed: load it, then save a copy. You can rename one: type a new "
-                    "name above and press SAVE DETAILS (clear it to put back \"" + entry->factoryKey + "\").";
+                    "name above and press SAVE DETAILS (clear it to put back \"" + [&] { const auto t = RigLibrary::themedNames().find (entry->factoryKey); return t != RigLibrary::themedNames().end() ? t->second : entry->factoryKey; }() + "\").";
     }
     else
     {
@@ -380,6 +387,69 @@ void RigBrowser::showExpansionButton (int index)
         expansionView.setViewPosition (0, row.getY());
     else if (row.getBottom() > view.getBottom())
         expansionView.setViewPosition (0, row.getBottom() - view.getHeight());
+}
+
+juce::String RigBrowser::bankStory (int bank)
+{
+    static const auto stories = []
+    {
+        std::map<juce::String, juce::String> map;
+        int size = 0;
+        if (const auto* data = ParagonArt::getNamedResource ("bank_stories_txt", size))
+        {
+            juce::StringArray lines;
+            lines.addLines (juce::String::fromUTF8 (data, size));
+            for (const auto& line : lines)
+                if (! line.startsWithChar ('#') && line.containsChar ('\t'))
+                    map[line.upToFirstOccurrenceOf ("\t", false, false).trim()]
+                        = line.fromFirstOccurrenceOf ("\t", false, false).trim();
+        }
+        return map;
+    }();
+    if (! Rig::isExpansionBank (bank))
+        return {};
+    const auto found = stories.find (Rig::bankName (bank));
+    return found != stories.end() ? found->second : juce::String();
+}
+
+juce::String RigBrowser::macrosOf (const juce::String& notes)
+{
+    auto start = notes.indexOf ("MACROS:");
+    if (start < 0)
+        start = notes.indexOf ("MACRO 1 ");
+    if (start < 0)
+        return {};
+    auto text = notes.substring (start);
+    for (int needs = text.indexOf ("Needs "); needs >= 0; needs = text.indexOf ("Needs "))
+    {
+        const auto bracket = text.indexOf (needs, ").");
+        const auto stop = text.indexOf (needs, ".");
+        const auto end = bracket >= 0 ? bracket + 2 : stop >= 0 ? stop + 1 : text.length();
+        text = (text.substring (0, needs) + text.substring (end)).trim();
+    }
+    return text.trim();
+}
+
+void RigBrowser::showCurrent()
+{
+    auto& library = processor.getRigLibrary();
+    const auto current = processor.getCurrentRig();
+    const auto* entry = current.isUserRig() ? library.find (current.file)
+                      : current.factoryName.isNotEmpty() ? library.findFactory (current.factoryName) : nullptr;
+    if (entry == nullptr)
+        return;
+
+    auto keep = (int) filter;
+    if ((filter == Filter::favourites && ! entry->rig.favourite) || (filter == Filter::mine && entry->isFactory)
+        || (filter == Filter::factory && ! entry->isFactory))
+        keep = (int) Filter::all;
+    const auto query = search.getText().trim();
+    if (query.isNotEmpty() && ! entry->rig.name.containsIgnoreCase (query)
+        && ! entry->rig.tags.joinIntoString (" ").containsIgnoreCase (query))
+        search.setText ({}, juce::dontSendNotification);
+
+    selectEntry (entry);
+    showFilter (keep, entry->rig.bank);   // refreshes the list, selects the entry and scrolls it into view
 }
 
 void RigBrowser::showFilter (int newFilter, int bank)

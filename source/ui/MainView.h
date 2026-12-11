@@ -65,6 +65,7 @@ public:
     OscillatorPanel& getOscillatorPanel() noexcept { return oscillators; }
     FilterPanel& getFilterPanel() noexcept { return filter; }
     SynthFace& getFace() noexcept { return face; }
+    RigBrowser& getRigBrowser() noexcept { return rigBrowser; }   // (1.68.1) for tests
     void refreshRigForTest() { refreshRig(); }
     bool isRackShown() const noexcept { return rackShown; }
     void setRackShownForTest (bool shown) { showRack (shown, false); }   // not remembered: tests mustn't touch the settings file

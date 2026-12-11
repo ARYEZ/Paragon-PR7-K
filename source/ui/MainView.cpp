@@ -219,6 +219,8 @@ void MainView::showPage (Page newPage)
     modPage.setVisible (newPage == Page::modulation);
     arpPage.setVisible (newPage == Page::arp);
     fxPage.setVisible (newPage == Page::fx);
+    if (newPage == Page::presets)
+        rigBrowser.showCurrent();   // (1.68.1) open on the preset playing, not where the page was last left
     rigBrowser.setVisible (newPage == Page::presets);
     settingsPage.setVisible (newPage == Page::settings);
 }
