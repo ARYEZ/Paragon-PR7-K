@@ -3117,7 +3117,7 @@ TEST_CASE ("SUNTHRONE: MACRO 3 is TALKBACK on every preset, its versions too", "
             CHECK (toAmount == 1);
         }
     }
-    CHECK (count == 18 + 78 + 12);   // (1.51.0) the bank's own, then Earthen Rituals 78 and House Ignition 12
+    CHECK (count == 18 + 78 + 12 + 26);   // (1.51.0) the bank's own, then Earthen Rituals 78 and House Ignition 12; (1.69.0) Trap Orchestra's 26
     CHECK (versions == 3);   // Throne Room, Court Drum Bass, Kora Court
 }
 
@@ -3440,7 +3440,7 @@ TEST_CASE ("FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 15 + 22);   // (1.51.0) the bank's own, then Glamour's 15; (1.67.0) Analog Pressure's 22
+    CHECK (count == 18 + 15 + 22 + 3);   // (1.51.0) the bank's own, then Glamour's 15; (1.67.0) Analog Pressure's 22; (1.69.0) three pianos
     CHECK (sampled == 5);
     CHECK (used.size() == 5);   // Shinyguitar, the orchestra, Meatbass, VCSL, the Kay banjo
 }
@@ -3540,8 +3540,8 @@ TEST_CASE ("PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with 
                                            + r.destination.fromFirstOccurrenceOf ("osc", false, false).substring (0, 1) + "On") > 0);
         }
     }
-    CHECK (count == 30 + 7);
-    CHECK (classic == 7);
+    CHECK (count == 22 + 6);   // (1.69.0) eight pianos and Tape Piano moved to other banks
+    CHECK (classic == 6);
 }
 
 TEST_CASE ("HELLFORGE: the owner's Viral Injection patches as sampled, no stand-ins, MACRO 3 DESTROY resting at its left", "[rigs][expansions][infernal]")
