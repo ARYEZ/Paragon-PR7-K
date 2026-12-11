@@ -312,144 +312,144 @@ PA30	Tremolator	Water Cup Tremor
 PA31	Unika	Life Finds A Way
 PA32	One Shotta FX	Electric Fence Zap
 PA33	Yaaarrrg	T. Rex Roar
-PA34	808 Basics	808 Fossil Bed
-PA35	808 Droppa	808 Goat Drop
-PA36	808 Instability	808 Chaos Theory
-PA37	808 Juggernaut	808 Rex Charge
-PA38	808 Kickboxer	808 Raptor Kick
-PA39	808 Kicker	808 Spinosaurus Kick
-PA40	808 Little Sister	808 Lex Murphy
-PA41	808 Lowrider	808 Jungle Jeep
-PA42	808 Meditation	808 Sick Triceratops
-PA43	808 Pure Joy	808 Spared No Expense
-PA44	808 Sub Sub	808 Tar Pit Sub
-PA45	808 Sub Support	808 Bedrock Support
-PA46	Amberstar	Mosquito In Amber
-PA47	Contra Bass	Ankylosaur Contra
-PA48	Contra Tremolo Bass	Stegosaur Tremolo
-PA49	Deep Base Nine	Site B Deep Bass
-PA50	Holy Molly	Must Go Faster
-PA51	In Effect Bass	Barbasol Can Bass
-PA52	Static Triangle	Pteranodon Static
-PA53	Static Triangle Wide	Pteranodon Static Wide
-PA54	Thats One Bottom	That Is One Big Pile
-PA55	Thunder Rumble	Tropical Storm Rumble
-PA56	Aphix Keys	Control Room Keys
-PA57	Bella Bell Keys	Hatchery Bells
-PA58	Belly Beast	Dilophosaurus Belly
-PA59	Bellyman	Dennis Nedry Keys
-PA60	Cpt Spooky	Muldoon's Spook
-PA61	Crystallin Keys	Amber Crystal Keys
-PA62	Axe Keys	Jungle Machete Keys
-PA63	Kyoto Keys	InGen Lab Keys
-PA64	Trap Marimba	Jungle Marimba
-PA65	Ninja Keys	Raptor Stealth Keys
-PA66	Peace Mallet	Gentle Giant Mallet
-PA67	Perception	Dr. Grant's Instinct
-PA68	Plump Keys	Baby Triceratops Keys
-PA69	Shorty Keys	Compy Keys
-PA70	Sweeties	Lime Jello Sweets
-PA71	AggressOTT	Raptor Aggression
-PA72	Artificial Violin	Cloned Violin
-PA73	Bottom Trumpet	Swamp Trumpet Low
-PA74	Flute Stab	Hadrosaur Flute Stab
-PA75	Fluto Stab	Parasaur Call Stab
-PA76	Frontal Pizzi	Pachy Headbutt Pizz
-PA77	Generator X	Park Generator Shed
-PA78	Hammer Stringz	Gate Hammer Strings
-PA79	Harp Bass Attack	Mosasaur Harp Strike
-PA80	Horn Stab	Gate Horn Stab
-PA81	Hot Viola	Volcano Viola
-PA82	Lowender Stab	Lowland Herd Stab
-PA83	Neon Pizz	Night Vision Pizz
-PA84	Nioliv	Reverse Fossil Violin
-PA85	Noisemaster	Raptor Shriek
-PA86	One Shotta Hit	Fence Breach Hit
-PA87	Panic Flutey	Panicked Flock Flute
-PA88	Picked Cello	Fossil Brush Cello
-PA89	Picky Pizz	Eggshell Pizz
-PA90	Pizza Viola	Hatchling Viola Pizz
-PA91	Pleasant Tuba	Grazing Herd Tuba
-PA92	Static Head	Walkie-Talkie Static
-PA93	Regular Trumpet	Park Ranger Trumpet
-PA94	Serious Trombone	Hold On To Your Butts
-PA95	Singing Snare 1	Jungle Snare One
-PA96	Singing Snare 2	Jungle Snare Two
-PA97	Solid Cello	Bedrock Cello
-PA98	Spicy Violin	Volcanic Vent Violin
-PA99	Stabberwocky	Raptor Claw Stab
-PA100	Stabinette	Gallimimus Stab
-PA101	Staccator	Sauropod Footfall
-PA102	Strictly Harp	Lagoon Harp
-PA103	String Splash	Mosasaur Splash
-PA104	Sub Horn	Brachio Bellow
-PA105	Superheavy Stringz	Titanosaur Strings
-PA106	Tenor Trombone	Ian Malcolm Trombone
-PA107	This Hurts	Gennaro's Bad Day
-PA108	Trap Bassoon	Swamp Bassoon
-PA109	Trumpet Stab	Visitor Fanfare Stab
-PA110	Unserious Trombone	Dino Toy Trombone
-PA111	Viola Ensemble	Herd Viola Ensemble
-PA112	Viola Tremola	Rain Forest Tremolo
-PA113	Weighty Pizz	Stomping Herd Pizz
-PA114	Magic Congas	Isla Nublar Congas
-PA115	Cowbell Groove	Goat Bell Groove
-PA116	Pumped Triangle	Fence Triangle Pulse
-PA117	Vibrating Timpani	Rex Footfall Timpani
-PA118	Lone Melody	Malcolm's Lone Melody
-PA119	Octave Theme	Island Theme Octaves
-PA120	Halo Lead	Dawn Over Nublar
-PA121	Piano Over Strings	Brachiosaur Reveal
-PA122	Reverse Swell	Amber Reverse Swell
-PA123	Cathedral Air	Visitor Hall Night
-PA124	Low Drone Piano	Paddock Dread Piano
-PA125	Intimate Felt	Hammond's Flea Circus
-PA126	Concert Hall Grand	Rotunda Grand
-PA127	Epic Grand	When Dinosaurs Ruled
-PA128	Rising Ostinato	Helicopter Approach
-PA129	Cascading Light	Sunlight Through Ferns
-PA130	Detuned Upright	Abandoned Lodge Upright
-PA131	Alienated	Extinct Again
-PA132	Bells Attached	Dino Egg Chimes
-PA133	Enhanced	Gene-Spliced Piano
-PA134	Far Away	Distant Sorna Piano
-PA135	Multimode	Lysine Contingency
-PA136	Plucky Piano	Hatchling Piano
-PA137	Prepared Piano	Frog DNA Piano
-PA138	Reversed	Extinction Reversed
-PA139	Slick	Nedry's Slick Deal
-PA140	Synthesized Piano	InGen Synth Piano
-PA141	Taped	Tour Tape Piano
-PA142	Tonky	Safari Lodge Tonk
-PA143	Toy Ensemble	Gift Shop Toys
-PA144	Uptown	San Diego Uptown
-PA145	Vintage Piano	Fossil Dig Piano
-PA146	Vinylized	Mr. DNA Record
-PA147	Wood Piano	Tree Line Piano
-PA148	Salamander Grand	Hammond's Grand
-PA149	Felt Grand	Sattler's Felt Grand
-PA150	Pop Grand	Gift Shop Grand
-PA151	Tape Piano	Badlands Cassette
-PA152	Ambient Piano	Misty Isle Piano
-PA153	Piano And Pad	Grand Over The Valley
-PA154	Starlight Piano	Tropic Starlight Grand
-PA155	Concert Harp	Nublar Concert Harp
-PA156	Plucked Harp	Fern Glade Harp
-PA157	Reversed Harp	Amber Harp Reversed
-PA158	Looped Harp	River Cruise Harp
-PA159	Celtic Harp	Highland Herd Harp
-PA160	Harp Choir Male	Harp Choir Of Giants
-PA161	Harp Choir Mixed	Harp Choir Of Herds
-PA162	Harp Duet Three	Nesting Duet Three
-PA163	Harp Duet Five	Nesting Duet Five
-PA164	Harp Duet Seven	Nesting Duet Seven
-PA165	Harp Strings	Valley Harp Strings
-PA166	Folk Harp	Islander Folk Harp
-PA167	Cosmic Harp	Extinction Comet Harp
-PA168	Strummed Harp	Treetop Strummed Harp
-PA169	Glissando Harp	Waterfall Glissando
-PA170	Dream Harp	Ellie's Dream Harp
-PA171	Echo Harp	Canyon Echo Harp
+SU109	808 Basics	808 Vibranium Floor
+SU110	808 Droppa	808 Warrior Falls Drop
+SU111	808 Instability	808 Killmonger Chaos
+SU112	808 Juggernaut	808 M'Baku Charge
+SU113	808 Kickboxer	808 Dora Milaje Kick
+SU114	808 Kicker	808 Black Panther Kick
+SU115	808 Little Sister	808 Shuri's Lab
+SU116	808 Lowrider	808 Oakland Lowrider
+SU117	808 Meditation	808 Ancestral Plane
+SU118	808 Pure Joy	808 Golden City Joy
+SU119	808 Sub Sub	808 Great Mound Sub
+SU120	808 Sub Support	808 Jabari Support
+PA34	Amberstar	Mosquito In Amber
+PA35	Contra Bass	Ankylosaur Contra
+PA36	Contra Tremolo Bass	Stegosaur Tremolo
+PA37	Deep Base Nine	Site B Deep Bass
+PA38	Holy Molly	Must Go Faster
+PA39	In Effect Bass	Barbasol Can Bass
+PA40	Static Triangle	Pteranodon Static
+PA41	Static Triangle Wide	Pteranodon Static Wide
+PA42	Thats One Bottom	That Is One Big Pile
+PA43	Thunder Rumble	Tropical Storm Rumble
+SU121	Aphix Keys	Griot Lab Keys
+PA44	Bella Bell Keys	Hatchery Bells
+SU122	Belly Beast	White Gorilla Keys
+SU123	Bellyman	Border Tribe Keys
+SU124	Cpt Spooky	Ancestral Spirit Keys
+PA45	Crystallin Keys	Amber Crystal Keys
+PA46	Axe Keys	Jungle Machete Keys
+PA47	Kyoto Keys	InGen Lab Keys
+SU125	Trap Marimba	Wakandan Marimba
+SU126	Ninja Keys	Dora Milaje Keys
+PA48	Peace Mallet	Gentle Giant Mallet
+PA49	Perception	Dr. Grant's Instinct
+SU127	Plump Keys	Rhino Rider Keys
+SU128	Shorty Keys	Kimoyo Bead Keys
+SU129	Sweeties	Heart Shaped Herb Keys
+PA50	AggressOTT	Raptor Aggression
+PA51	Artificial Violin	Cloned Violin
+PA52	Bottom Trumpet	Swamp Trumpet Low
+PA53	Flute Stab	Hadrosaur Flute Stab
+PA54	Fluto Stab	Parasaur Call Stab
+PA55	Frontal Pizzi	Pachy Headbutt Pizz
+PA56	Generator X	Park Generator Shed
+PA57	Hammer Stringz	Gate Hammer Strings
+PA58	Harp Bass Attack	Mosasaur Harp Strike
+PA59	Horn Stab	Gate Horn Stab
+PA60	Hot Viola	Volcano Viola
+PA61	Lowender Stab	Lowland Herd Stab
+PA62	Neon Pizz	Night Vision Pizz
+PA63	Nioliv	Reverse Fossil Violin
+PA64	Noisemaster	Raptor Shriek
+PA65	One Shotta Hit	Fence Breach Hit
+PA66	Panic Flutey	Panicked Flock Flute
+PA67	Picked Cello	Fossil Brush Cello
+PA68	Picky Pizz	Eggshell Pizz
+PA69	Pizza Viola	Hatchling Viola Pizz
+PA70	Pleasant Tuba	Grazing Herd Tuba
+PA71	Static Head	Walkie-Talkie Static
+PA72	Regular Trumpet	Park Ranger Trumpet
+PA73	Serious Trombone	Hold On To Your Butts
+SU130	Singing Snare 1	Talon Fighter Snare One
+SU131	Singing Snare 2	Talon Fighter Snare Two
+PA74	Solid Cello	Bedrock Cello
+PA75	Spicy Violin	Volcanic Vent Violin
+PA76	Stabberwocky	Raptor Claw Stab
+PA77	Stabinette	Gallimimus Stab
+PA78	Staccator	Sauropod Footfall
+PA79	Strictly Harp	Lagoon Harp
+PA80	String Splash	Mosasaur Splash
+PA81	Sub Horn	Brachio Bellow
+PA82	Superheavy Stringz	Titanosaur Strings
+PA83	Tenor Trombone	Ian Malcolm Trombone
+PA84	This Hurts	Gennaro's Bad Day
+SU132	Trap Bassoon	Klaue's Bassoon
+PA85	Trumpet Stab	Visitor Fanfare Stab
+PA86	Unserious Trombone	Dino Toy Trombone
+PA87	Viola Ensemble	Herd Viola Ensemble
+PA88	Viola Tremola	Rain Forest Tremolo
+PA89	Weighty Pizz	Stomping Herd Pizz
+PA90	Magic Congas	Isla Nublar Congas
+SU133	Cowbell Groove	River Tribe Cowbell
+SU134	Pumped Triangle	Sonic Spear Triangle
+PA91	Vibrating Timpani	Rex Footfall Timpani
+PA92	Lone Melody	Malcolm's Lone Melody
+PA93	Octave Theme	Island Theme Octaves
+PA94	Halo Lead	Dawn Over Nublar
+PA95	Piano Over Strings	Brachiosaur Reveal
+PA96	Reverse Swell	Amber Reverse Swell
+PA97	Cathedral Air	Visitor Hall Night
+PA98	Low Drone Piano	Paddock Dread Piano
+PA99	Intimate Felt	Hammond's Flea Circus
+PA100	Concert Hall Grand	Rotunda Grand
+PA101	Epic Grand	When Dinosaurs Ruled
+PA102	Rising Ostinato	Helicopter Approach
+PA103	Cascading Light	Sunlight Through Ferns
+PA104	Detuned Upright	Abandoned Lodge Upright
+SP90	Alienated	Other Jason Piano
+PA105	Bells Attached	Dino Egg Chimes
+PA106	Enhanced	Gene-Spliced Piano
+PA107	Far Away	Distant Sorna Piano
+SP91	Multimode	Many Worlds Piano
+PA108	Plucky Piano	Hatchling Piano
+PA109	Prepared Piano	Frog DNA Piano
+PA110	Reversed	Extinction Reversed
+GS39	Slick	Blondie's Slick Piano
+SP92	Synthesized Piano	Box Corridor Synth Piano
+FD56	Taped	Captain Trips Tape
+GS40	Tonky	Saloon Honky Tonk
+PG81	Toy Ensemble	Dalgona Toy Piano
+PA111	Uptown	San Diego Uptown
+PA112	Vintage Piano	Fossil Dig Piano
+FD57	Vinylized	Boulder Jukebox Record
+PA113	Wood Piano	Tree Line Piano
+PA114	Salamander Grand	Hammond's Grand
+PA115	Felt Grand	Sattler's Felt Grand
+PA116	Pop Grand	Gift Shop Grand
+FD58	Tape Piano	Flagg's Cassette Piano
+PA117	Ambient Piano	Misty Isle Piano
+PA118	Piano And Pad	Grand Over The Valley
+PA119	Starlight Piano	Tropic Starlight Grand
+PA120	Concert Harp	Nublar Concert Harp
+PA121	Plucked Harp	Fern Glade Harp
+PA122	Reversed Harp	Amber Harp Reversed
+PA123	Looped Harp	River Cruise Harp
+PA124	Celtic Harp	Highland Herd Harp
+PA125	Harp Choir Male	Harp Choir Of Giants
+PA126	Harp Choir Mixed	Harp Choir Of Herds
+PA127	Harp Duet Three	Nesting Duet Three
+PA128	Harp Duet Five	Nesting Duet Five
+PA129	Harp Duet Seven	Nesting Duet Seven
+PA130	Harp Strings	Valley Harp Strings
+PA131	Folk Harp	Islander Folk Harp
+PA132	Cosmic Harp	Extinction Comet Harp
+PA133	Strummed Harp	Treetop Strummed Harp
+PA134	Glissando Harp	Waterfall Glissando
+PA135	Dream Harp	Ellie's Dream Harp
+PA136	Echo Harp	Canyon Echo Harp
 SV01	Desk Whistle	Dylan's Desk Whistle
 SV02	Winter Cello	Outie Winter Cello
 SV03	Founding Brass	Kier Eagan Fanfare

@@ -1,3 +1,15 @@
+## 1.69.0
+
+### PANGEA's trap side and lo-fi pianos moved to banks they suit
+
+Your ask: PANGEA keeps the heroic orchestra, the trailer pianos, the harps and the creature hits; the rest goes where it fits.
+
+- **SUNTHRONE (now 134 presets) takes Trap Orchestra's trap side**, 26 presets: the twelve 808s, the trap keys (Aphix, Belly Beast, Bellyman, Cpt Spooky, Ninja, Shorty and Plump Keys, Sweeties), Trap Marimba, Trap Bassoon, the two Singing Snares, Cowbell Groove and Pumped Triangle. Its films' scores set trap 808s beside African drums and marimba.
+- **Patched Grand's lo-fi and odd pianos, and bank A's Tape Piano, spread by character:** Tonky and Slick to GUNSLINGER (the saloon, now 40), Toy Ensemble to PLAYGROUND (81), Taped, Vinylized and Tape Piano to FINAL DIVIDE (58), Synthesized Piano, Alienated and Multimode to SUPERPOSITION (92).
+- **PANGEA is now 136 presets.** It keeps Trap Orchestra's orchestral parts and its creature hits, and Pop Grand.
+- **Each moved preset takes its new bank's MACRO 3** (TALKBACK, CANYON, FREEZE TAG, CROSSROADS, SPLIT), resting at the left: all the way left it sounds exactly as before. Tape Piano keeps its MACRO 1 WEAR.
+- **Each has a new themed name for its new bank** (808 Basics is now 808 Vibranium Floor, Tonky is Saloon Honky Tonk, Toy Ensemble is Dalgona Toy Piano...); Preset Renames.txt lists them all. Your projects and favourites still find them (they keep their original names inside).
+
 ## 1.68.1
 
 ### The PRESETS page opens on the preset you're playing
