@@ -404,14 +404,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 36)
         {
-            // FINAL DIVIDE (1.51.0): its 18 presets, then Glamour.
-            REQUIRE (rigs.size() == 33);
+            // FINAL DIVIDE (1.51.0): its 18 presets, then Glamour; (1.67.0) and Analog Pressure's soulful and tempting side.
+            REQUIRE (rigs.size() == 33 + 22);
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "FD" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Glamour")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Glamour") || rigs[i].tags.contains ("Analog Pressure")));
             }
             continue;
         }
@@ -573,6 +573,23 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK ((i < 18) == ! (rigs[i].tags.contains ("Dark Orchestra") || rigs[i].tags.contains ("Hybrid Orchestra")));
             }
             CHECK (dark == 36);
+            continue;
+        }
+        if (x == 51)
+        {
+            // ARCHETYPE (1.67.0): its 18 synth presets, then Analog Pressure's 86 (its other 42 in GUNSLINGER and FINAL
+            // DIVIDE) and Ana Logue's 44 (less the 33 whose recordings other banks play).
+            REQUIRE (rigs.size() == 18 + 86 + 44);
+            int pressure = 0;
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "AR" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (typeOf (rigs[i]).isNotEmpty());
+                pressure += rigs[i].tags.contains ("Analog Pressure") ? 1 : 0;
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Analog Pressure") || rigs[i].tags.contains ("Ana Logue")));
+            }
+            CHECK (pressure == 86);
             continue;
         }
         if (x == 50)
@@ -2164,7 +2181,7 @@ TEST_CASE ("GUNSLINGER: MACRO 3 is CANYON on every preset, resting at its left; 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18);
+    CHECK (count == 18 + 20);   // (1.67.0) and Analog Pressure's lonesome side
     CHECK (sampled == 14);   // (the whistle, the heat shimmer, the gallop and the jaw harp are synthesized only)
     CHECK (used.size() == 8);   // the guitars, the archtop, the bass, both banjos, VCSL, the orchestra and the Salamander
 }
@@ -2797,6 +2814,39 @@ TEST_CASE ("MIDNIGHT SUN: MACRO 3 is BLOODRUSH on every preset and nothing else"
     CHECK (patterns.size() == 4);
 }
 
+TEST_CASE ("ARCHETYPE: MACRO 3 is SIDEKICK on every preset and nothing else", "[rigs][expansions][sidekick]")
+{
+    // 1.67.0: SIDEKICK on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and
+    // nothing else; every pattern used by the bank's own.
+    int count = 0;
+    std::set<int> patterns;
+    for (const auto& rig : makeExpansionRigs())
+    {
+        if (rig.bank != Rig::numBanks + 51)   // ARCHETYPE: the fifty-second expansion
+            continue;
+        ++count;
+        INFO (rig.name);
+        const auto value = [&rig] (const char* id, float otherwise) { const auto i = rig.parameters.find (id); return i == rig.parameters.end() ? otherwise : i->second; };
+        CHECK (value (ParamIDs::kickOn, 0.0f) == 1.0f);
+        CHECK (value (ParamIDs::kickAmount, 1.0f) == 0.0f);
+        CHECK (rig.modulation.macroNames[2] == "SIDEKICK");
+        CHECK (rig.notes.contains ("SIDEKICK"));
+        int macro3 = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                ++macro3;
+                CHECK (r.destination == ParamIDs::kickAmount);
+                CHECK (r.amount == 1.0f);
+            }
+        CHECK (macro3 == 1);
+        if (rig.number <= 18)
+            patterns.insert ((int) value (ParamIDs::kickPattern, 0.0f));
+    }
+    CHECK (count == 18 + 86 + 44);
+    CHECK (patterns.size() == 4);
+}
+
 TEST_CASE ("BALANCE: MACRO 3 is DUST on every preset and nothing else; three risers and three downshifters", "[rigs][expansions][dust]")
 {
     // 1.63.0: DUST on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
@@ -3388,7 +3438,7 @@ TEST_CASE ("FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 15);   // (1.51.0) the bank's own, then Glamour's 15
+    CHECK (count == 18 + 15 + 22);   // (1.51.0) the bank's own, then Glamour's 15; (1.67.0) Analog Pressure's 22
     CHECK (sampled == 5);
     CHECK (used.size() == 5);   // Shinyguitar, the orchestra, Meatbass, VCSL, the Kay banjo
 }
@@ -3644,6 +3694,10 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 41, &libraries::zamplerLayerz(), { ParamIDs::runnerOn } },
                          { 38, &libraries::zamplerElectricProphet(), { ParamIDs::ragtimeOn } },
                          { 36, &libraries::zamplerGlamour(), { ParamIDs::crossOn } },
+                         { 36, &libraries::zamplerAnalogPressure(), { ParamIDs::crossOn } },   // (1.67.0)
+                         { 32, &libraries::zamplerAnalogPressure(), { ParamIDs::canyonOn } },  // GUNSLINGER (1.67.0)
+                         { 51, &libraries::zamplerAnalogPressure(), { ParamIDs::kickOn } },    // ARCHETYPE (1.67.0)
+                         { 51, &libraries::zamplerAnaLogue(), { ParamIDs::kickOn } },
                          { 29, &libraries::zamplerSolarEclipse(), { ParamIDs::aftermathOn } },
                          { 29, &libraries::zamplerTheLegend(), { ParamIDs::aftermathOn } },   // its basses and keys (1.62.0)
                          { 27, &libraries::zamplerTrapOrchestra(), { ParamIDs::legionOn } },
@@ -3930,7 +3984,7 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         const auto reign = rig.bank == Rig::numBanks + 43;     // NIGHT REIGN: 112 BPM in D harmonic minor, Dm Bb Gm A
         const auto sun = rig.bank == Rig::numBanks + 44;       // SUNTHRONE: 100 BPM in E minor, Em C Am B, call and response
         const auto game = rig.bank == Rig::numBanks + 45;      // GAME OVER: 150 BPM in A minor, Am F C G (chords held for CARTRIDGE's turns)
-        const auto cyber = rig.bank == Rig::numBanks + 47 || rig.bank == Rig::numBanks + 48 || rig.bank == Rig::numBanks + 49 || rig.bank == Rig::numBanks + 50 || rig.bank == Rig::numBanks + 26;   // CYBERDYNE and PRIME TIME (1.51.0): 95 BPM in F minor, Fm Db Bbm C (held, for RELENTLESS)
+        const auto cyber = rig.bank == Rig::numBanks + 47 || rig.bank == Rig::numBanks + 48 || rig.bank == Rig::numBanks + 49 || rig.bank == Rig::numBanks + 50 || rig.bank == Rig::numBanks + 51 || rig.bank == Rig::numBanks + 26;   // CYBERDYNE and PRIME TIME (1.51.0): 95 BPM in F minor, Fm Db Bbm C (held, for RELENTLESS)
         p.song.bpm = hell ? 140.0 : star ? 100.0 : sand ? 90.0 : data ? 120.0 : last ? 70.0 : sim ? 130.0 : dream ? 80.0
                    : night ? 100.0 : unspoken ? 70.0 : shrine ? 72.0 : stowaway ? 60.0 : fury ? 140.0 : ascent ? 80.0 : refract ? 75.0 : psi ? 120.0 : blood ? 120.0 : dust ? 70.0 : super ? 90.0 : sev ? 96.0 : sling ? 110.0 : para ? 80.0 : melt ? 66.0 : atomic ? 116.0 : hyper ? 104.0 : cinema ? 72.0 : maestro ? 90.0 : twin ? 95.0 : stolen ? 72.0 : drowned ? 92.0 : eden ? 108.0 : gun ? 96.0 : machine ? 128.0 : lastday ? 100.0 : play ? 108.0 : divide ? 84.0 : descent ? 96.0 : noon ? 96.0 : steel ? 140.0 : wicked ? 128.0 : ronin ? 84.0 : reign ? 112.0 : sun ? 100.0 : game ? 150.0 : cyber ? 95.0 : 85.0;
         const auto beat = 60.0 / p.song.bpm;
@@ -6754,8 +6808,8 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
                           "ATOMIC AGE", "HYPERDRIVE", "RAPTURE", "PANGEA", "HEXTECH", "STOLEN SKY", "DROWNED DECO", "NEW EDEN",
                           "GUNSLINGER", "WETWARE", "LAST DAY", "PLAYGROUND", "FINAL DIVIDE", "DARK DESCENT", "HIGHNOON", "ORIGIN",
                           "STEEL TITANS", "WICKED GAME", "RONIN", "NIGHT REIGN", "SUNTHRONE", "GAME OVER", "SANCTUM",
-                          "MACHINE SUPREMACY", "PRIME TIME", "MIDNIGHT SUN", "BALANCE" };   // (1.65.0: RAPTURE in EPIC 88's place)   // (1.59.0: CYBERDYNE renamed MACHINE SUPREMACY, the old one WETWARE)
-    for (int k = 0; k < 51; ++k)
+                          "MACHINE SUPREMACY", "PRIME TIME", "MIDNIGHT SUN", "BALANCE", "ARCHETYPE" };   // (1.65.0: RAPTURE in EPIC 88's place)   // (1.59.0: CYBERDYNE renamed MACHINE SUPREMACY, the old one WETWARE)
+    for (int k = 0; k < 52; ++k)
     {
         const auto bank = Rig::numBanks + k;
         INFO (Rig::bankName (bank));
@@ -6771,9 +6825,9 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
         CHECK (wide.getHeight() == 428);
     }
     CHECK_FALSE (RigBrowser::wideArtworkFor (0).isValid());
-    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 51).isValid());
+    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 52).isValid());
     CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
-    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 51).isValid());   // nor a bank past the last expansion
+    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 52).isValid());   // nor a bank past the last expansion
     CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());
 
     ParagonX1AudioProcessor processor;

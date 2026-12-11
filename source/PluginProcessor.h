@@ -520,6 +520,8 @@ public:
     int getDustChosen() const noexcept { return engine.getDustChosen(); }
     effects::SevenSeals::Settings getSevenSealsSettings() const noexcept;        // SEVEN SEALS (1.64.0)
     const effects::SevenSeals& getSevenSeals() const noexcept { return rack->sevenSeals; }
+    effects::Sidekick::Settings getSidekickSettings() const noexcept;            // SIDEKICK (1.67.0)
+    const effects::Sidekick& getSidekick() const noexcept { return rack->sidekick; }
     // NAVICOMPUTER (0.86.0): its settings as the engine has them, and the step it is on (-1: not moving).
     int getAmpSpark() const noexcept { return engine.getAmpSpark(); }       // THE GRID's spark (0.98.0): Engine::getAmpSpark
     int getFilterSpark() const noexcept { return engine.getFilterSpark(); }

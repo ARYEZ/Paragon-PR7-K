@@ -129,7 +129,9 @@ namespace ModDestinations
                                                  // 1.63.0: DUST: how many notes go, how fast they crumble, the ash
                                                  "dustAmount", "dustCrumble", "dustAsh",
                                                  // 1.64.0: SEVEN SEALS: the seals opened, the choir, the storm
-                                                 "sealsAmount", "sealsChoir", "sealsStorm" };
+                                                 "sealsAmount", "sealsChoir", "sealsStorm",
+                                                 // 1.67.0: SIDEKICK: the steps in, the filter, the squelch
+                                                 "kickAmount", "kickCutoff", "kickResonance" };
     inline constexpr int numEffects = (int) std::size (effectIds);
     // A source only a note has (it can't move an effect). LFOs and envelopes set to VOICE are a note's too, but that's
     // a setting, checked as they play.

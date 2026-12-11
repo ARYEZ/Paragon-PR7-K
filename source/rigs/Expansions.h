@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 51> list
+    inline constexpr std::array<Expansion, 52> list
     {{
         { "NEON RAIN", "NR",
           "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
@@ -360,6 +360,13 @@ namespace expansions
           "a heartbeat slowing, ash). Then three risers and three downshifters, all from the synth. Built round DUST "
           "(1.63.0) and MACRO 3, DUST: a share of the notes you play crumble away on the song's grid lines, half of them "
           "at full. Our own sounds. Then Zampler's The Icon and Maxifreak, as sampled (your own copies)." },
+        { "ARCHETYPE", "AR",
+          "A superhero city at night, played as techno and acid: the heroes (an energy blast, a force field, a punch "
+          "that cracks pavement, the hero's theme, super speed, lightning), the villains (mind control, a dark portal, an "
+          "acid henchman, a lair's organ, a doom machine, an ice blast) and the city (a flight over the rooftops, the "
+          "skyline on patrol, the street, a signal tower, the night watch, a teleport). Built round SIDEKICK (1.67.0) and "
+          "MACRO 3, SIDEKICK: a partner's acid line in sixteenths on the notes you hold, in time with the song. Our own "
+          "sounds. Then Zampler's Analog Pressure and Ana Logue, as sampled (your own copies)." },
 
     }};
 }

@@ -353,6 +353,7 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->closingIn.prepare (sampleRate, preparedBlockSize);
     rack->dust.prepare (sampleRate, preparedBlockSize);
     rack->sevenSeals.prepare (sampleRate, preparedBlockSize);
+    rack->sidekick.prepare (sampleRate, preparedBlockSize);
     rack->infernalBefore.setSize (2, preparedBlockSize);
     for (auto& bus : rack->buses)
     {
@@ -1696,6 +1697,23 @@ effects::SevenSeals::Settings ParagonX1AudioProcessor::getSevenSealsSettings() c
     return r;
 }
 
+effects::Sidekick::Settings ParagonX1AudioProcessor::getSidekickSettings() const noexcept
+{
+    effects::Sidekick::Settings r;
+    r.on = isOn (ParamIDs::kickOn);
+    r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("kickAmount"), ParamIDs::kickAmount));
+    r.pattern = (int) param (ParamIDs::kickPattern);
+    r.octave = (int) param (ParamIDs::kickOctave);
+    r.wave = (int) param (ParamIDs::kickWave);
+    r.cutoff = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("kickCutoff"), ParamIDs::kickCutoff));
+    r.resonance = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("kickResonance"), ParamIDs::kickResonance));
+    r.envelope = param (ParamIDs::kickEnvelope);
+    r.decay = param (ParamIDs::kickDecay);
+    r.accent = param (ParamIDs::kickAccent);
+    r.level = param (ParamIDs::kickLevel);
+    return r;
+}
+
 synth::ornament::Settings ParagonX1AudioProcessor::getOrnamentSettings() const noexcept
 {
     synth::ornament::Settings s;
@@ -2170,6 +2188,13 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
             rack->dust.process (block, { dusting.on, dusting.ash }, engine.getDustAsh());
         }
         rack->sevenSeals.process (block, getSevenSealsSettings(), juce::jmax (20.0, hostBpm.load()), piecePpq);   // 1.64.0: the seals
+        // 1.67.0: the sidekick's acid line on the notes held (the notes only worked out while it's on or settling).
+        if (const auto kick = getSidekickSettings(); (kick.on && kick.amount >= 0.001f) || ! rack->sidekick.isResting())
+        {
+            std::array<float, effects::Sidekick::maxNotes> held {};
+            rack->sidekick.setNotes (held.data(), engine.getHeldNotes (held.data(), (int) held.size()));
+            rack->sidekick.process (block, kick, juce::jmax (20.0, hostBpm.load()), piecePpq);
+        }
         rack->crackle.process (block, getCrackleSettings());   // 0.56.0: a counter's clicks
         rack->downpour.addTo (block);                          // 0.57.0: the rain
         // 1.7.0: the trance gate, last, so the reverb, echoes and signature effects are chopped with the sound.

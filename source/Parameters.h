@@ -744,6 +744,19 @@ namespace ParamIDs
     inline constexpr auto sealsChoir    = "sealsChoir";      // 0 to 1: CHOIR's singing
     inline constexpr auto sealsStorm    = "sealsStorm";      // 0 to 1: STORM's size, 3 to 12 s
     inline constexpr auto sealsThunder  = "sealsThunder";    // 0 to 1: JUDGMENT's thunder on the bar lines
+    // SIDEKICK (1.67.0, version hint 79, effects::Sidekick): ARCHETYPE's signature: a partner's acid line in 16ths on the
+    // notes held, in time with the song. In presets.
+    inline constexpr auto kickOn        = "kickOn";
+    inline constexpr auto kickAmount    = "kickAmount";      // 0 to 1: the steps brought in (the macro's)
+    inline constexpr auto kickPattern   = "kickPattern";     // choice: effects::Sidekick::patternNames
+    inline constexpr auto kickOctave    = "kickOctave";      // choice: effects::Sidekick::octaveNames
+    inline constexpr auto kickWave      = "kickWave";        // choice: effects::Sidekick::waveNames
+    inline constexpr auto kickCutoff    = "kickCutoff";      // 0 to 1: the filter at rest, 80 Hz to 2.4 kHz
+    inline constexpr auto kickResonance = "kickResonance";   // 0 to 1: the squelch
+    inline constexpr auto kickEnvelope  = "kickEnvelope";    // 0 to 1: how far each note opens the filter
+    inline constexpr auto kickDecay     = "kickDecay";       // 0 to 1: how fast it closes, 40 ms to 1.2 s
+    inline constexpr auto kickAccent    = "kickAccent";      // 0 to 1: the accents' bite
+    inline constexpr auto kickLevel     = "kickLevel";       // 0 to 1: its level against yours, -18 to +6 dB
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";

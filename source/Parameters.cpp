@@ -5,6 +5,7 @@
 #include "dsp/synth/Wavetable.h"
 #include "dsp/synth/VoiceFilter.h"
 #include "dsp/effects/SevenSeals.h"
+#include "dsp/effects/Sidekick.h"
 
 namespace
 {
@@ -654,6 +655,29 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, sealsStorm, "Seven Seals Storm", { 0.0f, 1.0f }, d.storm,
              [] (float v, int) { return juce::String (effects::SevenSeals::stormSeconds (v), 1) + " S"; }, stageSeals);
         add (layout, sealsThunder, "Seven Seals Thunder", { 0.0f, 1.0f }, d.thunder, asPercent, stageSeals);
+    }
+    // SIDEKICK (1.67.0): a partner's acid line on the notes held; in presets. Off and at 0.
+    {
+        constexpr int stageKick = 79;
+        using K = effects::Sidekick;
+        const K::Settings d;
+        addSwitch (layout, kickOn, "Sidekick On", d.on, stageKick);
+        add (layout, kickAmount, "Sidekick Amount", { 0.0f, 1.0f }, 0.0f,
+             [] (float v, int) { const auto t = K::tiersAt (v);
+                                 return t == 0 ? juce::String ("RESTING") : t == 1 ? juce::String ("STRONGEST") : t == 2 ? juce::String ("MOST") : juce::String ("ALL 16"); }, stageKick);
+        addChoice (layout, kickPattern, "Sidekick Pattern", K::patternNames, d.pattern, stageKick);
+        addChoice (layout, kickOctave, "Sidekick Octave", K::octaveNames, d.octave, stageKick);
+        addChoice (layout, kickWave, "Sidekick Wave", K::waveNames, d.wave, stageKick);
+        add (layout, kickCutoff, "Sidekick Cutoff", { 0.0f, 1.0f }, d.cutoff,
+             [] (float v, int) { const auto hz = K::cutoffHz (v);
+                                 return hz >= 1000.0f ? juce::String (hz / 1000.0f, 1) + " KHZ" : juce::String (juce::roundToInt (hz)) + " HZ"; }, stageKick);
+        add (layout, kickResonance, "Sidekick Resonance", { 0.0f, 1.0f }, d.resonance, asPercent, stageKick);
+        add (layout, kickEnvelope, "Sidekick Envelope", { 0.0f, 1.0f }, d.envelope, asPercent, stageKick);
+        add (layout, kickDecay, "Sidekick Decay", { 0.0f, 1.0f }, d.decay,
+             [] (float v, int) { return juce::String (juce::roundToInt (K::decaySeconds (v) * 1000.0f)) + " MS"; }, stageKick);
+        add (layout, kickAccent, "Sidekick Accent", { 0.0f, 1.0f }, d.accent, asPercent, stageKick);
+        add (layout, kickLevel, "Sidekick Level", { 0.0f, 1.0f }, d.level,
+             [] (float v, int) { return juce::String (K::levelDb (v), 1) + " DB"; }, stageKick);
     }
 
     // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.

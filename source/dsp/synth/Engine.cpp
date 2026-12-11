@@ -436,6 +436,15 @@ namespace synth
         return count;
     }
 
+    int Engine::getHeldNotes (float* pitches, int capacity) const noexcept
+    {
+        int count = 0;
+        for (const auto& v : voices)
+            if (v.playing && ! v.killing && v.held && v.source != answerSource && v.source != tailSource && count < capacity)
+                pitches[count++] = v.pitch;
+        return count;
+    }
+
     //==========================================================================
     void Engine::process (float* left, float* right, int numSamples,
                           const juce::MidiBuffer& midi, int midiStart, const Settings& settings) noexcept

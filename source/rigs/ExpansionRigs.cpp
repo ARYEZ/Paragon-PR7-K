@@ -21561,6 +21561,44 @@ namespace
                                  s.rig.modulation.macroNames[0] = "HALL";
                              } });
         pkAdd (x, jangle);
+
+        // (1.67.0) Zampler's Analog Pressure's lonesome side after the bank's own, at the owner's word (the patches that
+        // fit ARCHETYPE least or this bank best: its flutes, whistles and lone leads, a desert sweep, two low basses),
+        // each as sampled, each with its "FX" take (recorded through the pack's effects, shown "Wet"). MACRO 3 is CANYON
+        // here, resting at AMOUNT 0 (untouched). Chosen by name and description: not heard.
+        static const Patch westPressure[] {
+            { "Lead", "Analog Flute", "LD Analog Flute", -3.38f },
+            { "Lead", "Analog Flute Wet", "LD Analog Flute FX", 4.84f },
+            { "Lead", "Fluty Loops", "LD Fluty Loops", -6.82f },
+            { "Lead", "Fluty Loops Wet", "LD Fluty Loops FX", 1.16f },
+            { "Lead", "Sharpshooter Lead", "LD Sharpshooter", -1.57f },
+            { "Lead", "Sharpshooter Wet", "LD Sharpshooter FX", 4.02f },
+            { "Lead", "True Survivor", "LD True Survivor", -5.02f },
+            { "Lead", "True Survivor Wet", "LD True Survivor FX", 2.95f },
+            { "Lead", "Will There Be Hope", "LD Will There Be Hope", 4.42f },
+            { "Lead", "Will There Be Hope Wet", "LD Will There Be Hope FX", 9.51f },
+            { "Pad", "Sweepa Pad", "PD Sweepa", -7.91f },
+            { "Pad", "Sweepa Wet", "PD Sweepa FX", -3.07f },
+            { "Bass", "Down Low", "BS Down Low", 1.78f },
+            { "Bass", "Down Low Wet", "BS Down Low FX", 3.26f },
+            { "Bass", "Lowlander Bass", "BS Lowlander", -1.02f },
+            { "Bass", "Lowlander Wet", "BS Lowlander FX", 3.61f },
+            { "Keys", "Birdie", "SY Birdie", 6.72f },
+            { "Keys", "Birdie Wet", "SY Birdie FX", 11.47f },
+            { "Keys", "Mad Mountains", "SY Mountains Of Madness", -2.12f },
+            { "Keys", "Mad Mountains Wet", "SY Mountains Of Madness FX", 5.16f },
+        };
+        zamplerBank (x, libraries::zamplerAnalogPressure(), westPressure, "Analog Pressure",
+                     "CANYON (echoes off the near walls and the far wall in time with the song; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            Walls w;
+            w.size = type == "Bass" ? 0.3f : 0.5f;
+            w.far = type == "Pad" ? 2 : 1;
+            w.top = type == "Bass" ? 0.6f : 1.0f;
+            canyon (b, w);
+            macros (b, "ECHO", "SPACE", "CANYON");
+        }, 18);
     }
 
     // MACHINE SUPREMACY's centrepiece (0.85.0): JACK-IN, on at AMOUNT 0 (the sound untouched), MACRO 3 to AMOUNT.
@@ -24650,7 +24688,36 @@ namespace
             macros (b, "ECHO", "SPACE", "CROSSROADS");
         };
         const juce::String zText ("CROSSROADS (pulled between light and dark in time with the song, the dark side pulling notes down the scale past halfway; none at all at the left).");
-        zamplerBank (x, libraries::zamplerGlamour(), glamour, "Glamour", zText, zFinish, 18);
+        const auto afterGlamour = zamplerBank (x, libraries::zamplerGlamour(), glamour, "Glamour", zText, zFinish, 18);
+
+        // (1.67.0) Zampler's Analog Pressure's soulful and tempting side, at the owner's word (the patches that fit
+        // ARCHETYPE least or this bank best: soul and sweetness for the light, the casino's magic and doom for the dark,
+        // house basses), each as sampled, each with its "FX" take (shown "Wet"). Chosen by name: not heard.
+        static const Patch dividePressure[] {
+            { "Lead", "Life Is Just A Game", "LD Life Is Just A Game", -1.54f },
+            { "Lead", "Life Is Just A Game Wet", "LD Life Is Just A Game FX", 3.36f },
+            { "Lead", "So Sweet", "LD So Sweet", 0.69f },
+            { "Lead", "So Sweet Wet", "LD So Sweet FX", 7.39f },
+            { "Lead", "Use Me Lead", "LD Use Me", -1.91f },
+            { "Lead", "Use Me Lead Wet", "LD Use Me FX", 0.55f },
+            { "Lead", "With Soul", "LD With Soul", -3.18f },
+            { "Lead", "With Soul Wet", "LD With Soul FX", 6.16f },
+            { "Lead", "You Are Doomed", "LD You Are Doomed", -6.25f },
+            { "Lead", "You Are Doomed Wet", "LD You Are Doomed FX", 0.84f },
+            { "Pad", "Velvet Operator", "PD Smooth Operator", -7.57f },
+            { "Pad", "Velvet Operator Wet", "PD Smooth Operator FX", -2.22f },
+            { "Bass", "Mister House Bass", "BS Mister House", -3.78f },
+            { "Bass", "Mister House Bass Wet", "BS Mister House FX", -2.41f },
+            { "Bass", "Superstar Bass", "BS Superstar", -0.53f },
+            { "Bass", "Superstar Bass Wet", "BS Superstar FX", 6.46f },
+            { "Bass", "Tastes Good", "BS Tastes Good", -2.75f },
+            { "Bass", "Tastes Good Wet", "BS Tastes Good FX", 2.39f },
+            { "Keys", "Instant House Synth", "SY Instant House", -5.11f },
+            { "Keys", "Instant House Wet", "SY Instant House FX", 1.42f },
+            { "Keys", "Purely Magic", "SY Purely Magic", -3.36f },
+            { "Keys", "Purely Magic Wet", "SY Purely Magic FX", 0.13f },
+        };
+        zamplerBank (x, libraries::zamplerAnalogPressure(), dividePressure, "Analog Pressure", zText, zFinish, afterGlamour);
     }
 
     // ---- DARK DESCENT (0.91.0, the owner's theme (a series about the last people living in a buried tower, a hundred
@@ -28484,6 +28551,597 @@ namespace
         }, 18);
     }
 
+    // ARCHETYPE's two Zampler packs (1.67.0), every patch as sampled: Analog Pressure less the 42 that went to GUNSLINGER
+    // and FINAL DIVIDE (each patch with its "FX" take, recorded through the pack's effects, shown "Wet"); Ana Logue
+    // less the 33 whose recordings other banks already play. Names off products, a film, a band and songs: Micky Mono,
+    // Velvet Operator, Mad Mountains, Use Me Lead, Dolphin Pad, Zed Bassment, Jumping Jack Bass, Raw Data Bass,
+    // Unsettled Stack, Cake Layers; a word added where another bank has the name.
+    static const Patch analogPressure[] {
+            { "Lead", "Bed Of Brosis", "LD Bed Of Brosis", -3.63f },
+            { "Lead", "Bed Of Brosis Wet", "LD Bed Of Brosis FX", 4.07f },
+            { "Lead", "Dropout", "LD Dropout", -3.09f },
+            { "Lead", "Dropout Wet", "LD Dropout FX", 3.16f },
+            { "Lead", "Funky Lead", "LD Funky", -1.22f },
+            { "Lead", "Funky Wet", "LD Funky FX", 4.14f },
+            { "Lead", "Insectizide", "LD Insectizide", -1.97f },
+            { "Lead", "Insectizide Wet", "LD Insectizide FX", 1.03f },
+            { "Lead", "Instant Electro", "LD Instant Electro", -4.67f },
+            { "Lead", "Instant Electro Wet", "LD Instant Electro FX", -0.63f },
+            { "Lead", "Instant Techno", "LD Instant Techno", -0.26f },
+            { "Lead", "Instant Techno Wet", "LD Instant Techno FX", 0.50f },
+            { "Lead", "Micky Mono", "LD Micky Moog", -1.97f },
+            { "Lead", "Micky Mono Wet", "LD Micky Moog FX", 5.34f },
+            { "Lead", "Synth Rocker", "LD Synth Rocker", -1.12f },
+            { "Lead", "Synth Rocker Wet", "LD Synth Rocker FX", 2.69f },
+            { "Lead", "System Critical", "LD System Critical", -3.95f },
+            { "Lead", "System Critical Wet", "LD System Critical FX", 4.04f },
+            { "Lead", "The Motor", "LD The Motor", -2.40f },
+            { "Lead", "The Motor Wet", "LD The Motor FX", 3.73f },
+            { "Lead", "Tube Tackler", "LD Tube Tackler", -5.21f },
+            { "Lead", "Tube Tackler Wet", "LD Tube Tackler FX", 3.36f },
+            { "Bass", "AAA Battery", "BS AAA Battery", 1.26f },
+            { "Bass", "AAA Battery Wet", "BS AAA Battery FX", 5.53f },
+            { "Bass", "Acidica", "BS Acidica", -2.41f },
+            { "Bass", "Acidica Wet", "BS Acidica FX", 4.73f },
+            { "Bass", "Baddy", "BS Baddy", 0.63f },
+            { "Bass", "Baddy Wet", "BS Baddy FX", 4.05f },
+            { "Bass", "Bouncer II", "BS Bouncer", -4.06f },
+            { "Bass", "Bouncer Wet", "BS Bouncer FX", -2.30f },
+            { "Bass", "Brazzl Bass", "BS Brazzl", -4.38f },
+            { "Bass", "Brazzl Wet", "BS Brazzl FX", 8.70f },
+            { "Bass", "Capricorn", "BS Capricorn", -3.32f },
+            { "Bass", "Capricorn Wet", "BS Capricorn FX", 3.71f },
+            { "Bass", "Carlo", "BS Carlo", -3.48f },
+            { "Bass", "Carlo Wet", "BS Carlo FX", -1.72f },
+            { "Bass", "Cyclone", "BS Cyclone", 8.11f },
+            { "Bass", "Cyclone Wet", "BS Cyclone FX", 8.36f },
+            { "Bass", "Megalo", "BS Megalo", -1.05f },
+            { "Bass", "Megalo Wet", "BS Megalo FX", 0.98f },
+            { "Bass", "Rabbit Hole", "BS Rabbit Hole", -3.63f },
+            { "Bass", "Rabbit Hole Wet", "BS Rabbit Hole FX", 1.95f },
+            { "Bass", "Solid Structure", "BS Solid Structure", -5.32f },
+            { "Bass", "Solid Structure Wet", "BS Solid Structure FX", 0.54f },
+            { "Bass", "Square Root", "BS Square Root", -5.45f },
+            { "Bass", "Square Root Wet", "BS Square Root FX", -0.31f },
+            { "Bass", "Steep Deepness", "BS Steep Deepness", -3.87f },
+            { "Bass", "Steep Deepness Wet", "BS Steep Deepness FX", -2.13f },
+            { "Bass", "Sub Ultra", "BS Sub Ultra", -5.93f },
+            { "Bass", "Sub Ultra Wet", "BS Sub Ultra FX", 3.11f },
+            { "Bass", "Sub Whistler", "BS Sub Whistler", -4.48f },
+            { "Bass", "Sub Whistler Wet", "BS Sub Whistler FX", 7.62f },
+            { "Bass", "Take The Reesk", "BS Take The Reesk", -4.00f },
+            { "Bass", "Take The Reesk Wet", "BS Take The Reesk FX", -1.19f },
+            { "Bass", "This Is Fine", "BS This Is Fine", -3.71f },
+            { "Bass", "This Is Fine Wet", "BS This Is Fine FX", -0.11f },
+            { "Bass", "This Is Funky", "BS This Is Funky", 0.32f },
+            { "Bass", "This Is Funky Wet", "BS This Is Funky FX", 2.90f },
+            { "Bass", "True Clone", "BS True Clone", -2.49f },
+            { "Bass", "True Clone Wet", "BS True Clone FX", 0.46f },
+            { "Bass", "You Will Love It", "BS You Will Love It", 3.47f },
+            { "Bass", "You Will Love It Wet", "BS You Will Love It FX", 8.95f },
+            { "Bass", "Yummy", "BS Yummy", 2.89f },
+            { "Bass", "Yummy Wet", "BS Yummy FX", 3.08f },
+            { "Keys", "Analogue Rumble", "SY Analogue Rumble", -12.20f },
+            { "Keys", "Analogue Rumble Wet", "SY Analogue Rumble FX", -4.64f },
+            { "Keys", "Barking Boy", "SY Barking Boy", -9.12f },
+            { "Keys", "Barking Boy Wet", "SY Barking Boy FX", -2.19f },
+            { "Keys", "En Sync", "SY En Sync", -8.29f },
+            { "Keys", "En Sync Wet", "SY En Sync FX", 0.13f },
+            { "Keys", "Filter Jam", "SY Filter Jam", -4.36f },
+            { "Keys", "Filter Jam Wet", "SY Filter Jam FX", 1.57f },
+            { "Keys", "Hyper Ugly", "SY Hyper Ugly", -8.28f },
+            { "Keys", "Hyper Ugly Wet", "SY Hyper Ugly FX", -2.38f },
+            { "Keys", "Rise Of The Dragon", "SY Rise Of The Dragon", -10.48f },
+            { "Keys", "Rise Of The Dragon Wet", "SY Rise Of The Dragon FX", -1.54f },
+            { "Keys", "Snappa", "SY Snappa", -5.13f },
+            { "Keys", "Snappa Wet", "SY Snappa FX", -4.72f },
+            { "Keys", "Yah Filtah", "SY Yah Filtah", -6.39f },
+            { "Keys", "Yah Filtah Wet", "SY Yah Filtah FX", -4.79f },
+            { "Drums", "Analog Snare", "DR Analog Snare", 8.58f },
+            { "Drums", "Analog Snare Wet", "DR Analog Snare FX", 6.26f },
+            { "Drums", "Instabil", "DR Instabil", -4.13f },
+            { "Drums", "Instabil Wet", "DR Instabil FX", 3.81f },
+            { "Drums", "Rumble", "DR Rumble", -6.56f },
+            { "Drums", "Rumble Wet", "DR Rumble FX", -1.53f },
+    };
+    static const Patch anaLogue[] {
+            { "Lead", "Unsettled Stack", "LD Disturbed Stack", -1.78f },
+            { "Lead", "Donought", "LD Donought", -1.63f },
+            { "Lead", "Funk Master", "LD Funk Master", -4.27f },
+            { "Lead", "Cake Layers", "LD Layer Cake", 0.15f },
+            { "Lead", "Polygon", "LD Polygon", -2.03f },
+            { "Lead", "Schlumbo", "LD Schlumbo", -0.90f },
+            { "Lead", "These Phases", "LD These Phases", 0.10f },
+            { "Pad", "Dolphin Pad", "PD Dolphin Lundgren", -6.09f },
+            { "Bass", "Awesome", "BS Awesome", -1.97f },
+            { "Bass", "Backwards", "BS Backwards", -5.90f },
+            { "Bass", "Bad Azz", "BS Bad Azz", -7.59f },
+            { "Bass", "Bass Funk II", "BS Bass Funk", -0.67f },
+            { "Bass", "Basstastic II", "BS Basstastic", -6.80f },
+            { "Bass", "Bonkbass II", "BS Bonkbass", -1.98f },
+            { "Bass", "Boomerang", "BS Boomerang", -3.12f },
+            { "Bass", "Clean Bomber Bass", "BS Clean Bomber", -7.37f },
+            { "Bass", "Da 808 Bass", "BS Da 808", -8.21f },
+            { "Bass", "Double Pulse Bass", "BS Double Pulse", -6.85f },
+            { "Bass", "Drunken Pirate Bass", "BS Drunken Pirate", -2.56f },
+            { "Bass", "False Alarm", "BS False Alarm", -1.93f },
+            { "Bass", "Flangeboy Bass", "BS Flangeboy", 0.16f },
+            { "Bass", "Glider II", "BS Glider", -3.89f },
+            { "Bass", "In Your Phase Bass", "BS In Your Phase", -7.67f },
+            { "Bass", "Jumping Jack Bass", "BS Jumpin Jack", -3.45f },
+            { "Bass", "Knacker", "BS Knacker", -0.41f },
+            { "Bass", "Lamda Drive Bass", "BS Lamda Drive", -2.70f },
+            { "Bass", "Modularity", "BS Modularity", 0.92f },
+            { "Bass", "Organ Bass II", "BS Organ Bass", -0.10f },
+            { "Bass", "Outsider", "BS Outsider", 2.35f },
+            { "Bass", "Percussino Bass", "BS Percussino", -8.01f },
+            { "Bass", "Popper II", "BS Popper", -6.72f },
+            { "Bass", "Raw Data Bass", "BS Pure Data", -4.42f },
+            { "Bass", "Shorty II", "BS Shorty", -7.64f },
+            { "Bass", "Simple Life Bass", "BS Simple Life", -0.38f },
+            { "Bass", "Venomous Bass", "BS Venomous Bass", -7.52f },
+            { "Bass", "Whiney", "BS Whiney", -3.18f },
+            { "Bass", "Wider", "BS Wider", -5.11f },
+            { "Bass", "Zed Bassment", "BS Z-Plane Bassment", 3.34f },
+            { "Keys", "Omikron", "SY Omikron", -6.77f },
+            { "Keys", "Synth Piano", "SY Synth Piano", -3.52f },
+            { "Keys", "Waulmurf", "SY Waulmurf", -8.40f },
+            { "Drums", "Bubblebath Drums", "DR Bubblebath", 1.16f },
+            { "Drums", "Short Bursts Drums", "DR Short Bursts", -0.17f },
+            { "FX", "Lamentator", "FX Lamentator", 0.66f },
+    };
+
+    // ---- ARCHETYPE (1.67.0, the owner's theme (a superhero city of the 2000s: heroes, villains and the streets
+    // between, after a game the owner loved; nothing from it on the plugin) and name). Techno and acid, three columns in
+    // every category: the heroes (powers lit up and bright), the villains (lairs, mind control, doom machines) and the
+    // city (patrols and rooftops at night). MACRO 3 SIDEKICK on every preset: a partner's acid line in sixteenths on
+    // the notes you hold, in time with the song, AMOUNT bringing its steps in. Our own sounds, not tuned by ear.
+    struct Partner
+    {
+        int pattern = 0;          // effects::Sidekick::patternNames: CLASSIC, ROLLING, BOUNCE, MACHINE
+        int octave = 1;           // octaveNames: 2 DOWN, 1 DOWN, SAME, 1 UP
+        int wave = 0;             // SAW, SQUARE
+        float cutoff = 0.3f, resonance = 0.75f, envelope = 0.6f, decay = 0.35f, accent = 0.6f, level = 0.5f;
+    };
+
+    void sidekick (Builder& b, Partner p)
+    {
+        b.set (ParamIDs::kickOn, 1.0f).set (ParamIDs::kickAmount, 0.0f).set (ParamIDs::kickPattern, (float) p.pattern)
+         .set (ParamIDs::kickOctave, (float) p.octave).set (ParamIDs::kickWave, (float) p.wave)
+         .set (ParamIDs::kickCutoff, p.cutoff).set (ParamIDs::kickResonance, p.resonance).set (ParamIDs::kickEnvelope, p.envelope)
+         .set (ParamIDs::kickDecay, p.decay).set (ParamIDs::kickAccent, p.accent).set (ParamIDs::kickLevel, p.level);
+        route (b, "macro3", ParamIDs::kickAmount, 1.0f);   // the macro is AMOUNT: nothing else
+    }
+
+    void archetype (Expansion x)
+    {
+        using LW = synth::mod::LfoWave;
+        using AM = synth::arp::Mode;
+        using DM = effects::Drive::Model;
+        constexpr int classic = 0, rolling = 1, bounce = 2, machine = 3;
+        constexpr int down2 = 0, down1 = 1, same = 2;
+        const auto unison = [] (Builder& b, int o, int voices, float mix, float detune, float spread)
+        {
+            b.osc (o, "UniVoices", (float) voices).osc (o, "UniMix", mix).osc (o, "UniDetune", detune).osc (o, "UniSpread", spread);
+        };
+        const auto on = [] (Builder& b, int o, float wave, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        };
+        const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Gain", 0.0f).osc (o, "Noise", 0.5f).osc (o, "NoiseColour", colour)
+             .osc (o, "NoiseWidth", 2.0f).osc (o, "Volume", volume);
+        };
+        const auto lfo = [] (Builder& b, int l, LW wave, float hz)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), hz)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto synced = [] (Builder& b, int l, LW wave, const char* step)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Sync"), (float) synth::mod::LfoSync::straight)
+             .set (ParamIDs::lfo (l, "Division"), (float) synth::mod::lfoDivisionNames.indexOf (step))
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
+        {
+            for (const auto o : oscs)
+                b.osc (o, "Arp", 1.0f);
+            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
+             .set (ParamIDs::arp (0, "Gate"), gate);
+        };
+        const auto fm = [] (Builder& b, int o, float ratio, float amount)
+        {
+            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        const auto finish = [] (Builder& b, RT room, float size, float mix)
+        {
+            macros (b, "BRIGHT", "SPACE", "SIDEKICK");
+            reverb (b, room, size, mix, 15.0f, 5.0f);
+            space (b);
+        };
+
+        // ---- LEADS -------------------------------------------------------------------------------------------
+        auto blast = x.make ("Energy Blast", 1, { "Lead", "Heroes", "Zap", "Saw" },
+            "A hero's energy blast: three bright saws that zap down from an octave above as every note fires, a filter "
+            "that flares with it, a short glide between notes. MACRO 3 brings in the SIDEKICK: an acid line in "
+            "sixteenths on the notes you hold. MOD WHEEL: a longer zap. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        blast.osc (0, "Wave", saw).osc (0, "Volume", 0.42f);
+        unison (blast, 0, 3, 0.6f, 0.1f, 0.6f);
+        on (blast, 1, pulse, 0.16f);
+        blast.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.3f);
+        pkBend (blast, 12.0f, 0.06f, -0.6f);
+        blast.filter (FilterType::lp24, 2600.0f, 0.2f, 0.3f).filterEnvelope (0.0f, 220.0f, 0.5f, 200.0f)
+             .set (ParamIDs::fltKey, 0.5f)
+             .ampEnvelope (2.0f, 500.0f, 0.85f, 250.0f)
+             .mono (40.0f);
+        route (blast, "modWheel", ParamIDs::pitchEnvRange, 0.3f);
+        route (blast, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (blast, "1/8 dotted", 0.3f, 0.14f, true, 5.0f);
+        finish (blast, RT::room, 0.5f, 0.12f);
+        sidekick (blast, { classic, down1, 0, 0.3f, 0.75f, 0.6f, 0.35f, 0.6f, 0.60f });
+        blast.set (ParamIDs::patchLevel, -1.2f);
+        x.add (blast);
+
+        auto mind = x.make ("Mind Control", 2, { "Lead", "Villains", "Acid", "Hypnotic" },
+            "The villain's hypnotic hold: a square through a screaming resonant filter that sways in dotted eighths, a "
+            "slow vibrato, notes sliding into each other. MACRO 3 brings in the SIDEKICK, a henchman's acid line under "
+            "it. MOD WHEEL: more sway. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        mind.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.5f)
+            .osc (0, "VibAmount", 10.0f).osc (0, "VibRate", 4.6f).osc (0, "VibFade", 500.0f);
+        mind.filter (FilterType::lp24, 900.0f, 0.62f, 0.35f).filterEnvelope (0.0f, 400.0f, 0.4f, 300.0f)
+            .set (ParamIDs::fltKey, 0.5f)
+            .ampEnvelope (4.0f, 600.0f, 0.9f, 250.0f)
+            .mono (80.0f);
+        synced (mind, 0, LW::triangle, "1/8 dotted");
+        route (mind, "lfo1", ParamIDs::fltCutoff, 0.12f);
+        route (mind, "modWheel", ParamIDs::fltCutoff, 0.1f);
+        route (mind, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (mind, "1/4", 0.35f, 0.12f, false, 4.0f);
+        finish (mind, RT::plate, 0.55f, 0.14f);
+        sidekick (mind, { rolling, down2, 0, 0.25f, 0.85f, 0.65f, 0.3f, 0.7f, 0.65f });
+        mind.set (ParamIDs::patchLevel, -5.3f);
+        x.add (mind);
+
+        auto flight = x.make ("Flight Path", 3, { "Lead", "City", "Glide", "Soaring" },
+            "Flying over the rooftops: a triangle and a soft saw gliding slowly from note to note, a vibrato that comes in "
+            "as you hold, long echoes trailing behind. MACRO 3 brings in the SIDEKICK far below. MOD WHEEL: more "
+            "vibrato. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        flight.osc (0, "Wave", triangle).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f)
+              .osc (0, "VibAmount", 8.0f).osc (0, "VibRate", 5.2f).osc (0, "VibFade", 700.0f).osc (0, "VibCurve", 0.5f);
+        on (flight, 1, saw, 0.2f);
+        flight.osc (1, "Fine", 7.0f);
+        flight.filter (FilterType::lp12, 3200.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.5f)
+              .ampEnvelope (20.0f, 600.0f, 0.9f, 500.0f)
+              .mono (180.0f);
+        route (flight, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (flight, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (flight, "1/4 dotted", 0.45f, 0.2f, true, 4.0f);
+        finish (flight, RT::hall, 0.7f, 0.18f);
+        sidekick (flight, { bounce, down2, 1, 0.35f, 0.7f, 0.55f, 0.4f, 0.5f, 0.60f });
+        flight.set (ParamIDs::patchLevel, -1.8f);
+        x.add (flight);
+
+        // ---- PADS --------------------------------------------------------------------------------------------
+        auto field = x.make ("Force Field", 4, { "Pad", "Heroes", "Unison", "Shimmer" },
+            "A shimmering wall of force: seven saws and an octave above (the chorder), a filter breathing in bars, a "
+            "bright shimmer of a sine high over it, a chorus round it. MACRO 3 brings in the SIDEKICK under the wall. "
+            "MOD WHEEL: opens it. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        field.osc (0, "Wave", saw).osc (0, "Volume", 0.3f)
+             .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 12.0f).osc (0, "Ch1Vol", 0.35f).osc (0, "Ch1Pan", 0.3f);
+        unison (field, 0, 7, 0.75f, 0.18f, 1.0f);
+        on (field, 1, sine, 0.05f);
+        field.osc (1, "Transpose", 24.0f).osc (1, "PhaseRand", 0.0f).osc (1, "Filter", 0.0f);
+        field.filter (FilterType::lp24, 1800.0f, 0.15f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+             .ampEnvelope (400.0f, 1500.0f, 0.9f, 1500.0f);
+        synced (field, 0, LW::sine, "2/1");
+        route (field, "lfo1", ParamIDs::fltCutoff, 0.1f);
+        route (field, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (field, "macro1", ParamIDs::fltCutoff, 0.2f);
+        chorus (field, ParamIDs::modIds, MT::chorus, 0.4f, 0.5f, 0.35f);
+        finish (field, RT::hall, 0.8f, 0.22f);
+        sidekick (field, { machine, down1, 0, 0.3f, 0.7f, 0.6f, 0.3f, 0.6f, 0.55f });
+        field.set (ParamIDs::patchLevel, -6.6f);
+        x.add (field);
+
+        auto portal = x.make ("Dark Portal", 5, { "Pad", "Villains", "Hollow", "Dark" },
+            "A portal opening to somewhere worse: a hollow narrow pulse and dark breath through a low, slowly searching "
+            "filter, a sub an octave down, a ring of metal swelling in, a long dark hall. MACRO 3 brings in the "
+            "SIDEKICK out of the dark. MOD WHEEL: more metal. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        portal.osc (0, "Wave", pulse).osc (0, "Width", 0.15f).osc (0, "Volume", 0.38f);
+        unison (portal, 0, 4, 0.7f, 0.12f, 0.8f);
+        noiseOsc (portal, 1, 0.06f, 0.6f);
+        on (portal, 2, sine, 0.22f);
+        portal.osc (2, "Transpose", -12.0f).osc (2, "PhaseRand", 0.0f).osc (2, "AmAmount", 0.0f).osc (2, "ModGrid", 0.0f).osc (2, "ModRate", 0.683f);
+        portal.filter (FilterType::lp24, 650.0f, 0.35f, 0.0f).set (ParamIDs::fltKey, 0.25f)
+              .ampEnvelope (1200.0f, 2000.0f, 0.85f, 2500.0f);
+        lfo (portal, 0, LW::smoothRandom, 0.12f);
+        route (portal, "lfo1", ParamIDs::fltCutoff, 0.15f);
+        route (portal, "modWheel", ParamIDs::osc (2, "AmAmount"), 0.5f);
+        route (portal, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (portal, RT::hall, 0.9f, 0.25f);
+        sidekick (portal, { classic, down1, 1, 0.2f, 0.8f, 0.55f, 0.45f, 0.6f, 0.65f });
+        portal.set (ParamIDs::patchLevel, -10.1f);
+        x.add (portal);
+
+        auto skyline = x.make ("Skyline Patrol", 6, { "Pad", "City", "Pulse", "Moving" },
+            "The city at night from a rooftop: a wide pulse pad whose width sways slowly, two of them a fifth apart, "
+            "moving searchlights in the filter, a long delay across it. MACRO 3 brings in the SIDEKICK on patrol. "
+            "MOD WHEEL: brighter. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        skyline.osc (0, "Wave", pulse).osc (0, "Width", 0.4f).osc (0, "Volume", 0.3f)
+               .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.45f).osc (0, "Ch1Pan", -0.4f);
+        unison (skyline, 0, 5, 0.7f, 0.14f, 1.0f);
+        skyline.filter (FilterType::lp24, 1600.0f, 0.2f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+               .ampEnvelope (600.0f, 1500.0f, 0.85f, 1800.0f);
+        lfo (skyline, 0, LW::sine, 0.15f);
+        route (skyline, "lfo1", ParamIDs::osc (0, "Width"), 0.2f);
+        synced (skyline, 1, LW::triangle, "1/1");
+        route (skyline, "lfo2", ParamIDs::fltCutoff, 0.1f);
+        route (skyline, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (skyline, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (skyline, "1/2", 0.4f, 0.14f, true, 4.0f);
+        finish (skyline, RT::hall, 0.75f, 0.2f);
+        sidekick (skyline, { bounce, down1, 0, 0.3f, 0.7f, 0.6f, 0.35f, 0.55f, 0.60f });
+        skyline.set (ParamIDs::patchLevel, -11.3f);
+        x.add (skyline);
+
+        // ---- BASSES ------------------------------------------------------------------------------------------
+        auto strength = x.make ("Super Strength", 7, { "Bass", "Heroes", "Punch", "Sine" },
+            "A punch that cracks pavement: a sine that drops in from above on every note like a kick, a short square bite "
+            "on top, held low and heavy. MACRO 3 brings in the SIDEKICK an octave up, squelching over it. MOD WHEEL: "
+            "more bite. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        strength.osc (0, "Wave", sine).osc (0, "Volume", 0.65f).osc (0, "PhaseRand", 0.0f);
+        on (strength, 1, pulse, 0.0f);
+        strength.osc (1, "Width", 0.5f).osc (1, "PitchEnv", 0.0f);
+        pkPartial (strength, 1, 0, 0.18f, 0.12f);
+        pkBend (strength, 14.0f, 0.04f, -0.7f);
+        strength.filter (FilterType::lp24, 900.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+                .ampEnvelope (1.0f, 500.0f, 0.75f, 180.0f)
+                .mono (0.0f);
+        route (strength, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (strength, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (strength, RT::room, 0.3f, 0.06f);
+        sidekick (strength, { machine, same, 0, 0.3f, 0.75f, 0.65f, 0.3f, 0.6f, 0.55f });
+        strength.set (ParamIDs::patchLevel, -0.2f);
+        x.add (strength);
+
+        auto henchman = x.make ("Acid Henchman", 8, { "Bass", "Villains", "Acid", "Squelch" },
+            "The villain's right hand: a saw through a squelching resonant filter that snaps open on every note and "
+            "harder the harder you play, notes sliding when they overlap, a little tube grit. MACRO 3 brings in the "
+            "SIDEKICK an octave up, answering it. MOD WHEEL: more squelch. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        henchman.osc (0, "Wave", saw).osc (0, "Volume", 0.55f);
+        henchman.filter (FilterType::lp24, 380.0f, 0.68f, 0.6f).filterEnvelope (0.0f, 230.0f, 0.15f, 120.0f)
+                .set (ParamIDs::fltKey, 0.4f).set (ParamIDs::fltEnvVel, 0.6f)
+                .ampEnvelope (1.0f, 400.0f, 0.75f, 100.0f)
+                .shaper (0, synth::ShaperModel::tube, 0.3f, true)
+                .mono (60.0f).set (ParamIDs::glideMode, 1.0f);
+        route (henchman, "modWheel", ParamIDs::fltRes, 0.25f);
+        route (henchman, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (henchman, "1/8 dotted", 0.25f, 0.08f, false, 4.0f);
+        finish (henchman, RT::room, 0.3f, 0.05f);
+        sidekick (henchman, { classic, same, 1, 0.35f, 0.8f, 0.6f, 0.3f, 0.7f, 0.55f });
+        henchman.set (ParamIDs::patchLevel, -2.3f);
+        x.add (henchman);
+
+        auto street = x.make ("Street Level", 9, { "Bass", "City", "Rolling", "Sub" },
+            "Down at street level: a rolling techno sub, a sine with a soft square an octave up that dies a little faster, "
+            "a short tight room. MACRO 3 brings in the SIDEKICK rolling over it. MOD WHEEL: more of the square. "
+            "MACROS: BRIGHT, SPACE, SIDEKICK.");
+        street.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f);
+        on (street, 1, pulse, 0.0f);
+        street.osc (1, "Transpose", 12.0f).osc (1, "Width", 0.45f);
+        pkPartial (street, 1, 0, 0.14f, 0.3f);
+        street.filter (FilterType::lp12, 700.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+              .ampEnvelope (1.0f, 300.0f, 0.7f, 120.0f)
+              .mono (0.0f);
+        route (street, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (street, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (street, RT::room, 0.25f, 0.05f);
+        sidekick (street, { rolling, same, 0, 0.3f, 0.75f, 0.55f, 0.25f, 0.55f, 0.55f });
+        street.set (ParamIDs::patchLevel, 0.9f);
+        x.add (street);
+
+        // ---- KEYS --------------------------------------------------------------------------------------------
+        auto theme = x.make ("Hero Theme", 10, { "Keys", "Heroes", "Stab", "Chord" },
+            "The hero's theme as a techno stab: saws and a fifth in every note (the chorder) through a filter that snaps "
+            "shut, short and bright, ping-pong echoes after. MACRO 3 brings in the SIDEKICK under the chords. MOD "
+            "WHEEL: a longer stab. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        theme.osc (0, "Wave", saw).osc (0, "Volume", 0.35f)
+             .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.6f).osc (0, "Ch1Pan", 0.2f);
+        unison (theme, 0, 3, 0.55f, 0.08f, 0.6f);
+        theme.filter (FilterType::lp24, 700.0f, 0.25f, 0.55f).filterEnvelope (0.0f, 260.0f, 0.15f, 200.0f)
+             .set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (1.0f, 400.0f, 0.4f, 250.0f);
+        pkVelocity (theme, 0.5f, 0.3f, 0.5f);
+        route (theme, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (theme, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (theme, "1/8 dotted", 0.35f, 0.16f, true, 4.0f);
+        finish (theme, RT::room, 0.45f, 0.12f);
+        sidekick (theme, { machine, down1, 0, 0.3f, 0.7f, 0.6f, 0.3f, 0.6f, 0.60f });
+        theme.set (ParamIDs::patchLevel, -2.9f);
+        x.add (theme);
+
+        auto lair = x.make ("Lair Organ", 11, { "Keys", "Villains", "Organ", "Cold" },
+            "The organ in a villain's lair: square and sine stops, a little detuned and cold, a slow spin of the rotary "
+            "through it, a dark stone room. MACRO 3 brings in the SIDEKICK, the lair's machines squelching under it. "
+            "MOD WHEEL: the rotary faster. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        lair.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.3f);
+        unison (lair, 0, 2, 0.5f, 0.06f, 0.4f);
+        on (lair, 1, sine, 0.3f);
+        lair.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f);
+        on (lair, 2, sine, 0.12f);
+        lair.osc (2, "Transpose", 19.0f).osc (2, "PhaseRand", 0.0f);
+        lair.filter (FilterType::lp12, 3000.0f, 0.0f, 0.0f).set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (6.0f, 300.0f, 0.95f, 120.0f);
+        chorus (lair, ParamIDs::modIds, MT::rotary, 0.25f, 0.5f, 0.6f);
+        route (lair, "modWheel", ParamIDs::modRate, 0.5f);
+        route (lair, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (lair, RT::room, 0.55f, 0.16f);
+        sidekick (lair, { classic, down1, 1, 0.25f, 0.8f, 0.6f, 0.35f, 0.65f, 0.60f });
+        lair.set (ParamIDs::patchLevel, -2.5f);
+        x.add (lair);
+
+        auto tower = x.make ("Signal Tower", 12, { "Keys", "City", "FM", "Ping" },
+            "A signal from the tower over the city: a pinging FM bell that strikes bright and rings down, a soft "
+            "triangle under it, echoes bouncing between the buildings. MACRO 3 brings in the SIDEKICK on the same notes. "
+            "MOD WHEEL: more ring. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        tower.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
+        fm (tower, 0, 3.0f, 0.12f);
+        pkShot (tower, 0, { SP { 0.0f, 1.0f, -0.5f }, SP { 0.5f, 0.0f, 0.0f } });
+        route (tower, "env1", ParamIDs::osc (0, "FmAmount"), 0.25f);
+        on (tower, 1, triangle, 0.18f);
+        tower.osc (1, "PhaseRand", 0.0f);
+        tower.filter (FilterType::lp12, 7000.0f, 0.0f, 0.0f)
+             .ampEnvelope (1.0f, 900.0f, 0.35f, 600.0f);
+        route (tower, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (tower, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (tower, "1/8 dotted", 0.4f, 0.18f, true, 4.5f);
+        finish (tower, RT::hall, 0.6f, 0.16f);
+        sidekick (tower, { bounce, down1, 0, 0.3f, 0.75f, 0.6f, 0.3f, 0.55f, 0.60f });
+        tower.set (ParamIDs::patchLevel, -6.1f);
+        x.add (tower);
+
+        // ---- ARPS --------------------------------------------------------------------------------------------
+        auto speed = x.make ("Super Speed", 13, { "Arp", "Heroes", "Sixteenths", "Acid" },
+            "Faster than sight: hold a chord and ARP 1 races it up two octaves in sixteenths on a squelching saw, a soft "
+            "square held on the chord underneath. MACRO 3 brings in the SIDEKICK on the held chord. MOD WHEEL: opens "
+            "the filter. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        speed.osc (0, "Wave", saw).osc (0, "Volume", 0.42f);
+        arpOn (speed, { 0 }, AM::up, "1/16", 2.0f, 0.5f);
+        on (speed, 1, pulse, 0.12f);
+        speed.osc (1, "Width", 0.3f).osc (1, "Transpose", -12.0f);   // on the keys (not the arp)
+        speed.filter (FilterType::lp24, 1000.0f, 0.5f, 0.4f).filterEnvelope (0.0f, 140.0f, 0.2f, 100.0f)
+             .set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (1.0f, 200.0f, 0.5f, 120.0f);
+        route (speed, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (speed, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (speed, "1/16", 0.25f, 0.1f, true, 4.0f);
+        finish (speed, RT::room, 0.4f, 0.1f);
+        sidekick (speed, { rolling, down2, 1, 0.25f, 0.75f, 0.55f, 0.3f, 0.6f, 0.60f });
+        speed.set (ParamIDs::patchLevel, 2.7f);
+        x.add (speed);
+
+        auto doom = x.make ("Doom Machine", 14, { "Arp", "Villains", "Drive", "Pounding" },
+            "A doomsday machine powering up: ARP 1 pounds the chord in sixteenths, down and up, on a saw driven hard "
+            "through RABID on bus A, a sine held under it on the keys. MACRO 3 brings in the SIDEKICK on the held "
+            "chord. MOD WHEEL: opens it. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        doom.osc (0, "Wave", saw).osc (0, "Volume", 0.38f).osc (0, "Insert", 1.0f);
+        arpOn (doom, { 0 }, AM::downUp, "1/16", 1.0f, 0.6f);
+        on (doom, 1, sine, 0.2f);
+        doom.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f);   // on the keys
+        drive (doom, 0, DM::rabid, 4.0f, 3.0f, -4.0f, 0.2f, 0.2f);
+        doom.filter (FilterType::lp24, 900.0f, 0.3f, 0.35f).filterEnvelope (0.0f, 160.0f, 0.3f, 100.0f)
+            .set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (1.0f, 220.0f, 0.55f, 120.0f);
+        route (doom, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (doom, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (doom, RT::room, 0.35f, 0.08f);
+        sidekick (doom, { machine, down2, 0, 0.2f, 0.8f, 0.6f, 0.3f, 0.7f, 0.60f });
+        doom.set (ParamIDs::patchLevel, 4.2f);
+        x.add (doom);
+
+        auto watch = x.make ("Night Watch", 15, { "Arp", "City", "Loop", "Hypnotic" },
+            "Keeping watch till dawn: ARP 1 plays the chord as you pressed it in sixteenths on a soft plucked square, "
+            "over and over, a pad held under it on the keys, long dotted echoes. MACRO 3 brings in the SIDEKICK on the "
+            "held chord. MOD WHEEL: more echo. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        watch.osc (0, "Wave", pulse).osc (0, "Width", 0.35f).osc (0, "Volume", 0.4f);
+        arpOn (watch, { 0 }, AM::asPlayed, "1/16", 1.0f, 0.45f);
+        on (watch, 1, saw, 0.08f);
+        watch.osc (1, "Transpose", -12.0f).osc (1, "Fine", 5.0f);   // on the keys
+        watch.filter (FilterType::lp24, 1400.0f, 0.2f, 0.35f).filterEnvelope (0.0f, 180.0f, 0.2f, 140.0f)
+             .set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (1.0f, 260.0f, 0.45f, 200.0f);
+        route (watch, "modWheel", ParamIDs::delayMix, 0.2f);
+        route (watch, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (watch, "1/8 dotted", 0.45f, 0.18f, true, 4.0f);
+        finish (watch, RT::hall, 0.6f, 0.14f);
+        sidekick (watch, { bounce, down1, 0, 0.3f, 0.7f, 0.55f, 0.35f, 0.5f, 0.60f });
+        watch.set (ParamIDs::patchLevel, 0.7f);
+        x.add (watch);
+
+        // ---- PLUCKS ------------------------------------------------------------------------------------------
+        auto lightning = x.make ("Lightning Strike", 16, { "Pluck", "Heroes", "Zap", "Electric" },
+            "Lightning from the hero's hands: a crack of bright noise and a saw that zaps down from two octaves above, "
+            "gone in a flash, a quick echo after. Hold notes; MACRO 3 brings in the SIDEKICK on them. MOD WHEEL: a "
+            "longer zap. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        lightning.osc (0, "Wave", saw).osc (0, "Volume", 0.45f);
+        pkStrike (lightning, 1, 0, 0.3f, 25.0f, 0.0f);
+        pkBend (lightning, 24.0f, 0.05f, -0.7f);
+        lightning.filter (FilterType::lp24, 2200.0f, 0.3f, 0.5f).filterEnvelope (0.0f, 150.0f, 0.15f, 100.0f)
+                 .set (ParamIDs::fltKey, 0.5f)
+                 .ampEnvelope (0.5f, 250.0f, 0.12f, 150.0f);
+        pkVelocity (lightning, 0.5f, 0.3f, 0.5f);
+        route (lightning, "modWheel", ParamIDs::pitchEnvRange, 0.3f);
+        route (lightning, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (lightning, "1/16", 0.3f, 0.12f, true, 5.0f);
+        finish (lightning, RT::room, 0.4f, 0.1f);
+        sidekick (lightning, { classic, down1, 0, 0.3f, 0.75f, 0.6f, 0.3f, 0.6f, 0.60f });
+        lightning.set (ParamIDs::patchLevel, 0.8f);
+        x.add (lightning);
+
+        auto ice = x.make ("Ice Blast", 17, { "Pluck", "Villains", "Glass", "Frozen" },
+            "A villain's freezing blast: a glassy FM pluck and a frozen partial high above (a bar's 2.76), each dying on "
+            "its own, ringing into a cold plate. Hold notes; MACRO 3 brings in the SIDEKICK on them. MOD WHEEL: more "
+            "glass. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        ice.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
+        fm (ice, 0, 5.0f, 0.1f);
+        on (ice, 1, sine, 0.0f);
+        ice.osc (1, "Transpose", 17.0f).osc (1, "Fine", 59.0f).osc (1, "PhaseRand", 0.0f);
+        pkPartial (ice, 1, 0, 0.2f, 0.6f);
+        ice.filter (FilterType::lp12, 8000.0f, 0.0f, 0.0f)
+           .ampEnvelope (0.5f, 800.0f, 0.12f, 500.0f);
+        pkVelocity (ice, 0.0f, 0.0f, 0.5f);
+        route (ice, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (ice, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (ice, RT::plate, 0.6f, 0.2f);
+        sidekick (ice, { bounce, down1, 1, 0.25f, 0.8f, 0.6f, 0.35f, 0.6f, 0.60f });
+        ice.set (ParamIDs::patchLevel, -2.7f);
+        x.add (ice);
+
+        auto teleport = x.make ("Teleport", 18, { "Pluck", "City", "Chirp", "Blink" },
+            "Gone in a blink: a sine that chirps up into the note from an octave below, a soft square under it, a "
+            "shimmer of echo where it was. Hold notes; MACRO 3 brings in the SIDEKICK on them. MOD WHEEL: a longer "
+            "chirp. MACROS: BRIGHT, SPACE, SIDEKICK.");
+        teleport.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f);
+        on (teleport, 1, pulse, 0.12f);
+        teleport.osc (1, "Width", 0.5f);
+        pkBend (teleport, -12.0f, 0.06f, 0.5f);
+        teleport.filter (FilterType::lp24, 3000.0f, 0.2f, 0.3f).filterEnvelope (0.0f, 200.0f, 0.2f, 120.0f)
+                .set (ParamIDs::fltKey, 0.5f)
+                .ampEnvelope (0.5f, 300.0f, 0.15f, 200.0f);
+        pkVelocity (teleport, 0.5f, 0.3f, 0.5f);
+        route (teleport, "modWheel", ParamIDs::pitchEnvRange, 0.3f);
+        route (teleport, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (teleport, "1/8", 0.35f, 0.14f, true, 5.0f);
+        finish (teleport, RT::room, 0.45f, 0.12f);
+        sidekick (teleport, { machine, down1, 0, 0.3f, 0.7f, 0.55f, 0.3f, 0.55f, 0.60f });
+        teleport.set (ParamIDs::patchLevel, -0.1f);
+        x.add (teleport);
+
+        // Zampler's Analog Pressure and Ana Logue after the bank's own, every patch as sampled (Ana Logue less the 34
+        // whose recordings other banks already play; Analog Pressure less the 42 that went to GUNSLINGER and FINAL
+        // DIVIDE). SIDEKICK at 0 for MACRO 3: the basses' line an octave up, the rest's an octave down.
+        const auto bankText = juce::String ("SIDEKICK (a partner's acid line in sixteenths on the notes you hold, in time with "
+                                            "the song: the strongest steps first, all sixteen at the top).");
+        const std::function<void (Builder&, const juce::String&)> bankFinish = [=] (Builder& b, const juce::String& type)
+        {
+            macros (b, "ECHO", "SPACE", "SIDEKICK");
+            if (type == "Bass")
+                sidekick (b, { classic, 3, 0, 0.3f, 0.75f, 0.6f, 0.3f, 0.6f, 0.4f });
+            else if (type == "Pad" || type == "FX")
+                sidekick (b, { bounce, down1, 1, 0.25f, 0.75f, 0.55f, 0.4f, 0.55f, 0.45f });
+            else if (type == "Drums")
+                sidekick (b, { machine, down1, 0, 0.3f, 0.75f, 0.6f, 0.3f, 0.6f, 0.4f });
+            else
+                sidekick (b, { rolling, down1, 0, 0.3f, 0.75f, 0.6f, 0.3f, 0.6f, 0.45f });
+        };
+        auto last = zamplerBank (x, libraries::zamplerAnalogPressure(), analogPressure, "Analog Pressure", bankText, bankFinish, 18);
+        zamplerBank (x, libraries::zamplerAnaLogue(), anaLogue, "Ana Logue", bankText, bankFinish, last);
+    }
+
 std::vector<Rig> makeExpansionRigs()
 {
     std::vector<Rig> rigs;
@@ -28539,6 +29197,7 @@ std::vector<Rig> makeExpansionRigs()
     primeTime ({ Rig::numBanks + 48, rigs });
     midnightSun ({ Rig::numBanks + 49, rigs });
     balance ({ Rig::numBanks + 50, rigs });
+    archetype ({ Rig::numBanks + 51, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
     return rigs;

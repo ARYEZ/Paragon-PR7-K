@@ -2,6 +2,45 @@
 
 Each version's notes appear on its GitHub Release page.
 
+## 1.67.0
+
+### ARCHETYPE, and its signature effect, SIDEKICK
+
+Your theme and name: a superhero city of the 2000s, played as techno and acid (nothing from the game on the plugin).
+ARCHETYPE has 148 presets, AR01-AR148:
+
+- **AR01-AR18: 18 of our own**, in three columns:
+  - **The heroes:** Energy Blast, Force Field, Super Strength, Hero Theme, Super Speed, Lightning Strike.
+  - **The villains:** Mind Control, Dark Portal, Acid Henchman, Lair Organ, Doom Machine, Ice Blast.
+  - **The city:** Flight Path, Skyline Patrol, Street Level, Signal Tower, Night Watch, Teleport.
+- **Then Zampler's Analog Pressure (86) and Ana Logue (44)**, each patch as sampled. They need the folders
+  "Zampler Analog Pressure" and "ZAMPLER ANA LOGUE" (as the pack names it) in your Libraries folder.
+  - Analog Pressure files every patch twice: as recorded and through the pack's effects. Both are kept; the second is
+    shown "Wet".
+  - Ana Logue less the 33 patches whose recordings other banks already play (checked sample by sample).
+  - Renamed off products, a film, a band and songs: Micky Mono, Velvet Operator, Mad Mountains, Use Me Lead, Dolphin
+    Pad, Zed Bassment, Jumping Jack Bass, Raw Data Bass, Unsettled Stack, Cake Layers; a word added where another bank
+    has the name.
+- **New pictures:** a caped hero on a rooftop at night, looking out over a neon city, searchlights, a flyer's trail and a
+  bolt of energy between the towers.
+
+### SIDEKICK (MACRO 3 on every ARCHETYPE preset)
+
+A partner plays along: an acid line in sixteenths on the notes you hold, in time with the song, with its own squelching
+voice (a saw or square through a resonant filter swept on every note, accents and slides). MACRO 3 brings its steps in:
+the strongest first, all sixteen at the top. Its level follows yours, so silence stays silent; all the way down, it
+changes nothing. Four patterns: CLASSIC, ROLLING, BOUNCE and MACHINE. It's also in the FX page's SIGNATURE slot.
+
+### Analog Pressure in GUNSLINGER and FINAL DIVIDE
+
+Your ask: the patches that fit those banks better than ARCHETYPE. Picked by name and description; I haven't heard them.
+- **GUNSLINGER (18 to 38):** the flutes, whistles and lone leads (Analog Flute, Fluty Loops, Sharpshooter Lead, Will There
+  Be Hope, True Survivor), Mad Mountains, Birdie, Sweepa Pad, Lowlander Bass and Down Low, each as recorded and wet.
+  MACRO 3 CANYON, as the bank.
+- **FINAL DIVIDE (33 to 55):** With Soul, So Sweet, Velvet Operator, Purely Magic, Life Is Just A Game, You Are Doomed, Use
+  Me Lead, Tastes Good, Superstar Bass, Mister House Bass and Instant House Synth, each as recorded and wet. MACRO 3
+  CROSSROADS, as the bank.
+
 ## 1.66.0
 
 ### NEGATIVE SPACE becomes NOWHERE

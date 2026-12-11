@@ -47,6 +47,7 @@
 #include "dsp/effects/ClosingIn.h"
 #include "dsp/effects/Dust.h"
 #include "dsp/effects/SevenSeals.h"
+#include "dsp/effects/Sidekick.h"
 #include "dsp/effects/Modulation.h"
 #include "dsp/effects/MasterLimiter.h"
 #include "dsp/effects/MultibandComp.h"
@@ -156,6 +157,7 @@ struct Rack
     effects::ClosingIn closingIn;     // 1.51.0 (PRIME TIME)
     effects::Dust dust;               // 1.63.0 (BALANCE): DUST's ash
     effects::SevenSeals sevenSeals;   // 1.64.0 (RAPTURE)
+    effects::Sidekick sidekick;       // 1.67.0 (ARCHETYPE)
 
     // THE INSERT BUSES (stage 7d): A to D, each PR7-G's DRIVE and GLITCH (mono there: one a side here), MOD and LO-FI,
     // on the oscillators routed to it, before the sends (the bus sends at its own amounts) and the mix.

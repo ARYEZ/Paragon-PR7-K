@@ -148,6 +148,8 @@ namespace libraries
     const Library& zamplerGrandConcertHarp();    // (1.65.0) MAESTRO's harps
     const Library& zamplerRevengeOfTheMayaGods();   // (1.66.0) NOWHERE's jungle atmospheres and drums
     const Library& zamplerSynthMassive();        // (1.66.0) NOWHERE's station atmospheres
+    const Library& zamplerAnalogPressure();      // (1.67.0) ARCHETYPE's acid and techno (some in GUNSLINGER and FINAL DIVIDE)
+    const Library& zamplerAnaLogue();            // (1.67.0) ARCHETYPE's acid and techno
     const Library& zamplerDarkOrchestra();       // (1.64.0) RAPTURE's
     const Library& zamplerHybridOrchestra();
     const Library& zamplerTrapEmpire();          // (1.51.0)
