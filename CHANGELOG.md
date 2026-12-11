@@ -1,5 +1,13 @@
 ## 1.69.0
 
+### DREAMSTATE re-themed to The Sandman
+
+Your ask: DREAMSTATE (keeping its name) inspired by The Sandman rather than Inception.
+
+- **All 84 presets have Sandman names** (Twang Guitar is Corinthian's Twang, Echo Piano is Lucienne's Library Piano, Layers Deep is Dreams Within The Dreaming, Hypnotic Arp is Sandman's Lullaby Arp...); Preset Renames.txt lists them.
+- **The bank's story on the PRESETS page** now tells The Sandman's.
+- **The sounds and MACRO 3 DREAM are unchanged.** The new pictures follow once you've approved them.
+
 ### PANGEA's trap side and lo-fi pianos moved to banks they suit
 
 Your ask: PANGEA keeps the heroic orchestra, the trailer pianos, the harps and the creature hits; the rest goes where it fits.
