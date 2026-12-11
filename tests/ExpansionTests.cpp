@@ -316,13 +316,13 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 19)
         {
             // SUPERPOSITION (1.51.0): its 18 presets, then Space Trip and Morphologies.
-            REQUIRE (rigs.size() == 120 - 31);   // (1.62.0) Space Trip's pads ATOMIC AGE's
+            REQUIRE (rigs.size() == 120 - 31 + 3);   // (1.62.0) Space Trip's pads ATOMIC AGE's; (1.69.0) three pianos from PANGEA
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "SP" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Space Trip") || rigs[i].tags.contains ("Morphologies")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Space Trip") || rigs[i].tags.contains ("Morphologies") || rigs[i].tags.contains ("Patched Grand")));
             }
             continue;
         }
@@ -369,7 +369,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra (Trap Empire NEW EDEN's since 1.52.0); then (1.65.0)
             // EPIC 88's thirty pianos, bank A's seven Salamander pianos, Grand Concert Harp's eleven and our six harps.
-            REQUIRE (rigs.size() == 117 + 30 + 7 + 11 + 6);
+            REQUIRE (rigs.size() == 91 + 22 + 6 + 11 + 6);   // (1.69.0) the trap side and eight pianos moved out
             int harps = 0, ours = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -378,10 +378,10 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 CHECK (rigs[i].tags.contains ("PANGEA"));   // (1.65.0) MAESTRO renamed
                 CHECK_FALSE (rigs[i].tags.contains ("EPIC 88"));
-                if (i < 117)
+                if (i < 91)
                     CHECK ((i < 18) == ! rigs[i].tags.contains ("Trap Orchestra"));
                 const auto harp = rigs[i].tags.contains ("Grand Concert Harp");
-                CHECK (harp == (i >= 117 + 37));
+                CHECK (harp == (i >= 91 + 28));
                 harps += harp ? 1 : 0;
                 ours += rigs[i].tags.contains ("Ours") ? 1 : 0;
             }
@@ -405,13 +405,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 36)
         {
             // FINAL DIVIDE (1.51.0): its 18 presets, then Glamour; (1.67.0) and Analog Pressure's soulful and tempting side.
-            REQUIRE (rigs.size() == 33 + 22);
+            REQUIRE (rigs.size() == 33 + 22 + 3);   // (1.69.0) and the taped and vinyl pianos from PANGEA
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "FD" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Glamour") || rigs[i].tags.contains ("Analog Pressure")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Glamour") || rigs[i].tags.contains ("Analog Pressure")
+                                      || rigs[i].tags.contains ("Patched Grand") || rigs[i].tags.contains ("Classic")));
             }
             continue;
         }
@@ -457,13 +458,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 44)
         {
             // SUNTHRONE (1.51.0): its 18 presets, then Earthen Rituals and House Ignition.
-            REQUIRE (rigs.size() == 108);
+            REQUIRE (rigs.size() == 108 + 26);   // (1.69.0) and Trap Orchestra's trap side, from PANGEA
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "SU" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Earthen Rituals") || rigs[i].tags.contains ("House Ignition")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Earthen Rituals") || rigs[i].tags.contains ("House Ignition")
+                                      || rigs[i].tags.contains ("Trap Orchestra")));
             }
             continue;
         }
@@ -483,13 +485,13 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 35)
         {
             // PLAYGROUND (1.51.0): its 18 presets, then ZA2600.
-            REQUIRE (rigs.size() == 80);
+            REQUIRE (rigs.size() == 81);   // (1.69.0) and the toy piano from PANGEA
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "PG" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("ZA2600")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("ZA2600") || rigs[i].tags.contains ("Patched Grand")));
             }
             continue;
         }
@@ -1023,7 +1025,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             continue;
         }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
-        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 20 : x == 51 ? 86 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
+        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 20 + 2 : x == 51 ? 86 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
         REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -1687,7 +1689,7 @@ TEST_CASE ("PANGEA (MAESTRO until 1.65.0): MACRO 3 is LEGION on every preset, re
     {
         if (rig.bank != Rig::numBanks + 27)   // MAESTRO: the twenty-eighth expansion
             continue;
-        if (rig.number > 117)   // (1.65.0) the pianos and harps (BLOOM)
+        if (rig.number > 91)   // (1.65.0) the pianos and harps (BLOOM); (1.69.0) 91 since the trap side moved
             continue;
         ++count;
         INFO (rig.name);
@@ -1752,7 +1754,7 @@ TEST_CASE ("PANGEA (MAESTRO until 1.65.0): MACRO 3 is LEGION on every preset, re
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 99);   // (1.51.0) the bank's own, then Trap Orchestra's 99 (Trap Empire: NEW EDEN's since 1.52.0)
+    CHECK (count == 18 + 73);   // (1.69.0) the trap side SUNTHRONE's; (1.51.0) the bank's own, then Trap Orchestra's 99 (Trap Empire: NEW EDEN's since 1.52.0)
     CHECK (sampled == 18);
 }
 
@@ -2181,7 +2183,7 @@ TEST_CASE ("GUNSLINGER: MACRO 3 is CANYON on every preset, resting at its left; 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 20);   // (1.67.0) and Analog Pressure's lonesome side
+    CHECK (count == 18 + 20 + 2);   // (1.67.0) and Analog Pressure's lonesome side; (1.69.0) Patched Grand's honky-tonks
     CHECK (sampled == 14);   // (the whistle, the heat shimmer, the gallop and the jaw harp are synthesized only)
     CHECK (used.size() == 8);   // the guitars, the archtop, the bass, both banjos, VCSL, the orchestra and the Salamander
 }
@@ -2458,7 +2460,7 @@ TEST_CASE ("PLAYGROUND: MACRO 3 is FREEZE TAG on every preset, resting at its le
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 62);   // (1.51.0) and ZA2600's 62
+    CHECK (count == 18 + 62 + 1);   // (1.51.0) and ZA2600's 62; (1.69.0) the toy piano
     CHECK (sampled == 11);
     CHECK (used.size() == 3);   // VCSL, the orchestra, the Salamander
 }
@@ -3449,7 +3451,7 @@ TEST_CASE ("PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with 
     int count = 0, classic = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 27 || rig.number <= 117 || rig.tags.contains ("Grand Concert Harp"))
+        if (rig.bank != Rig::numBanks + 27 || rig.number <= 91 || rig.tags.contains ("Grand Concert Harp"))
             continue;   // (1.65.0) MAESTRO's pianos: EPIC 88's (GRAND CINEMA until 1.24.0), after MAESTRO's own 117
         ++count;
         INFO (rig.name);
@@ -3460,7 +3462,7 @@ TEST_CASE ("PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with 
         {
             // (1.60.0) bank A's Salamander pianos, after the rest, as they were: the Salamander itself, their own macros.
             ++classic;
-            CHECK (rig.number == 117 + 30 + classic);
+            CHECK (rig.number == 91 + 22 + classic);
             CHECK (rig.sampled == nullptr);
             REQUIRE (rig.sfz.count (0) == 1);
             CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::salamanderGrand());
@@ -3965,7 +3967,7 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
         const auto atomic = rig.bank == Rig::numBanks + 24;    // ATOMIC AGE: 116 BPM in C major, a cheerful lounge, C6 Fmaj7 Dm7 G7
         const auto hyper = rig.bank == Rig::numBanks + 25;     // HYPERDRIVE: 104 BPM in G minor, heroic and marching
         // GRAND CINEMA / EPIC 88's pianos (MAESTRO's since 1.65.0, with the harps): 72 BPM in D minor, piano with the pedal
-        const auto cinema = rig.bank == Rig::numBanks + 27 && rig.number > 117;
+        const auto cinema = rig.bank == Rig::numBanks + 27 && rig.number > 91;
         const auto maestro = rig.bank == Rig::numBanks + 27 && ! cinema;   // MAESTRO: 90 BPM in D minor, the wheel riding the dynamics
         const auto twin = rig.bank == Rig::numBanks + 28;      // TWIN SPIRES: 95 BPM in E minor, Em C G D
         const auto stolen = rig.bank == Rig::numBanks + 29;    // STOLEN SKY: 72 BPM in B minor, Bm G D A
