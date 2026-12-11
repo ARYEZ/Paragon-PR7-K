@@ -1023,7 +1023,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             continue;
         }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
-        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : 0;   // (1.52.0: NEW EDEN's two)
+        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 20 : x == 51 ? 86 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
         REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -6894,7 +6894,7 @@ TEST_CASE ("Expansions are listed A-Z by name, after banks A-E, in the browser a
         CHECK (byPlace[i - 1].first < byPlace[i].first);
         CHECK (byPlace[i - 1].second.compareNatural (byPlace[i].second) < 0);
     }
-    CHECK (byPlace.front().second == "ASCENSION");
+    CHECK (byPlace.front().second == "ARCHETYPE");   // (1.67.0: before ASCENSION)
 
     // The library: A to E, then every expansion in name order, each bank's presets together.
     juce::StringArray banks;
@@ -6903,7 +6903,7 @@ TEST_CASE ("Expansions are listed A-Z by name, after banks A-E, in the browser a
             banks.add (Rig::bankName (entry.rig.bank));
     // (1.60.0) none of the user's banks holds presets in a fresh library: bank A's factory ones are ORIGIN's now
     REQUIRE (banks.size() == count);
-    CHECK (banks[0] == "ASCENSION");
+    CHECK (banks[0] == "ARCHETYPE");
     for (int i = 1; i < banks.size(); ++i)
     {
         INFO (banks[i - 1] << " then " << banks[i]);
