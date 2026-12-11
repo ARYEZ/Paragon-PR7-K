@@ -3273,90 +3273,90 @@ AA97	Virtual Joystick	Pip-Boy Joystick
 AA98	Wide Strings Pad	Commonwealth Wide Strings
 AA99	World Of Piece	War Never Changes
 AA100	Digital Flute Pad	Holotape Flute Pad
-DR01	Twang Guitar	Mombasa Rooftop Twang
-DR02	Fading Horn	Non Je Ne Regrette Horn
-DR03	Weightless	Zero Gravity Hallway
-DR04	Folding City	Paris Folds Over
-DR05	Time Dilation	Limbo Time Crawl
-DR06	Heavy Chords	Fischer's Inheritance
-DR07	Colossus Blast	Inception Braam
-DR08	Undertow	Drowning In The Van
-DR09	Ostinato Bass	Snow Fortress Ostinato
-DR10	Echo Piano	Mal's Echo Piano
-DR11	Slowed Chorale	Edith Piaf Slowed
-DR12	Glass Memory	Mirror Bridge Bells
-DR13	Ostinato Strings	Kick Countdown Strings
-DR14	Layers Deep	Dream Within A Dream
-DR15	Countdown	Synchronized Kick
-DR16	Sinking Harp	Collapsing Shore Harp
-DR17	Staccato Horns	Projection Attack Horns
-DR18	Folding Guitar	Penrose Stairs Guitar
-DR19	Abdomen	Saito's Gut Shot
-DR20	Aye Aye	Arthur's Point Man
-DR21	Baby Monster	Subconscious Brute
-DR22	Bass Horn	Hotel Lobby Horn
-DR23	Beneath Surface	Beneath The Dream
-DR24	Bite Lead	Shade Of Mal Bite
-DR25	Cautchuk	Rubber Gravity Lead
-DR26	Corrosive	Decaying Limbo Lead
-DR27	Ear-Pleaser	Ariadne's Delight
-DR28	Fire Five	Freight Train Fire
-DR29	Flash Sync	Kick Flash Sync
-DR30	Frequency Rate	Dream Frequency Lead
-DR31	In The House	Safe House Lead
-DR32	Instant House	Instant Architecture
-DR33	It Got Soul	Leap Of Faith Lead
-DR34	Lasers And Unicorns	Paradox Lasers
-DR35	Lost Keys	Lost Totem Lead
-DR36	Non Physical	Shared Dreaming
-DR37	Plastic Guitar	Projected Guitar
-DR38	Powerline	PASIV Powerline
-DR39	Prodigious Lead	Maze Architect Lead
-DR40	Retro Powder	Somnacin Powder
-DR41	Sauber Sach	Clean Extraction
-DR42	Serious Ant	Eames The Forger
-DR43	Smooth Like Silk	Mal's Silk Gown
-DR44	Statement	Plant The Idea
-DR45	Stringer Lead	Yusuf's Strings Lead
-DR46	The Viper	Cobol Engineering Viper
-DR47	Tube Pipe	Sedative Drip Pipe
-DR48	Vintage Acid	Yusuf's Acid Compound
-DR49	Weird Lead	Spinning Top Wobble
-DR50	Whistler Lead	Mombasa Whistler
-DR51	Creaker	Rotating Corridor Creak
-DR52	Experimenta	Yusuf's Basement Test
-DR53	Kitty Cat	Limbo Ghost Cat
-DR54	Randomator	Projection Riot
-DR55	Aggression Deluxe	Projections Turn Hostile
-DR56	Badass Bass	Forger's Swagger Bass
-DR57	Captain Bass	Cobb's Command Bass
-DR58	Chaser Bass	Mombasa Chase Bass
-DR59	Analog Classic Bass	Reality Baseline Bass
-DR60	Conductor Bass	Maurice Fischer Bass
-DR61	Crystal Bass	Glass Shard City Bass
-DR62	Decent Sub	Level Three Sub
-DR63	Deep Dub Bass	Hotel Dub Gravity
-DR64	Funk Minister	Saito's Airline Funk
-DR65	Generic Bass	Plain Totem Bass
-DR66	Glassy Classic Bass	Mirror Room Bass
-DR67	Glider Bass	Freefall Van Glide
-DR68	Gnarly Test Bass	Dream Test Run Bass
-DR69	Heart Flutter Bass	Mal's Heartbeat Bass
-DR70	Low End Bass	Deepest Level Bass
-DR71	Mojo Bass	Inception Mojo Bass
-DR72	Orator Bass	Browning's Speech Bass
-DR73	Oscillating Saw	Spinning Top Saw
-DR74	Pulsation	Kick Pulse Bass
-DR75	Real Thing	Is This Real Bass
-DR76	Rumpel Bass	Avalanche Rumble Bass
-DR77	Self Control	Lucid Control Bass
-DR78	Way Out Cool	Way Out Of Limbo
-DR79	Hypnotic Arp	Sedation Spiral Keys
-DR80	Mallet Keys	Totem Tap Mallets
-DR81	Organ Nick	Fischer Estate Organ
-DR82	Orlogin	Old Man Saito Keys
-DR83	Pots Keys	Paris Cafe Keys
-DR84	Techno Stab	Exploding Cafe Stab
+DR01	Twang Guitar	Corinthian's Twang
+DR02	Fading Horn	Morpheus Lament Horn
+DR03	Weightless	Weightless Dreaming
+DR04	Folding City	The Dreaming Rebuilt
+DR05	Time Dilation	A Century Asleep
+DR06	Heavy Chords	Throne Of The Dreaming
+DR07	Colossus Blast	Lord Of Dreams Awakens
+DR08	Undertow	Into The Dream Vortex
+DR09	Ostinato Bass	Burgess Cellar Ostinato
+DR10	Echo Piano	Lucienne's Library Piano
+DR11	Slowed Chorale	Calliope's Slow Chorale
+DR12	Glass Memory	Dreamstone Glass
+DR13	Ostinato Strings	Twenty Four Hours Strings
+DR14	Layers Deep	Dreams Within The Dreaming
+DR15	Countdown	Doll's House Countdown
+DR16	Sinking Harp	Orpheus Lyre
+DR17	Staccato Horns	Gates Of Hell Horns
+DR18	Folding Guitar	Hob Gadling's Guitar
+DR19	Abdomen	Gault's Shapeshift
+DR20	Aye Aye	Matthew The Raven
+DR21	Baby Monster	Brute And Glob
+DR22	Bass Horn	Fiddler's Green Horn
+DR23	Beneath Surface	Beneath The Waking World
+DR24	Bite Lead	Corinthian's Teeth
+DR25	Cautchuk	Merv Pumpkinhead Lead
+DR26	Corrosive	John Dee's Corruption
+DR27	Ear-Pleaser	Desire's Whisper
+DR28	Fire Five	Lucifer's Fire
+DR29	Flash Sync	Ruby Flash
+DR30	Frequency Rate	Dreamcatcher Frequency
+DR31	In The House	In The House Of Mystery
+DR32	Instant House	House Of Secrets Lead
+DR33	It Got Soul	Unity Kinkaid's Soul
+DR34	Lasers And Unicorns	Delirium's Unicorns
+DR35	Lost Keys	Key To Hell Lead
+DR36	Non Physical	Death's Gentle Lead
+DR37	Plastic Guitar	Cereal Convention Guitar
+DR38	Powerline	Destruction's Powerline
+DR39	Prodigious Lead	Prodigal Endless Lead
+DR40	Retro Powder	Pouch Of Sand
+DR41	Sauber Sach	Cain And Abel Lead
+DR42	Serious Ant	Destiny's Book Lead
+DR43	Smooth Like Silk	Lucienne's Silk
+DR44	Statement	Morpheus Decrees
+DR45	Stringer Lead	Nada's Song
+DR46	The Viper	Mazikeen Viper
+DR47	Tube Pipe	Faerie Court Pipe
+DR48	Vintage Acid	Roderick Burgess Acid
+DR49	Weird Lead	Delirium's Lead
+DR50	Whistler Lead	Gregory Gargoyle Whistle
+DR51	Creaker	Burgess Cage Creak
+DR52	Experimenta	Occult Ritual Circle
+DR53	Kitty Cat	Dream Of A Thousand Cats
+DR54	Randomator	Delirium's Chaos
+DR55	Aggression Deluxe	Kindly Ones Fury
+DR56	Badass Bass	Lucifer Morningstar Bass
+DR57	Captain Bass	Hob's Tavern Bass
+DR58	Chaser Bass	Nightmare Chase Bass
+DR59	Analog Classic Bass	Endless Siblings Bass
+DR60	Conductor Bass	Faerie Envoy Bass
+DR61	Crystal Bass	Dreamstone Bass
+DR62	Decent Sub	Sleeping Sickness Sub
+DR63	Deep Dub Bass	Deep Sleep Dub
+DR64	Funk Minister	Lord Of Hell Funk
+DR65	Generic Bass	Waking World Bass
+DR66	Glassy Classic Bass	Despair's Mirror Bass
+DR67	Glider Bass	Raven Glide Bass
+DR68	Gnarly Test Bass	Gnarled Nightmare Bass
+DR69	Heart Flutter Bass	Rose Walker's Heartbeat
+DR70	Low End Bass	Bottom Of Hell Bass
+DR71	Mojo Bass	Johanna's Mojo Bass
+DR72	Orator Bass	Contest Of Wits Bass
+DR73	Oscillating Saw	Dream Vortex Saw
+DR74	Pulsation	Dreaming Pulse
+DR75	Real Thing	Waking Truth Bass
+DR76	Rumpel Bass	Gilbert's Rumble
+DR77	Self Control	Morpheus Restraint
+DR78	Way Out Cool	Way Out Of Hell
+DR79	Hypnotic Arp	Sandman's Lullaby Arp
+DR80	Mallet Keys	Lucienne's Index Keys
+DR81	Organ Nick	Burgess Manor Organ
+DR82	Orlogin	Dream Clock Keys
+DR83	Pots Keys	Hecate's Cauldron Keys
+DR84	Techno Stab	Nightmare Rave Stab
 NG01	Soprano Aria	Lucy Westenra Aria
 NG02	Vampire Violin	Count Orlok's Violin
 NG03	Night Shred	Belmont Whip Shred

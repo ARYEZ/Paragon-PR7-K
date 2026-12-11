@@ -1,14 +1,13 @@
-# DREAMSTATE's pictures in 3D (the owner's ask: every expansion in the style of CHROMEFURY's chase and PLAYGROUND):
-# the picture as approved (a city folding over onto itself, an endless staircase floating between), now built in
-# depth (neon3d.py): a street of towers whose far end bends up into the sky and hangs overhead, upside down, the grid
-# folding with it; the staircase hovering over the street. Our own design: no film's imagery.
-# (Since redrawn at the owner's word: the two cities top and bottom, a city on the floor and its mirror hanging from a
-# ceiling of grid, the staircase and its twin in the gap, a seam of light where they meet at the horizon.)
+# DREAMSTATE's pictures in 3D (1.70.0, re-themed at the owner's word: the Sandman, the King of Dreams and his realm,
+# not Inception's folding city). Built in depth (neon3d.py), seen from low on THE GRID at night: a gothic palace on a
+# floating rock far behind under a vast crescent moon, a road of light running to it, a tall cloaked figure seen from
+# behind with sand streaming from his hand in a spiral up into the sky, a raven on a dead branch. Our own design: no
+# costume, helm, logo or character likeness from the series.
 #
 #   python3 -I tools/expansion_art/dreamstate3d.py <fonts folder> <out folder> [tall|wide]
 import sys, os, math, random
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageChops
+from PIL import Image, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FONTS, OUT = sys.argv[1], sys.argv[2]
@@ -20,150 +19,141 @@ sys.argv = ['art.py', FONTS, OUT]
 exec(compile(src, 'art.py', 'exec'), g)
 sys.path.insert(0, HERE)
 from neon3d import View
-mix, dim, hue, WHITE = g['mix'], g['dim'], g['hue'], g['WHITE']
+mix, dim, WHITE = g['mix'], g['dim'], g['WHITE']
 PINK, RED, ORANGE, GRIDC = g['PINK'], g['RED'], g['ORANGE'], g['GRIDC']
 
-
-# Two cities, one on the ground and its mirror image hanging from a ceiling of grid above, the stair floating between.
-ZC = 52.0                                                          # the ceiling's height
+CAM, TARGET = (0.0, -30.0, 5.0), (0.0, 100.0, 16.0)
 if MODE == 'tall':
-    CAM, TARGET = (0.0, -12.0, ZC / 2), (0.0, 40.0, ZC / 2)
-    v = View(g, 1100, 1260, 2, CAM, TARGET, 620, 550, 660)
+    v = View(g, 1100, 1260, 2, CAM, TARGET, 640, 550, 780)
 else:
-    CAM, TARGET = (0.0, -12.0, ZC / 2), (0.0, 40.0, ZC / 2)
-    v = View(g, 2840, 570, 2, CAM, TARGET, 330, 2050, 285, hue0=0.55)
+    v = View(g, 2840, 570, 2, CAM, TARGET, 470, 2130, 330, hue0=0.5)
 S, WS, HS = v.S, v.WS, v.HS
 P, ad, gd, hd = v.proj, v.ad, v.gd, v.hd
-r = random.Random(14)
+hz = v.hz * S
+R = random.Random(70)
 
-# ---- the void: violet at the horizon, black above and below, stars ----
-hzS = int(v.hz * S)
+# ---- the night sky: deep crimson at the horizon, black above, stars ----
 for y in range(HS):
-    t = abs(y - hzS) / max(hzS, HS - hzS); ad.line([(0, y), (WS, y)], fill=mix((40, 3, 24), (4, 0, 4), t ** 0.7))
-for _ in range(400 if MODE == 'tall' else 800):
-    x, y = r.uniform(0, WS), r.uniform(0, HS); b = r.random() ** 3
-    ad.point((x, y), fill=dim(WHITE, 0.2 + 0.5 * b))
+    t = max(0.0, min(1.0, (hz - y) / max(1, hz)))
+    ad.line([(0, y), (WS, y)], fill=mix((70, 10, 22), (6, 1, 5), t ** 0.5) if y < hz else (8, 1, 5))
+for _ in range(int(260 * (WS / 2200))):
+    x, y = R.uniform(0, WS), R.uniform(0, hz * 0.95)
+    r = R.choice((1, 1, 1, 2)) * S * 0.6
+    c = mix(R.choice((PINK, ORANGE, WHITE)), WHITE, 0.5)
+    ad.ellipse([x - r, y - r, x + r, y + r], fill=dim(c, R.uniform(0.35, 0.9)))
 
-# ---- the two grids: the floor, and the ceiling ----
-def gridLine(pts, k=0.7):
-    q = [P(p) for p in pts if v.depth(p) > 0.6]
-    if len(q) > 1:
-        ad.line(q, fill=dim(GRIDC, k), width=max(1, S)); gd.line(q, fill=dim(GRIDC, k * 0.3), width=3 * S)
-XW = 60 if MODE == 'tall' else 160
-for zz in (0.01, ZC - 0.01):
-    for k in range(-XW, XW + 1, 2): gridLine([(k, -14, zz), (k, 260, zz)], 0.65)
-    for yy in range(-12, 260, 2): gridLine([(-XW, yy, zz), (XW, yy, zz)], 0.55)
+# ---- a vast crescent moon ----
+mq = P((-900, 3000, 2300)) if MODE == 'tall' else P((-900, 3000, 1500))
+mr = v.px(560, (0, 3000, 0))
+hd.ellipse([mq[0] - mr * 1.7, mq[1] - mr * 1.7, mq[0] + mr * 1.7, mq[1] + mr * 1.7], fill=(90, 18, 30))
+moon = Image.new('L', (WS, HS)); md = ImageDraw.Draw(moon)
+md.ellipse([mq[0] - mr, mq[1] - mr, mq[0] + mr, mq[1] + mr], fill=255)
+md.ellipse([mq[0] - mr * 0.55, mq[1] - mr * 1.12, mq[0] + mr * 1.45, mq[1] + mr * 0.88], fill=0)
+v.art.paste((236, 120, 120), (0, 0), moon)
+v.glow.paste((120, 30, 40), (0, 0), moon)
 
-# ---- the towers: the city below, and the same city hanging above ----
-def windows(view, fc, rd, rgd, nc):
-    q = [view.proj(p) for p in fc['pts']]
-    rr = random.Random(int(abs(sum(q[0])) * 7))
-    cols, rows = fc['grid']
-    for i in range(cols):
-        for j in range(rows):
-            if rr.random() > 0.22: continue
-            u, w = (i + 0.5) / cols, (j + 0.5) / rows
-            a_ = np.add(np.multiply(q[0], 1 - u), np.multiply(q[1], u)); b_ = np.add(np.multiply(q[3], 1 - u), np.multiply(q[2], u))
-            p_ = np.add(np.multiply(a_, 1 - w), np.multiply(b_, w))
-            sz = min(3.0 * S, max(1.0, 0.3 * math.dist(q[0], q[1]) / cols))
-            c = ORANGE if rr.random() < 0.6 else PINK
-            rd.rectangle([p_[0] - sz, p_[1] - sz * 1.3, p_[0] + sz, p_[1] + sz * 1.3], fill=dim(c, 0.85) + (255,))
-            rgd.rectangle([p_[0] - sz * 1.5, p_[1] - sz * 1.8, p_[0] + sz * 1.5, p_[1] + sz * 1.8], fill=dim(c, 0.3))
-def tower(x0, x1, y0, y1, h, up=True, group=1):
-    Z = (lambda z: z) if up else (lambda z: ZC - z)
-    c = lambda x, y, z: (x, y, Z(z))
-    nw, nh, ns = max(1, int((x1 - x0) / 1.1)), max(1, int(h / 1.4)), max(1, int((y1 - y0) / 1.1))
-    def F(pts, n, grid):
-        if not up: pts = pts[::-1]
-        v.face(group, pts, n, detail=windows); v.faces[-1]['grid'] = grid
-    F([c(x1, y0, 0), c(x1, y1, 0), c(x1, y1, h), c(x1, y0, h)], (1, 0, 0), (ns, nh))
-    F([c(x0, y1, 0), c(x0, y0, 0), c(x0, y0, h), c(x0, y1, h)], (-1, 0, 0), (ns, nh))
-    F([c(x0, y0, 0), c(x1, y0, 0), c(x1, y0, h), c(x0, y0, h)], (0, -1, 0), (nw, nh))
-    F([c(x1, y1, 0), c(x0, y1, 0), c(x0, y1, h), c(x1, y1, h)], (0, 1, 0), (nw, nh))
-    top = [c(x0, y0, h), c(x1, y0, h), c(x1, y1, h), c(x0, y1, h)]
-    v.face(group, top if up else top[::-1], (0, 0, 1) if up else (0, 0, -1))
-rt = random.Random(5); TOWERS = []
-XR = 70 if MODE == 'tall' else 180
-y = 14.0
-while y < 260:
-    d = rt.uniform(3, 7)
-    x = -XR + rt.uniform(0, 4)
-    while x < XR:
-        w_ = rt.uniform(3, 7)
-        if abs(x + w_ / 2) > 6 + 0.04 * y and rt.random() < (0.5 if MODE == 'tall' else 0.28) and not (MODE == 'wide' and x < -25 and y < 45):  # an avenue down the middle, under the stair
-            TOWERS.append((x, x + w_, y, y + d, rt.uniform(2, 9) * (1 + 0.006 * y)))
-        x += w_ + (rt.uniform(2, 6) if MODE == 'tall' else rt.uniform(4, 10))
-    y += d + (rt.uniform(2, 6) if MODE == 'tall' else rt.uniform(4, 10))
-if MODE == 'wide':                                                 # the furthest left (and its mirror) taken out, at the owner's word
-    TOWERS.remove(min(TOWERS, key=lambda t: P(((t[0] + t[1]) / 2, (t[2] + t[3]) / 2, 0))[0]))
-for t_ in TOWERS:
-    tower(*t_, up=True); tower(*t_, up=False)
+# ---- the floating rock and the palace on it, far behind ----
+PY = 640
+LIFT, SC = (150.0, 1.35) if MODE == 'tall' else (30.0, 0.95)
+def q(x, z): return P((x * SC, PY, LIFT + z * SC))
+rock = [q(-150, 120), q(-120, 100), q(-90, 70), q(-60, 52), q(-20, 34), q(10, 28), q(40, 40), q(80, 62), q(120, 92), q(150, 120)]
+ad.polygon(rock, fill=(26, 4, 12)); gd.polygon(rock, fill=(0, 0, 0)); v.tube(rock, dim(PINK, 0.6), 1.2, 6)
+for x, z in ((-40, 30), (20, 26), (60, 48)):                         # roots of rock trailing below
+    v.tube([q(x, z), q(x + 4, z - 18), q(x - 3, z - 34)], dim(RED, 0.5), 0.9, 4)
+palace = []
+def spire(x, w, top, base=120):
+    pts = [q(x - w, base), q(x - w, top - w * 3.2), q(x, top), q(x + w, top - w * 3.2), q(x + w, base)]
+    ad.polygon(pts, fill=(14, 2, 8)); gd.polygon(pts, fill=(0, 0, 0))
+    v.tube(pts, mix(PINK, ORANGE, 0.4 + x / 400), 1.2, 6)
+    return pts
+hall = [q(-110, 120), q(-110, 190), q(110, 190), q(110, 120)]
+ad.polygon(hall, fill=(14, 2, 8)); gd.polygon(hall, fill=(0, 0, 0)); v.tube(hall + [hall[0]], dim(RED, 0.8), 1.2, 5)
+for x, w, top in ((-100, 9, 280), (-70, 7, 250), (-40, 10, 330), (0, 14, 400), (40, 10, 340), (72, 7, 260), (100, 9, 290)):
+    spire(x, w, top)
+for x in range(-96, 100, 16):                                        # arched windows lit
+    for zb in (132, 160):
+        win = [q(x - 3, zb), q(x - 3, zb + 14), q(x, zb + 19), q(x + 3, zb + 14), q(x + 3, zb)]
+        gd.polygon(win, fill=mix(ORANGE, WHITE, 0.2) if R.random() < 0.7 else dim(RED, 0.5))
+for x, z in ((0, 330), (-40, 270), (40, 280)):                        # rose windows
+    c = q(x, z); rr = v.px(5 * SC, (x, PY, z))
+    gd.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], fill=mix(PINK, WHITE, 0.3))
 
-# ---- the endless staircase, floating in the gap ----
-SC_, SY, SZ = 0.0, 14.0, ZC / 2 - 3.5
-steps = [(-1.5, -1.5), (-0.5, -1.5), (0.5, -1.5), (1.5, -1.5), (1.5, -0.5), (1.5, 0.5), (1.5, 1.5), (0.5, 1.5), (-0.5, 1.5), (-1.5, 1.5), (-1.5, 0.5), (-1.5, -0.5)]
-for i, (a_, b_) in enumerate(steps):
-    z = SZ + i * 0.4; sz = 1.5
-    v.box(3, SC_ + a_ * sz - sz / 2, SC_ + a_ * sz + sz / 2, SY + b_ * sz - sz / 2, SY + b_ * sz + sz / 2, z - 0.7, z, fill=(70, 24, 40))
-# a lone figure partway round
-st = steps[4]; fz = SZ + 4 * 0.4; fx, fy = SC_ + st[0] * 1.5, SY + st[1] * 1.5
-for sx in (-1, 1): v.box(4, fx + sx * 0.12 - 0.07, fx + sx * 0.12 + 0.07, fy - 0.09, fy + 0.09, fz, fz + 0.7)
-v.box(4, fx - 0.22, fx + 0.22, fy - 0.13, fy + 0.13, fz + 0.7, fz + 1.45)
-v.sphere(4, (fx, fy, fz + 1.65), 0.16, n=6)
-# its twin, upside down, hanging above it
-for i, (a_, b_) in enumerate(steps):
-    z = ZC - SZ - i * 0.4; sz = 1.5
-    v.box(3, SC_ + a_ * sz - sz / 2, SC_ + a_ * sz + sz / 2, SY + 6 + b_ * sz - sz / 2, SY + 6 + b_ * sz + sz / 2, z, z + 0.7, fill=(60, 20, 36))
-# debris drifting between the two cities
-rd_ = random.Random(77)
-for _ in range(30 if MODE == 'tall' else 50):
-    c = np.array([rd_.uniform(-12, 12) if MODE == 'tall' else rd_.uniform(-40, 12), rd_.uniform(10, 60), rd_.uniform(10, ZC - 10)])
-    if abs(c[0]) < 4 and abs(c[1] - SY - 3) < 7: continue
-    d = np.array([rd_.uniform(-1, 1), rd_.uniform(-1, 1), rd_.uniform(-1, 1)]); d /= np.linalg.norm(d)
-    L = rd_.uniform(0.4, 1.4); up = np.cross(d, [0.3, 0.2, 1.0])
-    if rd_.random() < 0.5: v.boxAlong(2, tuple(c), tuple(c + d * L), L * 0.8, 0.08, up=tuple(up))
-    else: v.boxAlong(2, tuple(c), tuple(c + d * L), L * 0.6, L * 0.6, up=tuple(up))
-# a spinning top on the stair's highest step
-lst = steps[-1]; TS = 0.32
-tip = np.array([SC_ + lst[0] * 1.5, SY + lst[1] * 1.5, SZ + 11 * 0.4])
-tilt = np.array([0.12, 0.05, 1.0]); tilt /= np.linalg.norm(tilt)
-mid = tip + tilt * TS * 0.9; top = tip + tilt * TS * 1.3
-e1 = np.cross(tilt, [1, 0, 0]); e1 /= np.linalg.norm(e1); e2 = np.cross(tilt, e1)
-ring = lambda c, rad, k, n=16: c + rad * (math.cos(2 * math.pi * k / n) * e1 + math.sin(2 * math.pi * k / n) * e2)
-for k in range(16):
-    nn = math.cos(2 * math.pi * (k + 0.5) / 16) * e1 + math.sin(2 * math.pi * (k + 0.5) / 16) * e2
-    v.face(5, [tip, ring(mid, TS * 0.5, k + 1), ring(mid, TS * 0.5, k)], tuple(nn - tilt * 0.4), seams=False)
-    v.face(5, [ring(mid, TS * 0.5, k), ring(mid, TS * 0.5, k + 1), top], tuple(nn + tilt * 0.8), seams=False)
-v.cyl(5, tuple(top - tilt * 0.05), tuple(top + tilt * TS * 0.35), TS * 0.07, n=8)
-# the seam: the far line where the two cities meet, glowing
-seam = [P((x, 400, ZC / 2)) for x in np.linspace(-400, 400, 60)]
-ad.line(seam, fill=(255, 225, 225), width=max(1, 2 * S)); gd.line(seam, fill=(255, 90, 130), width=10 * S)
-mask = v.render_faces()
-ad, gd = v.ad, v.gd
-cc = P((SC_, SY, SZ + 1)); cr = v.px(4.5, (SC_, SY, SZ + 1))
-hd.ellipse([cc[0] - cr, cc[1] - cr, cc[0] + cr, cc[1] + cr], fill=(150, 50, 90))
-for i, (a_, b_) in enumerate(steps):                                # each step's front edge white-hot
-    z = SZ + i * 0.4; sz = 1.5
-    e = [P((SC_ + a_ * sz - sz / 2, SY + b_ * sz - sz / 2, z)), P((SC_ + a_ * sz + sz / 2, SY + b_ * sz - sz / 2, z))]
-    ad.line(e, fill=(255, 235, 235), width=max(1, S)); gd.line(e, fill=(255, 120, 150), width=6 * S)
-tc = P(tuple(mid)); trd = v.px(TS * 0.8, tuple(mid))                # the top's spin as rings round it
-for k in range(3):
-    rr_ = trd * (1 + 0.3 * k)
-    gd.arc([tc[0] - rr_, tc[1] - rr_ * 0.35, tc[0] + rr_, tc[1] + rr_ * 0.35], 190, 350, fill=dim(PINK, 0.7 - 0.2 * k), width=2 * S)
-    ad.arc([tc[0] - rr_, tc[1] - rr_ * 0.35, tc[0] + rr_, tc[1] + rr_ * 0.35], 200, 340, fill=dim((255, 200, 210), 0.7 - 0.2 * k), width=max(1, S))
-# mist in the gap, along the horizon
-mist = Image.new('RGB', (WS, HS)); md = ImageDraw.Draw(mist); rm = random.Random(9)
-for _ in range(50):
-    p = (rm.uniform(-40, 40) if MODE == 'tall' else rm.uniform(-120, 40), rm.uniform(30, 120), ZC / 2 + rm.uniform(-3, 3)); q = P(p); rr_ = v.px(rm.uniform(5, 12), p)
-    md.ellipse([q[0] - rr_ * 2, q[1] - rr_ * 0.5, q[0] + rr_ * 2, q[1] + rr_ * 0.5], fill=(26, 8, 18))
-mist = mist.filter(ImageFilter.GaussianBlur(14 * S))
-v.art = ImageChops.add(v.art, mist)
+# ---- THE GRID ----
+for k in range(-60, 61):
+    v.line3d((k * 6.0, -24.0, 0), (k * 6.0, 900, 0), dim(GRIDC, 0.45), 0.8, 3, steps=40, dimGlow=0.35)
+yy = -24.0
+while yy < 900:
+    v.line3d((-400, yy, 0), (400, yy, 0), dim(GRIDC, 0.45), 0.8, 3, steps=30, dimGlow=0.35); yy += 3.0 * (1 + max(0.0, yy) / 25)
+
+# ---- a road of light running out to the palace ----
+road = [(2 * math.sin(y_ / 60.0), y_, 0.03) for y_ in np.linspace(-4, 600, 100)]
+for side in (-1, 1):
+    v.tube([P((x + side * (2.2 + y_ * 0.012), y_, z)) for x, y_, z in road], dim(ORANGE, 0.75), 1.4, 8)
+for y_ in np.linspace(4, 400, 24):                                    # its paving, as rungs
+    w_ = 2.2 + y_ * 0.012
+    v.line3d((-w_, y_, 0.04), (w_, y_, 0.04), dim(PINK, 0.5), 0.8, 3, steps=4)
+
+# ---- the cloaked figure, seen from behind, a little right of the road ----
+FX, FY, FH = (5.5, 14.0, 15.0) if MODE == 'tall' else (10.0, 18.0, 13.0)
+foot = P((FX, FY, 0)); m = v.px(FH, (FX, FY, 0))
+FIG = [(-0.30, 0.0), (-0.22, -0.18), (-0.17, -0.42), (-0.16, -0.62), (-0.20, -0.70), (-0.13, -0.82), (-0.075, -0.86),
+       (-0.07, -0.93), (-0.05, -0.99), (0.0, -1.0), (0.05, -0.99), (0.07, -0.93), (0.075, -0.86), (0.13, -0.82),
+       (0.16, -0.74), (0.24, -0.66), (0.34, -0.60), (0.40, -0.62), (0.39, -0.56), (0.30, -0.55), (0.19, -0.58),
+       (0.17, -0.42), (0.20, -0.18), (0.32, 0.0), (0.12, -0.04), (0.0, 0.0), (-0.14, -0.05)]
+fig = [(foot[0] + m * x, foot[1] + m * y) for x, y in FIG]
+ad.polygon(fig, fill=(6, 1, 4)); gd.polygon(fig, fill=(0, 0, 0))
+v.tube(fig + [fig[0]], mix(PINK, WHITE, 0.2), 1.6, 9)
+hand = (foot[0] + m * 0.40, foot[1] - m * 0.60)
+hair = [(foot[0] + m * x, foot[1] + m * y) for x, y in ((-0.07, -0.95), (-0.085, -1.0), (-0.06, -1.035), (0.0, -1.05),
+                                                         (0.06, -1.035), (0.085, -1.0), (0.07, -0.95))]
+ad.polygon(hair, fill=(6, 1, 4)); v.tube(hair, dim(PINK, 0.8), 1.0, 4)
+
+# ---- sand streaming from his hand in a spiral, up into the sky ----
+sand = Image.new('RGB', (WS, HS)); sdr = ImageDraw.Draw(sand); rs = random.Random(11)
+for i in range(1400):
+    t = rs.random() ** 0.8
+    ang = t * 7.5 * math.pi + rs.uniform(-0.35, 0.35)
+    rad = m * (0.05 + 0.55 * t) * (1 + rs.uniform(-0.25, 0.25))
+    cx = hand[0] + m * 0.9 * t * (1 if MODE == 'tall' else 1.6)
+    cy = hand[1] - m * 2.4 * t ** 1.1
+    x = cx + math.cos(ang) * rad; y = cy + math.sin(ang) * rad * 0.35
+    r = S * rs.uniform(0.6, 1.8) * (1.2 - 0.6 * t)
+    col = mix(ORANGE, WHITE, rs.uniform(0.1, 0.6)) if rs.random() < 0.6 else mix(PINK, WHITE, 0.3)
+    sdr.ellipse([x - r, y - r, x + r, y + r], fill=dim(col, 1.0 - 0.55 * t))
+v.glow.paste(Image.blend(v.glow, sand, 0.5), (0, 0))
+v.art = Image.fromarray(np.clip(np.asarray(v.art, np.int32) + np.asarray(sand, np.int32), 0, 255).astype(np.uint8))
+v.ad = ImageDraw.Draw(v.art); ad = v.ad
+
+# ---- a dead tree on the left, a raven on its branch ----
+TX = WS * (0.06 if MODE == 'tall' else 0.62)
+base = (TX, HS * 1.01)
+trunk = [(TX + math.sin(t * 2.4) * WS * 0.01, HS * (1.01 - 0.62 * t)) for t in np.linspace(0, 1, 14)]
+ad.line(trunk, fill=(6, 1, 4), width=int(HS * 0.03)); v.tube(trunk, dim(RED, 0.7), 1.2, 5)
+def branch(p, ang, length, depth):
+    if depth == 0 or length < 6 * S:
+        return
+    e = (p[0] + math.cos(ang) * length, p[1] - math.sin(ang) * length)
+    ad.line([p, e], fill=(6, 1, 4), width=max(2, int(length * 0.07))); gd.line([p, e], fill=dim(RED, 0.45), width=max(1, int(S)))
+    for d in (-0.5, 0.45):
+        branch(e, ang + d + R.uniform(-0.15, 0.15), length * 0.68, depth - 1)
+top = trunk[-1]
+branch(top, math.radians(70), HS * 0.12, 5)
+branch(trunk[9], math.radians(18), HS * 0.11, 3)
+perch = (trunk[9][0] + math.cos(math.radians(18)) * HS * 0.08, trunk[9][1] - math.sin(math.radians(18)) * HS * 0.08)
+k = HS * 0.012
+raven = [(perch[0] - 2.2 * k, perch[1] - 1.0 * k), (perch[0] - 1.0 * k, perch[1] - 2.6 * k), (perch[0] + 0.2 * k, perch[1] - 3.4 * k),
+         (perch[0] + 1.0 * k, perch[1] - 4.4 * k), (perch[0] + 1.8 * k, perch[1] - 4.5 * k), (perch[0] + 2.8 * k, perch[1] - 4.1 * k),
+         (perch[0] + 1.9 * k, perch[1] - 3.6 * k), (perch[0] + 1.6 * k, perch[1] - 2.0 * k), (perch[0] + 0.6 * k, perch[1] - 0.2 * k),
+         (perch[0] - 0.6 * k, perch[1]), (perch[0] - 3.8 * k, perch[1] + 0.6 * k)]
+ad.polygon(raven, fill=(4, 0, 3)); v.tube(raven + [raven[0]], dim(PINK, 0.85), 1.0, 5)
+eye = (perch[0] + 1.6 * k, perch[1] - 4.15 * k)
+gd.ellipse([eye[0] - 2 * S, eye[1] - 2 * S, eye[0] + 2 * S, eye[1] + 2 * S], fill=mix(ORANGE, WHITE, 0.5))
+
 out = v.render(halo=70)
 scene = out.resize((v.W, v.H), Image.LANCZOS)
 
-# ---- the title, as before ----
 g['W'], g['H'] = 1100, 1260
-s, al, sh = g['title']('DREAMSTATE', 'JuliusSansOne-Regular.ttf', 112, 120, 'clean', spacing=22, shadeExtra=0.3)
+s, al, sh = g['title']('DREAMSTATE', 'CinzelDecorative-Bold.ttf', 104, 110, 'carved', spacing=8)
 if MODE == 'tall':
     flat = np.zeros((1260, 1100, 3), np.float32) + np.array(g['LIST_BG'], np.float32)
     res = g['blend'](flat, scene, s, al, sh * 0.6, 0.62)
@@ -174,4 +164,7 @@ else:
     w = {'__file__': WIDE}
     sys.argv = ['wide.py', FONTS, OUT]
     exec(compile(wsrc, 'wide.py', 'exec'), w)
-    w['finish'](np.asarray(scene, np.float32), w['wideTitle'](('drawn', (s, al), {})), 'DR')
+    S_, A_, SH_ = w['wideTitle'](('drawn', (s, al), {}))
+    sa = np.asarray(scene, np.float32); xs = np.arange(sa.shape[1])[None, :, None]
+    sa = sa * (0.3 + 0.7 * np.clip((xs - 900) / 900, 0, 1)) ** 1.4
+    w['finish'](sa, (S_, A_, SH_ * 0), 'DR')

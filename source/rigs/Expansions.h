@@ -58,9 +58,9 @@ namespace expansions
           "guitars, cold steel, a screaming organ, a gang of drums). Built round SCRATCH, a turntablist cutting up what "
           "you play, and FLIP, a 90s sampler flipping a beat of it: MACRO 3. Our own sounds." },
         { "DREAMSTATE", "DR",
-          "Inspired by the score of a 2010 film about dreams within dreams: a huge low brass blast, time slowed to a "
-          "crawl and running at different speeds at once, relentless string ostinatos over heavy minor chords, a twangy "
-          "reverb-soaked guitar, sparse piano and ticking clocks. Built round REMNANT (0.64.0), layers of your sound "
+          "Inspired by a series about the King of Dreams: his realm of sleep fallen to ruin while he was held captive, "
+          "rebuilt, its runaway nightmares hunted, his strange siblings met. Slow, heavy dream music, time crawling, "
+          "sparse piano and bells, nightmares beneath the surface. Built round REMNANT (0.64.0), layers of your sound "
           "beneath it, each deeper one slower, and MACRO 3, DREAM. Our own sounds." },
         { "NOWHERE", "NW",   // (NEGATIVE SPACE, "NS", until 1.66.0: the owner's re-theme)
           "Inspired by the eerie, threatening side of a long-running island-mystery TV series: something moving in the "
