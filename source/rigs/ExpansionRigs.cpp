@@ -19,6 +19,7 @@
 #include "dsp/synth/Wavetable.h"
 
 #include <algorithm>
+#include <set>
 #include <functional>
 
 // The built-in expansions (Expansions.h): themed sets of 15 presets, 3 each of leads, pads, basses, keys and arps,
@@ -29140,6 +29141,74 @@ namespace
         zamplerBank (x, libraries::zamplerAnaLogue(), anaLogue, "Ana Logue", bankText, bankFinish, last);
     }
 
+const std::vector<RejectedPreset>& rejectedPresets()
+{
+    static const std::vector<RejectedPreset> list {
+        // OFFWORLD (1.71.0): the 39 the owner didn't star of 98.
+        { "OW", "Smoke And Reeds", "ours (the old NEON RAIN)", "-" },
+        { "OW", "Distant Thunder", "ours (the old NEON RAIN)", "-" },
+        { "OW", "Night Shift Keys", "ours (the old NEON RAIN)", "-" },
+        { "OW", "Alpha Harp", "Alpha Juno", "LD Alpha Harp" },
+        { "OW", "Chorus Lead", "Alpha Juno", "LD Nord Chorus" },
+        { "OW", "Synth Brass", "Alpha Juno", "LD Synth Brass" },
+        { "OW", "Cosmos", "Alpha Juno", "PD Cosmos" },
+        { "OW", "Bursts", "Alpha Juno", "FX Bursts" },
+        { "OW", "Analog Bass", "Alpha Juno", "BS Analog Bass" },
+        { "OW", "Lush Bass", "Alpha Juno", "BS Lush Bass" },
+        { "OW", "Ladder Bass I", "Alpha Juno", "BS Moogy I" },
+        { "OW", "Ladder Bass II", "Alpha Juno", "BS Moogy II" },
+        { "OW", "Alpha Pluck", "Alpha Juno", "SY Alpha Pluck" },
+        { "OW", "Bella Bell", "Alpha Juno", "SY Bella Bell" },
+        { "OW", "Plucky", "Alpha Juno", "SY Plucky" },
+        { "OW", "Poly Mood", "Alpha Juno", "SY Poly Mood" },
+        { "OW", "Sharp Leader", "Synth Classics II", "LD Sharp Leader" },
+        { "OW", "Tension Lead", "Synth Classics II", "LD Tension" },
+        { "OW", "Moving Shadows Pad", "Synth Classics II", "PD Moving Shadows" },
+        { "OW", "Popper Bass", "Synth Classics II", "BS Popper" },
+        { "OW", "Kopenhamn Keys", "Synth Classics II", "SY Kopenhamn" },
+        { "OW", "Lovely Keys", "Synth Classics II", "SY Lovely" },
+        { "OW", "Plucky Classic", "Synth Classics II", "SY Plucky" },
+        { "OW", "Decent Sirena", "Enter The Overheim", "LD Decent Sirena" },
+        { "OW", "Ladder Mood", "Enter The Overheim", "LD Moogy Mood" },
+        { "OW", "Plastic Flute", "Enter The Overheim", "LD Plastic Flute" },
+        { "OW", "Plastic Harp", "Enter The Overheim", "LD Plastic Harp" },
+        { "OW", "Rusty Flute", "Enter The Overheim", "LD Rusty Flute" },
+        { "OW", "Sub Or Leader", "Enter The Overheim", "LD Sub Or Leader" },
+        { "OW", "Super Raw", "Enter The Overheim", "LD Super Raw MF" },
+        { "OW", "Synco", "Enter The Overheim", "LD Synco" },
+        { "OW", "Gentle Man", "Enter The Overheim", "PD Gentle Man" },
+        { "OW", "Icy Winds", "Enter The Overheim", "PD Icy Winds" },
+        { "OW", "Natural Beauty", "Enter The Overheim", "PD Natural Beauty" },
+        { "OW", "Phase Of Life", "Enter The Overheim", "PD Phase Of Life" },
+        { "OW", "Spooky Town", "Enter The Overheim", "PD Spooky Town" },
+        { "OW", "Another World FX", "Enter The Overheim", "FX Another World" },
+        { "OW", "Malfunction", "Enter The Overheim", "FX Malfunction" },
+        { "OW", "Random FX", "Enter The Overheim", "FX Random 1a" },
+        // SLINGBLADE (1.71.0): the 20 the owner didn't star of 87.
+        { "SB", "Rave Signal", "Death To The Kore", "LD Rave Signal" },
+        { "SB", "Hideaway", "Death To The Kore", "PD Hideaway" },
+        { "SB", "Back Off", "Death To The Kore", "PL Back Off" },
+        { "SB", "Pluck Bells", "Death To The Kore", "PL Bells" },
+        { "SB", "Pluck Pad", "Death To The Kore", "PL Pluck Pad" },
+        { "SB", "Put It Straight", "Death To The Kore", "PL Put It Straight" },
+        { "SB", "We Are All Friends Here", "Death To The Kore", "PL We Are All Friends Here" },
+        { "SB", "Go Home", "Death To The Kore", "VOX Go Home" },
+        { "SB", "Reality Is A Lie", "Death To The Kore", "VOX Reality Is A Lie" },
+        { "SB", "Gnarly", "Death To The Kore", "BS Gnarly" },
+        { "SB", "Air Guitar", "Death To The Kore", "SY Air Guitar" },
+        { "SB", "Grand Prix", "Death To The Kore", "Xtra S1000 Formula1" },
+        { "SB", "Archon", "Bass Bvrst", "LD Archon" },
+        { "SB", "Blue Gnome Lead", "Bass Bvrst", "LD Smurfy" },
+        { "SB", "Just Nice", "Bass Bvrst", "LD Just Nice" },
+        { "SB", "Leader Organ", "Bass Bvrst", "LD Leader Organ" },
+        { "SB", "Minor Matter", "Bass Bvrst", "LD Minor Matter" },
+        { "SB", "Punkpluck", "Bass Bvrst", "LD Punkpluck" },
+        { "SB", "Rusty Lead", "Bass Bvrst", "LD Rusty" },
+        { "SB", "Total Lead Machine", "Bass Bvrst", "LD Total Lead Machine" },
+    };
+    return list;
+}
+
 std::vector<Rig> makeExpansionRigs()
 {
     std::vector<Rig> rigs;
@@ -29198,5 +29267,29 @@ std::vector<Rig> makeExpansionRigs()
     archetype ({ Rig::numBanks + 51, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
+
+    // (1.71.0) The owner's rejected presets out, and their banks renumbered in order (a slot is only a place).
+    std::set<int> trimmed;
+    for (const auto& r : rejectedPresets())
+        for (size_t i = 0; i < expansions::list.size(); ++i)
+            if (juce::String (expansions::list[i].code) == r.bank)
+            {
+                const auto bank = Rig::numBanks + (int) i;
+                const auto before = rigs.size();
+                rigs.erase (std::remove_if (rigs.begin(), rigs.end(), [&] (const Rig& rig) { return rig.bank == bank && rig.name == r.name; }),
+                            rigs.end());
+                if (rigs.size() != before)
+                    trimmed.insert (bank);
+            }
+    for (const auto bank : trimmed)
+    {
+        std::vector<Rig*> inBank;
+        for (auto& rig : rigs)
+            if (rig.bank == bank)
+                inBank.push_back (&rig);
+        std::stable_sort (inBank.begin(), inBank.end(), [] (const Rig* a, const Rig* b) { return a->number < b->number; });
+        for (size_t k = 0; k < inBank.size(); ++k)
+            inBank[k]->number = (int) k + 1;
+    }
     return rigs;
 }

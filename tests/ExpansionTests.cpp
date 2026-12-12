@@ -855,7 +855,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 0)
         {
             // NEON RAIN (1.22.0): the seven kept presets, then the 38 Alpha Juno patches the owner chose.
-            REQUIRE (rigs.size() == 45 + 15 + 38);   // (1.51.0) and Synth Classics II's 15; (1.60.0) Enter The Overheim's 38
+            REQUIRE (rigs.size() == 59);   // (1.71.0) the 59 the owner starred of 98 (rejectedPresets() has the rest)
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -864,11 +864,11 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("OFFWORLD"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 8 + 4 + 22);
-            CHECK (perType["Pad"] == 16 + 5 + 12);
-            CHECK (perType["FX"] == 2 + 4);
-            CHECK (perType["Bass"] == 10 + 1);
-            CHECK (perType["Keys"] == 8 + 5);
+            CHECK (perType["Lead"] == 20);
+            CHECK (perType["Pad"] == 26);
+            CHECK (perType["FX"] == 2);
+            CHECK (perType["Bass"] == 5);
+            CHECK (perType["Keys"] == 5);
             CHECK (perType["Arp"] == 1);
             continue;
         }
@@ -968,7 +968,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 21)
         {
             // SLINGBLADE (1.15.0): the 54 Death To The Kore patches the owner chose, not the 18-preset shape.
-            REQUIRE (rigs.size() == 54 + 33);   // (1.52.0) and Bass Bvrst's leads
+            REQUIRE (rigs.size() == 67);   // (1.71.0) the 67 the owner starred of 87 (rejectedPresets() has the rest)
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -977,14 +977,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].tags.contains ("SLINGBLADE"));
                 ++perType[typeOf (rigs[i])];
             }
-            CHECK (perType["Lead"] == 12 + 33);
-            CHECK (perType["Pad"] == 3);
+            CHECK (perType["Lead"] == 36);
+            CHECK (perType["Pad"] == 2);
             CHECK (perType["FX"] == 9);
-            CHECK (perType["Pluck"] == 6);
-            CHECK (perType["Vox"] == 6);
-            CHECK (perType["Bass"] == 3);
-            CHECK (perType["Keys"] == 3);
-            CHECK (perType["Xtra"] == 12);
+            CHECK (perType["Pluck"] == 1);
+            CHECK (perType["Vox"] == 4);
+            CHECK (perType["Bass"] == 2);
+            CHECK (perType["Keys"] == 2);
+            CHECK (perType["Xtra"] == 11);
             continue;
         }
         if (x == 16)
@@ -1113,19 +1113,18 @@ TEST_CASE ("Every expansion preset's settings, routes and macros are real ones",
     }
 }
 
-TEST_CASE ("OFFWORLD (was NEON RAIN): seven kept presets, then the owner's Alpha Juno patches as sampled, MACRO 3 GRAVITY resting at its left", "[rigs][expansions][blackhole]")
+TEST_CASE ("OFFWORLD (was NEON RAIN): four kept presets, then the owner's Alpha Juno patches as sampled, MACRO 3 GRAVITY resting at its left", "[rigs][expansions][blackhole]")
 {
     // (1.22.0) Rebuilt: STORM (DOWNPOUR) replaced by GRAVITY (BLACKHOLE at MIX 0) on every preset, the owner's word.
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto rigs = expansionRigs (0);
-    REQUIRE (rigs.size() == 45 + 15 + 38);   // (1.60.0) and Enter The Overheim's leads, pads and FX
-    const char* kept[] { "Brass Requiem", "Smoke And Reeds", "Ion Mist", "Memory Strings", "Distant Thunder",
-                         "Night Shift Keys", "Skyline Sequence" };
+    REQUIRE (rigs.size() == 59);   // (1.71.0) the owner's stars
+    const char* kept[] { "Brass Requiem", "Ion Mist", "Memory Strings", "Skyline Sequence" };
     for (size_t i = 0; i < rigs.size(); ++i)
     {
         const auto& rig = rigs[i];
         INFO (rig.name);
-        if (i < 7)
+        if (i < 4)
             CHECK (rig.name == kept[i]);
         const auto value = [&rig] (const juce::String& id) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : -99.0f; };
         CHECK (rig.modulation.macroNames[2] == "GRAVITY");
@@ -1138,7 +1137,7 @@ TEST_CASE ("OFFWORLD (was NEON RAIN): seven kept presets, then the owner's Alpha
                             { return r.source == "macro3" && r.destination == ParamIDs::blackholeMix && r.amount >= 0.3f; }));
         CHECK (std::none_of (rig.modulation.routes.begin(), rig.modulation.routes.end(), [] (const auto& r)
                              { return r.destination.startsWith ("downpour"); }));
-        if (i < 7)
+        if (i < 4)
         {
             // A kept preset at MACRO 3's left is bit for bit itself without BLACKHOLE (each render in a fresh plugin:
             // a synth preset's echoes and free-running LFOs carry over from one load to the next).
@@ -2602,7 +2601,7 @@ TEST_CASE ("SLINGBLADE: the owner's Death To The Kore patches as sampled, no sta
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto bank = libraries.getChildFile (libraries::zamplerDeathToTheKore().folder);
     const auto rigs = expansionRigs (21);
-    REQUIRE (rigs.size() == 54 + 33);   // (1.52.0) and Bass Bvrst's leads
+    REQUIRE (rigs.size() == 67);   // (1.71.0) the 67 the owner starred of 87 (rejectedPresets() has the rest)
     for (const auto& rig : rigs)
     {
         INFO (rig.name);
@@ -7262,4 +7261,28 @@ TEST_CASE ("Every expansion's preset count: our own and Zampler's (a report for 
         zampler += theirs;
     }
     std::cout << "COUNT|TOTAL|" << own << "|" << zampler << "|" << own + zampler << "\n";
+}
+
+TEST_CASE ("The owner's rejected presets are in no bank, and their banks are numbered without gaps", "[rigs][expansions]")
+{
+    const auto all = makeExpansionRigs();
+    std::set<juce::String> names;
+    for (const auto& rig : all)
+        names.insert (rig.name);
+    CHECK_FALSE (rejectedPresets().empty());
+    for (const auto& r : rejectedPresets())
+    {
+        INFO (r.bank << " " << r.name);
+        CHECK (names.count (r.name) == 0);
+        CHECK (std::any_of (expansions::list.begin(), expansions::list.end(), [&r] (const auto& e) { return juce::String (e.code) == r.bank; }));
+    }
+    std::map<int, std::vector<int>> numbers;
+    for (const auto& rig : all)
+        numbers[rig.bank].push_back (rig.number);
+    for (auto& [bank, list] : numbers)
+    {
+        std::sort (list.begin(), list.end());
+        for (size_t k = 0; k < list.size(); ++k)
+            CHECK (list[k] == (int) k + 1);
+    }
 }

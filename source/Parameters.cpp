@@ -6,6 +6,7 @@
 #include "dsp/synth/VoiceFilter.h"
 #include "dsp/effects/SevenSeals.h"
 #include "dsp/effects/Sidekick.h"
+#include "dsp/effects/WarDrums.h"
 
 namespace
 {
@@ -678,6 +679,23 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, kickAccent, "Sidekick Accent", { 0.0f, 1.0f }, d.accent, asPercent, stageKick);
         add (layout, kickLevel, "Sidekick Level", { 0.0f, 1.0f }, d.level,
              [] (float v, int) { return juce::String (K::levelDb (v), 1) + " DB"; }, stageKick);
+    }
+    // WAR DRUMS (1.71.0): a ritual drum circle under what you play; in presets. Off and at 0.
+    {
+        constexpr int stageWar = 80;
+        using W = effects::WarDrums;
+        const W::Settings d;
+        addSwitch (layout, warOn, "War Drums On", d.on, stageWar);
+        add (layout, warAmount, "War Drums Amount", { 0.0f, 1.0f }, 0.0f,
+             [] (float v, int) { const auto t = W::tiersAt (v);
+                                 return t == 0 ? juce::String ("SILENT") : t == 1 ? juce::String ("DISTANT") : t == 2 ? juce::String ("NEARER") : juce::String ("THE CHASE"); }, stageWar);
+        addChoice (layout, warPattern, "War Drums Pattern", W::patternNames, d.pattern, stageWar);
+        add (layout, warTone, "War Drums Tone", { 0.0f, 1.0f }, d.tone,
+             [] (float v, int) { return juce::String (juce::roundToInt (W::warDrumHz (v))) + " HZ"; }, stageWar);
+        add (layout, warSpace, "War Drums Space", { 0.0f, 1.0f }, d.space, asPercent, stageWar);
+        add (layout, warWidth, "War Drums Width", { 0.0f, 1.0f }, d.width, asPercent, stageWar);
+        add (layout, warLevel, "War Drums Level", { 0.0f, 1.0f }, d.level,
+             [] (float v, int) { return juce::String (W::levelDb (v), 1) + " DB"; }, stageWar);
     }
 
     // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.

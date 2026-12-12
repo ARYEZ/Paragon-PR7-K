@@ -1,6 +1,8 @@
 #include "RigBrowser.h"
 #include "ParagonFonts.h"
 
+#include <tuple>
+
 #include "ParagonArt.h"
 #include "Finish.h"
 #include "CustomArt.h"
@@ -43,6 +45,77 @@ namespace
             oscillators += isOn (ParamIDs::osc (i, "On"), i == 0) ? 1 : 0;
         return juce::String (oscillators) + (oscillators == 1 ? " oscillator" : " oscillators")
              + (isOn (ParamIDs::fltOn) ? ", filter" : "");
+    }
+
+    // (1.71.0, the owner's ask: "gradient accents to the artwork section... to add some hype") the middle panel round
+    // the picture (never the picture itself): a warm floor of light, faint scan lines, a glow behind the picture, a
+    // stage-light bar under it, a neon edge and neon corner brackets.
+    void paintStage (juce::Graphics& g, juce::Rectangle<float> panel, juce::Rectangle<float> picture)
+    {
+        const juce::Colour pink (0xffff2d6e), red (0xffff2a2e), orange (0xffff6a24);
+        const auto neon = [&] (float alpha, float x0, float x1)
+        {
+            juce::ColourGradient grad (pink.withAlpha (alpha), x0, 0.0f, orange.withAlpha (alpha), x1, 0.0f, false);
+            grad.addColour (0.5, red.withAlpha (alpha));
+            return grad;
+        };
+        juce::Graphics::ScopedSaveState state (g);
+        juce::Path shape;
+        shape.addRoundedRectangle (panel, 8.0f);
+        g.reduceClipRegion (shape);
+
+        // A warm floor of light rising from the bottom.
+        g.setGradientFill (juce::ColourGradient (red.withAlpha (0.0f), 0.0f, panel.getY() + panel.getHeight() * 0.35f,
+                                                 red.withAlpha (0.16f), 0.0f, panel.getBottom(), false));
+        g.fillRect (panel);
+        // Scan lines.
+        g.setColour (juce::Colours::black.withAlpha (0.18f));
+        for (auto y = panel.getY() + 1.0f; y < panel.getBottom(); y += 3.0f)
+            g.fillRect (panel.getX(), y, panel.getWidth(), 1.0f);
+        // The glow behind the picture.
+        const auto centre = picture.getCentre();
+        juce::ColourGradient halo (pink.withAlpha (0.30f), centre.x, centre.y, pink.withAlpha (0.0f),
+                                   centre.x + picture.getWidth() * 0.85f, centre.y, true);
+        halo.addColour (0.55, red.withAlpha (0.12f));
+        g.setGradientFill (halo);
+        g.fillEllipse (picture.expanded (picture.getWidth() * 0.45f, picture.getHeight() * 0.25f));
+        // A stage light under the picture: a bar and its spill.
+        const auto barY = picture.getBottom() + juce::jmin (14.0f, (panel.getBottom() - picture.getBottom()) * 0.5f);
+        const auto barW = picture.getWidth() * 1.05f;
+        g.setGradientFill (juce::ColourGradient (orange.withAlpha (0.22f), centre.x, barY, orange.withAlpha (0.0f),
+                                                 centre.x + barW * 0.5f, barY, true));
+        g.fillEllipse (juce::Rectangle<float> (barW, 26.0f).withCentre ({ centre.x, barY }));
+        for (const auto& [h, alpha] : { std::pair { 6.0f, 0.12f }, { 3.0f, 0.35f }, { 1.5f, 1.0f } })
+        {
+            auto grad = neon (alpha, centre.x - barW * 0.5f, centre.x + barW * 0.5f);
+            grad.addColour (0.0, pink.withAlpha (0.0f));
+            grad.addColour (1.0, orange.withAlpha (0.0f));
+            g.setGradientFill (grad);
+            g.fillRoundedRectangle (juce::Rectangle<float> (barW, h).withCentre ({ centre.x, barY }), h * 0.5f);
+        }
+        // A neon edge round the panel, and corner brackets.
+        g.restoreState();
+        g.saveState();
+        for (const auto& [w, alpha] : { std::pair { 5.0f, 0.08f }, { 2.5f, 0.2f }, { 1.0f, 0.75f } })
+        {
+            g.setGradientFill (neon (alpha, panel.getX(), panel.getRight()));
+            g.drawRoundedRectangle (panel.reduced (0.5f), 8.0f, w);
+        }
+        juce::Path brackets;
+        const auto inset = panel.reduced (7.0f);
+        const auto len = juce::jmin (28.0f, inset.getWidth() * 0.12f);
+        for (const auto& [corner, dx, dy] : { std::tuple { inset.getTopLeft(), 1.0f, 1.0f }, { inset.getTopRight(), -1.0f, 1.0f },
+                                              { inset.getBottomLeft(), 1.0f, -1.0f }, { inset.getBottomRight(), -1.0f, -1.0f } })
+        {
+            brackets.startNewSubPath (corner.translated (0.0f, dy * len));
+            brackets.lineTo (corner);
+            brackets.lineTo (corner.translated (dx * len, 0.0f));
+        }
+        for (const auto& [w, alpha] : { std::pair { 7.0f, 0.10f }, { 3.5f, 0.3f }, { 1.8f, 1.0f } })
+        {
+            g.setGradientFill (neon (alpha, panel.getX(), panel.getRight()));
+            g.strokePath (brackets, juce::PathStrokeType (w, juce::PathStrokeType::mitered, juce::PathStrokeType::square));
+        }
     }
 }
 
@@ -256,6 +329,14 @@ namespace
 {
     // (1.70.0, the owner's ask) the list in three panels of its own: the presets' numbers and names on the left,
     // the bank's picture in the middle, their type, bank and FACTORY / USER on the right. In a row's width.
+    // (1.71.0, the owner's ask) Bebas Neue for the list and the sign: they read as titles.
+    juce::Font bebas (float height, float kerning = 0.04f)
+    {
+        static const auto typeface = juce::Typeface::createSystemTypefaceFor (ParagonFonts::BebasNeueRegular_ttf,
+                                                                              ParagonFonts::BebasNeueRegular_ttfSize);
+        return juce::Font (juce::FontOptions (typeface).withHeight (height)).withExtraKerningFactor (kerning);
+    }
+
     struct ListColumns { int left, right, gap; };
     ListColumns listColumns (int width)
     {
@@ -289,7 +370,7 @@ void RigBrowser::paintListBoxItem (int row, juce::Graphics& g, int width, int he
 
     auto area = rightPanel.reduced (10, 0);
     auto names = leftPanel.reduced (10, 0);
-    g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
+    g.setFont (bebas (17.0f));
     g.setColour (ParagonColours::textDim);
     g.drawText (entry.rig.getSlotName(), names.removeFromLeft (40), juce::Justification::centredLeft, false);
 
@@ -298,18 +379,19 @@ void RigBrowser::paintListBoxItem (int row, juce::Graphics& g, int width, int he
                 area.removeFromRight (20), juce::Justification::centred, false);
 
     // (1.70.0, the owner's ask) the type, the bank and FACTORY / USER: no more tags.
-    g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
+    g.setFont (bebas (15.0f, 0.06f));
     g.setColour (ParagonColours::textDim);
     g.drawText (entry.isFactory ? "FACTORY" : "USER", area.removeFromRight (60), juce::Justification::centred, false);
 
-    g.setFont (juce::FontOptions (11.0f));
+    g.setFont (bebas (16.0f, 0.05f));
     const auto bankText = entry.isFactory || Rig::isExpansionBank (entry.rig.bank) ? Rig::bankName (entry.rig.bank)
                                                                                      : "BANK " + Rig::bankName (entry.rig.bank);
     g.drawText (bankText, area.removeFromRight (100), juce::Justification::centredLeft, true);
     const auto type = entry.rig.tags.isEmpty() ? juce::String() : entry.rig.tags[0];
-    g.drawText (type, area, juce::Justification::centredLeft, true);
+    g.setColour (ParagonColours::text.withAlpha (0.8f));
+    g.drawText (type.toUpperCase(), area, juce::Justification::centredLeft, true);
 
-    g.setFont (juce::FontOptions (14.0f, isCurrent ? juce::Font::bold : juce::Font::plain));
+    g.setFont (bebas (19.0f, 0.04f));
     g.setColour (isCurrent ? ParagonColours::accent : ParagonColours::text);
     g.drawText (entry.rig.name, names, juce::Justification::centredLeft, true);
 }
@@ -627,7 +709,7 @@ void RigBrowser::paint (juce::Graphics& g)
         {
             // (1.70.0, the owner's ask) the bank's picture as big as the middle panel allows under a NOW PLAYING sign,
             // the two centred together, the picture in a neon frame like the faceplate's.
-            constexpr int signHeight = 44, signGap = 10;
+            constexpr int signHeight = 68, signGap = 12;
             const auto room = middlePanel.reduced (14).withTrimmedTop (signHeight + signGap);
             const auto aspect = (float) artwork.getWidth() / (float) artwork.getHeight();
             auto width = room.getWidth();
@@ -640,6 +722,7 @@ void RigBrowser::paint (juce::Graphics& g)
             const auto dest = juce::Rectangle<int> (width, height)
                                   .withCentre (room.getCentre().translated (0, -(signHeight + signGap) / 2));
             const auto sign = juce::Rectangle<int> (dest.getX(), dest.getY() - signGap - signHeight, dest.getWidth(), signHeight).toFloat();
+            paintStage (g, middlePanel.toFloat(), dest.toFloat());
             {
                 juce::Graphics::ScopedSaveState state (g);
                 juce::Path clip;
@@ -651,9 +734,7 @@ void RigBrowser::paint (juce::Graphics& g)
             }
             // The sign: Bebas Neue in the family's neon (a glow under a bright fill, a hot core).
             {
-                static const auto bebas = juce::Typeface::createSystemTypefaceFor (ParagonFonts::BebasNeueRegular_ttf,
-                                                                                    ParagonFonts::BebasNeueRegular_ttfSize);
-                const auto font = juce::Font (juce::FontOptions (bebas).withHeight (40.0f)).withExtraKerningFactor (0.08f);
+                const auto font = bebas (66.0f, 0.08f);
                 juce::GlyphArrangement glyphs;
                 glyphs.addLineOfText (font, "NOW PLAYING", 0.0f, 0.0f);
                 juce::Path text;
@@ -669,7 +750,7 @@ void RigBrowser::paint (juce::Graphics& g)
                     grad.addColour (0.5, red.withAlpha (alpha));
                     return grad;
                 };
-                for (const auto& [width, alpha] : { std::pair { 9.0f, 0.06f }, { 5.0f, 0.12f }, { 2.5f, 0.25f } })
+                for (const auto& [width, alpha] : { std::pair { 14.0f, 0.05f }, { 8.0f, 0.10f }, { 4.0f, 0.22f } })
                 {
                     g.setGradientFill (neon (alpha));
                     g.strokePath (text, juce::PathStrokeType (width, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));

@@ -18,12 +18,11 @@ namespace expansions
     inline constexpr std::array<Expansion, 52> list
     {{
         { "OFFWORLD", "OW",   // (1.70.0: NEON RAIN renamed, the owner's ask; was code NR)
-          "Seven neo-noir presets of PR7-K's own (a big polysynth brass lead, smoky reeds, a turning drone, string-machine "
-          "strings, a distant thunder bass, brassy night keys and a slow chord sequence), then 38 patches from Zampler's "
-          "Alpha Juno, the ones you chose, each exactly as it was sampled, with echoes and reverb. Needs your own copy of "
-          "Alpha Juno in PR7-K's Libraries folder for those; then Zampler's Synth Classics II, and (1.60.0) the leads, pads "
-          "and effects of Enter The Overheim, as sampled (their own folders). MACRO 3, GRAVITY: the sound frozen into a slowly sinking "
-          "haze behind you (BLACKHOLE); none at all at the left." },
+          "Four neo-noir presets of PR7-K's own (a big polysynth brass lead, a turning drone, string-machine strings and a "
+          "slow chord sequence), then the patches you starred (1.71.0: 59 of 98 kept) from Zampler's Alpha Juno, Synth "
+          "Classics II and Enter The Overheim, each exactly as it was sampled, with echoes and reverb. Needs your own copies "
+          "of those packs in PR7-K's Libraries folder (their own folders). MACRO 3, GRAVITY: the sound frozen into a slowly "
+          "sinking haze behind you (BLACKHOLE); none at all at the left." },
         { "HELLFORGE", "HF",
           "Zampler's Viral Injection (1.13.0): 27 of its leads, pads, effects and synths, chosen by ear, each exactly as "
           "it was sampled, with echoes and reverb. Needs your own copy of Viral Injection in PR7-K's Libraries folder "
@@ -127,9 +126,9 @@ namespace expansions
           "church (the company as a religion). Built round SORT (0.93.0) and MACRO 3 SORT: the phrase you played, "
           "re-filed in order a window later. Our own sounds." },
         { "SLINGBLADE", "SB",
-          "Your own copy of Zampler's Death To The Kore: the 54 patches you starred, each exactly as it was sampled, with "
-          "the DELAY and REVERB on. MACRO 3 is WAH: a wah pedal faded in and rocked from heel to toe, none at all at the "
-          "left. Needs the \"Zampler Death To The Kore\" folder in PR7-K's Libraries folder." },
+          "Your own copies of Zampler's Death To The Kore and Bass Bvrst's leads: the patches you starred (1.71.0: 67 "
+          "kept), each exactly as it was sampled, with the DELAY and REVERB on. MACRO 3 is WAH: a wah pedal faded in and "
+          "rocked from heel to toe, none at all at the left. Needs the packs' folders in PR7-K's Libraries folder." },
         { "PARADOX", "PX",
           "Inspired by the score of a German series about four families in a small town where time runs in a loop, and "
           "past, present and future are tied together: crushing sub drones, walls of noise, bowed strings, a choir, "

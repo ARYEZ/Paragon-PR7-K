@@ -124,7 +124,8 @@ namespace ModDestinations
                 { "FX Bloodrush", "Amount" }, { "FX Bloodrush", "Swing" }, { "FX Bloodrush", "Lift" },
                 { "FX Dust", "Amount" }, { "FX Dust", "Crumble" }, { "FX Dust", "Ash" },
                 { "FX Seven Seals", "Amount" }, { "FX Seven Seals", "Choir" }, { "FX Seven Seals", "Storm" },
-                { "FX Sidekick", "Amount" }, { "FX Sidekick", "Cutoff" }, { "FX Sidekick", "Resonance" } };
+                { "FX Sidekick", "Amount" }, { "FX Sidekick", "Cutoff" }, { "FX Sidekick", "Resonance" },
+                { "FX War Drums", "Amount" }, { "FX War Drums", "Space" }, { "FX War Drums", "Level" } };
             static_assert (std::size (effects) == (size_t) numEffects);
             for (int k = 0; k < numEffects; ++k)
                 d.push_back ({ effectIds[k], effects[k].first, effects[k].second, {}, k });

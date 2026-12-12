@@ -114,6 +114,7 @@ target_sources(ParagonX1
         source/dsp/effects/Dust.cpp
         source/dsp/effects/SevenSeals.cpp
         source/dsp/effects/Sidekick.cpp
+        source/dsp/effects/WarDrums.cpp
         source/dsp/effects/Colossus.cpp
         source/dsp/effects/Canyon.cpp
         source/dsp/effects/JackIn.cpp
@@ -203,6 +204,7 @@ target_sources(ParagonX1
         source/ui/DustPage.cpp
         source/ui/SevenSealsPage.cpp
         source/ui/SidekickPage.cpp
+        source/ui/WarDrumsPage.cpp
         source/ui/PressPage.cpp
         source/ui/PolymeterPage.cpp
         source/ui/OrnamentPage.cpp

@@ -1643,103 +1643,64 @@ MS106	Spirit Keys	Human Spirit
 MS107	Tendrites Keys	Tendril Network
 MS108	White Keys	White Hot Flash
 OW01	Brass Requiem	Tyrell Pyramid Brass
-OW02	Smoke And Reeds	Rachael's Saxophone
-OW03	Ion Mist	Off-World Mist
-OW04	Memory Strings	Implanted Memories
-OW05	Distant Thunder	Spinner Thunder
-OW06	Night Shift Keys	Bradbury Night Shift
-OW07	Skyline Sequence	Hades Landscape
-OW08	Alpha Harp	Unicorn Harp
-OW09	Dreamer	Electric Sheep
-OW10	Chorus Lead	Zhora's Snake Dance
-OW11	Poly Noise	Acid Rain Static
-OW12	Sonic State	Esper Enhance
-OW13	Synth Brass	Blade Runner Blues
-OW14	Ambient Pad	Tears In Rain
-OW15	Cosmos	Shoulder Of Orion
-OW16	Dark Strings	Bradbury Stairwell
-OW17	Deep Space	Tannhauser Gate
-OW18	Doom Pad	Retirement Notice
-OW19	Floating Pad	Floating Spinner
-OW20	Hi Strings	Owl In The Pyramid
-OW21	Silk String Pad	Rachael's Hair Down
-OW22	Space Probe	Off-World Colony Ad
-OW23	String Pad	Nexus-6 Strings
-OW24	Sweep Pad	Tyrell Searchlight
-OW25	Tangerines	Neon Geisha Billboard
-OW26	Universe	Attack Ships On Fire
-OW27	Angelic Pad	Fiery The Angels Fell
-OW28	Bursts	Blaster Bursts
-OW29	Stepper	Voight-Kampff Steps
-OW30	Analog Bass	Chinatown Bass
-OW31	Electric Bass	Electric Snake
-OW32	Growling	Leon's Growl
-OW33	Lush Bass	Animoid Row
-OW34	Ladder Bass I	Spinner Bass I
-OW35	Ladder Bass II	Spinner Bass II
-OW36	Ladder Bass III	Spinner Bass III
-OW37	Noise Bass	Rain On Steel
-OW38	Synth Bass	Tyrell Corp Bass
-OW39	Alpha Pluck	Origami Unicorn
-OW40	Bella Bell	Snake Scale Bell
-OW41	Berlin Keys	Pris's Doll House
-OW42	Noisy Synth	Static Of LA 2019
-OW43	Plucky	Origami Chicken
-OW44	Poly Mood	Deckard's Mood
-OW45	Reso Stab	Gaff's Stab
-OW46	Filteria Lead	Nexus Filter
-OW47	Sharp Leader	Roy Batty's Lead
-OW48	Tension Lead	Interrogation Room
-OW49	Ecstatic Lead	More Human Than Human
-OW50	Calm Down Pad	Calm Before Retirement
-OW51	Dantes Pad	Dante's Los Angeles
-OW52	Moving Shadows Pad	Shadows In The Rain
-OW53	Rumbling Space Pad	Rumbling Off-World
-OW54	Smoothness Pad	Smooth Neon Glow
-OW55	Popper Bass	Chew's Eye Lab
-OW56	Aquaria Keys	Rain-Soaked Keys
-OW57	Kopenhamn Keys	Holden's Office
-OW58	Lonely Isle Keys	Lonely Replicant
-OW59	Lovely Keys	Lovely Rachael
-OW60	Plucky Classic	Unicorn Dream
-OW61	Acid Saw	Acid Rain Saw
-OW62	Always In Place	Wake Up Time To Die
-OW63	Crispee	Crisp Photograph
-OW64	Decent Sirena	Police Spinner Siren
-OW65	Eighties Pop	Coca-Cola Blimp
-OW66	Heavy Stuff	Heavy Kowalski
-OW67	Kreissaege	Batty Unleashed
-OW68	Ladder Mood	Penthouse Rooftop
-OW69	Plastic Flute	Artificial Owl
-OW70	Plastic Harp	Replicant Harp
-OW71	Pulse Lead	Four-Year Lifespan
-OW72	Rusty Flute	Rusty Fire Escape
-OW73	Sine Flute	Gaff's Whistle
-OW74	Sub Or Leader	Nexus Leader
-OW75	Super Raw	Raw Kill Order
-OW76	Synco	Dove Released
-OW77	The Captain	Captain Bryant
-OW78	The Fatness	Bryant's Bulk
-OW79	The Sentinel	Rooftop Sentinel
-OW80	Tronica	Tyrell Electronica
-OW81	Undisputed King	God Of Biomechanics
-OW82	Under Lead	Underground Market
-OW83	Bright Future Pad	A New Life Awaits
-OW84	Deep Pad	Deep Pyramid
-OW85	Distrance	Long Way From Home
-OW86	Gentle Man	Mr Tyrell's Calm
-OW87	Icy Winds	Eye Works Freezer
-OW88	Mighty Pad	Mighty Ziggurat
-OW89	Moody Night	Rain Night Noir
-OW90	Natural Beauty	Real Owl Beauty
-OW91	Overswell	Swelling Neon
-OW92	Phase Of Life	Incept Date
-OW93	Spooky Town	Spooky Bradbury
-OW94	The Runner	The Blade Runner
-OW95	Another World FX	Another Off-World
-OW96	Drum Expander	Neon Street Drums
-OW97	Malfunction	Replicant Malfunction
-OW98	Random FX	Spinner Static
+OW02	Ion Mist	Off-World Mist
+OW03	Memory Strings	Implanted Memories
+OW04	Skyline Sequence	Hades Landscape
+OW05	Dreamer	Electric Sheep
+OW06	Poly Noise	Acid Rain Static
+OW07	Sonic State	Esper Enhance
+OW08	Ambient Pad	Tears In Rain
+OW09	Dark Strings	Bradbury Stairwell
+OW10	Deep Space	Tannhauser Gate
+OW11	Doom Pad	Retirement Notice
+OW12	Floating Pad	Floating Spinner
+OW13	Hi Strings	Owl In The Pyramid
+OW14	Silk String Pad	Rachael's Hair Down
+OW15	Space Probe	Off-World Colony Ad
+OW16	String Pad	Nexus-6 Strings
+OW17	Sweep Pad	Tyrell Searchlight
+OW18	Tangerines	Neon Geisha Billboard
+OW19	Universe	Attack Ships On Fire
+OW20	Angelic Pad	Fiery The Angels Fell
+OW21	Stepper	Voight-Kampff Steps
+OW22	Electric Bass	Electric Snake
+OW23	Growling	Leon's Growl
+OW24	Ladder Bass III	Spinner Bass III
+OW25	Noise Bass	Rain On Steel
+OW26	Synth Bass	Tyrell Corp Bass
+OW27	Berlin Keys	Pris's Doll House
+OW28	Noisy Synth	Static Of LA 2019
+OW29	Reso Stab	Gaff's Stab
+OW30	Filteria Lead	Nexus Filter
+OW31	Ecstatic Lead	More Human Than Human
+OW32	Calm Down Pad	Calm Before Retirement
+OW33	Dantes Pad	Dante's Los Angeles
+OW34	Rumbling Space Pad	Rumbling Off-World
+OW35	Smoothness Pad	Smooth Neon Glow
+OW36	Aquaria Keys	Rain-Soaked Keys
+OW37	Lonely Isle Keys	Lonely Replicant
+OW38	Acid Saw	Acid Rain Saw
+OW39	Always In Place	Wake Up Time To Die
+OW40	Crispee	Crisp Photograph
+OW41	Eighties Pop	Coca-Cola Blimp
+OW42	Heavy Stuff	Heavy Kowalski
+OW43	Kreissaege	Batty Unleashed
+OW44	Pulse Lead	Four-Year Lifespan
+OW45	Sine Flute	Gaff's Whistle
+OW46	The Captain	Captain Bryant
+OW47	The Fatness	Bryant's Bulk
+OW48	The Sentinel	Rooftop Sentinel
+OW49	Tronica	Tyrell Electronica
+OW50	Undisputed King	God Of Biomechanics
+OW51	Under Lead	Underground Market
+OW52	Bright Future Pad	A New Life Awaits
+OW53	Deep Pad	Deep Pyramid
+OW54	Distrance	Long Way From Home
+OW55	Mighty Pad	Mighty Ziggurat
+OW56	Moody Night	Rain Night Noir
+OW57	Overswell	Swelling Neon
+OW58	The Runner	The Blade Runner
+OW59	Drum Expander	Neon Street Drums
 TL01	Tomorrow's Theme	If We Can Dream It
 TL02	Chrome Whistle	Omnisphere Whistle
 TL03	Romance Sync	Horizons Romance
@@ -4282,87 +4243,67 @@ SB03	Hands Up Now	Hail Libertas
 SB04	Hyper Actyve	Pulsefist Charge
 SB05	Main Time And Stage	Triumph On Luna
 SB06	Mind Bender	Jackal's Gambit
-SB07	Rave Signal	Sons Of Ares Signal
-SB08	Roll On	Iron Rain Descent
-SB09	Scream Louder	Sevro's War Cry
-SB10	Think Dark Green	Green Color Code
-SB11	Virtual Guitar	Helldiver's Drill
-SB12	Work That	Lykos Mine Shift
-SB13	Deep Diver	Helldiver Deep
-SB14	Dirt Boy	Red Of Lykos
-SB15	Hideaway	Tinos Hideaway
-SB16	Apocalyptica	Rain Of Iron
-SB17	Blank Metal	Starshell Armor
-SB18	Creeping Reaper	Reaper Of Mars
-SB19	Downside	Into The Mines
-SB20	Evils Mouth	Jackal's Mouth
-SB21	Growling Giant	Ragnar Volarus
-SB22	Hooverize	GravBoot Hover
-SB23	Ultra Extreme	Peerless Scarred Rage
-SB24	Ziga Zigah	Pitviper Hiss
-SB25	Back Off	Break The Chains
-SB26	Pluck Bells	Bells Of Agea
-SB27	Happy Hippie	Eo's Dance
-SB28	Pluck Pad	Haemanthus Pluck
-SB29	Put It Straight	Razor Straight Edge
-SB30	We Are All Friends Here	Howlers Brotherhood
-SB31	Exit The World You Know	Escape Lykos
-SB32	Go Home	Go Home Gold
-SB33	Honest To Yourself	Eo's Forbidden Song
-SB34	Listen Up	Ares Speaks
-SB35	Mankind	All The Colors
-SB36	Reality Is A Lie	The Society Lies
-SB37	Drilla	Clawdrill
-SB38	Gnarly	Obsidian Berserker
-SB39	Tiki Taka	Institute War Games
-SB40	Air Guitar	Proctor's Guitar
-SB41	Honk	Ripwing Klaxon
-SB42	The Magnat	Augustus The ArchGovernor
-SB43	Kore Signal 01 Alpha	Helium Signal Alpha
-SB44	Kore Signal 02 Beta	Helium Signal Beta
-SB45	Kore Signal 03 Gamma	Helium Signal Gamma
-SB46	Kore Signal 05 Epsilon	Helium Signal Epsilon
-SB47	Kore Signal 09 Iota	Helium Signal Iota
-SB48	Bad One	Cassius Bellona
-SB49	Brazzl	Golden Brass Of Luna
-SB50	Cooking Hot	Mercury Heat
-SB51	Destroyed	Carving Of Darrow
-SB52	Grand Prix	Ripwing Race
-SB53	Knarz	Mine Shaft Creak
-SB54	Krankomat	Pit Machine Grind
-SB55	Agro Botanic Lead	Vineyard Of The Golds
-SB56	Archon	Sovereign Octavia
-SB57	Basement Rocker	Lambda Tunnel Rocker
-SB58	Blaster	Railgun Blaster
-SB59	Blue Gnome Lead	Blue Navigator Lead
-SB60	Casseopaya	Bellona Blade
-SB61	Collateral Lead	Collateral Of War
-SB62	Dis Sonant	Dissonant Colors
-SB63	Energy Eater	Helium-3 Eater
-SB64	Enforcer	Gray Legionnaire
-SB65	Excited	Howler Frenzy
-SB66	Game On	The Passage Begins
-SB67	Hooray Hoover	Victory Hover
-SB68	Just Nice	Mustang's Grace
-SB69	Lead Machine	Gold War Machine
-SB70	Leader Organ	Primus Organ
-SB71	Made For Reverb	Olympus Hall Echo
-SB72	Meet Me There	Meet Me At Phobos
-SB73	Minor Matter	Low Red Matter
-SB74	Neuropleaser	Pink's Pleasure
-SB75	Parasitic	Jackal's Parasite
-SB76	Pluck4Chords	Lykos Pluck Chords
-SB77	Power Pulse	Ion Cannon Pulse
-SB78	Punkpluck	Sevro's Punk Pluck
-SB79	Pure Instability	Rim Dominion Uprising
-SB80	Rockrohr	Lancer Barrage
-SB81	Rusher	Morning Star Rush
-SB82	Rusty Lead	Rust Of The Mines
-SB83	Sirius	Per Aspera Ad Astra
-SB84	Speckle	Ash Lord's Embers
-SB85	Splitter Lead	Slingblade Splitter
-SB86	Swing Thing	Razor Whip Swing
-SB87	Total Lead Machine	Iron Gold Legion
+SB07	Roll On	Iron Rain Descent
+SB08	Scream Louder	Sevro's War Cry
+SB09	Think Dark Green	Green Color Code
+SB10	Virtual Guitar	Helldiver's Drill
+SB11	Work That	Lykos Mine Shift
+SB12	Deep Diver	Helldiver Deep
+SB13	Dirt Boy	Red Of Lykos
+SB14	Apocalyptica	Rain Of Iron
+SB15	Blank Metal	Starshell Armor
+SB16	Creeping Reaper	Reaper Of Mars
+SB17	Downside	Into The Mines
+SB18	Evils Mouth	Jackal's Mouth
+SB19	Growling Giant	Ragnar Volarus
+SB20	Hooverize	GravBoot Hover
+SB21	Ultra Extreme	Peerless Scarred Rage
+SB22	Ziga Zigah	Pitviper Hiss
+SB23	Happy Hippie	Eo's Dance
+SB24	Exit The World You Know	Escape Lykos
+SB25	Honest To Yourself	Eo's Forbidden Song
+SB26	Listen Up	Ares Speaks
+SB27	Mankind	All The Colors
+SB28	Drilla	Clawdrill
+SB29	Tiki Taka	Institute War Games
+SB30	Honk	Ripwing Klaxon
+SB31	The Magnat	Augustus The ArchGovernor
+SB32	Kore Signal 01 Alpha	Helium Signal Alpha
+SB33	Kore Signal 02 Beta	Helium Signal Beta
+SB34	Kore Signal 03 Gamma	Helium Signal Gamma
+SB35	Kore Signal 05 Epsilon	Helium Signal Epsilon
+SB36	Kore Signal 09 Iota	Helium Signal Iota
+SB37	Bad One	Cassius Bellona
+SB38	Brazzl	Golden Brass Of Luna
+SB39	Cooking Hot	Mercury Heat
+SB40	Destroyed	Carving Of Darrow
+SB41	Knarz	Mine Shaft Creak
+SB42	Krankomat	Pit Machine Grind
+SB43	Agro Botanic Lead	Vineyard Of The Golds
+SB44	Basement Rocker	Lambda Tunnel Rocker
+SB45	Blaster	Railgun Blaster
+SB46	Casseopaya	Bellona Blade
+SB47	Collateral Lead	Collateral Of War
+SB48	Dis Sonant	Dissonant Colors
+SB49	Energy Eater	Helium-3 Eater
+SB50	Enforcer	Gray Legionnaire
+SB51	Excited	Howler Frenzy
+SB52	Game On	The Passage Begins
+SB53	Hooray Hoover	Victory Hover
+SB54	Lead Machine	Gold War Machine
+SB55	Made For Reverb	Olympus Hall Echo
+SB56	Meet Me There	Meet Me At Phobos
+SB57	Neuropleaser	Pink's Pleasure
+SB58	Parasitic	Jackal's Parasite
+SB59	Pluck4Chords	Lykos Pluck Chords
+SB60	Power Pulse	Ion Cannon Pulse
+SB61	Pure Instability	Rim Dominion Uprising
+SB62	Rockrohr	Lancer Barrage
+SB63	Rusher	Morning Star Rush
+SB64	Sirius	Per Aspera Ad Astra
+SB65	Speckle	Ash Lord's Embers
+SB66	Splitter Lead	Slingblade Splitter
+SB67	Swing Thing	Razor Whip Swing
 ST01	Anthem Lead	Optimus Prime Anthem
 ST02	Screech Lead	Starscream Screech
 ST03	Servo Whine	Bumblebee Servos

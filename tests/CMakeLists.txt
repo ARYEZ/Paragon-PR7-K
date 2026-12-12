@@ -107,6 +107,7 @@ add_executable(ParagonX1Tests
     DustTests.cpp
     SevenSealsTests.cpp
     SidekickTests.cpp
+    WarDrumsTests.cpp
     PressTests.cpp
     PolymeterTests.cpp
     OrnamentTests.cpp

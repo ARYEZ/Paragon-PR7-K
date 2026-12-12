@@ -757,6 +757,15 @@ namespace ParamIDs
     inline constexpr auto kickDecay     = "kickDecay";       // 0 to 1: how fast it closes, 40 ms to 1.2 s
     inline constexpr auto kickAccent    = "kickAccent";      // 0 to 1: the accents' bite
     inline constexpr auto kickLevel     = "kickLevel";       // 0 to 1: its level against yours, -18 to +6 dB
+    // WAR DRUMS (1.71.0, version hint 80, effects::WarDrums): LOST WORLD's signature: a ritual drum circle under what you
+    // play, in time with the song, nearer and louder as AMOUNT rises. In presets.
+    inline constexpr auto warOn      = "warOn";
+    inline constexpr auto warAmount  = "warAmount";    // 0 to 1: the drums brought in and nearer (the macro's)
+    inline constexpr auto warPattern = "warPattern";   // choice: effects::WarDrums::patternNames
+    inline constexpr auto warTone    = "warTone";      // 0 to 1: the circle's tuning, the war drum 42 to 80 Hz
+    inline constexpr auto warSpace   = "warSpace";     // 0 to 1: the jungle's echo
+    inline constexpr auto warWidth   = "warWidth";     // 0 to 1: the drums spread across the circle
+    inline constexpr auto warLevel   = "warLevel";     // 0 to 1: the drums against your sound, -18 to +6 dB
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";
