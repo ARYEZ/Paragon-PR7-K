@@ -89,7 +89,7 @@ RigBrowser::RigBrowser (ParagonX1AudioProcessor& p) : processor (p)
     // (1.25.0) The list's background is painted by the browser, so a bank's artwork can sit behind the rows.
     list.setColour (juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
     list.setColour (juce::ListBox::outlineColourId, ParagonColours::panelEdge);
-    list.setOutlineThickness (1);
+    list.setOutlineThickness (0);   // (1.70.0) the panels behind it draw the edges
     addAndMakeVisible (list);
 
     detailsTitle.setFont (juce::FontOptions (13.0f, juce::Font::bold));
@@ -251,6 +251,17 @@ int RigBrowser::getNumRows()
     return (int) visible.size();
 }
 
+namespace
+{
+    // (1.70.0, the owner's ask) the list in three panels of its own: the presets' numbers and names on the left,
+    // the bank's picture in the middle, their type, bank and FACTORY / USER on the right. In a row's width.
+    struct ListColumns { int left, right, gap; };
+    ListColumns listColumns (int width)
+    {
+        return { juce::jlimit (220, 300, juce::roundToInt (width * 0.3f)), 256, 12 };
+    }
+}
+
 void RigBrowser::paintListBoxItem (int row, juce::Graphics& g, int width, int height, bool selected)
 {
     const auto* found = visibleEntry (row);
@@ -262,32 +273,41 @@ void RigBrowser::paintListBoxItem (int row, juce::Graphics& g, int width, int he
     const auto isCurrent = entry.isFactory ? current.factoryName == entry.factoryKey
                                            : current.file == entry.file;
 
+    const auto columns = listColumns (width);
+    auto leftPanel = juce::Rectangle<int> (columns.left, height);
+    auto rightPanel = juce::Rectangle<int> (width - columns.right, 0, columns.right, height);
     if (selected)
-        g.fillAll (ParagonColours::accentDim.withAlpha (0.6f));
+    {
+        g.setColour (ParagonColours::accentDim.withAlpha (0.6f));
+        g.fillRect (leftPanel.reduced (1, 0));
+        g.fillRect (rightPanel.reduced (1, 0));
+    }
 
-    auto area = juce::Rectangle<int> (width, height).reduced (10, 0);
+    auto area = rightPanel.reduced (10, 0);
+    auto names = leftPanel.reduced (10, 0);
     g.setFont (juce::FontOptions (13.0f, juce::Font::bold));
     g.setColour (ParagonColours::textDim);
-    g.drawText (entry.rig.getSlotName(), area.removeFromLeft (40), juce::Justification::centredLeft, false);
+    g.drawText (entry.rig.getSlotName(), names.removeFromLeft (40), juce::Justification::centredLeft, false);
 
     g.setColour (entry.rig.favourite ? ParagonColours::accent : ParagonColours::panelEdge);
     g.drawText (entry.rig.favourite ? juce::String (juce::CharPointer_UTF8 ("\xe2\x98\x85")) : juce::String (juce::CharPointer_UTF8 ("\xe2\x98\x86")),
                 area.removeFromRight (20), juce::Justification::centred, false);
 
-    if (entry.isFactory)
-    {
-        g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
-        g.setColour (ParagonColours::textDim);
-        g.drawText ("FACTORY", area.removeFromRight (60), juce::Justification::centred, false);
-    }
+    // (1.70.0, the owner's ask) the type, the bank and FACTORY / USER: no more tags.
+    g.setFont (juce::FontOptions (10.0f, juce::Font::bold));
+    g.setColour (ParagonColours::textDim);
+    g.drawText (entry.isFactory ? "FACTORY" : "USER", area.removeFromRight (60), juce::Justification::centred, false);
 
     g.setFont (juce::FontOptions (11.0f));
-    g.setColour (ParagonColours::textDim);
-    g.drawText (entry.rig.tags.joinIntoString ("  "), area.removeFromRight (area.getWidth() / 3), juce::Justification::centredRight, true);
+    const auto bankText = entry.isFactory || Rig::isExpansionBank (entry.rig.bank) ? Rig::bankName (entry.rig.bank)
+                                                                                     : "BANK " + Rig::bankName (entry.rig.bank);
+    g.drawText (bankText, area.removeFromRight (100), juce::Justification::centredLeft, true);
+    const auto type = entry.rig.tags.isEmpty() ? juce::String() : entry.rig.tags[0];
+    g.drawText (type, area, juce::Justification::centredLeft, true);
 
     g.setFont (juce::FontOptions (14.0f, isCurrent ? juce::Font::bold : juce::Font::plain));
     g.setColour (isCurrent ? ParagonColours::accent : ParagonColours::text);
-    g.drawText (entry.rig.name, area, juce::Justification::centredLeft, true);
+    g.drawText (entry.rig.name, names, juce::Justification::centredLeft, true);
 }
 
 void RigBrowser::selectedRowsChanged (int lastRowSelected)
@@ -341,9 +361,6 @@ void RigBrowser::showDetails()
         }
         else if (rig.notes.isNotEmpty())
             text << "\n\n" << rig.notes;
-        if (entry->isFactory)
-            text << "\n\nFactory presets can't be changed: load it, then save a copy. You can rename one: type a new "
-                    "name above and press SAVE DETAILS (clear it to put back \"" + [&] { const auto t = RigLibrary::themedNames().find (entry->factoryKey); return t != RigLibrary::themedNames().end() ? t->second : entry->factoryKey; }() + "\").";
     }
     else
     {
@@ -578,26 +595,65 @@ juce::Rectangle<int> RigBrowser::artworkBounds() const noexcept
     const auto area = list.getBounds().reduced (1);
     const auto height = area.getHeight();
     const auto width = juce::roundToInt (height * (float) artwork.getWidth() / (float) artwork.getHeight());
-    const auto centre = area.getX() + juce::roundToInt (area.getWidth() * 0.43f);
+    const auto centre = area.getCentreX();   // (1.70.0) centred, the owner's ask
     auto bounds = juce::Rectangle<int> (width, height).withCentre ({ centre, area.getCentreY() });
     return bounds.getIntersection (area);
 }
 
 void RigBrowser::paint (juce::Graphics& g)
 {
-    g.setColour (juce::Colour (0xff0e0e10));    // the list's background, under its (transparent) rows
-    g.fillRect (list.getBounds());
-    if (artwork.isValid() && list.isVisible())
+    if (list.isVisible())
     {
-        const auto area = list.getBounds().reduced (1);
-        const auto height = area.getHeight();
-        const auto width = juce::roundToInt (height * (float) artwork.getWidth() / (float) artwork.getHeight());
-        const auto centre = area.getX() + juce::roundToInt (area.getWidth() * 0.43f);
-        const auto dest = juce::Rectangle<int> (width, height).withCentre ({ centre, area.getCentreY() });
-        juce::Graphics::ScopedSaveState state (g);
-        g.reduceClipRegion (area);
-        g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
-        g.drawImage (artwork, dest.toFloat(), juce::RectanglePlacement::stretchToFit);
+        // (1.70.0, the owner's ask) three panels, each its own piece like the sidebar and the details.
+        const auto bounds = list.getBounds();
+        const auto rowWidth = list.getVisibleRowWidth();
+        const auto columns = listColumns (rowWidth);
+        const auto leftPanel = bounds.withWidth (columns.left);
+        const auto rightPanel = bounds.withLeft (bounds.getX() + rowWidth - columns.right);
+        const auto middlePanel = bounds.withLeft (leftPanel.getRight() + columns.gap).withRight (rightPanel.getX() - columns.gap);
+        for (auto panel : { leftPanel, middlePanel, rightPanel })
+        {
+            g.setColour (ParagonColours::panel);
+            g.fillRoundedRectangle (panel.toFloat(), 8.0f);
+            g.setColour (ParagonColours::panelEdge);
+            g.drawRoundedRectangle (panel.toFloat().reduced (0.5f), 8.0f, 1.0f);
+        }
+
+        if (artwork.isValid())
+        {
+            // The bank's picture as big as the middle panel allows, centred, in a neon frame like the faceplate's.
+            const auto room = middlePanel.reduced (14);
+            const auto aspect = (float) artwork.getWidth() / (float) artwork.getHeight();
+            auto width = room.getWidth();
+            auto height = juce::roundToInt (width / aspect);
+            if (height > room.getHeight())
+            {
+                height = room.getHeight();
+                width = juce::roundToInt (height * aspect);
+            }
+            const auto dest = juce::Rectangle<int> (width, height).withCentre (room.getCentre());
+            {
+                juce::Graphics::ScopedSaveState state (g);
+                juce::Path clip;
+                clip.addRoundedRectangle (dest.toFloat(), 6.0f);
+                g.reduceClipRegion (clip);
+                g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
+                g.drawImage (artwork, dest.toFloat(), juce::RectanglePlacement::stretchToFit);
+            }
+            const juce::Colour pink (0xffff2d6e), red (0xffff2a2e), orange (0xffff6a24);
+            const auto edge = dest.toFloat();
+            juce::Path frame;
+            frame.addRoundedRectangle (edge, 6.0f);
+            juce::Graphics::ScopedSaveState state (g);
+            g.reduceClipRegion (middlePanel.reduced (2));
+            for (const auto& [scale, alpha] : { std::pair { 7.0f, 0.05f }, { 4.0f, 0.10f }, { 2.0f, 0.28f }, { 1.0f, 1.0f } })
+            {
+                juce::ColourGradient grad (pink.withAlpha (alpha), edge.getX(), 0.0f, orange.withAlpha (alpha), edge.getRight(), 0.0f, false);
+                grad.addColour (0.5, red.withAlpha (alpha));
+                g.setGradientFill (grad);
+                g.strokePath (frame, juce::PathStrokeType (1.5f * scale));
+            }
+        }
     }
 
     for (auto area : { sidebarArea, detailsArea })
