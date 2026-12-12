@@ -42,7 +42,8 @@ juce_add_binary_data(ParagonX1Fonts
     SOURCES
         resources/fonts/Inter-Regular.ttf
         resources/fonts/Inter-SemiBold.ttf
-        resources/fonts/InterDisplay-BlackItalic.ttf)
+        resources/fonts/InterDisplay-BlackItalic.ttf
+        resources/fonts/BebasNeue-Regular.ttf)   # (1.70.0) the PRESETS page's NOW PLAYING sign (SIL OFL, BebasNeue-OFL.txt)
 
 # (1.25.0) The expansions' artwork for the preset list: pictures made by tools/expansion_art/art.py, one a bank.
 file(GLOB PARAGON_EXPANSION_ART CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/resources/expansion-art/*.jpg)

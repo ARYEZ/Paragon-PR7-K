@@ -1,4 +1,5 @@
 #include "RigBrowser.h"
+#include "ParagonFonts.h"
 
 #include "ParagonArt.h"
 #include "Finish.h"
@@ -624,8 +625,10 @@ void RigBrowser::paint (juce::Graphics& g)
 
         if (artwork.isValid())
         {
-            // The bank's picture as big as the middle panel allows, centred, in a neon frame like the faceplate's.
-            const auto room = middlePanel.reduced (14);
+            // (1.70.0, the owner's ask) the bank's picture as big as the middle panel allows under a NOW PLAYING sign,
+            // the two centred together, the picture in a neon frame like the faceplate's.
+            constexpr int signHeight = 44, signGap = 10;
+            const auto room = middlePanel.reduced (14).withTrimmedTop (signHeight + signGap);
             const auto aspect = (float) artwork.getWidth() / (float) artwork.getHeight();
             auto width = room.getWidth();
             auto height = juce::roundToInt (width / aspect);
@@ -634,14 +637,47 @@ void RigBrowser::paint (juce::Graphics& g)
                 height = room.getHeight();
                 width = juce::roundToInt (height * aspect);
             }
-            const auto dest = juce::Rectangle<int> (width, height).withCentre (room.getCentre());
+            const auto dest = juce::Rectangle<int> (width, height)
+                                  .withCentre (room.getCentre().translated (0, -(signHeight + signGap) / 2));
+            const auto sign = juce::Rectangle<int> (dest.getX(), dest.getY() - signGap - signHeight, dest.getWidth(), signHeight).toFloat();
             {
                 juce::Graphics::ScopedSaveState state (g);
                 juce::Path clip;
                 clip.addRoundedRectangle (dest.toFloat(), 6.0f);
                 g.reduceClipRegion (clip);
+                g.setOpacity (1.0f);
                 g.setImageResamplingQuality (juce::Graphics::highResamplingQuality);
                 g.drawImage (artwork, dest.toFloat(), juce::RectanglePlacement::stretchToFit);
+            }
+            // The sign: Bebas Neue in the family's neon (a glow under a bright fill, a hot core).
+            {
+                static const auto bebas = juce::Typeface::createSystemTypefaceFor (ParagonFonts::BebasNeueRegular_ttf,
+                                                                                    ParagonFonts::BebasNeueRegular_ttfSize);
+                const auto font = juce::Font (juce::FontOptions (bebas).withHeight (40.0f)).withExtraKerningFactor (0.08f);
+                juce::GlyphArrangement glyphs;
+                glyphs.addLineOfText (font, "NOW PLAYING", 0.0f, 0.0f);
+                juce::Path text;
+                glyphs.createPath (text);
+                const auto box = text.getBounds();
+                text.applyTransform (juce::AffineTransform::translation (sign.getCentreX() - box.getCentreX(),
+                                                                         sign.getCentreY() - box.getCentreY()));
+                const auto edge = text.getBounds();
+                const juce::Colour pink (0xffff2d6e), red (0xffff2a2e), orange (0xffff6a24);
+                auto neon = [&] (float alpha)
+                {
+                    juce::ColourGradient grad (pink.withAlpha (alpha), edge.getX(), 0.0f, orange.withAlpha (alpha), edge.getRight(), 0.0f, false);
+                    grad.addColour (0.5, red.withAlpha (alpha));
+                    return grad;
+                };
+                for (const auto& [width, alpha] : { std::pair { 9.0f, 0.06f }, { 5.0f, 0.12f }, { 2.5f, 0.25f } })
+                {
+                    g.setGradientFill (neon (alpha));
+                    g.strokePath (text, juce::PathStrokeType (width, juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
+                }
+                g.setGradientFill (neon (1.0f));
+                g.fillPath (text);
+                g.setColour (juce::Colours::white.withAlpha (0.35f));   // the tube's hot core
+                g.fillPath (text, juce::AffineTransform::translation (0.0f, -0.6f).scaled (1.0f, 1.0f));
             }
             const juce::Colour pink (0xffff2d6e), red (0xffff2a2e), orange (0xffff6a24);
             const auto edge = dest.toFloat();
