@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 52> list
+    inline constexpr std::array<Expansion, 53> list
     {{
         { "OFFWORLD", "OW",   // (1.70.0: NEON RAIN renamed, the owner's ask; was code NR)
           "Four neo-noir presets of PR7-K's own (a big polysynth brass lead, a turning drone, string-machine strings and a "

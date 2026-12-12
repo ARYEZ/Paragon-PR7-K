@@ -369,7 +369,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra (Trap Empire NEW EDEN's since 1.52.0); then (1.65.0)
             // EPIC 88's thirty pianos, bank A's seven Salamander pianos, Grand Concert Harp's eleven and our six harps.
-            REQUIRE (rigs.size() == 91 + 22 + 6 + 11 + 6);   // (1.69.0) the trap side and eight pianos moved out
+            REQUIRE (rigs.size() == 91 + 22 + 6 + 11 + 6 + 4);   // (1.69.0) the trap side and eight pianos moved out; (1.71.0) four jungle pads
             int harps = 0, ours = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -381,7 +381,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 if (i < 91)
                     CHECK ((i < 18) == ! rigs[i].tags.contains ("Trap Orchestra"));
                 const auto harp = rigs[i].tags.contains ("Grand Concert Harp");
-                CHECK (harp == (i >= 91 + 28));
+                CHECK (harp == (i >= 91 + 28 && i < 91 + 28 + 17));
                 harps += harp ? 1 : 0;
                 ours += rigs[i].tags.contains ("Ours") ? 1 : 0;
             }
@@ -1025,7 +1025,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             continue;
         }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
-        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 10 + 2 : x == 51 ? 43 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
+        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 10 + 2 : x == 51 ? 43 + 44 : x == 52 ? 63 + 8 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
         REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -3699,6 +3699,9 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 32, &libraries::zamplerAnalogPressure(), { ParamIDs::canyonOn } },  // GUNSLINGER (1.67.0)
                          { 51, &libraries::zamplerAnalogPressure(), { ParamIDs::kickOn } },    // ARCHETYPE (1.67.0)
                          { 51, &libraries::zamplerAnaLogue(), { ParamIDs::kickOn } },
+                         { 52, &libraries::zamplerRevengeOfTheMayaGods(), { ParamIDs::warOn } },   // LOST WORLD (1.71.0)
+                         { 52, &libraries::zamplerEthnicPads(), { ParamIDs::warOn } },
+                         { 27, &libraries::zamplerRevengeOfTheMayaGods(), { ParamIDs::bloomOn } },  // PANGEA's jungle pads (1.71.0)
                          { 29, &libraries::zamplerSolarEclipse(), { ParamIDs::aftermathOn } },
                          { 29, &libraries::zamplerTheLegend(), { ParamIDs::aftermathOn } },   // its basses and keys (1.62.0)
                          { 27, &libraries::zamplerTrapOrchestra(), { ParamIDs::legionOn } },
@@ -7285,4 +7288,31 @@ TEST_CASE ("The owner's rejected presets are in no bank, and their banks are num
         for (size_t k = 0; k < list.size(); ++k)
             CHECK (list[k] == (int) k + 1);
     }
+}
+
+TEST_CASE ("LOST WORLD: MACRO 3 is WAR DRUMS on every preset and nothing else", "[rigs][expansions][wardrums]")
+{
+    const auto rigs = expansionRigs (52);
+    REQUIRE (rigs.size() == 18 + 63 + 8);
+    std::set<int> patterns;
+    for (const auto& rig : rigs)
+    {
+        INFO (rig.name);
+        const auto value = [&rig] (const juce::String& id, float fallback) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : fallback; };
+        CHECK (value (ParamIDs::warOn, 0.0f) == 1.0f);
+        CHECK (value (ParamIDs::warAmount, -1.0f) == 0.0f);   // at the macro's left, nothing added
+        CHECK (rig.modulation.macroNames[2] == "WAR DRUMS");
+        patterns.insert ((int) value (ParamIDs::warPattern, 0.0f));
+        int toAmount = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::warAmount);
+                CHECK (r.amount == 1.0f);
+                ++toAmount;
+            }
+        CHECK (toAmount == 1);
+        CHECK_FALSE (rig.name.contains ("Kong"));   // the built-in names stay our own
+    }
+    CHECK (patterns.size() == 4);   // every pattern used
 }
