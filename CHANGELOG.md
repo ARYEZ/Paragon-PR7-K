@@ -7,6 +7,21 @@ slots (NR01 is now OW01) and the title on its two pictures (the same rainy megac
 favourites still find every preset. A YOUR ART picture named for NEON RAIN needs renaming to OFFWORLD
 (for example `OFFWORLD tall.jpg`).
 
+### The PRESETS page in three panels
+
+Your design, from the mock-ups:
+
+- **The list is three panels of its own:** the numbers and names on the left, the bank's picture in the middle, each preset's type, bank and FACTORY or USER on the right. The name panel is just wide enough for the longest name (Whatever Happened Happened), so none is cut off.
+- **The bank's picture is centred in a neon frame** (pink to orange, as the faceplate's), as big as the middle panel allows, under a **NOW PLAYING** sign in Bebas Neue in the same glow. Your own CUSTOM pictures sit in the same frame.
+- **The rows' tag lists are gone:** just the type (Lead, Pad, Bass...), the bank, and FACTORY or USER.
+- **The details panel no longer says factory presets can't be changed.** Renaming one works as before.
+
+### Analog Pressure: the Wet takes only
+
+Your ask. Zampler's Analog Pressure records every patch twice, dry and through its own effects (shown "Wet"). Only the
+Wet takes are kept now, without "Wet" in their names: ARCHETYPE has 105 presets (was 148), GUNSLINGER 30 (was 40),
+FINAL DIVIDE 47 (was 58). A favourite or project that pointed at a dry take no longer finds it.
+
 ## 1.69.0
 
 ### DREAMSTATE re-themed to The Sandman

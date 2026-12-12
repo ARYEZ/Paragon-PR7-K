@@ -657,92 +657,49 @@ AR15	Night Watch	Midnighter Watch
 AR16	Lightning Strike	Thunder Strike
 AR17	Ice Blast	Ice Storm
 AR18	Teleport	Recall Friend
-AR19	Bed Of Brosis	Freedom Phalanx
-AR20	Bed Of Brosis Wet	Freedom Phalanx Wet
-AR21	Dropout	Hellion Firebug
-AR22	Dropout Wet	Hellion Firebug Wet
-AR23	Funky Lead	Pocket D Groove
-AR24	Funky Wet	Pocket D Groove Wet
-AR25	Insectizide	Devouring Earth
-AR26	Insectizide Wet	Devouring Earth Wet
-AR27	Instant Electro	Positron Surge
-AR28	Instant Electro Wet	Positron Surge Wet
-AR29	Instant Techno	Synapse Circuit
-AR30	Instant Techno Wet	Synapse Circuit Wet
-AR31	Micky Mono	Manticore Lead
-AR32	Micky Mono Wet	Manticore Lead Wet
-AR33	Synth Rocker	Back Alley Brawler
-AR34	Synth Rocker Wet	Back Alley Brawler Wet
-AR35	System Critical	Nemesis Plot
-AR36	System Critical Wet	Nemesis Plot Wet
-AR37	The Motor	Clockwork King
-AR38	The Motor Wet	Clockwork King Wet
-AR39	Tube Tackler	Tanker Charge
-AR40	Tube Tackler Wet	Tanker Charge Wet
-AR41	AAA Battery	Crey Power Cell
-AR42	AAA Battery Wet	Crey Power Cell Wet
-AR43	Acidica	Arachnos Acid
-AR44	Acidica Wet	Arachnos Acid Wet
-AR45	Baddy	Skull Bone Daddy
-AR46	Baddy Wet	Skull Bone Daddy Wet
-AR47	Bouncer II	Brickstown Bouncer
-AR48	Bouncer Wet	Brickstown Bouncer Wet
-AR49	Brazzl Bass	Family Racket
-AR50	Brazzl Wet	Family Racket Wet
-AR51	Capricorn	Council Galaxy
-AR52	Capricorn Wet	Council Galaxy Wet
-AR53	Carlo	Tsoo Ink Man
-AR54	Carlo Wet	Tsoo Ink Man Wet
-AR55	Cyclone	Scirocco Gale
-AR56	Cyclone Wet	Scirocco Gale Wet
-AR57	Megalo	Tyrant's Ego
-AR58	Megalo Wet	Tyrant's Ego Wet
-AR59	Rabbit Hole	Sewer Network
-AR60	Rabbit Hole Wet	Sewer Network Wet
-AR61	Solid Structure	Granite Armor
-AR62	Solid Structure Wet	Granite Armor Wet
-AR63	Square Root	Founders' Falls
-AR64	Square Root Wet	Founders' Falls Wet
-AR65	Steep Deepness	Hamidon Depths
-AR66	Steep Deepness Wet	Hamidon Depths Wet
-AR67	Sub Ultra	Ouroboros Sub
-AR68	Sub Ultra Wet	Ouroboros Sub Wet
-AR69	Sub Whistler	Siren's Call
-AR70	Sub Whistler Wet	Siren's Call Wet
-AR71	Take The Reesk	Rikti Invasion
-AR72	Take The Reesk Wet	Rikti Invasion Wet
-AR73	This Is Fine	Terra Volta Meltdown
-AR74	This Is Fine Wet	Terra Volta Meltdown Wet
-AR75	This Is Funky	Freakshow Funk
-AR76	This Is Funky Wet	Freakshow Funk Wet
-AR77	True Clone	Praetorian Double
-AR78	True Clone Wet	Praetorian Double Wet
-AR79	You Will Love It	Mastermind Minions
-AR80	You Will Love It Wet	Mastermind Minions Wet
-AR81	Yummy	Inspiration Rush
-AR82	Yummy Wet	Inspiration Rush Wet
-AR83	Analogue Rumble	Boomtown Rumble
-AR84	Analogue Rumble Wet	Boomtown Rumble Wet
-AR85	Barking Boy	Warwolf Howl
-AR86	Barking Boy Wet	Warwolf Howl Wet
-AR87	En Sync	Kheldian Sync
-AR88	En Sync Wet	Kheldian Sync Wet
-AR89	Filter Jam	Independence Port
-AR90	Filter Jam Wet	Independence Port Wet
-AR91	Hyper Ugly	Vahzilok Horror
-AR92	Hyper Ugly Wet	Vahzilok Horror Wet
-AR93	Rise Of The Dragon	Jade Dragon Rising
-AR94	Rise Of The Dragon Wet	Jade Dragon Rising Wet
-AR95	Snappa	Combat Jumping
-AR96	Snappa Wet	Combat Jumping Wet
-AR97	Yah Filtah	Port Oakes
-AR98	Yah Filtah Wet	Port Oakes Wet
-AR99	Analog Snare	Sharkhead Snare
-AR100	Analog Snare Wet	Sharkhead Snare Wet
-AR101	Instabil	Mission Architect
-AR102	Instabil Wet	Mission Architect Wet
-AR103	Rumble	Rikti War Zone
-AR104	Rumble Wet	Rikti War Zone Wet
+AR20	Bed Of Brosis Wet	Freedom Phalanx
+AR22	Dropout Wet	Hellion Firebug
+AR24	Funky Wet	Pocket D Groove
+AR26	Insectizide Wet	Devouring Earth
+AR28	Instant Electro Wet	Positron Surge
+AR30	Instant Techno Wet	Synapse Circuit
+AR32	Micky Mono Wet	Manticore Lead
+AR34	Synth Rocker Wet	Back Alley Brawler
+AR36	System Critical Wet	Nemesis Plot
+AR38	The Motor Wet	Clockwork King
+AR40	Tube Tackler Wet	Tanker Charge
+AR42	AAA Battery Wet	Crey Power Cell
+AR44	Acidica Wet	Arachnos Acid
+AR46	Baddy Wet	Skull Bone Daddy
+AR48	Bouncer Wet	Brickstown Bouncer
+AR50	Brazzl Wet	Family Racket
+AR52	Capricorn Wet	Council Galaxy
+AR54	Carlo Wet	Tsoo Ink Man
+AR56	Cyclone Wet	Scirocco Gale
+AR58	Megalo Wet	Tyrant's Ego
+AR60	Rabbit Hole Wet	Sewer Network
+AR62	Solid Structure Wet	Granite Armor
+AR64	Square Root Wet	Founders' Falls
+AR66	Steep Deepness Wet	Hamidon Depths
+AR68	Sub Ultra Wet	Ouroboros Sub
+AR70	Sub Whistler Wet	Siren's Call
+AR72	Take The Reesk Wet	Rikti Invasion
+AR74	This Is Fine Wet	Terra Volta Meltdown
+AR76	This Is Funky Wet	Freakshow Funk
+AR78	True Clone Wet	Praetorian Double
+AR80	You Will Love It Wet	Mastermind Minions
+AR82	Yummy Wet	Inspiration Rush
+AR84	Analogue Rumble Wet	Boomtown Rumble
+AR86	Barking Boy Wet	Warwolf Howl
+AR88	En Sync Wet	Kheldian Sync
+AR90	Filter Jam Wet	Independence Port
+AR92	Hyper Ugly Wet	Vahzilok Horror
+AR94	Rise Of The Dragon Wet	Jade Dragon Rising
+AR96	Snappa Wet	Combat Jumping
+AR98	Yah Filtah Wet	Port Oakes
+AR100	Analog Snare Wet	Sharkhead Snare
+AR102	Instabil Wet	Mission Architect
+AR104	Rumble Wet	Rikti War Zone
 AR105	Unsettled Stack	Peacebringer Nova
 AR106	Donought	Warshade Eclipse
 AR107	Funk Master	Arachnos Widow
@@ -3991,28 +3948,17 @@ FD30	Millennia Bass	End Of Days Bass
 FD31	Pullover Bass	Roadblock Bass
 FD32	Purple Bass	Purple Superflu
 FD33	Rockerz Bass	Can You Dig Your Man
-FD34	Life Is Just A Game	Flagg's Game
-FD35	Life Is Just A Game Wet	Flagg's Game Wet
-FD36	So Sweet	Frannie's Sweetness
-FD37	So Sweet Wet	Frannie's Sweetness Wet
-FD38	Use Me Lead	Hand Of Flagg
-FD39	Use Me Lead Wet	Hand Of Flagg Wet
-FD40	With Soul	Mother Abagail's Soul
-FD41	With Soul Wet	Mother Abagail's Soul Wet
-FD42	You Are Doomed	Captain Trips Doom
-FD43	You Are Doomed Wet	Captain Trips Doom Wet
-FD44	Velvet Operator	Randall Flagg Velvet
-FD45	Velvet Operator Wet	Randall Flagg Velvet Wet
-FD46	Mister House Bass	Free Zone Bass
-FD47	Mister House Bass Wet	Free Zone Bass Wet
-FD48	Superstar Bass	Larry's Hit Record
-FD49	Superstar Bass Wet	Larry's Hit Record Wet
-FD50	Tastes Good	Taste Of Cibola
-FD51	Tastes Good Wet	Taste Of Cibola Wet
-FD52	Instant House Synth	Boulder Committee Synth
-FD53	Instant House Wet	Boulder Committee Wet
-FD54	Purely Magic	Flagg's Black Magic
-FD55	Purely Magic Wet	Flagg's Black Magic Wet
+FD35	Life Is Just A Game Wet	Flagg's Game
+FD37	So Sweet Wet	Frannie's Sweetness
+FD39	Use Me Lead Wet	Hand Of Flagg
+FD41	With Soul Wet	Mother Abagail's Soul
+FD43	You Are Doomed Wet	Captain Trips Doom
+FD45	Velvet Operator Wet	Randall Flagg Velvet
+FD47	Mister House Bass Wet	Free Zone Bass
+FD49	Superstar Bass Wet	Larry's Hit Record
+FD51	Tastes Good Wet	Taste Of Cibola
+FD53	Instant House Wet	Boulder Committee
+FD55	Purely Magic Wet	Flagg's Black Magic
 LL01	Lonely Signal	Endurance Signal
 LL02	Wordless Elegy	Murph's Elegy
 LL03	Cathedral Organ	Gargantua Organ
@@ -4545,26 +4491,16 @@ GS15	Twang Picking	Ecstasy Of Gold Picking
 GS16	Twang Pluck	Fistful Of Twang
 GS17	Archtop Strum	Poncho Archtop Strum
 GS18	Spur Jangle	Spurs At Sad Hill
-GS19	Analog Flute	Blondie's Flute
-GS20	Analog Flute Wet	Blondie's Flute Wet
-GS21	Fluty Loops	Triello Loops
-GS22	Fluty Loops Wet	Triello Loops Wet
-GS23	Sharpshooter Lead	Mortimer's Rifle
-GS24	Sharpshooter Wet	Mortimer's Rifle Wet
-GS25	True Survivor	Last Man Standing
-GS26	True Survivor Wet	Last Man Standing Wet
-GS27	Will There Be Hope	Jill's Hope
-GS28	Will There Be Hope Wet	Jill's Hope Wet
-GS29	Sweepa Pad	Dust Storm Sweep
-GS30	Sweepa Wet	Dust Storm Sweep Wet
-GS31	Down Low	Six Feet Under Bass
-GS32	Down Low Wet	Six Feet Under Bass Wet
-GS33	Lowlander Bass	Rio Grande Lowlands
-GS34	Lowlander Wet	Rio Grande Lowlands Wet
-GS35	Birdie	Vulture Call
-GS36	Birdie Wet	Vulture Call Wet
-GS37	Mad Mountains	Sierra Madness
-GS38	Mad Mountains Wet	Sierra Madness Wet
+GS20	Analog Flute Wet	Blondie's Flute
+GS22	Fluty Loops Wet	Triello Loops
+GS24	Sharpshooter Wet	Mortimer's Rifle
+GS26	True Survivor Wet	Last Man Standing
+GS28	Will There Be Hope Wet	Jill's Hope
+GS30	Sweepa Wet	Dust Storm Sweep
+GS32	Down Low Wet	Six Feet Under Bass
+GS34	Lowlander Wet	Rio Grande Lowlands
+GS36	Birdie Wet	Vulture Call
+GS38	Mad Mountains Wet	Sierra Madness
 HW01	Siren Lead	Firestarter Siren
 HW02	Acid Line	Block Rockin' Acid
 HW03	Razor Riff	Head Like A Hole Riff

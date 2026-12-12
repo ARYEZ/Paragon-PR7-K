@@ -405,7 +405,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 36)
         {
             // FINAL DIVIDE (1.51.0): its 18 presets, then Glamour; (1.67.0) and Analog Pressure's soulful and tempting side.
-            REQUIRE (rigs.size() == 33 + 22 + 3);   // (1.69.0) and the taped and vinyl pianos from PANGEA
+            REQUIRE (rigs.size() == 33 + 11 + 3);   // (1.70.0) Analog Pressure's Wet takes only   // (1.69.0) and the taped and vinyl pianos from PANGEA
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -581,7 +581,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // ARCHETYPE (1.67.0): its 18 synth presets, then Analog Pressure's 86 (its other 42 in GUNSLINGER and FINAL
             // DIVIDE) and Ana Logue's 44 (less the 33 whose recordings other banks play).
-            REQUIRE (rigs.size() == 18 + 86 + 44);
+            REQUIRE (rigs.size() == 18 + 43 + 44);   // (1.70.0) Analog Pressure's Wet takes only
             int pressure = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -591,7 +591,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 pressure += rigs[i].tags.contains ("Analog Pressure") ? 1 : 0;
                 CHECK ((i < 18) == ! (rigs[i].tags.contains ("Analog Pressure") || rigs[i].tags.contains ("Ana Logue")));
             }
-            CHECK (pressure == 86);
+            CHECK (pressure == 43);
             continue;
         }
         if (x == 50)
@@ -1025,7 +1025,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             continue;
         }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
-        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 20 + 2 : x == 51 ? 86 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
+        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 10 + 2 : x == 51 ? 43 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
         REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -2183,7 +2183,7 @@ TEST_CASE ("GUNSLINGER: MACRO 3 is CANYON on every preset, resting at its left; 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 20 + 2);   // (1.67.0) and Analog Pressure's lonesome side; (1.69.0) Patched Grand's honky-tonks
+    CHECK (count == 18 + 10 + 2);   // (1.70.0) Analog Pressure's Wet takes only   // (1.67.0) and Analog Pressure's lonesome side; (1.69.0) Patched Grand's honky-tonks
     CHECK (sampled == 14);   // (the whistle, the heat shimmer, the gallop and the jaw harp are synthesized only)
     CHECK (used.size() == 8);   // the guitars, the archtop, the bass, both banjos, VCSL, the orchestra and the Salamander
 }
@@ -2845,7 +2845,7 @@ TEST_CASE ("ARCHETYPE: MACRO 3 is SIDEKICK on every preset and nothing else", "[
         if (rig.number <= 18)
             patterns.insert ((int) value (ParamIDs::kickPattern, 0.0f));
     }
-    CHECK (count == 18 + 86 + 44);
+    CHECK (count == 18 + 43 + 44);
     CHECK (patterns.size() == 4);
 }
 
@@ -3440,7 +3440,7 @@ TEST_CASE ("FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 15 + 22 + 3);   // (1.51.0) the bank's own, then Glamour's 15; (1.67.0) Analog Pressure's 22; (1.69.0) three pianos
+    CHECK (count == 18 + 15 + 11 + 3);   // (1.70.0) Analog Pressure's Wet takes only   // (1.51.0) the bank's own, then Glamour's 15; (1.67.0) Analog Pressure's 22; (1.69.0) three pianos
     CHECK (sampled == 5);
     CHECK (used.size() == 5);   // Shinyguitar, the orchestra, Meatbass, VCSL, the Kay banjo
 }
