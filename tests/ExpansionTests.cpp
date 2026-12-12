@@ -3450,7 +3450,8 @@ TEST_CASE ("PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with 
     int count = 0, classic = 0;
     for (const auto& rig : makeExpansionRigs())
     {
-        if (rig.bank != Rig::numBanks + 27 || rig.number <= 91 || rig.tags.contains ("Grand Concert Harp"))
+        if (rig.bank != Rig::numBanks + 27 || rig.number <= 91 || rig.tags.contains ("Grand Concert Harp")
+            || rig.tags.contains ("Revenge Of The Maya Gods"))   // (1.71.0) and its jungle pads
             continue;   // (1.65.0) MAESTRO's pianos: EPIC 88's (GRAND CINEMA until 1.24.0), after MAESTRO's own 117
         ++count;
         INFO (rig.name);
@@ -6829,9 +6830,9 @@ TEST_CASE ("Expansions: a bank's artwork is shown behind its list, and only for 
         CHECK (wide.getHeight() == 428);
     }
     CHECK_FALSE (RigBrowser::wideArtworkFor (0).isValid());
-    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 52).isValid());
+    CHECK_FALSE (RigBrowser::wideArtworkFor (Rig::numBanks + 53).isValid());
     CHECK_FALSE (RigBrowser::artworkFor (0).isValid());   // banks A-E have none
-    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 52).isValid());   // nor a bank past the last expansion
+    CHECK_FALSE (RigBrowser::artworkFor (Rig::numBanks + 53).isValid());   // nor a bank past the last expansion
     CHECK_FALSE (RigBrowser::artworkFor (-1).isValid());
 
     ParagonX1AudioProcessor processor;

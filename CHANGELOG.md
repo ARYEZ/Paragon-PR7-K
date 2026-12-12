@@ -1,3 +1,40 @@
+## 1.71.0
+
+### LOST WORLD, a new expansion (LW01-LW89)
+
+Your theme (the 1930s pulp adventure of an uncharted island, after the old King Kong films) and name. Three columns
+in every category: the voyage (a fog horn, the fog, the steamer's engine, the cabin's upright, the radio's Morse,
+the rigging), the island (a bone flute, the canopy, the great wall, a temple marimba, the ritual fire, a kalimba)
+and the beast (its roar, the mountain, its footfalls, the theatre organ on opening night, the chase, the chains).
+Then Zampler's Revenge Of The Maya Gods (63 patches: NOWHERE keeps its sixteen, PANGEA its four jungle pads, and
+the fifteen whose recordings other banks play are left out) and your eight Ethnic Pads picks, as sampled. They
+need the folders "Zampler Revenge Of The Maya Gods" and "Zampler Ethnic Pads" in your Libraries folder. Pictures:
+the island at night, the skull-faced mountain, the wall and its gate, the steamer, the drum fires.
+
+### WAR DRUMS, a new signature effect (MACRO 3 on every LOST WORLD preset)
+
+A ritual drum circle under what you play, in time with the song: a war drum, low and high toms, slaps, a shaker
+and a log, all synthesized. AMOUNT brings the drums in a tier at a time (DISTANT, NEARER, THE CHASE) and brings
+the circle nearer: far off it's quiet, muffled and echoes through the jungle; near it's loud, bright and dry.
+PATTERN: RITUAL, MARCH, GALLOP, THUNDER. The drums follow your level, so silence stays silent; at 0 the sound is
+untouched. In the FX page's SIGNATURE slot for any preset.
+
+### PANGEA: four jungle pads
+
+Revenge Of The Maya Gods' Primeval Forest, Foggy Island, New Day In The Bush and Swamp, as sampled, with BLOOM
+(PA137-PA140).
+
+### OFFWORLD and SLINGBLADE: only the presets you starred
+
+OFFWORLD keeps 59 of 98, SLINGBLADE 67 of 87. The ones you didn't star are on a new rejected list in the code:
+taken out of their banks (the rest renumbered, so some slot numbers move; your favourites and projects find
+presets by name) and never to be used in a bank again (a test checks).
+
+### The PRESETS page
+
+The list in Bebas Neue, NOW PLAYING larger, and neon accents round the artwork panel (never on the picture itself):
+a neon edge, corner brackets, a glow behind the picture and a stage light under it.
+
 ## 1.70.0
 
 ### NEON RAIN is now OFFWORLD

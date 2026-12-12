@@ -21340,16 +21340,19 @@ namespace
         x.add (engine);
 
         auto wall = x.make ("The Great Wall", 8, { "Bass", "Island", "Sub", "Swell" },
-            "The wall built to keep something out: a deep sine and a triangle an octave up swelling in, a low filter, the "
-            "weight of stone. MACRO 3 brings the WAR DRUMS on the far side of the wall. MOD WHEEL: more of the triangle. "
-            "MACROS: BRIGHT, SPACE, WAR DRUMS.");
+            "The wall built to keep something out: a deep sine swelling in, and over it a saw through a resonant filter "
+            "slowly creaking open and shut like the timbers of the gate. MACRO 3 brings the WAR DRUMS on the far side of "
+            "the wall. MOD WHEEL: more creak. MACROS: BRIGHT, SPACE, WAR DRUMS.");
         wall.osc (0, "Wave", sine).osc (0, "Volume", 0.6f);
-        on (wall, 1, triangle, 0.2f);
+        wall.osc (0, "Filter", 0.0f);   // the sine dry under it
+        on (wall, 1, saw, 0.3f);
         wall.osc (1, "Transpose", 12.0f);
-        wall.filter (FilterType::lp12, 900.0f, 0.05f, 0.0f).set (ParamIDs::fltKey, 0.4f)
+        wall.filter (FilterType::bp12, 500.0f, 0.55f, 0.0f).set (ParamIDs::fltKey, 0.5f)
             .ampEnvelope (250.0f, 800.0f, 0.9f, 700.0f)
             .mono (40.0f);
-        route (wall, "modWheel", ParamIDs::osc (1, "Volume"), 0.2f);
+        lfo (wall, 0, LW::sine, 0.25f);
+        route (wall, "lfo1", ParamIDs::fltCutoff, 0.12f);
+        route (wall, "modWheel", ParamIDs::fltRes, 0.25f);
         route (wall, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (wall, RT::hall, 0.6f, 0.1f);
         warDrums (wall, { ritual, 0.3f, 0.6f, 0.6f, 0.5f });
@@ -21436,13 +21439,13 @@ namespace
         // ---- ARPS --------------------------------------------------------------------------------------------
         auto morse = x.make ("Morse Signal", 13, { "Arp", "Voyage", "Radio", "Square" },
             "The radio room tapping out the ship's position: a thin square high up, stepping through your chord in "
-            "sixteenths, short and clipped, echoes behind it. MACRO 3 brings the WAR DRUMS, marching. MOD WHEEL: longer "
-            "notes. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+            "sixteenths, short and clipped, echoes behind it. MACRO 3 brings the WAR DRUMS, marching. MOD WHEEL: "
+            "brighter. MACROS: BRIGHT, SPACE, WAR DRUMS.");
         morse.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.35f).osc (0, "Transpose", 12.0f);
         arpOn (morse, { 0 }, AM::up, "1/16", 2.0f, 0.3f);
         morse.filter (FilterType::bp12, 1800.0f, 0.3f, 0.0f).set (ParamIDs::fltKey, 0.8f)
              .ampEnvelope (1.0f, 120.0f, 0.6f, 60.0f);
-        route (morse, "modWheel", ParamIDs::arp (0, "Gate"), 0.4f);
+        route (morse, "modWheel", ParamIDs::fltCutoff, 0.2f);
         route (morse, "macro1", ParamIDs::fltCutoff, 0.2f);
         delay (morse, "1/8 dotted", 0.35f, 0.18f, true, 4.0f);
         finish (morse, RT::room, 0.5f, 0.12f);
@@ -21453,14 +21456,14 @@ namespace
         auto fire = x.make ("Ritual Fire", 14, { "Arp", "Island", "Pluck", "Random" },
             "Sparks over the ritual fire: a plucked triangle with a crackle of noise, hopping at random through your "
             "chord over two octaves in sixteenths. MACRO 3 brings the WAR DRUMS round the fire, galloping. MOD WHEEL: a "
-            "longer pluck. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+            "brighter crackle. MACROS: BRIGHT, SPACE, WAR DRUMS.");
         fire.osc (0, "Wave", triangle).osc (0, "Volume", 0.5f);
         noiseOsc (fire, 1, 0.05f, 0.2f);
         arpOn (fire, { 0, 1 }, AM::random, "1/16", 2.0f, 0.5f);
         fire.filter (FilterType::lp24, 2000.0f, 0.2f, 0.4f).filterEnvelope (0.0f, 160.0f, 0.1f, 120.0f)
             .set (ParamIDs::fltKey, 0.5f)
             .ampEnvelope (1.0f, 250.0f, 0.1f, 150.0f);
-        route (fire, "modWheel", ParamIDs::ampDecay, 0.2f);
+        route (fire, "modWheel", ParamIDs::fltEnv, 0.2f);
         route (fire, "macro1", ParamIDs::fltCutoff, 0.2f);
         delay (fire, "1/8", 0.3f, 0.12f, true, 4.0f);
         finish (fire, RT::hall, 0.6f, 0.16f);
