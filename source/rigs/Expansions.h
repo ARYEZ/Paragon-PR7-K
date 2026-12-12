@@ -366,6 +366,13 @@ namespace expansions
           "skyline on patrol, the street, a signal tower, the night watch, a teleport). Built round SIDEKICK (1.67.0) and "
           "MACRO 3, SIDEKICK: a partner's acid line in sixteenths on the notes you hold, in time with the song. Our own "
           "sounds. Then Zampler's Analog Pressure and Ana Logue, as sampled (your own copies)." },
+        { "LOST WORLD", "LW",
+          "A 1930s expedition to an uncharted island: the voyage (a fog horn on the swell, a steamer's engine, the "
+          "radio's Morse, the cabin's upright), the island (a bone flute, the jungle canopy, the great wall, temple "
+          "marimbas, the ritual fire) and the beast (its roar, the mountain of skulls, giant footfalls, the theatre organ "
+          "on opening night in the city, the chase, the chains snapping). Built round WAR DRUMS (1.71.0) and MACRO 3, WAR "
+          "DRUMS: a ritual drum circle under what you play, coming nearer through the jungle, in time with the song. Our "
+          "own sounds. Then Zampler's Revenge Of The Maya Gods and the Ethnic Pads you chose, as sampled (your own copies)." },
 
     }};
 }

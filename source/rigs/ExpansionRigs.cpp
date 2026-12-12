@@ -545,6 +545,90 @@ namespace
     std::function<bool (const juce::String&)> onlyNames (std::initializer_list<const char*> names) { return onlyTypes (names); }
     std::function<bool (const juce::String&)> exceptNames (std::initializer_list<const char*> names) { return exceptTypes (names); }
 
+    // (1.71.0) Zampler's Revenge Of The Maya Gods for LOST WORLD (less NOWHERE's sixteen, the fifteen whose recordings
+    // other banks play, and the four jungle pads PANGEA takes), the Ethnic Pads the owner chose, and PANGEA's jungle.
+    static const Patch lostMaya[] {
+        { "Atmos", "Fear Addicted Isle", "AT Fear Addicted", 0.0f },
+        { "Bass", "And Relax", "BS And Relax", 0.0f },
+        { "Bass", "Bad Karma", "BS Bad Karma", 0.0f },
+        { "Bass", "Bouncy", "BS Bouncy", 0.0f },
+        { "Bass", "Energetic Chakra", "BS Energetic Chakra", 0.0f },
+        { "Bass", "Ethno Moog", "BS Ethno Moog", 0.0f },
+        { "Bass", "Ethnorocker", "BS Ethnorocker", 0.0f },
+        { "Bass", "Inner Rumble", "BS Inner Rumble", 0.0f },
+        { "Bass", "Steel Feel", "BS Steel Feel", 0.0f },
+        { "Bass", "Throat Bass", "BS Throat Bass", 0.0f },
+        { "Drums", "Bananawood", "DR Bananawood", 0.0f },
+        { "Drums", "Block Log", "DR Block Log", 0.0f },
+        { "Drums", "Desert Shaker", "DR Desert Shaker", 0.0f },
+        { "Drums", "Djembe A", "DR Djembe A", 0.0f },
+        { "Drums", "Djembe B", "DR Djembe B", 0.0f },
+        { "Drums", "Djembe C", "DR Djembe C", 0.0f },
+        { "Drums", "Glass Perc", "DR Glass Perc", 0.0f },
+        { "Drums", "Klangholz A", "DR Klangholz A", 0.0f },
+        { "Drums", "Klangholz B", "DR Klangholz B", 0.0f },
+        { "Drums", "Repeater", "DR Repeater", 0.0f },
+        { "Drums", "Tabla Rasa", "DR Tabla Rasa", 0.0f },
+        { "Drums", "Thin Tom", "DR Thin Tom", 0.0f },
+        { "Drums", "Thin Tube", "DR Thin Tube", 0.0f },
+        { "Drums", "Tim Tom", "DR Tim Tom", 0.0f },
+        { "FX", "Chimpy Magic", "FX Chimpy Magic", 0.0f },
+        { "Instrument", "Airy Tension", "IN Airy Tension", 0.0f },
+        { "Instrument", "Berimbau", "IN Berimbau", 0.0f },
+        { "Instrument", "Distant Horn", "IN Distant Horn", 0.0f },
+        { "Instrument", "Djembells", "IN Djembells", 0.0f },
+        { "Instrument", "Flutamat", "IN Flutamat", 0.0f },
+        { "Instrument", "Glassy Dreams", "IN Glassy Dreams", 0.0f },
+        { "Instrument", "Sunrise", "IN Sunrise", 0.0f },
+        { "Instrument", "The Oracle", "IN The Oracle", 0.0f },
+        { "Instrument", "Witch Flute", "IN Witch Flute", 0.0f },
+        { "Lead", "Ethnotics", "LD Ethnotics", 0.0f },
+        { "Lead", "Pan Orama", "LD Pan Orama", 0.0f },
+        { "Lead", "Shaku Organ", "LD Shaku Organ", 0.0f },
+        { "Lead", "The Horns", "LD The Horns", 0.0f },
+        { "Pad", "Airy Power", "PD Airy Power", 0.0f },
+        { "Pad", "Birdyman", "PD Birdyman", 0.0f },
+        { "Pad", "Bonanza", "PD Bonanza", 0.0f },
+        { "Pad", "Brass Hammer", "PD Brass Hammer", 0.0f },
+        { "Pad", "Building Tension", "PD Buillding Tension", 0.0f },
+        { "Pad", "Center Yourself", "PD Center Yourself", 0.0f },
+        { "Pad", "Guru Meditation Pad", "PD Guru Meditation", 0.0f },
+        { "Pad", "Hollow Pad", "PD Hollow Pad", 0.0f },
+        { "Pad", "Holy Mountains", "PD Holy Mountains", 0.0f },
+        { "Pad", "Jungle Malfunction", "PD Jungle Malfunction", 0.0f },
+        { "Pad", "Multi Singularity", "PD Multi Singularity", 0.0f },
+        { "Pad", "Mystic Stairways", "PD Mystic Stairways", 0.0f },
+        { "Pad", "Nature In Effect", "PD Nature In Effect", 0.0f },
+        { "Pad", "Piccoloisius", "PD Piccoloisius", 0.0f },
+        { "Pad", "Pilgrims Pan", "PD Pilgrims Pan", 0.0f },
+        { "Pad", "Sizzly Strings", "PD Sizzly Strings", 0.0f },
+        { "Pad", "Steel Strings", "PD Steel Strings", 0.0f },
+        { "Pad", "Teatime Ritual", "PD Teatime Ritual", 0.0f },
+        { "Pad", "Throaty Zoo", "PD Throaty Zoo", 0.0f },
+        { "Pad", "Wave Pool", "PD Wave Pool", 0.0f },
+        { "Pluck", "Bowed Glass", "PL Bowed Glass", 0.0f },
+        { "Pluck", "Ghostly Bells", "PL Ghostly Bells", 0.0f },
+        { "Pluck", "Magic Ritual", "PL Magic Ritual", 0.0f },
+        { "Pluck", "Parallel Universe Pluck", "PL Parallel Universe", 0.0f },
+        { "Pluck", "The Sphere", "PL The Sphere", 0.0f },
+    };
+    static const Patch lostEthnicPads[] {
+        { "Pad", "Big Choir", "PD Big Choir", 0.0f },
+        { "Pad", "Choir Sphere", "PD Choir Sphere", 0.0f },
+        { "Pad", "Horned", "PD Horned", 0.0f },
+        { "Pad", "Tape Choir Strings", "PD Like Mellotrons", 0.0f },
+        { "Pad", "Magic Strings", "PD Magic Strings", 0.0f },
+        { "Pad", "Dreamers Choice Pad", "PD Dreamers Choice", 0.0f },
+        { "Pad", "Sitaria", "PD Sitaria", 0.0f },
+        { "Pad", "World Chimes", "PD World Chimes", 0.0f },
+    };
+    static const Patch pangeaJungle[] {
+        { "Pad", "Foggy Island", "PD Foggy Island", 0.0f },
+        { "Pad", "New Day In The Bush", "PD New Day In The Bush", 0.0f },
+        { "Pad", "Primeval Forest", "PD Primeval Forest", 0.0f },
+        { "Pad", "Swamp", "PD Swamp", 0.0f },
+    };
+
     // (1.69.0, the owner's ask) PANGEA's trap side and its lo-fi pianos moved to banks they suit: Trap Orchestra's 808s,
     // trap keys and trap percussion to SUNTHRONE (its films' scores set 808s beside African drums and marimba), and
     // Patched Grand's honky-tonk pianos to GUNSLINGER, its toy piano to PLAYGROUND, its taped and vinyl pianos to FINAL
@@ -21048,6 +21132,436 @@ namespace
         const juce::String zText ("ORNAMENT (more notes trilled, mordented or turned, in D harmonic minor and in time; none at all at the left).");
         zamplerBank (x, libraries::zamplerFracturedSymphony(), fracturedSymphony, "Fractured Symphony", zText, zFinish, 18);
     }
+
+    // ---- LOST WORLD (1.71.0, the owner's theme (the 1930s pulp adventure of an uncharted island: an expedition by
+    // ship, a jungle, a great wall, its people's drums, a giant beast, after the old King Kong films; nothing from them
+    // on the plugin) and name). Three columns in every category: the voyage (the ship in fog, the radio, the cabin),
+    // the island (flutes, the canopy, the wall, temple marimbas, the fire) and the beast (its roar, the mountain, its
+    // footfalls, the city's theatre organ, the chase, the chains). MACRO 3 WAR DRUMS on every preset: a ritual drum
+    // circle under what you play, coming nearer through the jungle, in time with the song. The island's people are the
+    // story's own, never a real people. Our own sounds, not tuned by ear.
+    struct Drums
+    {
+        int pattern = 0;   // effects::WarDrums::patternNames: RITUAL, MARCH, GALLOP, THUNDER
+        float tone = 0.5f, space = 0.5f, width = 0.6f, level = 0.55f;
+    };
+
+    void warDrums (Builder& b, Drums d)
+    {
+        b.set (ParamIDs::warOn, 1.0f).set (ParamIDs::warAmount, 0.0f).set (ParamIDs::warPattern, (float) d.pattern)
+         .set (ParamIDs::warTone, d.tone).set (ParamIDs::warSpace, d.space).set (ParamIDs::warWidth, d.width)
+         .set (ParamIDs::warLevel, d.level);
+        route (b, "macro3", ParamIDs::warAmount, 1.0f);   // the macro is AMOUNT: nothing else
+    }
+
+    void lostWorld (Expansion x)
+    {
+        using LW = synth::mod::LfoWave;
+        using AM = synth::arp::Mode;
+        constexpr int ritual = 0, march = 1, gallop = 2, thunder = 3;
+        const auto unison = [] (Builder& b, int o, int voices, float mix, float detune, float spread)
+        {
+            b.osc (o, "UniVoices", (float) voices).osc (o, "UniMix", mix).osc (o, "UniDetune", detune).osc (o, "UniSpread", spread);
+        };
+        const auto on = [] (Builder& b, int o, float wave, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        };
+        const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Gain", 0.0f).osc (o, "Noise", 0.5f).osc (o, "NoiseColour", colour)
+             .osc (o, "NoiseWidth", 2.0f).osc (o, "Volume", volume);
+        };
+        const auto lfo = [] (Builder& b, int l, LW wave, float hz)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), hz)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
+        {
+            for (const auto o : oscs)
+                b.osc (o, "Arp", 1.0f);
+            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
+             .set (ParamIDs::arp (0, "Gate"), gate);
+        };
+        const auto fm = [] (Builder& b, int o, float ratio, float amount)
+        {
+            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        const auto finish = [] (Builder& b, RT room, float size, float mix)
+        {
+            macros (b, "BRIGHT", "SPACE", "WAR DRUMS");
+            reverb (b, room, size, mix, 20.0f, 4.5f);
+            space (b);
+        };
+
+        // ---- LEADS -------------------------------------------------------------------------------------------
+        auto horn = x.make ("Fog Horn Call", 1, { "Lead", "Voyage", "Brass", "Mono" },
+            "The ship's horn calling through the fog: a saw and a pulse an octave down, a dark filter that swells open "
+            "on every note, a slow glide and a slow, wide vibrato. MACRO 3 brings in the WAR DRUMS, far off across the "
+            "water at first. MOD WHEEL: more vibrato. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        horn.osc (0, "Wave", saw).osc (0, "Volume", 0.45f)
+            .osc (0, "VibAmount", 9.0f).osc (0, "VibRate", 4.2f).osc (0, "VibFade", 600.0f);
+        on (horn, 1, pulse, 0.3f);
+        horn.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.35f).osc (1, "VibAmount", 9.0f).osc (1, "VibRate", 4.2f);
+        horn.filter (FilterType::lp24, 700.0f, 0.15f, 0.35f).filterEnvelope (180.0f, 700.0f, 0.55f, 500.0f)
+            .set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (60.0f, 600.0f, 0.9f, 600.0f)
+            .mono (120.0f);
+        route (horn, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (horn, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (horn, "1/4 dotted", 0.35f, 0.14f, true, 3.5f);
+        finish (horn, RT::hall, 0.75f, 0.2f);
+        warDrums (horn, { ritual, 0.35f, 0.7f, 0.6f, 0.55f });
+        horn.set (ParamIDs::patchLevel, -2.0f);
+        x.add (horn);
+
+        auto flute = x.make ("Bone Flute", 2, { "Lead", "Island", "Flute", "Breath" },
+            "A flute carved from bone, heard from the trees: a sine with a breath of noise, each note scooping up into "
+            "its pitch, a vibrato that comes in as you hold. MACRO 3 brings the WAR DRUMS in under it. MOD WHEEL: more "
+            "breath. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        flute.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f)
+             .osc (0, "VibAmount", 14.0f).osc (0, "VibRate", 5.4f).osc (0, "VibFade", 400.0f).osc (0, "VibCurve", 0.5f);
+        on (flute, 1, triangle, 0.12f);
+        flute.osc (1, "Transpose", 12.0f);
+        noiseOsc (flute, 2, 0.06f, 0.15f);
+        pkBend (flute, -1.0f, 0.09f, 0.4f);
+        flute.filter (FilterType::lp12, 2600.0f, 0.1f, 0.2f).filterEnvelope (20.0f, 300.0f, 0.7f, 300.0f)
+             .set (ParamIDs::fltKey, 0.6f)
+             .ampEnvelope (40.0f, 400.0f, 0.85f, 350.0f)
+             .mono (60.0f);
+        route (flute, "modWheel", ParamIDs::osc (2, "Volume"), 0.08f);
+        route (flute, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (flute, "1/8 dotted", 0.4f, 0.16f, true, 4.0f);
+        finish (flute, RT::hall, 0.8f, 0.22f);
+        warDrums (flute, { ritual, 0.55f, 0.6f, 0.7f, 0.55f });
+        flute.set (ParamIDs::patchLevel, -1.0f);
+        x.add (flute);
+
+        auto roar = x.make ("Beast Roar", 3, { "Lead", "Beast", "Growl", "Drive" },
+            "The beast's roar: two saws a few cents apart and a sub below, scooping up from five semitones under each "
+            "note, through a driven, growling filter. MACRO 3 brings the WAR DRUMS round it, the whole circle at once. "
+            "MOD WHEEL: a wider growl. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        roar.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        unison (roar, 0, 3, 0.6f, 0.14f, 0.5f);
+        on (roar, 1, saw, 0.3f);
+        roar.osc (1, "Fine", -9.0f);
+        on (roar, 2, sine, 0.3f);
+        roar.osc (2, "Transpose", -12.0f);
+        pkBend (roar, -5.0f, 0.14f, -0.4f);
+        roar.filter (FilterType::lp24, 1400.0f, 0.3f, 0.4f).filterEnvelope (5.0f, 400.0f, 0.6f, 300.0f)
+            .set (ParamIDs::fltKey, 0.4f).set (ParamIDs::fltDrive, 0.5f)
+            .ampEnvelope (8.0f, 500.0f, 0.85f, 300.0f)
+            .mono (50.0f);
+        route (roar, "modWheel", ParamIDs::osc (0, "UniDetune"), 0.2f);
+        route (roar, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (roar, RT::cathedral, 0.6f, 0.14f);
+        warDrums (roar, { thunder, 0.3f, 0.35f, 0.7f, 0.5f });
+        roar.set (ParamIDs::patchLevel, -4.0f);
+        x.add (roar);
+
+        // ---- PADS --------------------------------------------------------------------------------------------
+        auto fog = x.make ("Fog Bank", 4, { "Pad", "Voyage", "Air", "Drone" },
+            "The fog the ship sails into: a cold hiss of air and two sines drifting apart, a filter breathing slowly, "
+            "the whole thing fading in over a second and a half. MACRO 3 brings the WAR DRUMS out of the fog. MOD WHEEL: "
+            "opens it. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        fog.osc (0, "Wave", sine).osc (0, "Volume", 0.35f).osc (0, "Fine", -6.0f);
+        on (fog, 1, sine, 0.3f);
+        fog.osc (1, "Transpose", 12.0f).osc (1, "Fine", 7.0f);
+        noiseOsc (fog, 2, 0.16f, 0.25f);
+        fog.filter (FilterType::lp12, 1800.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+           .ampEnvelope (1500.0f, 1000.0f, 0.9f, 2500.0f);
+        lfo (fog, 0, LW::sine, 0.07f);
+        route (fog, "lfo1", ParamIDs::fltCutoff, 0.1f);
+        route (fog, "modWheel", ParamIDs::fltCutoff, 0.15f);
+        route (fog, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (fog, RT::hall, 0.9f, 0.3f);
+        warDrums (fog, { ritual, 0.4f, 0.8f, 0.8f, 0.5f });
+        fog.set (ParamIDs::patchLevel, 0.0f);
+        x.add (fog);
+
+        auto canopy = x.make ("Jungle Canopy", 5, { "Pad", "Island", "Unison", "Warm" },
+            "Under the canopy: five warm saws and a fifth above them, a filter rising and falling like the heat, a "
+            "shimmer of air through the leaves. MACRO 3 brings the WAR DRUMS in under the trees. MOD WHEEL: brighter. "
+            "MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        canopy.osc (0, "Wave", saw).osc (0, "Volume", 0.28f)
+              .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.3f).osc (0, "Ch1Pan", 0.3f);
+        unison (canopy, 0, 5, 0.7f, 0.2f, 0.8f);
+        noiseOsc (canopy, 1, 0.05f, 0.1f);
+        canopy.filter (FilterType::lp24, 1300.0f, 0.15f, 0.2f).filterEnvelope (900.0f, 1200.0f, 0.6f, 1200.0f)
+              .set (ParamIDs::fltKey, 0.3f)
+              .ampEnvelope (700.0f, 1000.0f, 0.9f, 1800.0f);
+        lfo (canopy, 0, LW::triangle, 0.11f);
+        route (canopy, "lfo1", ParamIDs::fltCutoff, 0.08f);
+        route (canopy, "modWheel", ParamIDs::fltCutoff, 0.15f);
+        route (canopy, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (canopy, RT::hall, 0.85f, 0.25f);
+        warDrums (canopy, { ritual, 0.5f, 0.6f, 0.8f, 0.55f });
+        canopy.set (ParamIDs::patchLevel, -2.0f);
+        x.add (canopy);
+
+        auto mountain = x.make ("Skull Mountain", 6, { "Pad", "Beast", "Choir", "Dark" },
+            "The mountain where the beast lives: low saws sung through the VOICE filter on a dark \"oo\", an octave "
+            "under them, a slow tremble. MACRO 3 brings the WAR DRUMS, thunderous. MOD WHEEL: the vowel opens. MACROS: "
+            "BRIGHT, SPACE, WAR DRUMS.");
+        mountain.osc (0, "Wave", saw).osc (0, "Volume", 0.45f)
+                .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", -12.0f).osc (0, "Ch1Vol", 0.5f);
+        pkSection (mountain, 0, 5, 0.16f, 9.0f, 4.5f, 400.0f);
+        mountain.set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.0f).set (ParamIDs::voiceSize, 0.1f)
+                .set (ParamIDs::voiceSharp, 0.35f).set (ParamIDs::voiceMix, 1.0f)
+                .filter (FilterType::lp12, 2200.0f, 0.05f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+                .ampEnvelope (900.0f, 1000.0f, 0.9f, 2000.0f);
+        route (mountain, "modWheel", ParamIDs::voiceVowel, 0.3f);
+        route (mountain, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (mountain, RT::cathedral, 0.85f, 0.3f);
+        warDrums (mountain, { thunder, 0.25f, 0.7f, 0.7f, 0.5f });
+        mountain.set (ParamIDs::patchLevel, -3.0f);
+        x.add (mountain);
+
+        // ---- BASSES ------------------------------------------------------------------------------------------
+        auto engine = x.make ("Steamer Engine", 7, { "Bass", "Voyage", "Pulse", "Chug" },
+            "The steamer's engine below decks: a pulse and a square an octave down, each note thumped by a short filter "
+            "envelope, a little drive. MACRO 3 brings in the WAR DRUMS, marching with the engine. MOD WHEEL: a harder "
+            "thump. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        engine.osc (0, "Wave", pulse).osc (0, "Width", 0.3f).osc (0, "Volume", 0.45f);
+        on (engine, 1, pulse, 0.35f);
+        engine.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.5f);
+        engine.filter (FilterType::lp24, 400.0f, 0.25f, 0.5f).filterEnvelope (0.0f, 180.0f, 0.2f, 120.0f)
+              .set (ParamIDs::fltKey, 0.3f).set (ParamIDs::fltDrive, 0.3f)
+              .ampEnvelope (2.0f, 400.0f, 0.75f, 120.0f)
+              .mono (20.0f);
+        route (engine, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (engine, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (engine, RT::room, 0.4f, 0.08f);
+        warDrums (engine, { march, 0.5f, 0.35f, 0.5f, 0.5f });
+        engine.set (ParamIDs::patchLevel, -2.0f);
+        x.add (engine);
+
+        auto wall = x.make ("The Great Wall", 8, { "Bass", "Island", "Sub", "Swell" },
+            "The wall built to keep something out: a deep sine and a triangle an octave up swelling in, a low filter, the "
+            "weight of stone. MACRO 3 brings the WAR DRUMS on the far side of the wall. MOD WHEEL: more of the triangle. "
+            "MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        wall.osc (0, "Wave", sine).osc (0, "Volume", 0.6f);
+        on (wall, 1, triangle, 0.2f);
+        wall.osc (1, "Transpose", 12.0f);
+        wall.filter (FilterType::lp12, 900.0f, 0.05f, 0.0f).set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (250.0f, 800.0f, 0.9f, 700.0f)
+            .mono (40.0f);
+        route (wall, "modWheel", ParamIDs::osc (1, "Volume"), 0.2f);
+        route (wall, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (wall, RT::hall, 0.6f, 0.1f);
+        warDrums (wall, { ritual, 0.3f, 0.6f, 0.6f, 0.5f });
+        wall.set (ParamIDs::patchLevel, -2.0f);
+        x.add (wall);
+
+        auto footfall = x.make ("Giant Footfall", 9, { "Bass", "Beast", "Sub", "Thud" },
+            "Each note a footfall that shakes the ground: a sine dropping an octave onto the note, a triangle and a "
+            "rumble of noise on the strike. MACRO 3 brings the WAR DRUMS, the whole circle pounding with it. MOD WHEEL: "
+            "a longer drop. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        footfall.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "PhaseRand", 0.0f);
+        on (footfall, 1, triangle, 0.2f);
+        footfall.osc (1, "Transpose", 12.0f);
+        pkStrike (footfall, 2, 1, 0.12f, 40.0f, 0.8f);
+        pkBend (footfall, 12.0f, 0.12f, -0.5f);
+        footfall.filter (FilterType::lp24, 1000.0f, 0.1f, 0.3f).filterEnvelope (0.0f, 200.0f, 0.3f, 200.0f)
+                .set (ParamIDs::fltKey, 0.3f)
+                .ampEnvelope (1.0f, 700.0f, 0.6f, 300.0f)
+                .mono (0.0f);
+        route (footfall, "modWheel", ParamIDs::pitchEnvRange, 0.3f);
+        route (footfall, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (footfall, RT::hall, 0.5f, 0.1f);
+        warDrums (footfall, { thunder, 0.3f, 0.4f, 0.5f, 0.5f });
+        footfall.set (ParamIDs::patchLevel, -2.0f);
+        x.add (footfall);
+
+        // ---- KEYS --------------------------------------------------------------------------------------------
+        auto upright = x.make ("Cabin Upright", 10, { "Keys", "Voyage", "Piano", "Honky" },
+            "The upright in the ship's saloon, out of tune with the sea air: two pulses twelve cents apart, a strike "
+            "that's bright and quickly darker, harder playing brighter still. MACRO 3 brings the WAR DRUMS, marching. "
+            "MOD WHEEL: further out of tune. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        upright.osc (0, "Wave", pulse).osc (0, "Width", 0.25f).osc (0, "Volume", 0.35f);
+        on (upright, 1, pulse, 0.3f);
+        upright.osc (1, "Width", 0.4f).osc (1, "Fine", 12.0f);
+        upright.filter (FilterType::lp24, 1100.0f, 0.1f, 0.55f).filterEnvelope (0.0f, 600.0f, 0.15f, 400.0f)
+               .set (ParamIDs::fltKey, 0.6f)
+               .ampEnvelope (1.0f, 1400.0f, 0.25f, 500.0f);
+        pkVelocity (upright, 0.5f, 0.3f, 0.5f);
+        route (upright, "modWheel", ParamIDs::osc (1, "Fine"), 0.1f);
+        route (upright, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (upright, RT::room, 0.45f, 0.14f);
+        warDrums (upright, { march, 0.5f, 0.4f, 0.6f, 0.5f });
+        upright.set (ParamIDs::patchLevel, -2.0f);
+        x.add (upright);
+
+        auto marimba = x.make ("Temple Marimba", 11, { "Keys", "Island", "Mallet", "Wood" },
+            "A marimba of hollow logs in a temple's ruins: a sine struck with a bright partial two octaves up that dies "
+            "away fast, a knock of wood on the strike. MACRO 3 brings the WAR DRUMS round the fire. MOD WHEEL: a "
+            "brighter strike. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        marimba.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f);
+        on (marimba, 1, sine, 0.3f);
+        marimba.osc (1, "Transpose", 24.0f).osc (1, "PhaseRand", 0.0f);
+        pkPartial (marimba, 1, 1, 0.3f, 0.12f);
+        pkStrike (marimba, 2, 2, 0.06f, 15.0f, 0.4f);
+        marimba.filter (FilterType::lp12, 5000.0f, 0.05f, 0.0f).set (ParamIDs::fltKey, 0.5f)
+               .ampEnvelope (1.0f, 900.0f, 0.0f, 600.0f);
+        route (marimba, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (marimba, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (marimba, RT::room, 0.6f, 0.16f);
+        warDrums (marimba, { ritual, 0.6f, 0.5f, 0.7f, 0.55f });
+        marimba.set (ParamIDs::patchLevel, -1.0f);
+        x.add (marimba);
+
+        auto organ = x.make ("Opening Night Organ", 12, { "Keys", "Beast", "Organ", "Theatre" },
+            "The theatre's organ on the night they show the beast to the city: sines at 16', 8', 4' and 2 2/3', a quick "
+            "tremulant, a velvet hall. MACRO 3 brings the WAR DRUMS, galloping into the theatre. MOD WHEEL: a faster "
+            "tremulant. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        organ.osc (0, "Wave", sine).osc (0, "Volume", 0.35f).osc (0, "VibAmount", 10.0f).osc (0, "VibRate", 6.8f);
+        on (organ, 1, sine, 0.3f);
+        organ.osc (1, "Transpose", -12.0f).osc (1, "VibAmount", 10.0f).osc (1, "VibRate", 6.8f);
+        on (organ, 2, sine, 0.2f);
+        organ.osc (2, "Transpose", 12.0f).osc (2, "VibAmount", 10.0f).osc (2, "VibRate", 6.8f);
+        on (organ, 3, sine, 0.12f);
+        organ.osc (3, "Transpose", 19.0f).osc (3, "VibAmount", 10.0f).osc (3, "VibRate", 6.8f);
+        organ.filter (FilterType::lp12, 6000.0f, 0.0f, 0.0f)
+             .ampEnvelope (12.0f, 100.0f, 1.0f, 180.0f);
+        route (organ, "modWheel", ParamIDs::osc (0, "VibRate"), 0.2f);
+        route (organ, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (organ, RT::hall, 0.7f, 0.24f);
+        warDrums (organ, { gallop, 0.5f, 0.5f, 0.7f, 0.5f });
+        organ.set (ParamIDs::patchLevel, -3.0f);
+        x.add (organ);
+
+        // ---- ARPS --------------------------------------------------------------------------------------------
+        auto morse = x.make ("Morse Signal", 13, { "Arp", "Voyage", "Radio", "Square" },
+            "The radio room tapping out the ship's position: a thin square high up, stepping through your chord in "
+            "sixteenths, short and clipped, echoes behind it. MACRO 3 brings the WAR DRUMS, marching. MOD WHEEL: longer "
+            "notes. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        morse.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.35f).osc (0, "Transpose", 12.0f);
+        arpOn (morse, { 0 }, AM::up, "1/16", 2.0f, 0.3f);
+        morse.filter (FilterType::bp12, 1800.0f, 0.3f, 0.0f).set (ParamIDs::fltKey, 0.8f)
+             .ampEnvelope (1.0f, 120.0f, 0.6f, 60.0f);
+        route (morse, "modWheel", ParamIDs::arp (0, "Gate"), 0.4f);
+        route (morse, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (morse, "1/8 dotted", 0.35f, 0.18f, true, 4.0f);
+        finish (morse, RT::room, 0.5f, 0.12f);
+        warDrums (morse, { march, 0.55f, 0.4f, 0.6f, 0.5f });
+        morse.set (ParamIDs::patchLevel, 0.0f);
+        x.add (morse);
+
+        auto fire = x.make ("Ritual Fire", 14, { "Arp", "Island", "Pluck", "Random" },
+            "Sparks over the ritual fire: a plucked triangle with a crackle of noise, hopping at random through your "
+            "chord over two octaves in sixteenths. MACRO 3 brings the WAR DRUMS round the fire, galloping. MOD WHEEL: a "
+            "longer pluck. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        fire.osc (0, "Wave", triangle).osc (0, "Volume", 0.5f);
+        noiseOsc (fire, 1, 0.05f, 0.2f);
+        arpOn (fire, { 0, 1 }, AM::random, "1/16", 2.0f, 0.5f);
+        fire.filter (FilterType::lp24, 2000.0f, 0.2f, 0.4f).filterEnvelope (0.0f, 160.0f, 0.1f, 120.0f)
+            .set (ParamIDs::fltKey, 0.5f)
+            .ampEnvelope (1.0f, 250.0f, 0.1f, 150.0f);
+        route (fire, "modWheel", ParamIDs::ampDecay, 0.2f);
+        route (fire, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (fire, "1/8", 0.3f, 0.12f, true, 4.0f);
+        finish (fire, RT::hall, 0.6f, 0.16f);
+        warDrums (fire, { gallop, 0.55f, 0.5f, 0.7f, 0.55f });
+        fire.set (ParamIDs::patchLevel, 0.0f);
+        x.add (fire);
+
+        auto chase = x.make ("The Chase", 15, { "Arp", "Beast", "Saw", "Gallop" },
+            "Running from the beast: a resonant saw racing up and down your chord over two octaves in sixteenths, the "
+            "filter snapping on every step. MACRO 3 brings the WAR DRUMS, galloping after you. MOD WHEEL: a harder "
+            "snap. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        chase.osc (0, "Wave", saw).osc (0, "Volume", 0.45f);
+        on (chase, 1, saw, 0.2f);
+        chase.osc (1, "Fine", 8.0f);
+        arpOn (chase, { 0, 1 }, AM::upDown, "1/16", 2.0f, 0.6f);
+        chase.filter (FilterType::lp24, 900.0f, 0.4f, 0.5f).filterEnvelope (0.0f, 140.0f, 0.15f, 100.0f)
+             .set (ParamIDs::fltKey, 0.5f)
+             .ampEnvelope (1.0f, 200.0f, 0.5f, 100.0f);
+        route (chase, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (chase, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (chase, "1/8", 0.25f, 0.1f, true, 4.5f);
+        finish (chase, RT::room, 0.5f, 0.1f);
+        warDrums (chase, { gallop, 0.45f, 0.35f, 0.6f, 0.5f });
+        chase.set (ParamIDs::patchLevel, -2.0f);
+        x.add (chase);
+
+        // ---- PLUCKS ------------------------------------------------------------------------------------------
+        auto rigging = x.make ("Rigging Pluck", 16, { "Pluck", "Voyage", "Rope", "Snap" },
+            "A rope in the rigging plucked by the wind: a saw struck with a burst of noise, the filter snapping shut, a "
+            "little echo off the sails. MACRO 3 brings the WAR DRUMS, marching. MOD WHEEL: a brighter snap. MACROS: "
+            "BRIGHT, SPACE, WAR DRUMS.");
+        rigging.osc (0, "Wave", saw).osc (0, "Volume", 0.5f);
+        pkStrike (rigging, 1, 1, 0.1f, 12.0f, 0.3f);
+        rigging.filter (FilterType::lp24, 600.0f, 0.25f, 0.6f).filterEnvelope (0.0f, 220.0f, 0.0f, 150.0f)
+               .set (ParamIDs::fltKey, 0.6f)
+               .ampEnvelope (1.0f, 450.0f, 0.05f, 250.0f);
+        pkVelocity (rigging, 0.5f, 0.3f, 0.5f);
+        route (rigging, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (rigging, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (rigging, "1/8 dotted", 0.3f, 0.14f, true, 4.0f);
+        finish (rigging, RT::room, 0.45f, 0.12f);
+        warDrums (rigging, { march, 0.5f, 0.4f, 0.6f, 0.5f });
+        rigging.set (ParamIDs::patchLevel, -1.0f);
+        x.add (rigging);
+
+        auto kalimba = x.make ("Island Kalimba", 17, { "Pluck", "Island", "Tine", "Thumb" },
+            "A thumb piano of bent metal tongues on a gourd: a sine with a bright, quickly gone overtone (about five and "
+            "a half times up, a tine's own) and a soft click of the thumb. MACRO 3 brings the WAR DRUMS in close. MOD "
+            "WHEEL: more overtone. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        kalimba.osc (0, "Wave", sine).osc (0, "Volume", 0.55f).osc (0, "PhaseRand", 0.0f);
+        on (kalimba, 1, sine, 0.25f);
+        kalimba.osc (1, "Transpose", 29.0f).osc (1, "Fine", 50.0f).osc (1, "PhaseRand", 0.0f);
+        pkPartial (kalimba, 1, 1, 0.25f, 0.08f);
+        pkStrike (kalimba, 2, 2, 0.05f, 8.0f, 0.2f);
+        kalimba.filter (FilterType::lp12, 6000.0f, 0.0f, 0.0f).set (ParamIDs::fltKey, 0.5f)
+               .ampEnvelope (1.0f, 1200.0f, 0.0f, 700.0f);
+        route (kalimba, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (kalimba, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (kalimba, "1/4", 0.3f, 0.12f, true, 4.0f);
+        finish (kalimba, RT::hall, 0.6f, 0.16f);
+        warDrums (kalimba, { ritual, 0.65f, 0.55f, 0.7f, 0.55f });
+        kalimba.set (ParamIDs::patchLevel, -1.0f);
+        x.add (kalimba);
+
+        auto chains = x.make ("Snapping Chains", 18, { "Pluck", "Beast", "Metal", "FM" },
+            "The chains holding the beast giving way: a metal clang, a sine with a strike of FM at an odd ratio (a "
+            "struck bar's first overtone) dying fast, a ringing tail. MACRO 3 brings the WAR DRUMS, thunderous. MOD "
+            "WHEEL: a harder clang. MACROS: BRIGHT, SPACE, WAR DRUMS.");
+        chains.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f);
+        fm (chains, 0, 2.76f, 0.35f);
+        pkShot (chains, 0, { { 0.0f, 1.0f, -0.5f }, { 0.25f, 0.0f, 0.0f } });
+        route (chains, "env1", ParamIDs::osc (0, "FmAmount"), 0.3f);
+        chains.filter (FilterType::lp12, 7000.0f, 0.0f, 0.0f)
+              .ampEnvelope (1.0f, 900.0f, 0.0f, 500.0f);
+        route (chains, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (chains, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (chains, RT::hall, 0.65f, 0.18f);
+        warDrums (chains, { thunder, 0.35f, 0.5f, 0.6f, 0.5f });
+        chains.set (ParamIDs::patchLevel, -2.0f);
+        x.add (chains);
+
+        // Zampler's Revenge Of The Maya Gods (all but the patches NOWHERE plays, those whose recordings other banks
+        // play, and the four jungle pads PANGEA has) and the Ethnic Pads the owner chose, as sampled. WAR DRUMS at 0.
+        const auto bankText = juce::String ("WAR DRUMS (a ritual drum circle under what you play, coming nearer through the "
+                                            "jungle, in time with the song).");
+        const std::function<void (Builder&, const juce::String&)> bankFinish = [=] (Builder& b, const juce::String& type)
+        {
+            macros (b, "ECHO", "SPACE", "WAR DRUMS");
+            if (type == "Pad" || type == "Atmos" || type == "FX")
+                warDrums (b, { ritual, 0.45f, 0.65f, 0.75f, 0.5f });
+            else if (type == "Bass")
+                warDrums (b, { march, 0.45f, 0.4f, 0.5f, 0.5f });
+            else if (type == "Drums")
+                warDrums (b, { thunder, 0.4f, 0.4f, 0.7f, 0.45f });
+            else
+                warDrums (b, { gallop, 0.5f, 0.5f, 0.65f, 0.5f });
+        };
+        auto last = zamplerBank (x, libraries::zamplerRevengeOfTheMayaGods(), lostMaya, "Revenge Of The Maya Gods", bankText, bankFinish, 18);
+        zamplerBank (x, libraries::zamplerEthnicPads(), lostEthnicPads, "Ethnic Pads", bankText, bankFinish, last);
+    }
+
 }
 
     // GUNSLINGER (0.84.0, the owner's theme and name: the spaghetti-western sound, our own sounds and phrases; no film,
@@ -27404,6 +27918,14 @@ namespace
                  .set (ParamIDs::delayPingPong, 1.0f).set (ParamIDs::delayFeedback, 0.45f).set (ParamIDs::delayMix, 0.45f);
             }
         }, lastSlot());
+
+        // (1.71.0, the owner's ask) the island's jungle: four pads from Revenge Of The Maya Gods, as sampled, BLOOM at 0.
+        zamplerBank (x, libraries::zamplerRevengeOfTheMayaGods(), pangeaJungle, "Revenge Of The Maya Gods", bloomText,
+                     [] (Builder& b, const juce::String&)
+        {
+            bloom (b, { 0.6f, 0.5f, 0.5f, 0.3f, 0.45f, 0.8f, 0.5f });
+            macros (b, "ECHO", "SPACE", "BLOOM");
+        }, lastSlot());
     }
 
     void steelTitans (Expansion x)
@@ -29265,6 +29787,7 @@ std::vector<Rig> makeExpansionRigs()
     midnightSun ({ Rig::numBanks + 49, rigs });
     balance ({ Rig::numBanks + 50, rigs });
     archetype ({ Rig::numBanks + 51, rigs });
+    lostWorld ({ Rig::numBanks + 52, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
 
