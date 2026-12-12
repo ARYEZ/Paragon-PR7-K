@@ -21215,7 +21215,7 @@ namespace
         delay (horn, "1/4 dotted", 0.35f, 0.14f, true, 3.5f);
         finish (horn, RT::hall, 0.75f, 0.2f);
         warDrums (horn, { ritual, 0.35f, 0.7f, 0.6f, 0.55f });
-        horn.set (ParamIDs::patchLevel, -2.0f);
+        horn.set (ParamIDs::patchLevel, -1.8f);
         x.add (horn);
 
         auto flute = x.make ("Bone Flute", 2, { "Lead", "Island", "Flute", "Breath" },
@@ -21237,7 +21237,7 @@ namespace
         delay (flute, "1/8 dotted", 0.4f, 0.16f, true, 4.0f);
         finish (flute, RT::hall, 0.8f, 0.22f);
         warDrums (flute, { ritual, 0.55f, 0.6f, 0.7f, 0.55f });
-        flute.set (ParamIDs::patchLevel, -1.0f);
+        flute.set (ParamIDs::patchLevel, 0.1f);
         x.add (flute);
 
         auto roar = x.make ("Beast Roar", 3, { "Lead", "Beast", "Growl", "Drive" },
@@ -21259,7 +21259,7 @@ namespace
         route (roar, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (roar, RT::cathedral, 0.6f, 0.14f);
         warDrums (roar, { thunder, 0.3f, 0.35f, 0.7f, 0.5f });
-        roar.set (ParamIDs::patchLevel, -4.0f);
+        roar.set (ParamIDs::patchLevel, -7.9f);
         x.add (roar);
 
         // ---- PADS --------------------------------------------------------------------------------------------
@@ -21279,7 +21279,7 @@ namespace
         route (fog, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (fog, RT::hall, 0.9f, 0.3f);
         warDrums (fog, { ritual, 0.4f, 0.8f, 0.8f, 0.5f });
-        fog.set (ParamIDs::patchLevel, 0.0f);
+        fog.set (ParamIDs::patchLevel, -5.8f);
         x.add (fog);
 
         auto canopy = x.make ("Jungle Canopy", 5, { "Pad", "Island", "Unison", "Warm" },
@@ -21299,7 +21299,7 @@ namespace
         route (canopy, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (canopy, RT::hall, 0.85f, 0.25f);
         warDrums (canopy, { ritual, 0.5f, 0.6f, 0.8f, 0.55f });
-        canopy.set (ParamIDs::patchLevel, -2.0f);
+        canopy.set (ParamIDs::patchLevel, -4.0f);
         x.add (canopy);
 
         auto mountain = x.make ("Skull Mountain", 6, { "Pad", "Beast", "Choir", "Dark" },
@@ -21317,7 +21317,7 @@ namespace
         route (mountain, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (mountain, RT::cathedral, 0.85f, 0.3f);
         warDrums (mountain, { thunder, 0.25f, 0.7f, 0.7f, 0.5f });
-        mountain.set (ParamIDs::patchLevel, -3.0f);
+        mountain.set (ParamIDs::patchLevel, -7.1f);
         x.add (mountain);
 
         // ---- BASSES ------------------------------------------------------------------------------------------
@@ -21336,7 +21336,7 @@ namespace
         route (engine, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (engine, RT::room, 0.4f, 0.08f);
         warDrums (engine, { march, 0.5f, 0.35f, 0.5f, 0.5f });
-        engine.set (ParamIDs::patchLevel, -2.0f);
+        engine.set (ParamIDs::patchLevel, -3.9f);
         x.add (engine);
 
         auto wall = x.make ("The Great Wall", 8, { "Bass", "Island", "Sub", "Swell" },
@@ -21353,7 +21353,7 @@ namespace
         route (wall, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (wall, RT::hall, 0.6f, 0.1f);
         warDrums (wall, { ritual, 0.3f, 0.6f, 0.6f, 0.5f });
-        wall.set (ParamIDs::patchLevel, -2.0f);
+        wall.set (ParamIDs::patchLevel, -0.1f);
         x.add (wall);
 
         auto footfall = x.make ("Giant Footfall", 9, { "Bass", "Beast", "Sub", "Thud" },
@@ -21373,7 +21373,7 @@ namespace
         route (footfall, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (footfall, RT::hall, 0.5f, 0.1f);
         warDrums (footfall, { thunder, 0.3f, 0.4f, 0.5f, 0.5f });
-        footfall.set (ParamIDs::patchLevel, -2.0f);
+        footfall.set (ParamIDs::patchLevel, 0.9f);
         x.add (footfall);
 
         // ---- KEYS --------------------------------------------------------------------------------------------
@@ -21392,7 +21392,7 @@ namespace
         route (upright, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (upright, RT::room, 0.45f, 0.14f);
         warDrums (upright, { march, 0.5f, 0.4f, 0.6f, 0.5f });
-        upright.set (ParamIDs::patchLevel, -2.0f);
+        upright.set (ParamIDs::patchLevel, -6.5f);
         x.add (upright);
 
         auto marimba = x.make ("Temple Marimba", 11, { "Keys", "Island", "Mallet", "Wood" },
@@ -21410,7 +21410,7 @@ namespace
         route (marimba, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (marimba, RT::room, 0.6f, 0.16f);
         warDrums (marimba, { ritual, 0.6f, 0.5f, 0.7f, 0.55f });
-        marimba.set (ParamIDs::patchLevel, -1.0f);
+        marimba.set (ParamIDs::patchLevel, -2.5f);
         x.add (marimba);
 
         auto organ = x.make ("Opening Night Organ", 12, { "Keys", "Beast", "Organ", "Theatre" },
@@ -21430,7 +21430,7 @@ namespace
         route (organ, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (organ, RT::hall, 0.7f, 0.24f);
         warDrums (organ, { gallop, 0.5f, 0.5f, 0.7f, 0.5f });
-        organ.set (ParamIDs::patchLevel, -3.0f);
+        organ.set (ParamIDs::patchLevel, -7.3f);
         x.add (organ);
 
         // ---- ARPS --------------------------------------------------------------------------------------------
@@ -21447,7 +21447,7 @@ namespace
         delay (morse, "1/8 dotted", 0.35f, 0.18f, true, 4.0f);
         finish (morse, RT::room, 0.5f, 0.12f);
         warDrums (morse, { march, 0.55f, 0.4f, 0.6f, 0.5f });
-        morse.set (ParamIDs::patchLevel, 0.0f);
+        morse.set (ParamIDs::patchLevel, 10.5f);
         x.add (morse);
 
         auto fire = x.make ("Ritual Fire", 14, { "Arp", "Island", "Pluck", "Random" },
@@ -21465,7 +21465,7 @@ namespace
         delay (fire, "1/8", 0.3f, 0.12f, true, 4.0f);
         finish (fire, RT::hall, 0.6f, 0.16f);
         warDrums (fire, { gallop, 0.55f, 0.5f, 0.7f, 0.55f });
-        fire.set (ParamIDs::patchLevel, 0.0f);
+        fire.set (ParamIDs::patchLevel, 3.9f);
         x.add (fire);
 
         auto chase = x.make ("The Chase", 15, { "Arp", "Beast", "Saw", "Gallop" },
@@ -21484,7 +21484,7 @@ namespace
         delay (chase, "1/8", 0.25f, 0.1f, true, 4.5f);
         finish (chase, RT::room, 0.5f, 0.1f);
         warDrums (chase, { gallop, 0.45f, 0.35f, 0.6f, 0.5f });
-        chase.set (ParamIDs::patchLevel, -2.0f);
+        chase.set (ParamIDs::patchLevel, 1.9f);
         x.add (chase);
 
         // ---- PLUCKS ------------------------------------------------------------------------------------------
@@ -21503,7 +21503,7 @@ namespace
         delay (rigging, "1/8 dotted", 0.3f, 0.14f, true, 4.0f);
         finish (rigging, RT::room, 0.45f, 0.12f);
         warDrums (rigging, { march, 0.5f, 0.4f, 0.6f, 0.5f });
-        rigging.set (ParamIDs::patchLevel, -1.0f);
+        rigging.set (ParamIDs::patchLevel, -2.1f);
         x.add (rigging);
 
         auto kalimba = x.make ("Island Kalimba", 17, { "Pluck", "Island", "Tine", "Thumb" },
@@ -21522,7 +21522,7 @@ namespace
         delay (kalimba, "1/4", 0.3f, 0.12f, true, 4.0f);
         finish (kalimba, RT::hall, 0.6f, 0.16f);
         warDrums (kalimba, { ritual, 0.65f, 0.55f, 0.7f, 0.55f });
-        kalimba.set (ParamIDs::patchLevel, -1.0f);
+        kalimba.set (ParamIDs::patchLevel, -3.2f);
         x.add (kalimba);
 
         auto chains = x.make ("Snapping Chains", 18, { "Pluck", "Beast", "Metal", "FM" },
@@ -21539,7 +21539,7 @@ namespace
         route (chains, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (chains, RT::hall, 0.65f, 0.18f);
         warDrums (chains, { thunder, 0.35f, 0.5f, 0.6f, 0.5f });
-        chains.set (ParamIDs::patchLevel, -2.0f);
+        chains.set (ParamIDs::patchLevel, -2.6f);
         x.add (chains);
 
         // Zampler's Revenge Of The Maya Gods (all but the patches NOWHERE plays, those whose recordings other banks
