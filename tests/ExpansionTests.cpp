@@ -3616,15 +3616,12 @@ namespace
 
 // (1.72.0) In six parts, each its own test case, so the parallel test runner (tools/run_tests.py) can spread them:
 // as one case it took 21 minutes alone and held the whole run up. The banks are shared out by size.
-static void zamplerBitForBit (int part, int parts)
+struct ZamplerTestBank { int expansion; const libraries::Library* library; std::vector<juce::String> without; };
+
+// Every Zampler pack an expansion plays, with the settings that take its MACRO 3 effect out altogether.
+static const std::vector<ZamplerTestBank>& zamplerTestBanks()
 {
-    // The owner's rule ("at the macro's left each preset sounds exactly as you starred it: this is crucial"): each
-    // preset rendered as loaded, and again with its MACRO 3 effect switched off altogether; the two must be the same
-    // to the last bit, and it must sound. With PARAGON_LIBRARIES holding the real banks, on the real samples.
-    // `without`: the settings that take the MACRO 3 effect out altogether (SLINGBLADE's: the patch off bus A and the
-    // wah off, as the owner auditioned it).
-    struct Bank { int expansion; const libraries::Library* library; std::vector<juce::String> without; };
-    const Bank banks[] { { 1, &libraries::zamplerViralInjection(), { ParamIDs::infernalOn } },
+    static const std::vector<ZamplerTestBank> banks { { 1, &libraries::zamplerViralInjection(), { ParamIDs::infernalOn } },
                          { 4, &libraries::zamplerStarwave(), { ParamIDs::trailOn } },
                          { 16, &libraries::zamplerPolarFox(), { ParamIDs::overchargeOn } },
                          { 21, &libraries::zamplerDeathToTheKore(), { ParamIDs::osc (0, "Insert"), ParamIDs::ins (0, "WahOn") } },
@@ -3725,6 +3722,18 @@ static void zamplerBitForBit (int part, int parts)
                          { 9, &libraries::zamplerWaveRunner(), { ParamIDs::hazeOn } },
                          { 17, &libraries::zamplerWaveRunner2(), { ParamIDs::infernalOn } },   // BLOODWAVE (1.52.0)
                          { 45, &libraries::zamplerAmigaFlashback(), { ParamIDs::cartOn } } };
+    return banks;
+}
+
+static void zamplerBitForBit (int part, int parts)
+{
+    // The owner's rule ("at the macro's left each preset sounds exactly as you starred it: this is crucial"): each
+    // preset rendered as loaded, and again with its MACRO 3 effect switched off altogether; the two must be the same
+    // to the last bit, and it must sound. With PARAGON_LIBRARIES holding the real banks, on the real samples.
+    // `without`: the settings that take the MACRO 3 effect out altogether (SLINGBLADE's: the patch off bus A and the
+    // wah off, as the owner auditioned it).
+    using Bank = ZamplerTestBank;
+    const auto& banks = zamplerTestBanks();
     std::vector<const Bank*> mine;
     {
         std::vector<std::pair<size_t, const Bank*>> sized;
@@ -3911,16 +3920,22 @@ TEST_CASE ("Expansion presets come after the user's banks and can't be filed int
     CHECK (p.processor.getCurrentRig().name == RigLibrary::themedNames().at (expansionRigs (first).front().name));
 }
 
-// (1.72.0) In six parts (every sixth preset each), so the parallel test runner can spread them: as one case it took
-// 14 minutes alone.
+// (1.72.0) In six parts (a sixth of the presets each, in order), so the parallel test runner can spread them: as one
+// case it took 14 minutes alone.
 static void playsInTime (int part, int parts)
 {
     Plugin p;
-    int index = 0;
-    for (const auto& rig : makeExpansionRigs())
+    // As the whole suite played it one test after another: the Zampler bit-for-bit test ran first and left a stand-in
+    // for every pack in the presets folder, so each Zampler preset here plays one (the parallel runner gives every
+    // shard a folder of its own, so each part writes them itself).
+    p.processor.getLibrariesFolder().createDirectory();
+    for (const auto& bank : zamplerTestBanks())
+        writeStandInBank (p.processor.getLibrariesFolder(), *bank.library, expansionRigs (bank.expansion));
+    const auto rigs = makeExpansionRigs();
+    const auto from = rigs.size() * (size_t) part / (size_t) parts, to = rigs.size() * (size_t) (part + 1) / (size_t) parts;
+    for (size_t index = from; index < to; ++index)   // consecutive, in the old order: each preset after the one it always followed
     {
-        if (index++ % parts != part)
-            continue;
+        const auto& rig = rigs[index];
         INFO (rig.name);
         if (rig.tags.contains ("Classic"))
             continue;   // (1.60.0) bank A's old presets, kept as approved: "Every factory preset plays" (RigTests) checks them
