@@ -49,7 +49,12 @@ jobs:
         run: cmake --build build --config Release --parallel 4
 
       - name: Unit tests
-        run: ctest --test-dir build -C Release --output-on-failure
+        # (1.72.0) Four at a time (tools/run_tests.py: each shard its own presets folder, settings and temp
+        # folders). One after another they took 71 minutes on Windows and 33 on Linux.
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then TESTS=build/tests/Release/ParagonX1Tests.exe; else TESTS=build/tests/ParagonX1Tests; fi
+          python tools/run_tests.py "$TESTS" --jobs 4
 
       - name: Validate with pluginval
         shell: bash

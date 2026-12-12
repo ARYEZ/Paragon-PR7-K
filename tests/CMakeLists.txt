@@ -138,5 +138,8 @@ target_include_directories(ParagonX1Tests SYSTEM PRIVATE $<TARGET_PROPERTY:Parag
 target_compile_definitions(ParagonX1Tests PRIVATE
     $<TARGET_PROPERTY:ParagonX1,COMPILE_DEFINITIONS>)
 
+# (1.72.0) Only the update tests read the version (see the top CMakeLists: it isn't on every file any more).
+set_source_files_properties(UpdateTests.cpp PROPERTIES COMPILE_DEFINITIONS "${PARAGON_VERSION_DEFINES}")
+
 include(${catch2_SOURCE_DIR}/extras/Catch.cmake)
 catch_discover_tests(ParagonX1Tests)

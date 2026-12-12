@@ -31,6 +31,7 @@ juce_add_plugin(ParagonX1
     NEEDS_MIDI_OUTPUT        FALSE
     IS_MIDI_EFFECT           FALSE
     VST3_CATEGORIES          Instrument Synth
+    ARA_FACTORY_ID           "\"com.paragon.paragonpr7k.arafactory\"" # (1.72.0) JUCE's default adds the version, putting it on every file (ARA isn't used)
     NEEDS_CURL               TRUE     # 0.71.0, GET THE PIANO: HTTPS downloads on Linux (Windows and macOS use their own)
     COPY_PLUGIN_AFTER_BUILD  FALSE)
 
@@ -249,6 +250,32 @@ target_compile_definitions(ParagonX1
 # dmc_unrar is someone else's C, compiled as written: its warnings aren't ours to fix.
 set_source_files_properties(source/thirdparty/dmc_unrar/dmc_unrar.c PROPERTIES
     COMPILE_OPTIONS "$<IF:$<C_COMPILER_ID:MSVC>,/w,-w>")
+
+# (1.72.0) The version reaches only the files that need it. JUCE puts JucePlugin_Version* on every file of the
+# plugin and the tests, so each new version recompiled all of them (about 480 files); now a release rebuilds
+# only what changed. The VST3 wrapper (the version the host sees), JUCE's VST3 manifest helper (through
+# cmake/HelperVersion.cmake) and the few files that show the version keep it.
+_juce_version_code(${PROJECT_VERSION} paragonVersionCode)
+set(PARAGON_VERSION_DEFINES
+    JucePlugin_Version=${PROJECT_VERSION}
+    JucePlugin_VersionString="${PROJECT_VERSION}"
+    JucePlugin_VersionCode=${paragonVersionCode})
+foreach(definitions COMPILE_DEFINITIONS INTERFACE_COMPILE_DEFINITIONS)
+    get_target_property(kept ParagonX1 ${definitions})
+    list(FILTER kept EXCLUDE REGEX "^JucePlugin_Version")
+    set_target_properties(ParagonX1 PROPERTIES ${definitions} "${kept}")
+endforeach()
+target_compile_definitions(ParagonX1_VST3 PRIVATE ${PARAGON_VERSION_DEFINES})
+set_source_files_properties(source/PluginUpdater.cpp source/ui/DockPanels.cpp source/ui/UpdatePanel.cpp
+    PROPERTIES COMPILE_DEFINITIONS "${PARAGON_VERSION_DEFINES}")
+if(TARGET ParagonX1_vst3_helper)
+    add_custom_target(ParagonX1_helper_version
+        COMMAND "${CMAKE_COMMAND}" "-DDEFS_FILE=${CMAKE_BINARY_DIR}/vst3_helpers/ParagonX1/shared_defs_$<CONFIG>.txt"
+                "-DVERSION=${PROJECT_VERSION}" "-DCODE=${paragonVersionCode}"
+                -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/HelperVersion.cmake"
+        VERBATIM)
+    add_dependencies(ParagonX1_vst3_helper ParagonX1_helper_version)
+endif()
 
 target_link_libraries(ParagonX1
     PRIVATE

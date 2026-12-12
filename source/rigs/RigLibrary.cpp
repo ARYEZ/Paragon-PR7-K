@@ -80,6 +80,11 @@ juce::File RigLibrary::defaultFolder()
     // macOS:   ~/Library/Application Support/Paragon/Paragon PR7-K/Rigs (via userApplicationDataDirectory)
     // Linux:   ~/.config/Paragon/Paragon PR7-K/Rigs
     // Its own folder, apart from its siblings': PR7-E's mixing rigs don't carry over (they'd mean nothing to a synth).
+    // (1.72.0) The tests run in parallel shards (tools/run_tests.py), each given its own folder here, so no
+    // two write the same presets. Windows' APPDATA can't be moved by the environment; this can. Unset in a DAW.
+    if (const auto testHome = juce::SystemStats::getEnvironmentVariable ("PARAGON_TEST_HOME", {}); testHome.isNotEmpty())
+        return juce::File (testHome).getChildFile ("Paragon").getChildFile ("Paragon PR7-K").getChildFile ("Rigs");
+
     return juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
           #if JUCE_MAC
            .getChildFile ("Application Support")

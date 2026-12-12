@@ -20,6 +20,15 @@ namespace Finish
             return options;
         }
 
+        // The settings file. (1.72.0) Under the parallel test shards (PARAGON_TEST_HOME) each shard keeps its
+        // own, as it keeps its own presets folder (RigLibrary::defaultFolder). Unset in a DAW.
+        juce::File settingsFile()
+        {
+            if (const auto testHome = juce::SystemStats::getEnvironmentVariable ("PARAGON_TEST_HOME", {}); testHome.isNotEmpty())
+                return juce::File (testHome).getChildFile ("Paragon").getChildFile ("Paragon PR7-K.settings");
+            return settingsOptions().getDefaultFile();
+        }
+
         struct State
         {
             State()
@@ -27,7 +36,7 @@ namespace Finish
                 // PR7-K (0.50.0) is a pearl black unit, as PR7-G's pearl black (the owner's reference): it has no
                 // finish chooser, so it used to fall back to pearl white, which drew the front panel's knobs black.
                 // A finish someone saves later (Finish::set) still wins.
-                juce::PropertiesFile file (settingsOptions());
+                juce::PropertiesFile file (settingsFile(), settingsOptions());
                 const auto saved = file.getIntValue (settingKey, (int) Type::pearlBlack);
                 type = saved == (int) Type::pearlWhite || saved == (int) Type::pearlWhiteNeon ? (Type) saved : Type::pearlBlack;
                 faceArtwork = file.getBoolValue (faceArtworkKey, true);
@@ -53,26 +62,26 @@ namespace Finish
 
     bool rackShown()
     {
-        juce::PropertiesFile file (settingsOptions());
+        juce::PropertiesFile file (settingsFile(), settingsOptions());
         return file.getBoolValue ("rackShown", false);
     }
 
     void setRackShown (bool shown)
     {
-        juce::PropertiesFile file (settingsOptions());
+        juce::PropertiesFile file (settingsFile(), settingsOptions());
         file.setValue ("rackShown", shown);
         file.saveIfNeeded();
     }
 
     juce::String getSetting (const juce::String& key)
     {
-        juce::PropertiesFile file (settingsOptions());
+        juce::PropertiesFile file (settingsFile(), settingsOptions());
         return file.getValue (key);
     }
 
     void setSetting (const juce::String& key, const juce::String& value)
     {
-        juce::PropertiesFile file (settingsOptions());
+        juce::PropertiesFile file (settingsFile(), settingsOptions());
         if (value.isEmpty())
             file.removeValue (key);
         else
@@ -84,7 +93,7 @@ namespace Finish
     {
         if (remember)
         {
-            juce::PropertiesFile file (settingsOptions());
+            juce::PropertiesFile file (settingsFile(), settingsOptions());
             file.setValue (settingKey, (int) type);
             file.saveIfNeeded();
         }
@@ -103,7 +112,7 @@ namespace Finish
     {
         if (remember)
         {
-            juce::PropertiesFile file (settingsOptions());
+            juce::PropertiesFile file (settingsFile(), settingsOptions());
             file.setValue (faceArtworkKey, shown);
             file.saveIfNeeded();
         }
@@ -120,7 +129,7 @@ namespace Finish
     {
         if (remember)
         {
-            juce::PropertiesFile file (settingsOptions());
+            juce::PropertiesFile file (settingsFile(), settingsOptions());
             file.setValue (artStyleKey, style == ArtStyle::custom ? "custom" : "grid");
             file.saveIfNeeded();
         }

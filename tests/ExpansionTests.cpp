@@ -3614,7 +3614,9 @@ namespace
     }
 }
 
-TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit", "[rigs][expansions]")
+// (1.72.0) In six parts, each its own test case, so the parallel test runner (tools/run_tests.py) can spread them:
+// as one case it took 21 minutes alone and held the whole run up. The banks are shared out by size.
+static void zamplerBitForBit (int part, int parts)
 {
     // The owner's rule ("at the macro's left each preset sounds exactly as you starred it: this is crucial"): each
     // preset rendered as loaded, and again with its MACRO 3 effect switched off altogether; the two must be the same
@@ -3723,14 +3725,36 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                          { 9, &libraries::zamplerWaveRunner(), { ParamIDs::hazeOn } },
                          { 17, &libraries::zamplerWaveRunner2(), { ParamIDs::infernalOn } },   // BLOODWAVE (1.52.0)
                          { 45, &libraries::zamplerAmigaFlashback(), { ParamIDs::cartOn } } };
+    std::vector<const Bank*> mine;
+    {
+        std::vector<std::pair<size_t, const Bank*>> sized;
+        for (const auto& bank : banks)
+        {
+            size_t n = 0;
+            for (const auto& rig : expansionRigs (bank.expansion))
+                n += ! rig.sfz.empty() && rig.sfz.begin()->second.startsWith ("{sfz:" + juce::String (bank.library->folder) + "}");
+            sized.push_back ({ n, &bank });
+        }
+        std::stable_sort (sized.begin(), sized.end(), [] (const auto& x, const auto& y) { return x.first > y.first; });
+        std::vector<size_t> loads ((size_t) parts, 0);
+        for (const auto& [n, bank] : sized)
+        {
+            const auto least = (size_t) (std::min_element (loads.begin(), loads.end()) - loads.begin());
+            loads[least] += n;
+            if ((int) least == part)
+                mine.push_back (bank);
+        }
+    }
     Plugin p;
     // (1.13.1) Played as a bounce: the samples stream past their first 0.25 s, and live a late disk read is silence,
     // so two live renders on a busy machine could differ by when the disk answered (it failed so in a full run).
     p.processor.setNonRealtime (true);
     p.processor.getLibrariesFolder().createDirectory();
-    for (const auto& bank : banks)
-        writeStandInBank (p.processor.getLibrariesFolder(), *bank.library, expansionRigs (bank.expansion));
-    for (const auto& bank : banks)
+    for (const auto* bank : mine)
+        writeStandInBank (p.processor.getLibrariesFolder(), *bank->library, expansionRigs (bank->expansion));
+    for (const auto* bankPointer : mine)
+    {
+        const auto& bank = *bankPointer;
         for (const auto& rig : expansionRigs (bank.expansion))
         {
             if (rig.sfz.empty())
@@ -3773,7 +3797,15 @@ TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly 
                 loudest = juce::jmax (loudest, std::abs (v));
             CHECK (loudest > 0.01f);
         }
+    }
 }
+
+TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 1 of 6)", "[rigs][expansions]") { zamplerBitForBit (0, 6); }
+TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 2 of 6)", "[rigs][expansions]") { zamplerBitForBit (1, 6); }
+TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 3 of 6)", "[rigs][expansions]") { zamplerBitForBit (2, 6); }
+TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 4 of 6)", "[rigs][expansions]") { zamplerBitForBit (3, 6); }
+TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 5 of 6)", "[rigs][expansions]") { zamplerBitForBit (4, 6); }
+TEST_CASE ("Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 6 of 6)", "[rigs][expansions]") { zamplerBitForBit (5, 6); }
 
 TEST_CASE ("PSI STORM: the owner's Polar Fox patches as sampled, no stand-ins, MACRO 3 POWER resting at its left", "[rigs][expansions][overcharge]")
 {
@@ -3879,11 +3911,16 @@ TEST_CASE ("Expansion presets come after the user's banks and can't be filed int
     CHECK (p.processor.getCurrentRig().name == RigLibrary::themedNames().at (expansionRigs (first).front().name));
 }
 
-TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays clean, and ends", "[rigs][expansions]")
+// (1.72.0) In six parts (every sixth preset each), so the parallel test runner can spread them: as one case it took
+// 14 minutes alone.
+static void playsInTime (int part, int parts)
 {
     Plugin p;
+    int index = 0;
     for (const auto& rig : makeExpansionRigs())
     {
+        if (index++ % parts != part)
+            continue;
         INFO (rig.name);
         if (rig.tags.contains ("Classic"))
             continue;   // (1.60.0) bank A's old presets, kept as approved: "Every factory preset plays" (RigTests) checks them
@@ -3924,6 +3961,13 @@ TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays c
         CHECK (seconds < 5.0 * 0.5);                                 // and plays in well under real time (here, in a debug-free build)
     }
 }
+
+TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 1 of 6)", "[rigs][expansions]") { playsInTime (0, 6); }
+TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 2 of 6)", "[rigs][expansions]") { playsInTime (1, 6); }
+TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 3 of 6)", "[rigs][expansions]") { playsInTime (2, 6); }
+TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 4 of 6)", "[rigs][expansions]") { playsInTime (3, 6); }
+TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 5 of 6)", "[rigs][expansions]") { playsInTime (4, 6); }
+TEST_CASE ("Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 6 of 6)", "[rigs][expansions]") { playsInTime (5, 6); }
 
 // Not run with the others: writes a clip of each expansion preset as a WAV, for listening (the MP3s sent to the owner
 // are made from these). Our own phrases, around 85 BPM in A minor. PARAGON_RENDER names the folder.
