@@ -258,7 +258,10 @@ namespace
     struct ListColumns { int left, right, gap; };
     ListColumns listColumns (int width)
     {
-        return { juce::jlimit (220, 300, juce::roundToInt (width * 0.3f)), 256, 12 };
+        // The left panel: 10 + the slot's 40 + 180 for the name (the longest, "Whatever Happened Happened",
+        // measures about 172 px in the list's font) + 10. The rest goes to the picture.
+        juce::ignoreUnused (width);
+        return { 240, 256, 12 };
     }
 }
 
