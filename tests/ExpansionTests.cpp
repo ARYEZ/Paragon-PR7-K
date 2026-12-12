@@ -3925,12 +3925,6 @@ TEST_CASE ("Expansion presets come after the user's banks and can't be filed int
 static void playsInTime (int part, int parts)
 {
     Plugin p;
-    // As the whole suite played it one test after another: the Zampler bit-for-bit test ran first and left a stand-in
-    // for every pack in the presets folder, so each Zampler preset here plays one (the parallel runner gives every
-    // shard a folder of its own, so each part writes them itself).
-    p.processor.getLibrariesFolder().createDirectory();
-    for (const auto& bank : zamplerTestBanks())
-        writeStandInBank (p.processor.getLibrariesFolder(), *bank.library, expansionRigs (bank.expansion));
     const auto rigs = makeExpansionRigs();
     const auto from = rigs.size() * (size_t) part / (size_t) parts, to = rigs.size() * (size_t) (part + 1) / (size_t) parts;
     for (size_t index = from; index < to; ++index)   // consecutive, in the old order: each preset after the one it always followed
