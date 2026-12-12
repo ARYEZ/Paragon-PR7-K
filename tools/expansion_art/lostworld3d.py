@@ -1,6 +1,6 @@
 # LOST WORLD's pictures in 3D (1.71.0, the owner's theme: the 1930s pulp adventure of an uncharted island). Built in
-# depth (neon3d.py), seen from the beach at night: a mountain with a skull's face far behind under a full moon, a vast
-# ape on its shoulder against the moon, the island's great wall across the jungle with its gate and torches, the
+# depth (neon3d.py), seen from the beach at night: a mountain with a skull's face far behind under a full moon (no
+# beast: the owner's word), the island's great wall across the jungle with its gate and torches, the
 # expedition's steamer in the bay, drum fires on the beach, mist, jungle fronds framing it, THE GRID as the sand. Our
 # own design: nothing taken from any film's frames.
 #
@@ -27,7 +27,7 @@ CAM, TARGET = (0.0, -30.0, 6.0), (0.0, 100.0, 16.0)
 if MODE == 'tall':
     v = View(g, 1100, 1260, 2, CAM, TARGET, 640, 550, 760)
 else:
-    v = View(g, 2840, 570, 2, CAM, (0.0, 100.0, 40.0), 470, 2130, 230, hue0=0.5)   # aimed higher: the beast in frame
+    v = View(g, 2840, 570, 2, CAM, TARGET, 470, 2130, 330, hue0=0.5)
 S, WS, HS = v.S, v.WS, v.HS
 P, ad, gd, hd = v.proj, v.ad, v.gd, v.hd
 hz = v.hz * S
@@ -69,32 +69,6 @@ for side in (-1, 1):                                                   # the nos
 for k in range(7):                                                     # the teeth: a row of crags
     x0 = -66 + k * 22; tq = [P((x0, MY - 1, 168)), P((x0 + 9, MY - 1, 140)), P((x0 + 18, MY - 1, 168))]
     v.tube(tq, dim(ORANGE, 0.55), 1.0, 4)
-
-# ---- the beast on the mountain's shoulder, against the moon (a 2D silhouette) ----
-# Standing on the peak beating its chest: massive shoulders, a small head sunk between them, the elbows out wide,
-# the forearms across the chest (drawn inside), short bowed legs.
-APE = [(-0.9, 0.0), (-1.1, -0.6), (-1.2, -1.4), (-1.35, -1.95), (-2.15, -2.2), (-2.35, -2.55), (-2.1, -3.05), (-1.45, -3.55),
-       (-0.6, -3.72), (-0.45, -4.0), (-0.25, -4.32), (0.25, -4.32), (0.45, -4.0), (0.6, -3.72), (1.45, -3.55), (2.1, -3.05),
-       (2.35, -2.55), (2.15, -2.2), (1.35, -1.95), (1.2, -1.4), (1.1, -0.6), (0.9, 0.0), (0.38, 0.0), (0.3, -0.85),
-       (0.0, -1.1), (-0.3, -0.85), (-0.38, 0.0)]
-def smooth(pts, n=4):
-    out_ = []; L = len(pts)
-    for a in range(L):
-        p0, p1, p2, p3 = (np.array(pts[(a + d) % L]) for d in (-1, 0, 1, 2))
-        for t in np.linspace(0, 1, n, endpoint=False):
-            out_.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
-    return out_
-foot = P((10, MY - 2, 426)); m = v.px(38, (10, MY, 426))
-ape = [(foot[0] + m * x_, foot[1] + m * y_) for x_, y_ in smooth(APE)]
-ad.polygon(ape, fill=(6, 0, 3)); gd.polygon(ape, fill=(0, 0, 0)); v.tube(ape + [ape[0]], mix(PINK, WHITE, 0.25), 1.4, 8)
-for side in (-1, 1):                                                   # the forearms across the chest, the fists
-    arm = [(foot[0] + m * side * 2.05, foot[1] - m * 2.4), (foot[0] + m * side * 1.1, foot[1] - m * 2.6), (foot[0] + m * side * 0.32, foot[1] - m * 2.85)]
-    v.tube(arm, mix(PINK, WHITE, 0.15), 1.1, 6)
-    f = (foot[0] + m * side * 0.3, foot[1] - m * 2.85); fr = m * 0.22
-    v.tube([(f[0] + fr * math.cos(t), f[1] + fr * math.sin(t)) for t in np.linspace(0, 6.3, 20)], mix(PINK, WHITE, 0.15), 1.0, 5)
-for ex in (-0.13, 0.13):
-    e = (foot[0] + m * ex, foot[1] - m * 4.05)
-    gd.ellipse([e[0] - 2.2 * S, e[1] - 2.2 * S, e[0] + 2.2 * S, e[1] + 2.2 * S], fill=mix(ORANGE, WHITE, 0.5))
 
 # ---- mist lying over the jungle at the mountain's foot ----
 mist = Image.new('L', (WS, HS)); md = ImageDraw.Draw(mist)
