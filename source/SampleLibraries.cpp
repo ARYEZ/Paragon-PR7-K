@@ -1504,6 +1504,40 @@ namespace libraries
         return library;
     }
 
+    const Library& zamplerPeaktime()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Peaktime";
+            l.folder = "Zampler Peaktime";
+            l.sfz = "SY Festival.sfz";
+            l.credit = "Peaktime by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "PEAKTIME";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
+    const Library& zamplerMelodic()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Melodic";
+            l.folder = "Zampler Melodic";
+            l.sfz = "SY Fomp.sfz";
+            l.credit = "Melodic by Zampler (your own copy: not shipped with PR7-K)";
+            l.what = "MELODIC";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     const Library& zamplerTraveller()
     {
         static const Library library = []
@@ -1767,7 +1801,7 @@ namespace libraries
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
                  &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
-                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster(), &zamplerLofiEdm(), &zamplerNordicNature(), &zamplerVoicesFromTheDark(), &zamplerElectroEncounter(), &zamplerTheAnalogon(), &zamplerMysticVoices(), &zamplerSpaceTrip(), &zamplerMorphologies(), &zamplerEnsoniqSq1(), &zamplerTapeSynths(), &zamplerMellotronOrchestra(), &zamplerTrapOrchestra(), &zamplerSolarEclipse(), &zamplerGlamour(), &zamplerElectricProphet(), &zamplerLayerz(), &zamplerFracturedSymphony(), &zamplerEarthenRituals(), &zamplerHouseIgnition(), &zamplerHyperVox(), &zamplerBassThrill(), &zamplerGameOfDrones(), &zamplerExplorer(), &zamplerFxplosion2(), &zamplerMagnificentSeven(), &zamplerLocoVocoBass(), &zamplerPro8(), &zamplerProphet12(), &zamplerZa2600(), &zamplerSynthClassics2(), &zamplerSynthClassics(), &zamplerMatriark(), &zamplerTrapEmpire(), &zamplerDeluxeHouzeJunkie(), &zamplerDeephouseFactory(), &zamplerTheIcon(), &zamplerMaxifreak(), &zamplerDarkOrchestra(), &zamplerHybridOrchestra(), &zamplerGrandConcertHarp(), &zamplerRevengeOfTheMayaGods(), &zamplerSynthMassive(), &zamplerAnalogPressure(), &zamplerAnaLogue(), &zamplerEthnicPads(), &zamplerTraveller(), &zamplerEthnicSymphony(), &vikingSandDune() };
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster(), &zamplerLofiEdm(), &zamplerNordicNature(), &zamplerVoicesFromTheDark(), &zamplerElectroEncounter(), &zamplerTheAnalogon(), &zamplerMysticVoices(), &zamplerSpaceTrip(), &zamplerMorphologies(), &zamplerEnsoniqSq1(), &zamplerTapeSynths(), &zamplerMellotronOrchestra(), &zamplerTrapOrchestra(), &zamplerSolarEclipse(), &zamplerGlamour(), &zamplerElectricProphet(), &zamplerLayerz(), &zamplerFracturedSymphony(), &zamplerEarthenRituals(), &zamplerHouseIgnition(), &zamplerHyperVox(), &zamplerBassThrill(), &zamplerGameOfDrones(), &zamplerExplorer(), &zamplerFxplosion2(), &zamplerMagnificentSeven(), &zamplerLocoVocoBass(), &zamplerPro8(), &zamplerProphet12(), &zamplerZa2600(), &zamplerSynthClassics2(), &zamplerSynthClassics(), &zamplerMatriark(), &zamplerTrapEmpire(), &zamplerDeluxeHouzeJunkie(), &zamplerDeephouseFactory(), &zamplerTheIcon(), &zamplerMaxifreak(), &zamplerDarkOrchestra(), &zamplerHybridOrchestra(), &zamplerGrandConcertHarp(), &zamplerRevengeOfTheMayaGods(), &zamplerSynthMassive(), &zamplerAnalogPressure(), &zamplerAnaLogue(), &zamplerEthnicPads(), &zamplerTraveller(), &zamplerEthnicSymphony(), &zamplerPeaktime(), &zamplerMelodic(), &vikingSandDune() };
     }
 
     juce::String refFor (const Library& library)

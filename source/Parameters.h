@@ -776,6 +776,16 @@ namespace ParamIDs
     inline constexpr auto icefireCrackle = "icefireCrackle";   // ICE: cracks; FIRE: pops
     inline constexpr auto icefireTone    = "icefireTone";      // ICE: how thin; FIRE: how dark
     inline constexpr auto icefireWidth   = "icefireWidth";     // the cracks, pops and haze across the sides
+
+    // ZERO G (1.74.0, version hint 82, effects::ZeroG): OASIS' signature: the sound floats at the end of every cycle
+    // and lands on the bar line; in presets.
+    inline constexpr auto zerogOn     = "zerogOn";
+    inline constexpr auto zerogAmount = "zerogAmount";   // 0 to 1: how much of each cycle floats (the macro's)
+    inline constexpr auto zerogCycle  = "zerogCycle";    // choice: effects::ZeroG::cycleNames
+    inline constexpr auto zerogRise   = "zerogRise";     // how far the sound drifts up, 0-12 semitones
+    inline constexpr auto zerogAir    = "zerogAir";      // the shimmer
+    inline constexpr auto zerogDrop   = "zerogDrop";     // the landing's boom and pump
+    inline constexpr auto zerogWidth  = "zerogWidth";    // how wide the float spreads
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";

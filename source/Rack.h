@@ -50,6 +50,7 @@
 #include "dsp/effects/Sidekick.h"
 #include "dsp/effects/WarDrums.h"
 #include "dsp/effects/IceFire.h"
+#include "dsp/effects/ZeroG.h"
 #include "dsp/effects/Modulation.h"
 #include "dsp/effects/MasterLimiter.h"
 #include "dsp/effects/MultibandComp.h"
@@ -162,6 +163,7 @@ struct Rack
     effects::Sidekick sidekick;       // 1.67.0 (ARCHETYPE)
     effects::WarDrums warDrums;       // 1.71.0 (LOST WORLD)
     effects::IceFire iceFire;         // 1.73.0 (SEVEN KINGDOMS)
+    effects::ZeroG zeroG;             // 1.74.0 (OASIS)
 
     // THE INSERT BUSES (stage 7d): A to D, each PR7-G's DRIVE and GLITCH (mono there: one a side here), MOD and LO-FI,
     // on the oscillators routed to it, before the sends (the bus sends at its own amounts) and the mix.

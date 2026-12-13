@@ -8,6 +8,7 @@
 #include "dsp/effects/Sidekick.h"
 #include "dsp/effects/WarDrums.h"
 #include "dsp/effects/IceFire.h"
+#include "dsp/effects/ZeroG.h"
 
 namespace
 {
@@ -710,6 +711,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, icefireCrackle, "Ice And Fire Crackle", { 0.0f, 1.0f }, d.crackle, asPercent, stageIceFire);
         add (layout, icefireTone, "Ice And Fire Tone", { 0.0f, 1.0f }, d.tone, asPercent, stageIceFire);
         add (layout, icefireWidth, "Ice And Fire Width", { 0.0f, 1.0f }, d.width, asPercent, stageIceFire);
+    }
+    // ZERO G (1.74.0): the sound floats and lands, in time with the song; in presets. Off and at 0.
+    {
+        constexpr int stageZeroG = 82;
+        using Z = effects::ZeroG;
+        const Z::Settings d;
+        addSwitch (layout, zerogOn, "Zero G On", d.on, stageZeroG);
+        add (layout, zerogAmount, "Zero G Amount", { 0.0f, 1.0f }, 0.0f, asPercent, stageZeroG);
+        addChoice (layout, zerogCycle, "Zero G Cycle", Z::cycleNames, d.cycle, stageZeroG);
+        add (layout, zerogRise, "Zero G Rise", { 0.0f, 1.0f }, d.rise, asPercent, stageZeroG);
+        add (layout, zerogAir, "Zero G Air", { 0.0f, 1.0f }, d.air, asPercent, stageZeroG);
+        add (layout, zerogDrop, "Zero G Drop", { 0.0f, 1.0f }, d.drop, asPercent, stageZeroG);
+        add (layout, zerogWidth, "Zero G Width", { 0.0f, 1.0f }, d.width, asPercent, stageZeroG);
     }
 
     // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.

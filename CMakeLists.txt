@@ -5,7 +5,7 @@ cmake_minimum_required(VERSION 3.24)
 set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
 set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "macOS architectures")
 
-project(ParagonX1 VERSION 1.73.0 LANGUAGES C CXX)
+project(ParagonX1 VERSION 1.74.0 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -117,6 +117,7 @@ target_sources(ParagonX1
         source/dsp/effects/Sidekick.cpp
         source/dsp/effects/WarDrums.cpp
         source/dsp/effects/IceFire.cpp
+        source/dsp/effects/ZeroG.cpp
         source/dsp/effects/Colossus.cpp
         source/dsp/effects/Canyon.cpp
         source/dsp/effects/JackIn.cpp
@@ -208,6 +209,7 @@ target_sources(ParagonX1
         source/ui/SidekickPage.cpp
         source/ui/WarDrumsPage.cpp
         source/ui/IceFirePage.cpp
+        source/ui/ZeroGPage.cpp
         source/ui/PressPage.cpp
         source/ui/PolymeterPage.cpp
         source/ui/OrnamentPage.cpp

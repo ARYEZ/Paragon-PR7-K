@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 54> list
+    inline constexpr std::array<Expansion, 55> list
     {{
         { "OFFWORLD", "OW",   // (1.70.0: NEON RAIN renamed, the owner's ask; was code NR)
           "Four neo-noir presets of PR7-K's own (a big polysynth brass lead, a turning drone, string-machine strings and a "
@@ -383,6 +383,15 @@ namespace expansions
           "(1.73.0) and MACRO 3, ICE AND FIRE: each preset takes its place's side, the North's sounds freezing and "
           "cracking, the dragons' lands warming, burning and roaring. Our own sounds. Then Zampler's Traveller and Ethnic "
           "Symphony, as sampled (your own copies), each named for the place its sound is closest to." },
+        { "OASIS", "OA",
+          "Ready Player One's two worlds and the hunt between them: the Stacks (a lonely, gritty lead from a trailer "
+          "tower, dirty smog, a junkyard bass, a hideout's cheap keyboard, a power rig's buzzing arp, a scrap-metal "
+          "tick), the OASIS (Parzival's anthem supersaw, Planet Incipio's glittering pad, the Distracted Globe's pumping "
+          "club bass, Halliday's arcade bells, a zero-gravity trance arp, the copper key's festival pluck) and the Hunt "
+          "(a DeLorean racing lead, Castle Anorak's dark build, IOI's marching Sixers, the Orb of Osuvox, a race run "
+          "backwards, the crystal key). Built round ZERO G (1.74.0) and MACRO 3, ZERO G: the sound floats at the end of "
+          "every cycle and lands on the bar line with a boom and a pump. Our own sounds. Then Zampler's Peaktime and "
+          "Melodic, as sampled (your own copies)." },
 
     }};
 }

@@ -152,6 +152,8 @@ namespace libraries
     const Library& zamplerAnaLogue();            // (1.67.0) ARCHETYPE's acid and techno
     const Library& zamplerEthnicPads();          // (1.71.0) LOST WORLD's choirs and island pads
     const Library& zamplerTraveller();           // (1.73.0) SEVEN KINGDOMS' places across the world
+    const Library& zamplerPeaktime();        // (1.74.0) OASIS
+    const Library& zamplerMelodic();
     const Library& zamplerEthnicSymphony();      // (1.73.0) SEVEN KINGDOMS' too
     const Library& zamplerDarkOrchestra();       // (1.64.0) RAPTURE's
     const Library& zamplerHybridOrchestra();

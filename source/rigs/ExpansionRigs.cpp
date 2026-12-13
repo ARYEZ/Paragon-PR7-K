@@ -713,6 +713,79 @@ namespace
         { "Keys", "Nthetic Sitar", "SY Nthetic Sitar", -1.27f },
         { "Keys", "Solar Nexus", "SY Solar Nexus", -13.09f },
     };
+    // (1.74.0) OASIS: Zampler's Peaktime and Melodic, less the patches whose recordings other banks play.
+    static const Patch oasisPeaktime[] {
+        { "Bass", "Horse Rider", "BS Horse Rider", -2.43f },
+        { "Bass", "Silver Box", "BS Silver Box", -3.70f },
+        { "Bass", "Slurper", "BS Slurper", -3.24f },
+        { "Bass", "Wobber", "BS Wobber", -6.98f },
+        { "Drums", "Cymbals", "DR Cymbals", -3.23f },
+        { "Drums", "Plastic Drummer", "DR Plastic Drummer", -2.39f },
+        { "Lead", "Flutey Lead", "LD Flutey", -4.37f },
+        { "Lead", "Marcos A086", "LD Marcos A086", -8.51f },
+        { "Lead", "Nasa Lead", "LD Nasa", 2.68f },
+        { "Lead", "Paraglider Lead II", "LD Paraglider", 0.13f },
+        { "Lead", "Syncatron", "LD Syncatron", -4.17f },
+        { "Pad", "Bit Logic", "PD Bit Logic", 2.43f },
+        { "Pad", "Meditation", "PD Meditation", -8.65f },
+        { "Pad", "Orchestrance", "PD Orchestrance", -4.52f },
+        { "Pad", "Zatch Pad", "PD Zatch", -10.89f },
+        { "Keys", "Bello Keys", "SY Bello", -5.17f },
+        { "Keys", "Boulevard", "SY Boulevard", -0.22f },
+        { "Keys", "Chicago Chic", "SY Chicago Chic", 5.58f },
+        { "Keys", "Death By Acid 1", "SY Death By Acid 1", -12.01f },
+        { "Keys", "Death By Acid 2", "SY Death By Acid 2", -11.79f },
+        { "Keys", "Evertalky", "SY Evertalky", -7.73f },
+        { "Keys", "Ferrum", "SY Ferrum", -4.40f },
+        { "Keys", "Festival Keys", "SY Festival", 3.88f },
+        { "Keys", "Happy Happy", "SY Happy Happy", -6.83f },
+        { "Keys", "Heavy Mental", "SY Heavy Mental", -10.76f },
+        { "Keys", "Instability", "SY Instability", -9.05f },
+        { "Keys", "Katies Keys", "SY Katies Keys", -4.60f },
+        { "Keys", "Lazer Unicorn", "SY Lazer Unicorn", -6.04f },
+        { "Keys", "Malekki", "SY Malekki", 6.95f },
+        { "Keys", "Melting Keys", "SY Melting", 5.78f },
+        { "Keys", "Passionata", "SY Passionata", -11.77f },
+        { "Keys", "That Analogue", "SY That Analogue", -5.99f },
+        { "Keys", "That Analogue WET", "SY That Analogue WET", -4.40f },
+    };
+    static const Patch oasisMelodic[] {
+        { "Bass", "Deep Diver Bass", "BS Deep Diver", 1.66f },
+        { "Bass", "Progrock", "BS Progrock", -1.41f },
+        { "Bass", "Seek And Destroy", "BS Seek And Destroy", -0.55f },
+        { "Bass", "Stormer", "BS Stormer", -0.67f },
+        { "Bass", "Wauuuuu", "BS Wauuuuu", -0.70f },
+        { "Lead", "Akkordarbeit", "LD Akkordarbeit", 4.01f },
+        { "Lead", "Bright Star", "LD Bright Star", 2.82f },
+        { "Lead", "Contemporary", "LD Contemporary", 2.56f },
+        { "Lead", "Electro Shocker", "LD Electro Shocker", 1.56f },
+        { "Lead", "Glass Organist", "LD Glass Organist", 3.67f },
+        { "Lead", "Housemacher", "LD Housemacher", 2.56f },
+        { "Lead", "Like Silk Lead", "LD Like Silk", 4.16f },
+        { "Lead", "Push It", "LD Push It", 1.74f },
+        { "Lead", "Square Five", "LD Square Five", -3.18f },
+        { "Lead", "Wave Bells", "LD Wave Bells", 1.62f },
+        { "Pad", "Sandy Beach", "PD Sandy Beach", -1.92f },
+        { "Pad", "Ultra Fox", "PD Ultra Fox", 0.09f },
+        { "Keys", "Analog Freak", "SY Analog Freak", -7.78f },
+        { "Keys", "Belleristic", "SY Belleristic", -1.02f },
+        { "Keys", "Drummy Keys", "SY Drummy", 7.43f },
+        { "Keys", "Ecleptic", "SY Ecleptic", -5.38f },
+        { "Keys", "Fomp Keys", "SY Fomp", 5.42f },
+        { "Keys", "Guitar Guy", "SY Guitar Guy", -1.28f },
+        { "Keys", "Heart Sweetener", "SY Heart Sweetener", -2.36f },
+        { "Keys", "Komplott", "SY Komplott", 5.98f },
+        { "Keys", "Mandalas", "SY Mandalas", -7.28f },
+        { "Keys", "Melodramatic", "SY Melodramatic", 3.22f },
+        { "Keys", "Perky Pearls", "SY Perky Pearls", 9.40f },
+        { "Keys", "Pluck Hug", "SY Pluck Hug", 11.06f },
+        { "Keys", "Pluckiat", "SY Pluckiat", 9.56f },
+        { "Keys", "Shortchord", "SY Shortchord", 9.26f },
+        { "Keys", "Snapper Keys", "SY Snapper", 6.78f },
+        { "Keys", "The Base", "SY The Base", -3.77f },
+        { "Keys", "Thick Plucker", "SY Thick Plucker", 8.66f },
+        { "Keys", "Zero Thirty", "SY Zero Thirty", -2.15f },
+    };
 
     // (1.69.0, the owner's ask) PANGEA's trap side and its lo-fi pianos moved to banks they suit: Trap Orchestra's 808s,
     // trap keys and trap percussion to SUNTHRONE (its films' scores set 808s beside African drums and marimba), and
@@ -22111,6 +22184,473 @@ namespace
         zamplerBank (x, libraries::zamplerEthnicSymphony(), skEthnicSymphony, "Ethnic Symphony", bankText, bankFinish, last);
     }
 
+    // ---- OASIS (1.74.0, the owner's theme (Ready Player One: the grim Stacks of 2045, the dazzling virtual world of the
+    // OASIS, and the hunt for the egg, the race and the war with IOI) and name). 18 presets of our own in three columns,
+    // the Stacks / the OASIS / the Hunt, festival-sized: supersaws, pumping basses and euphoric arps beside the grim
+    // real world. MACRO 3 ZERO G on every preset: the sound floats at the end of every cycle and lands on the bar line.
+    // Our own sounds, not tuned by ear.
+    struct Gravity
+    {
+        int cycle = 1;         // effects::ZeroG::cycleNames: 1 BAR, 2 BARS, 4 BARS
+        float rise = 0.5f, air = 0.5f, drop = 0.6f, width = 0.6f;
+        float top = 1.0f;      // the macro's AMOUNT at full
+    };
+
+    void zeroG (Builder& b, Gravity g)
+    {
+        b.set (ParamIDs::zerogOn, 1.0f).set (ParamIDs::zerogAmount, 0.0f).set (ParamIDs::zerogCycle, (float) g.cycle)
+         .set (ParamIDs::zerogRise, g.rise).set (ParamIDs::zerogAir, g.air).set (ParamIDs::zerogDrop, g.drop)
+         .set (ParamIDs::zerogWidth, g.width);
+        route (b, "macro3", ParamIDs::zerogAmount, g.top);   // the macro is AMOUNT: nothing else
+    }
+
+    void oasis (Expansion x)
+    {
+        using LW = synth::mod::LfoWave;
+        using AM = synth::arp::Mode;
+        const auto unison = [] (Builder& b, int o, int voices, float mix, float detune, float spread)
+        {
+            b.osc (o, "UniVoices", (float) voices).osc (o, "UniMix", mix).osc (o, "UniDetune", detune).osc (o, "UniSpread", spread);
+        };
+        const auto on = [] (Builder& b, int o, float wave, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        };
+        const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Gain", 0.0f).osc (o, "Noise", 0.5f).osc (o, "NoiseColour", colour)
+             .osc (o, "NoiseWidth", 2.0f).osc (o, "Volume", volume);
+        };
+        const auto lfo = [] (Builder& b, int l, LW wave, float hz)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), hz)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
+        {
+            for (const auto o : oscs)
+                b.osc (o, "Arp", 1.0f);
+            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
+             .set (ParamIDs::arp (0, "Gate"), gate);
+        };
+        const auto fm = [] (Builder& b, int o, float ratio, float amount)
+        {
+            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        // The festival sidechain: the step sequencer ducking each beat.
+        const auto pump = [] (Builder& b, float depth)
+        {
+            b.set (ParamIDs::seqOn, 1.0f).set (ParamIDs::seqMode, (float) synth::seq::Mode::mono)
+             .set (ParamIDs::seqVolMix, depth).set (ParamIDs::seqGate, 1.0f).set (ParamIDs::seqContour, 0.5f)
+             .set (ParamIDs::seqDivision, division ("1/16")).set (ParamIDs::seqLength, 4.0f);
+            const float levels[] { 0.1f, 0.55f, 0.85f, 1.0f };
+            for (int k = 0; k < synth::seq::maxSteps; ++k)
+            {
+                auto& step = b.rig.modulation.stepPattern.rows[0][(size_t) k];
+                step.on = true;
+                step.level = levels[k % 4];
+            }
+        };
+        const auto finish = [] (Builder& b, RT room, float size, float mix)
+        {
+            macros (b, "BRIGHT", "SPACE", "ZERO G");
+            reverb (b, room, size, mix, 20.0f, 5.0f);
+            space (b);
+        };
+
+        // ---- LEADS -------------------------------------------------------------------------------------------
+        auto tower = x.make ("Trailer Tower", 1, { "Lead", "Stacks", "Mono", "Gritty" },
+            "The Stacks: trailers piled twenty high, a kid alone in his hideout. A lonely, gritty lead: a square and a saw "
+            "a hair apart through a driven filter, a little bit crush, gliding between notes, a slow vibrato. MACRO 3: ZERO "
+            "G, the real world falling away. MOD WHEEL: more vibrato. MACROS: BRIGHT, SPACE, ZERO G.");
+        tower.osc (0, "Wave", pulse).osc (0, "Width", 0.35f).osc (0, "Volume", 0.42f).osc (0, "Crush", 0.12f).osc (0, "CrushMode", 0.0f)
+             .osc (0, "VibAmount", 8.0f).osc (0, "VibRate", 5.0f).osc (0, "VibFade", 600.0f);
+        on (tower, 1, saw, 0.3f);
+        tower.osc (1, "Fine", 9.0f).osc (1, "VibAmount", 8.0f).osc (1, "VibRate", 5.0f).osc (1, "VibFade", 600.0f);
+        tower.filter (FilterType::lp24, 1200.0f, 0.25f, 0.35f).filterEnvelope (20.0f, 500.0f, 0.5f, 400.0f)
+             .set (ParamIDs::fltKey, 0.5f).set (ParamIDs::fltDrive, 0.45f)
+             .ampEnvelope (10.0f, 400.0f, 0.85f, 400.0f)
+             .mono (90.0f);
+        route (tower, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (tower, "modWheel", ParamIDs::osc (1, "VibAmount"), 0.3f);
+        route (tower, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (tower, "1/8 dotted", 0.35f, 0.14f, true, 4.0f);
+        finish (tower, RT::room, 0.6f, 0.16f);
+        zeroG (tower, { 1, 0.4f, 0.45f, 0.5f, 0.5f });
+        tower.set (ParamIDs::patchLevel, -8.6f);
+        x.add (tower);
+
+        auto parzival = x.make ("Parzival", 2, { "Lead", "OASIS", "Supersaw", "Anthem" },
+            "The OASIS: the hero's anthem, a festival-sized supersaw lead. Seven saws spread wide and an octave above them, "
+            "a sine underneath, the filter opening on every note, a gentle glide. MACRO 3: ZERO G, the lead floating up an "
+            "octave before the drop. MOD WHEEL: brighter. MACROS: BRIGHT, SPACE, ZERO G.");
+        parzival.osc (0, "Wave", saw).osc (0, "Volume", 0.36f);
+        unison (parzival, 0, 7, 0.8f, 0.2f, 0.9f);
+        on (parzival, 1, saw, 0.16f);
+        parzival.osc (1, "Transpose", 12.0f);
+        unison (parzival, 1, 5, 0.75f, 0.15f, 0.8f);
+        on (parzival, 2, sine, 0.22f);
+        parzival.osc (2, "Filter", 0.0f);
+        parzival.filter (FilterType::lp24, 2800.0f, 0.12f, 0.3f).filterEnvelope (5.0f, 400.0f, 0.7f, 400.0f)
+                .set (ParamIDs::fltKey, 0.4f)
+                .ampEnvelope (5.0f, 400.0f, 0.9f, 350.0f)
+                .mono (40.0f);
+        route (parzival, "modWheel", ParamIDs::fltCutoff, 0.2f);
+        route (parzival, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (parzival, "1/8 dotted", 0.4f, 0.18f, true, 5.0f);
+        finish (parzival, RT::hall, 0.8f, 0.22f);
+        zeroG (parzival, { 1, 1.0f, 0.65f, 0.7f, 0.7f });
+        parzival.set (ParamIDs::patchLevel, -3.4f);
+        x.add (parzival);
+
+        auto delorean = x.make ("DeLorean Run", 3, { "Lead", "Hunt", "Sync", "Race" },
+            "The Hunt: the first key's race through a city that tries to kill you. A racing lead, a saw synced to a "
+            "sweeping pitch envelope on every note so it tears in like an engine, a square an octave down. MACRO 3: ZERO "
+            "G, the car leaving the road. MOD WHEEL: more sync. MACROS: BRIGHT, SPACE, ZERO G.");
+        delorean.osc (0, "Wave", saw).osc (0, "Volume", 0.42f)
+                .osc (0, "SyncAmount", 0.25f).osc (0, "SyncEnv", 0.45f).osc (0, "SyncEnvTime", 250.0f);
+        on (delorean, 1, pulse, 0.24f);
+        delorean.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.5f);
+        delorean.filter (FilterType::lp24, 3200.0f, 0.2f, 0.2f).filterEnvelope (0.0f, 300.0f, 0.6f, 300.0f)
+                .set (ParamIDs::fltKey, 0.4f)
+                .ampEnvelope (3.0f, 300.0f, 0.85f, 250.0f)
+                .mono (25.0f);
+        route (delorean, "modWheel", ParamIDs::osc (0, "SyncAmount"), 0.3f);
+        route (delorean, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (delorean, "1/16", 0.3f, 0.12f, true, 5.0f);
+        finish (delorean, RT::plate, 0.6f, 0.14f);
+        zeroG (delorean, { 0, 0.6f, 0.4f, 0.7f, 0.6f });
+        delorean.set (ParamIDs::patchLevel, 0.7f);
+        x.add (delorean);
+
+        // ---- PADS --------------------------------------------------------------------------------------------
+        auto smog = x.make ("Stacks Smog", 4, { "Pad", "Stacks", "Dirty", "Hum" },
+            "The Stacks under a grey sky: dirty, humming air between the trailers. Two saws a long way apart through a "
+            "dark filter that breathes slowly, a mains hum underneath, grit in the air. MACRO 3: ZERO G, lifted out of the "
+            "smog. MOD WHEEL: more grit. MACROS: BRIGHT, SPACE, ZERO G.");
+        smog.osc (0, "Wave", saw).osc (0, "Volume", 0.34f);
+        unison (smog, 0, 5, 0.7f, 0.3f, 0.8f);
+        on (smog, 1, pulse, 0.18f);
+        smog.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.3f);
+        noiseOsc (smog, 2, 0.06f, 0.6f);
+        smog.filter (FilterType::lp24, 900.0f, 0.2f, 0.2f).filterEnvelope (900.0f, 1200.0f, 0.6f, 1500.0f)
+            .set (ParamIDs::fltKey, 0.3f).set (ParamIDs::fltDrive, 0.35f)
+            .ampEnvelope (900.0f, 1000.0f, 0.9f, 1800.0f);
+        lfo (smog, 0, LW::sine, 0.12f);
+        route (smog, "lfo1", ParamIDs::fltCutoff, 0.08f);
+        route (smog, "modWheel", ParamIDs::osc (2, "Volume"), 0.08f);
+        route (smog, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (smog, RT::hall, 0.7f, 0.22f);
+        zeroG (smog, { 2, 0.3f, 0.7f, 0.4f, 0.6f });
+        smog.set (ParamIDs::patchLevel, -13.2f);
+        x.add (smog);
+
+        auto incipio = x.make ("Planet Incipio", 5, { "Pad", "OASIS", "Supersaw", "Glitter" },
+            "The OASIS's first world: a huge, glittering festival pad. Wide supersaws a fifth apart, a sparkling triangle "
+            "two octaves up shimmering, the filter rising slowly as you hold. MACRO 3: ZERO G, the pad lifting off into the "
+            "sky. MOD WHEEL: more glitter. MACROS: BRIGHT, SPACE, ZERO G.");
+        incipio.osc (0, "Wave", saw).osc (0, "Volume", 0.28f)
+               .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.45f);
+        unison (incipio, 0, 7, 0.8f, 0.22f, 1.0f);
+        on (incipio, 1, triangle, 0.1f);
+        incipio.osc (1, "Transpose", 24.0f).osc (1, "VibAmount", 10.0f).osc (1, "VibRate", 6.0f);
+        incipio.filter (FilterType::lp24, 1800.0f, 0.1f, 0.3f).filterEnvelope (1500.0f, 2000.0f, 0.7f, 2000.0f)
+               .set (ParamIDs::fltKey, 0.3f)
+               .ampEnvelope (600.0f, 1000.0f, 0.9f, 2200.0f);
+        route (incipio, "modWheel", ParamIDs::osc (1, "Volume"), 0.1f);
+        route (incipio, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (incipio, "1/4 dotted", 0.4f, 0.14f, true, 5.0f);
+        finish (incipio, RT::hall, 0.9f, 0.28f);
+        zeroG (incipio, { 1, 0.7f, 0.85f, 0.6f, 0.8f });
+        incipio.set (ParamIDs::patchLevel, -6.4f);
+        x.add (incipio);
+
+        auto anorak = x.make ("Castle Anorak", 6, { "Pad", "Hunt", "Dark", "Build" },
+            "The Hunt's last fortress, the whole OASIS at war outside its walls: a dark, epic build. Low saws and a choir-"
+            "like square through a filter that climbs over eight seconds, a sub underneath, the tension rising the longer "
+            "you hold. MACRO 3: ZERO G, the battle going weightless. MOD WHEEL: the climb faster. MACROS: BRIGHT, SPACE, ZERO G.");
+        anorak.osc (0, "Wave", saw).osc (0, "Volume", 0.3f);
+        unison (anorak, 0, 5, 0.7f, 0.15f, 0.8f);
+        on (anorak, 1, pulse, 0.2f);
+        anorak.osc (1, "Width", 0.2f).osc (1, "Transpose", 12.0f);
+        on (anorak, 2, sine, 0.25f);
+        anorak.osc (2, "Transpose", -12.0f).osc (2, "Filter", 0.0f);
+        anorak.filter (FilterType::lp24, 400.0f, 0.3f, 0.65f).filterEnvelope (8000.0f, 2000.0f, 1.0f, 2000.0f)
+              .set (ParamIDs::fltKey, 0.3f)
+              .ampEnvelope (1200.0f, 1000.0f, 0.95f, 2000.0f);
+        route (anorak, "modWheel", ParamIDs::fltCutoff, 0.25f);
+        route (anorak, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (anorak, RT::cathedral, 0.85f, 0.26f);
+        zeroG (anorak, { 2, 0.5f, 0.6f, 0.9f, 0.6f });
+        anorak.set (ParamIDs::patchLevel, -7.6f);
+        x.add (anorak);
+
+        // ---- BASSES ------------------------------------------------------------------------------------------
+        auto junkyard = x.make ("Junkyard Bass", 7, { "Bass", "Stacks", "Distorted", "Rust" },
+            "The Stacks' junkyard: a rusty, distorted bass, a square and a saw an octave down driven hard through a low "
+            "filter, a little bit crush on the top. MACRO 3: ZERO G, the junk lifting off the ground. MOD WHEEL: more "
+            "rust. MACROS: BRIGHT, SPACE, ZERO G.");
+        junkyard.osc (0, "Wave", pulse).osc (0, "Width", 0.45f).osc (0, "Volume", 0.45f).osc (0, "Crush", 0.1f).osc (0, "CrushMode", 0.0f);
+        on (junkyard, 1, saw, 0.35f);
+        junkyard.osc (1, "Transpose", -12.0f);
+        junkyard.filter (FilterType::lp24, 500.0f, 0.3f, 0.4f).filterEnvelope (0.0f, 250.0f, 0.3f, 200.0f)
+                .set (ParamIDs::fltKey, 0.3f).set (ParamIDs::fltDrive, 0.75f)
+                .ampEnvelope (2.0f, 300.0f, 0.8f, 180.0f)
+                .mono (0.0f);
+        route (junkyard, "modWheel", ParamIDs::osc (0, "Crush"), 0.2f);
+        route (junkyard, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (junkyard, RT::room, 0.4f, 0.06f);
+        zeroG (junkyard, { 0, 0.3f, 0.3f, 0.7f, 0.4f });
+        junkyard.set (ParamIDs::patchLevel, -6.8f);
+        x.add (junkyard);
+
+        auto globe = x.make ("Distracted Globe", 8, { "Bass", "OASIS", "Pump", "Club" },
+            "The OASIS's zero-gravity nightclub: a pumping club bass, a saw and a sub sine ducking on every beat as if "
+            "sidechained to the kick, the filter opening on each note. MACRO 3: ZERO G, the dancefloor losing its gravity "
+            "and slamming back down. MOD WHEEL: a deeper pump. MACROS: BRIGHT, SPACE, ZERO G.");
+        globe.osc (0, "Wave", saw).osc (0, "Volume", 0.36f);
+        unison (globe, 0, 3, 0.5f, 0.1f, 0.4f);
+        on (globe, 1, sine, 0.45f);
+        globe.osc (1, "Transpose", -12.0f).osc (1, "Filter", 0.0f);
+        globe.filter (FilterType::lp24, 700.0f, 0.25f, 0.5f).filterEnvelope (0.0f, 220.0f, 0.3f, 200.0f)
+             .set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (2.0f, 300.0f, 0.9f, 200.0f)
+             .mono (0.0f);
+        pump (globe, 0.75f);
+        route (globe, "modWheel", ParamIDs::seqVolMix, 0.25f);
+        route (globe, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (globe, RT::room, 0.5f, 0.06f);
+        zeroG (globe, { 0, 0.5f, 0.5f, 0.45f, 0.6f });
+        globe.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling at full ZERO G
+        globe.set (ParamIDs::patchLevel, 6.1f);
+        x.add (globe);
+
+        auto sixers = x.make ("Sixers", 9, { "Bass", "Hunt", "Corporate", "March" },
+            "IOI's army of numbered, uniformed avatars: a cold, corporate, marching bass. A narrow square and an FM sine "
+            "struck hard and clean, the filter closing fast on every note, not a hair of warmth. MACRO 3: ZERO G, the army "
+            "falling through the sky. MOD WHEEL: a harder strike. MACROS: BRIGHT, SPACE, ZERO G.");
+        sixers.osc (0, "Wave", pulse).osc (0, "Width", 0.2f).osc (0, "Volume", 0.35f);
+        on (sixers, 1, sine, 0.45f);
+        sixers.osc (1, "Transpose", -12.0f).osc (1, "PhaseRand", 0.0f);
+        fm (sixers, 1, 2.0f, 0.25f);
+        sixers.filter (FilterType::lp24, 600.0f, 0.15f, 0.55f).filterEnvelope (0.0f, 140.0f, 0.15f, 100.0f)
+              .set (ParamIDs::fltKey, 0.4f)
+              .ampEnvelope (1.0f, 250.0f, 0.7f, 120.0f)
+              .mono (0.0f);
+        route (sixers, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (sixers, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (sixers, RT::room, 0.4f, 0.05f);
+        zeroG (sixers, { 1, 0.4f, 0.4f, 0.6f, 0.5f });
+        sixers.set (ParamIDs::patchLevel, 2.3f);
+        x.add (sixers);
+
+        // ---- KEYS --------------------------------------------------------------------------------------------
+        auto hideout = x.make ("Hideout Keys", 10, { "Keys", "Stacks", "Cheap", "Warm" },
+            "A hideout in a stacked van: a cheap, warm 1980s home keyboard, a square and a triangle with a soft attack "
+            "and a wobbly chorus, a bit of tape wow. MACRO 3: ZERO G, the hideout dissolving into the OASIS. MOD WHEEL: "
+            "more wow. MACROS: BRIGHT, SPACE, ZERO G.");
+        hideout.osc (0, "Wave", pulse).osc (0, "Width", 0.5f).osc (0, "Volume", 0.3f);
+        on (hideout, 1, triangle, 0.3f);
+        hideout.osc (1, "Transpose", 12.0f).osc (1, "Fine", 5.0f);
+        lfo (hideout, 0, LW::sine, 0.7f);
+        route (hideout, "lfo1", ParamIDs::osc (0, "Fine"), 0.08f);
+        route (hideout, "lfo1", ParamIDs::osc (1, "Fine"), 0.08f);
+        hideout.filter (FilterType::lp12, 2400.0f, 0.05f, 0.3f).filterEnvelope (0.0f, 600.0f, 0.4f, 500.0f)
+               .set (ParamIDs::fltKey, 0.5f)
+               .ampEnvelope (6.0f, 900.0f, 0.55f, 500.0f);
+        pkVelocity (hideout, 0.4f, 0.3f, 0.5f);
+        route (hideout, "modWheel", ParamIDs::osc (1, "Fine"), 0.15f);
+        route (hideout, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (hideout, RT::room, 0.5f, 0.16f);
+        zeroG (hideout, { 1, 0.5f, 0.6f, 0.5f, 0.6f });
+        hideout.set (ParamIDs::patchLevel, -5.0f);
+        x.add (hideout);
+
+        auto halliday = x.make ("Halliday's Keys", 11, { "Keys", "OASIS", "Bell", "Arcade" },
+            "The OASIS's creator and his love of old games: nostalgic arcade bells, a sine struck with FM at a bell's ratio, "
+            "a square chime two octaves up dying fast, ringing long. MACRO 3: ZERO G, the bells floating up through the "
+            "screen. MOD WHEEL: a brighter strike. MACROS: BRIGHT, SPACE, ZERO G.");
+        halliday.osc (0, "Wave", sine).osc (0, "Volume", 0.42f).osc (0, "PhaseRand", 0.0f);
+        fm (halliday, 0, 4.0f, 0.3f);
+        pkShot (halliday, 0, { { 0.0f, 1.0f, -0.5f }, { 0.6f, 0.0f, 0.0f } });
+        route (halliday, "env1", ParamIDs::osc (0, "FmAmount"), 0.2f);
+        on (halliday, 1, pulse, 0.08f);
+        halliday.osc (1, "Transpose", 24.0f).osc (1, "Width", 0.5f).osc (1, "PhaseRand", 0.0f);
+        pkPartial (halliday, 1, 2, 0.08f, 0.35f);
+        halliday.filter (FilterType::lp12, 7000.0f, 0.0f, 0.0f)
+                .ampEnvelope (1.0f, 2200.0f, 0.0f, 1500.0f);
+        route (halliday, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (halliday, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (halliday, "1/8 dotted", 0.35f, 0.14f, true, 5.0f);
+        finish (halliday, RT::hall, 0.7f, 0.2f);
+        zeroG (halliday, { 1, 0.7f, 0.7f, 0.5f, 0.7f });
+        halliday.set (ParamIDs::patchLevel, -3.0f);
+        x.add (halliday);
+
+        auto osuvox = x.make ("Orb Of Osuvox", 12, { "Keys", "Hunt", "Glass", "Dark" },
+            "The Hunt's dark artifact, the orb that stops a world: dark, glassy keys. Two sines a ninth apart, ring-"
+            "modulated into a hollow glass tone, through a low filter, ringing on into a long dark hall. MACRO 3: ZERO G, "
+            "the orb's spell lifting everything. MOD WHEEL: more ring. MACROS: BRIGHT, SPACE, ZERO G.");
+        osuvox.osc (0, "Wave", sine).osc (0, "Volume", 0.42f).osc (0, "PhaseRand", 0.0f)
+              .osc (0, "AmShape", 0.0f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.683f).osc (0, "AmAmount", 0.35f);
+        on (osuvox, 1, sine, 0.2f);
+        osuvox.osc (1, "Transpose", 14.0f).osc (1, "PhaseRand", 0.0f);
+        osuvox.filter (FilterType::lp24, 2600.0f, 0.15f, 0.2f).filterEnvelope (0.0f, 900.0f, 0.4f, 1200.0f)
+              .set (ParamIDs::fltKey, 0.5f)
+              .ampEnvelope (2.0f, 2500.0f, 0.25f, 1800.0f);
+        route (osuvox, "modWheel", ParamIDs::osc (0, "AmAmount"), 0.3f);
+        route (osuvox, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (osuvox, RT::cathedral, 0.8f, 0.24f);
+        zeroG (osuvox, { 2, 0.6f, 0.8f, 0.6f, 0.6f });
+        osuvox.set (ParamIDs::patchLevel, -2.4f);
+        x.add (osuvox);
+
+        // ---- ARPS --------------------------------------------------------------------------------------------
+        auto rig = x.make ("Power Rig Arp", 13, { "Arp", "Stacks", "Machine", "Buzz" },
+            "The Stacks run on stolen power: a buzzing machine arp, a narrow pulse stepping through your chord in "
+            "sixteenths, a ring-modulated buzz on each step, the filter snapping. MACRO 3: ZERO G, the power cutting out "
+            "and the room floating. MOD WHEEL: more buzz. MACROS: BRIGHT, SPACE, ZERO G.");
+        rig.osc (0, "Wave", pulse).osc (0, "Width", 0.15f).osc (0, "Volume", 0.4f)
+           .osc (0, "AmShape", 0.0f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.573f).osc (0, "AmAmount", 0.2f);
+        arpOn (rig, { 0 }, AM::up, "1/16", 2.0f, 0.5f);
+        on (rig, 1, saw, 0.18f);   // the keys layer under the arp
+        rig.osc (1, "Transpose", -12.0f);
+        rig.filter (FilterType::lp24, 1400.0f, 0.3f, 0.45f).filterEnvelope (0.0f, 140.0f, 0.2f, 100.0f)
+           .set (ParamIDs::fltKey, 0.5f)
+           .ampEnvelope (1.0f, 220.0f, 0.5f, 150.0f);
+        route (rig, "modWheel", ParamIDs::osc (0, "AmAmount"), 0.3f);
+        route (rig, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (rig, "1/8", 0.3f, 0.12f, true, 4.0f);
+        finish (rig, RT::room, 0.5f, 0.1f);
+        zeroG (rig, { 0, 0.5f, 0.4f, 0.45f, 0.6f });
+        rig.set (ParamIDs::patchLevel, 3.1f);
+        x.add (rig);
+
+        auto dance = x.make ("Zero-G Dance", 14, { "Arp", "OASIS", "Trance", "Euphoric" },
+            "The Distracted Globe's dancefloor floating in zero gravity: a euphoric trance arp, a supersaw stepping up and "
+            "down your chord over two octaves in sixteenths, a gate that snaps, pumping on the beat. MACRO 3: ZERO G, the "
+            "whole floor lifting off. MOD WHEEL: brighter. MACROS: BRIGHT, SPACE, ZERO G.");
+        dance.osc (0, "Wave", saw).osc (0, "Volume", 0.38f);
+        unison (dance, 0, 5, 0.75f, 0.18f, 0.8f);
+        arpOn (dance, { 0 }, AM::upDown, "1/16", 2.0f, 0.55f);
+        on (dance, 1, triangle, 0.14f);   // the keys layer under the arp
+        dance.filter (FilterType::lp24, 2200.0f, 0.2f, 0.4f).filterEnvelope (0.0f, 180.0f, 0.3f, 150.0f)
+             .set (ParamIDs::fltKey, 0.5f)
+             .ampEnvelope (1.0f, 250.0f, 0.6f, 150.0f);
+        pump (dance, 0.5f);
+        route (dance, "modWheel", ParamIDs::fltCutoff, 0.2f);
+        route (dance, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (dance, "1/8 dotted", 0.4f, 0.16f, true, 5.0f);
+        finish (dance, RT::hall, 0.7f, 0.18f);
+        zeroG (dance, { 1, 1.0f, 0.75f, 0.5f, 0.8f });
+        dance.set (ParamIDs::limitOn, 1.0f).set (ParamIDs::limitCeiling, -1.0f);   // a ceiling at full ZERO G
+        dance.set (ParamIDs::patchLevel, 2.2f);
+        x.add (dance);
+
+        auto backwards = x.make ("Backwards Race", 15, { "Arp", "Hunt", "Reverse", "Race" },
+            "The race won by driving backwards: an arp that runs in reverse, stepping down your chord in eighth-note "
+            "triplets, every step swelling in backwards and cut off short. MACRO 3: ZERO G, the track falling away. MOD "
+            "WHEEL: brighter. MACROS: BRIGHT, SPACE, ZERO G.");
+        backwards.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        on (backwards, 1, pulse, 0.2f);
+        backwards.osc (1, "Transpose", 12.0f).osc (1, "Width", 0.4f);
+        arpOn (backwards, { 0, 1 }, AM::down, "1/8", 2.0f, 0.9f);
+        backwards.set (ParamIDs::arp (0, "Timing"), 1.0f);   // triplets
+        on (backwards, 2, sine, 0.16f);   // the keys layer under the arp
+        backwards.osc (2, "Transpose", -12.0f).osc (2, "Filter", 0.0f);
+        backwards.filter (FilterType::lp24, 1800.0f, 0.2f, 0.4f).filterEnvelope (180.0f, 20.0f, 1.0f, 40.0f)
+                 .set (ParamIDs::fltKey, 0.5f)
+                 .ampEnvelope (170.0f, 50.0f, 0.9f, 25.0f);
+        route (backwards, "modWheel", ParamIDs::fltCutoff, 0.2f);
+        route (backwards, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (backwards, "1/4", 0.35f, 0.14f, true, 4.0f);
+        finish (backwards, RT::plate, 0.6f, 0.16f);
+        zeroG (backwards, { 1, 0.7f, 0.5f, 0.7f, 0.7f });
+        backwards.set (ParamIDs::patchLevel, 2.0f);
+        x.add (backwards);
+
+        // ---- PLUCKS ------------------------------------------------------------------------------------------
+        auto scrap = x.make ("Scrap Pluck", 16, { "Pluck", "Stacks", "Metal", "Tick" },
+            "Scrap metal in the Stacks: a metallic tick, a sine ring-modulated at a struck bar's ratio, a click of noise on "
+            "the strike, dying fast. MACRO 3: ZERO G, the scrap floating. MOD WHEEL: more metal. MACROS: BRIGHT, SPACE, ZERO G.");
+        scrap.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f)
+             .osc (0, "AmShape", 0.0f).osc (0, "ModGrid", 0.0f).osc (0, "ModRate", 0.683f).osc (0, "AmAmount", 0.5f);
+        pkStrike (scrap, 1, 0, 0.12f, 8.0f, 0.1f);
+        scrap.filter (FilterType::lp24, 5000.0f, 0.1f, 0.3f).filterEnvelope (0.0f, 200.0f, 0.1f, 200.0f)
+             .set (ParamIDs::fltKey, 0.5f)
+             .ampEnvelope (1.0f, 400.0f, 0.05f, 300.0f);
+        pkVelocity (scrap, 0.5f, 0.3f, 0.5f);
+        route (scrap, "modWheel", ParamIDs::osc (0, "AmAmount"), 0.3f);
+        route (scrap, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (scrap, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
+        finish (scrap, RT::room, 0.5f, 0.12f);
+        zeroG (scrap, { 0, 0.6f, 0.5f, 0.5f, 0.6f });
+        scrap.set (ParamIDs::patchLevel, 2.4f);
+        x.add (scrap);
+
+        auto copper = x.make ("Copper Key Pluck", 17, { "Pluck", "OASIS", "Festival", "Bright" },
+            "The first key, won in the OASIS: a bright festival pluck, three saws snapping shut through a resonant filter, "
+            "an octave above them, a big ping-pong echo. MACRO 3: ZERO G, the pluck floating up before the drop. MOD WHEEL: "
+            "a longer snap. MACROS: BRIGHT, SPACE, ZERO G.");
+        copper.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        unison (copper, 0, 3, 0.7f, 0.12f, 0.7f);
+        on (copper, 1, saw, 0.16f);
+        copper.osc (1, "Transpose", 12.0f);
+        copper.filter (FilterType::lp24, 700.0f, 0.35f, 0.65f).filterEnvelope (0.0f, 220.0f, 0.0f, 200.0f)
+              .set (ParamIDs::fltKey, 0.5f)
+              .ampEnvelope (1.0f, 500.0f, 0.1f, 300.0f);
+        pkVelocity (copper, 0.5f, 0.3f, 0.5f);
+        route (copper, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (copper, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (copper, "1/8 dotted", 0.45f, 0.2f, true, 5.0f);
+        finish (copper, RT::hall, 0.7f, 0.18f);
+        zeroG (copper, { 1, 1.0f, 0.65f, 0.65f, 0.8f });
+        copper.set (ParamIDs::patchLevel, -3.1f);
+        x.add (copper);
+
+        auto crystal = x.make ("Crystal Key Pluck", 18, { "Pluck", "Hunt", "Glass", "Sparkle" },
+            "The last key, crystal: a shining, sparkling pluck, a triangle and a sine a twelfth up struck with FM that dies "
+            "away, a shimmer of glass on top. MACRO 3: ZERO G, the key rising into the light. MOD WHEEL: more sparkle. "
+            "MACROS: BRIGHT, SPACE, ZERO G.");
+        crystal.osc (0, "Wave", triangle).osc (0, "Volume", 0.42f).osc (0, "PhaseRand", 0.0f);
+        fm (crystal, 0, 3.0f, 0.25f);
+        pkShot (crystal, 0, { { 0.0f, 1.0f, -0.6f }, { 0.25f, 0.0f, 0.0f } });
+        route (crystal, "env1", ParamIDs::osc (0, "FmAmount"), 0.25f);
+        on (crystal, 1, sine, 0.12f);
+        crystal.osc (1, "Transpose", 19.0f).osc (1, "PhaseRand", 0.0f);
+        pkPartial (crystal, 1, 2, 0.12f, 0.5f);
+        crystal.filter (FilterType::lp12, 9000.0f, 0.0f, 0.0f)
+               .ampEnvelope (1.0f, 900.0f, 0.06f, 700.0f);
+        route (crystal, "modWheel", ParamIDs::osc (1, "Volume"), 0.08f);
+        route (crystal, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (crystal, "1/4", 0.35f, 0.14f, true, 5.0f);
+        finish (crystal, RT::hall, 0.8f, 0.22f);
+        zeroG (crystal, { 2, 0.8f, 0.8f, 0.5f, 0.8f });
+        crystal.set (ParamIDs::patchLevel, -0.8f);
+        x.add (crystal);
+
+        // Zampler's Peaktime and Melodic (all but the patches whose recordings other banks play), as sampled. ZERO G at 0.
+        const auto bankText = juce::String ("ZERO G (the sound floats at the end of every cycle and lands on the bar line).");
+        const std::function<void (Builder&, const juce::String&)> bankFinish = [=] (Builder& b, const juce::String& type)
+        {
+            macros (b, "ECHO", "SPACE", "ZERO G");
+            if (type == "Pad")
+                zeroG (b, { 2, 0.5f, 0.75f, 0.5f, 0.7f });
+            else if (type == "Bass")
+                zeroG (b, { 0, 0.3f, 0.4f, 0.8f, 0.4f });
+            else if (type == "Drums")
+                zeroG (b, { 0, 0.2f, 0.3f, 0.7f, 0.5f });
+            else if (type == "Lead")
+                zeroG (b, { 1, 0.8f, 0.6f, 0.65f, 0.6f });
+            else
+                zeroG (b, { 1, 0.6f, 0.6f, 0.6f, 0.6f });
+        };
+        auto last = zamplerBank (x, libraries::zamplerPeaktime(), oasisPeaktime, "Peaktime", bankText, bankFinish, 18);
+        zamplerBank (x, libraries::zamplerMelodic(), oasisMelodic, "Melodic", bankText, bankFinish, last);
+    }
+
 }
 
     // GUNSLINGER (0.84.0, the owner's theme and name: the spaghetti-western sound, our own sounds and phrases; no film,
@@ -30395,6 +30935,7 @@ std::vector<Rig> makeExpansionRigs()
     archetype ({ Rig::numBanks + 51, rigs });
     lostWorld ({ Rig::numBanks + 52, rigs });
     sevenKingdoms ({ Rig::numBanks + 53, rigs });
+    oasis ({ Rig::numBanks + 54, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
 

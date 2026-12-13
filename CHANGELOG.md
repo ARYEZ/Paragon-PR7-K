@@ -1,3 +1,42 @@
+## 1.74.0
+
+### OASIS, a new expansion (OA01-OA86)
+
+Your theme (Ready Player One: the grim Stacks of 2045, the dazzling virtual world of the OASIS, and the hunt for
+Halliday's egg) and name. 18 presets of our own in three columns: the Stacks (Trailer Tower, a lonely gritty lead;
+Stacks Smog; Junkyard Bass; Hideout Keys, a cheap '80s home keyboard; Power Rig Arp; Scrap Pluck), the OASIS
+(Parzival, the hero's anthem supersaw; Planet Incipio, a glittering festival pad; Distracted Globe, the zero-gravity
+club's pumping bass; Halliday's Keys, arcade bells; Zero-G Dance, a euphoric trance arp; Copper Key Pluck) and the
+Hunt (DeLorean Run, a racing sync lead; Castle Anorak, a dark build; Sixers, IOI's marching bass; Orb Of Osuvox;
+Backwards Race, an arp that runs in reverse; Crystal Key Pluck). Then Zampler's Peaktime (33) and Melodic (35), as
+sampled, named for the film's worlds, games and characters (Mechagodzilla Bass, Aech's Garage Lead, Sorrento's Acid
+I, Easter Egg Bells...). 88 of the two packs' 156 patches are the same recordings other banks already play, so
+they're left out. They need the folders "Zampler Peaktime" and "Zampler Melodic" in your Libraries folder.
+Pictures: the Stacks on the left, the OASIS over them (floating worlds, the Distracted Globe with dancers floating
+weightless round it), the Easter egg glowing on the horizon, and a racing car on THE GRID heading for it.
+
+### ZERO G, a new signature effect (MACRO 3 on every OASIS preset)
+
+The zero-gravity club, in time with the song: at the end of every CYCLE (1, 2 or 4 bars) the sound loses gravity,
+and on the next bar line it lands.
+
+- AMOUNT sets how much of each cycle floats, up to its whole second half. As the weight goes, the lows fall away,
+  the sound drifts up (RISE: up to 12 semitones by the float's end), spreads wider (WIDTH) and a shimmer an octave up
+  rises behind it (AIR, ringing 2-8 s into the landing).
+- The landing, on the bar line: gravity back at once, a boom, and a pump on each beat of the next bar (DROP).
+- It follows the song while it plays and keeps its own count while it's stopped; silence stays silent; the rise,
+  shimmer and spread keep the level (only the lost lows make the float lighter); at 0 it rests and passes the sound
+  untouched, bit for bit.
+- AMOUNT, RISE and DROP are matrix destinations; its page shows a dancer rising off the floor as the weight goes, the
+  cycle with its float raised, and the floor flashing on each landing.
+
+### SEVEN KINGDOMS trimmed to your stars
+
+The 68 presets you starred of 99 stay (KG01-KG68, renumbered without gaps): 6 of our own and 62 sampled. The other
+31 are taken out and on the rejected list, so they won't be used again.
+
+The sounds are our own designs, levelled by measurement; not checked by ear.
+
 ## 1.73.0
 
 ### SEVEN KINGDOMS, a new expansion (KG01-KG99)

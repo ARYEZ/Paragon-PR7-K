@@ -1053,6 +1053,20 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             continue;
         }
+        // (1.74.0) OASIS: our 18 (the Stacks, the OASIS, the Hunt), then 33 Peaktime and 35 Melodic patches.
+        if (x == 54)
+        {
+            REQUIRE (rigs.size() == (size_t) (18 + 33 + 35));
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                INFO (rigs[i].name);
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "OA" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("OASIS"));
+                CHECK ((i >= 18) == rigs[i].tags.contains ("Sampled"));
+            }
+            continue;
+        }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
         const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 10 + 2 : x == 51 ? 43 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
         REQUIRE (rigs.size() == (size_t) (18 + packs));
@@ -3732,6 +3746,8 @@ static const std::vector<ZamplerTestBank>& zamplerTestBanks()
                          { 52, &libraries::zamplerEthnicPads(), { ParamIDs::warOn } },
                          { 53, &libraries::zamplerTraveller(), { ParamIDs::icefireOn } },          // SEVEN KINGDOMS (1.73.0)
                          { 53, &libraries::zamplerEthnicSymphony(), { ParamIDs::icefireOn } },
+                         { 54, &libraries::zamplerPeaktime(), { ParamIDs::zerogOn } },             // OASIS (1.74.0)
+                         { 54, &libraries::zamplerMelodic(), { ParamIDs::zerogOn } },
                          { 27, &libraries::zamplerRevengeOfTheMayaGods(), { ParamIDs::bloomOn } },  // PANGEA's jungle pads (1.71.0)
                          { 29, &libraries::zamplerSolarEclipse(), { ParamIDs::aftermathOn } },
                          { 29, &libraries::zamplerTheLegend(), { ParamIDs::aftermathOn } },   // its basses and keys (1.62.0)
@@ -7432,4 +7448,30 @@ TEST_CASE ("SEVEN KINGDOMS: MACRO 3 is ICE AND FIRE on every preset and nothing 
     CHECK (ourFrozen == 5);   // beyond the Wall, the Vale, the Iron Islands, the Trident, Braavos (Valyria burns)
     CHECK (frozen == 5 + 23);
     CHECK (burning == 1 + 39);
+}
+
+TEST_CASE ("OASIS: MACRO 3 is ZERO G on every preset and nothing else", "[rigs][expansions][zerog]")
+{
+    const auto rigs = expansionRigs (54);
+    REQUIRE (rigs.size() == 18 + 33 + 35);
+    std::set<int> cycles;
+    for (const auto& rig : rigs)
+    {
+        INFO (rig.name);
+        const auto value = [&rig] (const juce::String& id, float fallback) { const auto it = rig.parameters.find (id); return it != rig.parameters.end() ? it->second : fallback; };
+        CHECK (value (ParamIDs::zerogOn, 0.0f) == 1.0f);
+        CHECK (value (ParamIDs::zerogAmount, -1.0f) == 0.0f);   // at the macro's left, untouched
+        CHECK (rig.modulation.macroNames[2] == "ZERO G");
+        cycles.insert ((int) value (ParamIDs::zerogCycle, -1.0f));
+        int toAmount = 0;
+        for (const auto& r : rig.modulation.routes)
+            if (r.source == "macro3")
+            {
+                CHECK (r.destination == ParamIDs::zerogAmount);
+                CHECK (r.amount == 1.0f);
+                ++toAmount;
+            }
+        CHECK (toAmount == 1);
+    }
+    CHECK (cycles == std::set<int> { 0, 1, 2 });   // every cycle used
 }

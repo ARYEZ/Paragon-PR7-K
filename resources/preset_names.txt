@@ -5189,3 +5189,89 @@ KG65	Electro Shaku	Yi Ti Shakuhachi
 KG66	Horns Of J	Horn Of Joramun
 KG67	Nthetic Sitar	Qarth Sitar
 KG68	Solar Nexus	Sun Of Dorne Keys
+OA01	Trailer Tower	Trailer Tower
+OA02	Parzival	Parzival
+OA03	DeLorean Run	DeLorean Run
+OA04	Stacks Smog	Stacks Smog
+OA05	Planet Incipio	Planet Incipio
+OA06	Castle Anorak	Castle Anorak
+OA07	Junkyard Bass	Junkyard Bass
+OA08	Distracted Globe	Distracted Globe
+OA09	Sixers	Sixers
+OA10	Hideout Keys	Hideout Keys
+OA11	Halliday's Keys	Halliday's Keys
+OA12	Orb Of Osuvox	Orb Of Osuvox
+OA13	Power Rig Arp	Power Rig Arp
+OA14	Zero-G Dance	Zero-G Dance
+OA15	Backwards Race	Backwards Race
+OA16	Scrap Pluck	Scrap Pluck
+OA17	Copper Key Pluck	Copper Key Pluck
+OA18	Crystal Key Pluck	Crystal Key Pluck
+OA19	Horse Rider	Kaneda's Bike Bass
+OA20	Silver Box	Coin Op Bass
+OA21	Slurper	Sixer Drone Bass
+OA22	Wobber	Mechagodzilla Bass
+OA23	Cymbals	Overlook Cymbals
+OA24	Plastic Drummer	Joust Drummer
+OA25	Flutey Lead	Ladyhawke Flute
+OA26	Marcos A086	Aech's Garage Lead
+OA27	Nasa Lead	Ludus Orbit Lead
+OA28	Paraglider Lead II	Art3mis Glider Lead
+OA29	Syncatron	Tempest Syncatron
+OA30	Bit Logic	Atari Logic Pad
+OA31	Meditation	Shoto's Meditation
+OA32	Orchestrance	Anorak's Orchestra
+OA33	Zatch Pad	Frobozz Pad
+OA34	Bello Keys	Archaide Bells
+OA35	Boulevard	Columbus Boulevard
+OA36	Chicago Chic	Eighties Chic Keys
+OA37	Death By Acid 1	Sorrento's Acid I
+OA38	Death By Acid 2	Sorrento's Acid II
+OA39	Evertalky	Halliday's Journal Keys
+OA40	Ferrum	Iron Giant Keys
+OA41	Festival Keys	Gunter Festival Keys
+OA42	Happy Happy	Og's Party Keys
+OA43	Heavy Mental	Cataclyst Keys
+OA44	Instability	Zemeckis Cube Keys
+OA45	Katies Keys	Kira's Keys
+OA46	Lazer Unicorn	Origami Unicorn Keys
+OA47	Malekki	Daito's Keys
+OA48	Melting Keys	Tomb Of Horrors Keys
+OA49	Passionata	Leap Of Faith Keys
+OA50	That Analogue	Atari 2600 Keys
+OA51	That Analogue WET	Atari 2600 Echo Keys
+OA52	Deep Diver Bass	Stacks Basement Bass
+OA53	Progrock	Temple Of Syrinx Bass
+OA54	Seek And Destroy	IOI Hunter Bass
+OA55	Stormer	Planet Doom Bass
+OA56	Wauuuuu	Gregarious Bass
+OA57	Akkordarbeit	Gregarious Games Lead
+OA58	Bright Star	Jade Key Lead
+OA59	Contemporary	Ready Player Lead
+OA60	Electro Shocker	Sixer Shock Lead
+OA61	Glass Organist	Holy Grail Organ
+OA62	Housemacher	Distracted Globe Lead
+OA63	Like Silk Lead	Art3mis Silk Lead
+OA64	Push It	First Gate Lead
+OA65	Square Five	High Five Lead
+OA66	Wave Bells	Oology Bells
+OA67	Sandy Beach	Ludus Beach Pad
+OA68	Ultra Fox	Ultraman Pad
+OA69	Analog Freak	Gunter Freak Keys
+OA70	Belleristic	Easter Egg Bells
+OA71	Drummy Keys	Black Tiger Keys
+OA72	Ecleptic	Wade's Eclectic Keys
+OA73	Fomp Keys	Joust Keys
+OA74	Guitar Guy	Aech's Guitar
+OA75	Heart Sweetener	Art3mis Heart Keys
+OA76	Komplott	Sixer Conspiracy Keys
+OA77	Mandalas	Frobozz Mandalas
+OA78	Melodramatic	Halliday's Regret
+OA79	Perky Pearls	Parzival's Pearls
+OA80	Pluck Hug	Og's Hug Pluck
+OA81	Pluckiat	Zork Pluck
+OA82	Shortchord	Extra Life Keys
+OA83	Snapper Keys	Overlook Keys
+OA84	The Base	Gunter Base Keys
+OA85	Thick Plucker	Iron Giant Pluck
+OA86	Zero Thirty	Midnight Gunter Keys

@@ -528,6 +528,8 @@ public:
     const effects::WarDrums& getWarDrums() const noexcept { return rack->warDrums; }
     effects::IceFire::Settings getIceFireSettings() const noexcept;            // ICE AND FIRE (1.73.0)
     const effects::IceFire& getIceFire() const noexcept { return rack->iceFire; }
+    effects::ZeroG::Settings getZeroGSettings() const noexcept;                // ZERO G (1.74.0)
+    const effects::ZeroG& getZeroG() const noexcept { return rack->zeroG; }
     // NAVICOMPUTER (0.86.0): its settings as the engine has them, and the step it is on (-1: not moving).
     int getAmpSpark() const noexcept { return engine.getAmpSpark(); }       // THE GRID's spark (0.98.0): Engine::getAmpSpark
     int getFilterSpark() const noexcept { return engine.getFilterSpark(); }
