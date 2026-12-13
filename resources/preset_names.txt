@@ -5121,102 +5121,71 @@ PA137	Foggy Island	Isla Nublar Fog
 PA138	New Day In The Bush	Gallimimus Morning
 PA139	Primeval Forest	Primeval Isla Sorna
 PA140	Swamp	Dilophosaurus Swamp
-KG01	Night's Watch Horn	Night's Watch Horn
-KG02	Lannister Gold	Lannister Gold
-KG03	Meereen Duduk	Meereen Duduk
-KG04	Beyond The Wall	Beyond The Wall
-KG05	Water Gardens	Water Gardens
-KG06	Doom Of Valyria	Doom Of Valyria
-KG07	Winterfell Crypts	Winterfell Crypts
-KG08	Dragonstone	Dragonstone
-KG09	Dothraki Sea	Dothraki Sea
-KG10	Eyrie Bells	Eyrie Bells
-KG11	Red Keep Court	Red Keep Court
-KG12	Volantis Santur	Volantis Santur
-KG13	Iron Fleet Oars	Iron Fleet Oars
-KG14	Storm's End	Storm's End
-KG15	Jade Sea Koto	Jade Sea Koto
-KG16	Trident Dulcimer	Trident Dulcimer
-KG17	Highgarden Harp	Highgarden Harp
-KG18	Water Dancer	Water Dancer
-KG19	Ambassador	Pentos Magister Bass
-KG20	Bash Bass	Bear Island Bash
-KG21	Belly Bottom	Harrenhal Bass
-KG22	Big And Bold	We Do Not Sow Bass
-KG23	Incoming	Wildling Host Bass
-KG24	Sub Pluck	Sunspear Sub Pluck
-KG25	Wants To Be A Drum	Dothraki Drum Bass
-KG26	Bummer II Drums	Unsullied March
-KG27	Down Under Drums	Moat Cailin Drums
-KG28	Jungle Drum	Sothoryos Drum
-KG29	Traveller Short Bursts	Kingsguard Drums
-KG30	Tank Girl	She-Bear Drums
-KG31	Bell Booster	Sept Of Baelor Bells
-KG32	Brasso	Tyrell Brass
-KG33	Flute Brass	Lannisport Flute
-KG34	Flutey Loop	Riverrun Flute
-KG35	Full Phuket	Summer Isles Lead
-KG36	Traveller Guitaresque	Dornish Guitar
-KG37	Half Synth Half Harp	Old Valyrian Harp
-KG38	Hang Guitar	Lysene Strings
-KG39	Harp Of Doom	Harp Of The Doom
-KG40	Morning Glory	Starfall Morning
-KG41	Open Field	Last Hearth Fields
-KG42	Rhythmic Dreamer	Three-Eyed Raven Lead
-KG43	Another Era	Age Of Heroes
-KG44	Cafe Del Tea	Qarth Garden Pad
-KG45	Enigmatic	Children Of The Forest
-KG46	Fantasia	House Of The Undying
-KG47	Happy Bells	Purple Wedding Bells
-KG48	Hollow Stringz	Hollow Hill Strings
-KG49	New Dawn	Long Night's Dawn
-KG50	Next Level Harmony	Citadel Harmony
-KG51	The Beginning	Dawn Age Pad
-KG52	We Come In Peace	Free Folk Parley
-KG53	Bangladash	Naath Pluck
-KG54	Hammered	Smith's Hammer Pluck
-KG55	Metalator	Valyrian Steel Pluck
-KG56	Palim Palim	Tyroshi Pluck
-KG57	Shi Sen	Leng Pluck
-KG58	Vanilla Pluck	White Harbor Pluck
-KG59	Wonderpluck	Weirwood Pluck
-KG60	Zitha	Lhazar Zither
-KG61	Congo Carl	Basilisk Isles Keys
-KG62	Gebell	Faith Of The Seven Bells
-KG63	Glass Ratchet	Glass Candle Keys
-KG64	Classic FM Keys	Hand Of The King Keys
-KG65	Perc Synth	Iron Bank Keys
-KG66	Short Pipes	Pipes Of Lys
-KG67	The Timer	Night's Watch Hourglass
-KG68	Wood Drum	Wolfswood Keys
-KG69	Xylo Rocker	Bone Xylophone Of Asshai
-KG70	Big Bottom	Casterly Deep Bass
-KG71	Oudbass	Dornish Oud Bass
-KG72	Rough Neck	Ironborn Rough Bass
-KG73	Singbass	Free Folk Throat Bass
-KG74	Dharanas Djembe	Summer Isles Djembe
-KG75	Ethnic Bongos	Lhazar Bongos
-KG76	Inner Congas	Astapor Congas
-KG77	Tambura	Rhoynar Tambura
-KG78	Tuned Timbales	Volantis Timbales
-KG79	Bagla	Dornish Bagla
-KG80	Cymbalium Lead	Riverlands Cimbalom
-KG81	Hollow Spirit	Warg Spirit Lead
-KG82	Koto In Kyoto	Yi Ti Koto
-KG83	Angels Sing	Lord Of Light Choir
-KG84	Barkalla	Asshai Shadow Pad
-KG85	Celebration Pad	Braavos Festival
-KG86	Flute Strings Pad	Godswood Strings
-KG87	Garden Of Lust	Pleasure Gardens Of Lys
-KG88	Immensity	Land Of Always Winter
-KG89	Nature Born	Neck Marshes Pad
-KG90	Sea Of Glitter	Summer Sea Glitter
-KG91	Synth Choir	Silent Sisters Choir
-KG92	Woodklang	Weirwood Grove
-KG93	Asian Style	Jade Sea Keys
-KG94	Chakra Flute	Red Waste Flute
-KG95	Drums And Synths	Qohor Forge Keys
-KG96	Electro Shaku	Yi Ti Shakuhachi
-KG97	Horns Of J	Horn Of Joramun
-KG98	Nthetic Sitar	Qarth Sitar
-KG99	Solar Nexus	Sun Of Dorne Keys
+KG01	Beyond The Wall	Beyond The Wall
+KG02	Doom Of Valyria	Doom Of Valyria
+KG03	Eyrie Bells	Eyrie Bells
+KG04	Iron Fleet Oars	Iron Fleet Oars
+KG05	Trident Dulcimer	Trident Dulcimer
+KG06	Water Dancer	Water Dancer
+KG07	Ambassador	Pentos Magister Bass
+KG08	Bash Bass	Bear Island Bash
+KG09	Belly Bottom	Harrenhal Bass
+KG10	Big And Bold	We Do Not Sow Bass
+KG11	Incoming	Wildling Host Bass
+KG12	Wants To Be A Drum	Dothraki Drum Bass
+KG13	Bummer II Drums	Unsullied March
+KG14	Down Under Drums	Moat Cailin Drums
+KG15	Jungle Drum	Sothoryos Drum
+KG16	Tank Girl	She-Bear Drums
+KG17	Bell Booster	Sept Of Baelor Bells
+KG18	Brasso	Tyrell Brass
+KG19	Flute Brass	Lannisport Flute
+KG20	Flutey Loop	Riverrun Flute
+KG21	Full Phuket	Summer Isles Lead
+KG22	Traveller Guitaresque	Dornish Guitar
+KG23	Half Synth Half Harp	Old Valyrian Harp
+KG24	Hang Guitar	Lysene Strings
+KG25	Morning Glory	Starfall Morning
+KG26	Open Field	Last Hearth Fields
+KG27	Rhythmic Dreamer	Three-Eyed Raven Lead
+KG28	Another Era	Age Of Heroes
+KG29	Cafe Del Tea	Qarth Garden Pad
+KG30	Enigmatic	Children Of The Forest
+KG31	Fantasia	House Of The Undying
+KG32	Happy Bells	Purple Wedding Bells
+KG33	Hollow Stringz	Hollow Hill Strings
+KG34	The Beginning	Dawn Age Pad
+KG35	We Come In Peace	Free Folk Parley
+KG36	Hammered	Smith's Hammer Pluck
+KG37	Metalator	Valyrian Steel Pluck
+KG38	Palim Palim	Tyroshi Pluck
+KG39	Vanilla Pluck	White Harbor Pluck
+KG40	Zitha	Lhazar Zither
+KG41	Congo Carl	Basilisk Isles Keys
+KG42	Gebell	Faith Of The Seven Bells
+KG43	Glass Ratchet	Glass Candle Keys
+KG44	Short Pipes	Pipes Of Lys
+KG45	The Timer	Night's Watch Hourglass
+KG46	Wood Drum	Wolfswood Keys
+KG47	Big Bottom	Casterly Deep Bass
+KG48	Oudbass	Dornish Oud Bass
+KG49	Singbass	Free Folk Throat Bass
+KG50	Ethnic Bongos	Lhazar Bongos
+KG51	Inner Congas	Astapor Congas
+KG52	Tambura	Rhoynar Tambura
+KG53	Tuned Timbales	Volantis Timbales
+KG54	Bagla	Dornish Bagla
+KG55	Cymbalium Lead	Riverlands Cimbalom
+KG56	Hollow Spirit	Warg Spirit Lead
+KG57	Angels Sing	Lord Of Light Choir
+KG58	Barkalla	Asshai Shadow Pad
+KG59	Celebration Pad	Braavos Festival
+KG60	Garden Of Lust	Pleasure Gardens Of Lys
+KG61	Sea Of Glitter	Summer Sea Glitter
+KG62	Synth Choir	Silent Sisters Choir
+KG63	Woodklang	Weirwood Grove
+KG64	Chakra Flute	Red Waste Flute
+KG65	Electro Shaku	Yi Ti Shakuhachi
+KG66	Horns Of J	Horn Of Joramun
+KG67	Nthetic Sitar	Qarth Sitar
+KG68	Solar Nexus	Sun Of Dorne Keys

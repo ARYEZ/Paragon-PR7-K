@@ -1038,17 +1038,18 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             }
             continue;
         }
-        // (1.73.0) SEVEN KINGDOMS: our 18 places, then 51 Traveller and 30 Ethnic Symphony patches.
+        // (1.73.0) SEVEN KINGDOMS: our places, then Traveller and Ethnic Symphony patches;
+        // (1.74.0) the 68 the owner starred of 99 (6 of ours, 62 sampled; rejectedPresets() has the rest).
         if (x == 53)
         {
-            REQUIRE (rigs.size() == (size_t) (18 + 51 + 30));
+            REQUIRE (rigs.size() == (size_t) (6 + 62));
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 INFO (rigs[i].name);
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "KG" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (rigs[i].tags.contains ("SEVEN KINGDOMS"));
-                CHECK ((i >= 18) == rigs[i].tags.contains ("Sampled"));
+                CHECK ((i >= 6) == rigs[i].tags.contains ("Sampled"));
             }
             continue;
         }
@@ -7404,7 +7405,7 @@ TEST_CASE ("LOST WORLD: MACRO 3 is WAR DRUMS on every preset and nothing else", 
 TEST_CASE ("SEVEN KINGDOMS: MACRO 3 is ICE AND FIRE on every preset and nothing else, each taking its place's side", "[rigs][expansions][icefire]")
 {
     const auto rigs = expansionRigs (53);
-    REQUIRE (rigs.size() == 18 + 51 + 30);
+    REQUIRE (rigs.size() == 6 + 62);   // (1.74.0) the owner's 68
     int frozen = 0, burning = 0, ourFrozen = 0;
     for (size_t i = 0; i < rigs.size(); ++i)
     {
@@ -7416,7 +7417,7 @@ TEST_CASE ("SEVEN KINGDOMS: MACRO 3 is ICE AND FIRE on every preset and nothing 
         CHECK (rig.modulation.macroNames[2] == "ICE AND FIRE");
         const auto side = (int) value (ParamIDs::icefireSide, 0.0f);
         (side == 0 ? frozen : burning) += 1;
-        if (i < 18 && side == 0)
+        if (i < 6 && side == 0)
             ++ourFrozen;
         int toAmount = 0;
         for (const auto& r : rig.modulation.routes)
@@ -7428,7 +7429,7 @@ TEST_CASE ("SEVEN KINGDOMS: MACRO 3 is ICE AND FIRE on every preset and nothing 
             }
         CHECK (toAmount == 1);
     }
-    CHECK (ourFrozen == 8);   // the Wall, beyond it, Winterfell, the Vale, the Iron Islands, Storm's End, the Trident, Braavos
-    CHECK (frozen == 8 + 30);
-    CHECK (burning == 10 + 51);
+    CHECK (ourFrozen == 5);   // beyond the Wall, the Vale, the Iron Islands, the Trident, Braavos (Valyria burns)
+    CHECK (frozen == 5 + 23);
+    CHECK (burning == 1 + 39);
 }
