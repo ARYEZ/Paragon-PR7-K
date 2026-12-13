@@ -107,11 +107,17 @@ def main():
     for g in groups:
         g.sort(key=order.get)
 
-    root = tempfile.mkdtemp(prefix='paragon-tests-')
+    # Short paths: Windows allows 260 characters in a path, and a test unpacks a 160-character folder name (the
+    # first 1.72.0 build failed so with each shard's folders under %TEMP%). On Windows the shards' folders sit at the
+    # drive's root, shorter than %TEMP% itself.
+    if sys.platform.startswith('win'):
+        root = tempfile.mkdtemp(prefix='pt', dir=os.path.splitdrive(tempfile.gettempdir())[0] + os.sep)
+    else:
+        root = tempfile.mkdtemp(prefix='paragon-tests-')
 
     def start(label, mine):
         home = os.path.join(root, label)
-        tmp = os.path.join(home, 'tmp')
+        tmp = os.path.join(home, 't')
         os.makedirs(tmp)
         specs = os.path.join(root, label + '.txt')
         with open(specs, 'w', encoding='utf-8', newline='\n') as f:
@@ -155,8 +161,8 @@ def main():
     runs = []
     for i, g in enumerate(groups):
         if g:
-            runs.append(start('shard%d' % i, g))
-            print('shard%d: %d test cases, about %.1f min' % (i, len(g), loads[i] / 60), flush=True)
+            runs.append(start('s%d' % i, g))
+            print('s%d: %d test cases, about %.1f min' % (i, len(g), loads[i] / 60), flush=True)
     wait(runs)
     if timed:
         print('speed checks: %d test cases, one after another' % len(timed), flush=True)
