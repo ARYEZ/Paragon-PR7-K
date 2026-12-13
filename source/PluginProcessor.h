@@ -346,6 +346,7 @@ public:
         rack->dust.seedRandom ((std::uint32_t) seed);
         rack->sevenSeals.seedRandom ((std::uint32_t) seed);
         rack->warDrums.seedRandom ((std::uint32_t) seed);
+        rack->iceFire.seedRandom ((std::uint32_t) seed);
         for (auto& bus : rack->buses)
             bus.loFi.seedRandom (seed);
     }
@@ -525,6 +526,8 @@ public:
     const effects::Sidekick& getSidekick() const noexcept { return rack->sidekick; }
     effects::WarDrums::Settings getWarDrumsSettings() const noexcept;          // WAR DRUMS (1.71.0)
     const effects::WarDrums& getWarDrums() const noexcept { return rack->warDrums; }
+    effects::IceFire::Settings getIceFireSettings() const noexcept;            // ICE AND FIRE (1.73.0)
+    const effects::IceFire& getIceFire() const noexcept { return rack->iceFire; }
     // NAVICOMPUTER (0.86.0): its settings as the engine has them, and the step it is on (-1: not moving).
     int getAmpSpark() const noexcept { return engine.getAmpSpark(); }       // THE GRID's spark (0.98.0): Engine::getAmpSpark
     int getFilterSpark() const noexcept { return engine.getFilterSpark(); }

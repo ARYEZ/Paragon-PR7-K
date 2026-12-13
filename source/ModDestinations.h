@@ -133,7 +133,8 @@ namespace ModDestinations
                                                  // 1.67.0: SIDEKICK: the steps in, the filter, the squelch
                                                  "kickAmount", "kickCutoff", "kickResonance",
                                                  // 1.71.0: WAR DRUMS: the drums in and nearer, the echo, the level
-                                                 "warAmount", "warSpace", "warLevel" };
+                                                 "warAmount", "warSpace", "warLevel",
+                                                 "icefireAmount", "icefireAir", "icefireCrackle" };
     inline constexpr int numEffects = (int) std::size (effectIds);
     // A source only a note has (it can't move an effect). LFOs and envelopes set to VOICE are a note's too, but that's
     // a setting, checked as they play.

@@ -766,6 +766,16 @@ namespace ParamIDs
     inline constexpr auto warSpace   = "warSpace";     // 0 to 1: the jungle's echo
     inline constexpr auto warWidth   = "warWidth";     // 0 to 1: the drums spread across the circle
     inline constexpr auto warLevel   = "warLevel";     // 0 to 1: the drums against your sound, -18 to +6 dB
+
+    // ICE AND FIRE (1.73.0, version hint 81, effects::IceFire): SEVEN KINGDOMS' signature: the sound freezes (ICE) or
+    // burns (FIRE) as AMOUNT rises, each preset choosing its side by its place in the world; in presets.
+    inline constexpr auto icefireOn      = "icefireOn";
+    inline constexpr auto icefireAmount  = "icefireAmount";    // 0 to 1: how far it freezes or burns (the macro's)
+    inline constexpr auto icefireSide    = "icefireSide";      // choice: effects::IceFire::sideNames
+    inline constexpr auto icefireAir     = "icefireAir";       // ICE: the frozen cloud; FIRE: the roar
+    inline constexpr auto icefireCrackle = "icefireCrackle";   // ICE: cracks; FIRE: pops
+    inline constexpr auto icefireTone    = "icefireTone";      // ICE: how thin; FIRE: how dark
+    inline constexpr auto icefireWidth   = "icefireWidth";     // the cracks, pops and haze across the sides
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";

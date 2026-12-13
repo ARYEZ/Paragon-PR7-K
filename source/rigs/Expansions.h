@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 53> list
+    inline constexpr std::array<Expansion, 54> list
     {{
         { "OFFWORLD", "OW",   // (1.70.0: NEON RAIN renamed, the owner's ask; was code NR)
           "Four neo-noir presets of PR7-K's own (a big polysynth brass lead, a turning drone, string-machine strings and a "
@@ -374,6 +374,15 @@ namespace expansions
           "DRUMS: a ritual drum circle under what you play, coming nearer through the jungle, in time with the song. Our "
           "own sounds. Then Zampler's Revenge Of The Maya Gods and the Ethnic Pads you chose, as sampled (your own copies). "
           "(1.72.0) The 65 you starred of 89." },
+        { "SEVEN KINGDOMS", "KG",
+          "Westeros and Essos, place by place, each of our presets one corner of the known world: the North (the Night's "
+          "Watch horn on the Wall, the frozen lands beyond it, Winterfell's crypts, the Eyrie's bells, the Iron Fleet's "
+          "oars, a dulcimer on the Trident), the South (Lannister gold, Dorne's Water Gardens, smouldering Dragonstone, "
+          "the Red Keep's court, Storm's End, Highgarden's harp) and Essos (a duduk over Meereen, the Doom of Valyria, the "
+          "Dothraki Sea, a santur in Volantis, a koto on the Jade Sea, a Braavosi water dancer). Built round ICE AND FIRE "
+          "(1.73.0) and MACRO 3, ICE AND FIRE: each preset takes its place's side, the North's sounds freezing and "
+          "cracking, the dragons' lands warming, burning and roaring. Our own sounds. Then Zampler's Traveller and Ethnic "
+          "Symphony, as sampled (your own copies), each named for the place its sound is closest to." },
 
     }};
 }

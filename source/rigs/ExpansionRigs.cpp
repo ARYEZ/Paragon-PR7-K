@@ -628,6 +628,91 @@ namespace
         { "Pad", "Primeval Forest", "PD Primeval Forest", 1.99f },
         { "Pad", "Swamp", "PD Swamp", -3.43f },
     };
+    static const Patch skTraveller[] {
+        { "Bass", "Ambassador", "BS Ambassador", 5.08f },
+        { "Bass", "Bash Bass", "BS Bash", -0.95f },
+        { "Bass", "Belly Bottom", "BS Belly Bottom", 0.17f },
+        { "Bass", "Big And Bold", "BS Big And Bold", 5.48f },
+        { "Bass", "Incoming", "BS Incoming", 0.99f },
+        { "Bass", "Sub Pluck", "BS Sub Pluck", 2.10f },
+        { "Bass", "Wants To Be A Drum", "BS Wants To Be A Drum", 0.81f },
+        { "Drums", "Bummer II Drums", "DR Bummer II", -5.83f },
+        { "Drums", "Down Under Drums", "DR Down Under", -7.40f },
+        { "Drums", "Jungle Drum", "DR Jungle Drum", -4.15f },
+        { "Drums", "Traveller Short Bursts", "DR Short Bursts", 5.65f },
+        { "Drums", "Tank Girl", "DR Tank Girl", -1.81f },
+        { "Lead", "Bell Booster", "LD Bell Booster", 1.50f },
+        { "Lead", "Brasso", "LD Brasso", 7.14f },
+        { "Lead", "Flute Brass", "LD Flute Brass", 2.18f },
+        { "Lead", "Flutey Loop", "LD Flutey Loop", 0.53f },
+        { "Lead", "Full Phuket", "LD Full Phuket", 8.68f },
+        { "Lead", "Traveller Guitaresque", "LD Guitaresque", 2.84f },
+        { "Lead", "Half Synth Half Harp", "LD Half Synth Half Harp", 3.29f },
+        { "Lead", "Hang Guitar", "LD Hang Guitar", 4.93f },
+        { "Lead", "Harp Of Doom", "LD Harp Of Doom", 1.40f },
+        { "Lead", "Morning Glory", "LD Morning Glory", 2.82f },
+        { "Lead", "Open Field", "LD Open Field", 2.87f },
+        { "Lead", "Rhythmic Dreamer", "LD Rhythmic Dreamer", 7.58f },
+        { "Pad", "Another Era", "PD Another Era", -1.38f },
+        { "Pad", "Cafe Del Tea", "PD Cafe Del Tea", 3.62f },
+        { "Pad", "Enigmatic", "PD Enigmatic", -2.33f },
+        { "Pad", "Fantasia", "PD Fantasia", -2.64f },
+        { "Pad", "Happy Bells", "PD Happy Bells", -2.98f },
+        { "Pad", "Hollow Stringz", "PD Hollow Stringz", -0.19f },
+        { "Pad", "New Dawn", "PD New Dawn", -2.03f },
+        { "Pad", "Next Level Harmony", "PD Next Level Harmony", -3.56f },
+        { "Pad", "The Beginning", "PD The Beginning", -4.00f },
+        { "Pad", "We Come In Peace", "PD We Come In Peace", -3.28f },
+        { "Pluck", "Bangladash", "PL Bangladash", 3.11f },
+        { "Pluck", "Hammered", "PL Hammered", 1.59f },
+        { "Pluck", "Metalator", "PL Metalator", 10.92f },
+        { "Pluck", "Palim Palim", "PL Palim Palim", 7.04f },
+        { "Pluck", "Shi Sen", "PL Shi Sen", 9.62f },
+        { "Pluck", "Vanilla Pluck", "PL Vanilla", 5.39f },
+        { "Pluck", "Wonderpluck", "PL Wonderpluck", 5.66f },
+        { "Pluck", "Zitha", "PL Zitha", 4.08f },
+        { "Keys", "Congo Carl", "SY Congo Carl", 10.26f },
+        { "Keys", "Gebell", "SY Gebell", 1.79f },
+        { "Keys", "Glass Ratchet", "SY Glass Ratchet", 5.85f },
+        { "Keys", "Classic FM Keys", "SY Like a DX", 7.06f },
+        { "Keys", "Perc Synth", "SY Perc Synth", 4.05f },
+        { "Keys", "Short Pipes", "SY Short Pipes", 7.19f },
+        { "Keys", "The Timer", "SY The Timer", -1.41f },
+        { "Keys", "Wood Drum", "SY Wood Drum", 2.59f },
+        { "Keys", "Xylo Rocker", "SY Xylo Rocker", 3.24f },
+    };
+    static const Patch skEthnicSymphony[] {
+        { "Bass", "Big Bottom", "BS Big Bottom", -5.84f },
+        { "Bass", "Oudbass", "BS Oudbass", -5.88f },
+        { "Bass", "Rough Neck", "BS Rough Neck", -5.78f },
+        { "Bass", "Singbass", "BS Singbass", 0.82f },
+        { "Drums", "Dharanas Djembe", "DR Dharanas Djembe", 7.04f },
+        { "Drums", "Ethnic Bongos", "DR Ethnic Bongos", 10.36f },
+        { "Drums", "Inner Congas", "DR Inner Congas", 6.88f },
+        { "Drums", "Tambura", "DR Tambura", 11.74f },
+        { "Drums", "Tuned Timbales", "DR Tuned Timbales", 6.96f },
+        { "Lead", "Bagla", "LD Bagla", 0.11f },
+        { "Lead", "Cymbalium Lead", "LD Cymbalium", 3.33f },
+        { "Lead", "Hollow Spirit", "LD Hollow Spirit", 2.61f },
+        { "Lead", "Koto In Kyoto", "LD Koto In Kyoto", 2.23f },
+        { "Pad", "Angels Sing", "PD Angels Sing", 0.84f },
+        { "Pad", "Barkalla", "PD Barkalla", -5.85f },
+        { "Pad", "Celebration Pad", "PD Celebration Pad", -7.58f },
+        { "Pad", "Flute Strings Pad", "PD Flute Strings", -3.41f },
+        { "Pad", "Garden Of Lust", "PD Garden Of Lust", -2.36f },
+        { "Pad", "Immensity", "PD Immensity", -4.61f },
+        { "Pad", "Nature Born", "PD Nature Born", -4.79f },
+        { "Pad", "Sea Of Glitter", "PD Sea Of Glitter", -6.29f },
+        { "Pad", "Synth Choir", "PD Synth Choir", -5.43f },
+        { "Pad", "Woodklang", "PD Woodklang", -3.29f },
+        { "Keys", "Asian Style", "SY Asian Style", 4.76f },
+        { "Keys", "Chakra Flute", "SY Chakra Flute", -11.73f },
+        { "Keys", "Drums And Synths", "SY Drums And Synths", -4.31f },
+        { "Keys", "Electro Shaku", "SY Electro Shaku", -10.24f },
+        { "Keys", "Horns Of J", "SY Horns Of J", -5.26f },
+        { "Keys", "Nthetic Sitar", "SY Nthetic Sitar", -1.27f },
+        { "Keys", "Solar Nexus", "SY Solar Nexus", -13.09f },
+    };
 
     // (1.69.0, the owner's ask) PANGEA's trap side and its lo-fi pianos moved to banks they suit: Trap Orchestra's 808s,
     // trap keys and trap percussion to SUNTHRONE (its films' scores set 808s beside African drums and marimba), and
@@ -21565,6 +21650,467 @@ namespace
         zamplerBank (x, libraries::zamplerEthnicPads(), lostEthnicPads, "Ethnic Pads", bankText, bankFinish, last);
     }
 
+    // ---- SEVEN KINGDOMS (1.73.0, the owner's theme (the world of A Song Of Ice And Fire and its television series:
+    // Westeros and Essos, kingdom by kingdom) and name). Each of our 18 presets is one place, three columns: the
+    // North (the Wall, beyond it, Winterfell, the Vale, the Iron Islands, Riverrun and the Trident), the South (Casterly
+    // Rock, Dorne, Dragonstone, King's Landing, Storm's End, the Reach) and Essos (Meereen, Valyria, the Dothraki Sea,
+    // the Free Cities, Yi Ti and the Jade Sea, Braavos). MACRO 3 ICE AND FIRE on every preset, each taking its place's
+    // side: the North freezes, the dragons' lands burn. Our own sounds, not tuned by ear.
+    struct Flame
+    {
+        int side = 0;          // effects::IceFire::sideNames: ICE, FIRE
+        float air = 0.5f, crackle = 0.5f, tone = 0.5f, width = 0.7f;
+    };
+
+    void iceAndFire (Builder& b, Flame f)
+    {
+        b.set (ParamIDs::icefireOn, 1.0f).set (ParamIDs::icefireAmount, 0.0f).set (ParamIDs::icefireSide, (float) f.side)
+         .set (ParamIDs::icefireAir, f.air).set (ParamIDs::icefireCrackle, f.crackle).set (ParamIDs::icefireTone, f.tone)
+         .set (ParamIDs::icefireWidth, f.width);
+        route (b, "macro3", ParamIDs::icefireAmount, 1.0f);   // the macro is AMOUNT: nothing else
+    }
+
+    void sevenKingdoms (Expansion x)
+    {
+        using LW = synth::mod::LfoWave;
+        using AM = synth::arp::Mode;
+        constexpr int ice = 0, fire = 1;
+        const auto unison = [] (Builder& b, int o, int voices, float mix, float detune, float spread)
+        {
+            b.osc (o, "UniVoices", (float) voices).osc (o, "UniMix", mix).osc (o, "UniDetune", detune).osc (o, "UniSpread", spread);
+        };
+        const auto on = [] (Builder& b, int o, float wave, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        };
+        const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Gain", 0.0f).osc (o, "Noise", 0.5f).osc (o, "NoiseColour", colour)
+             .osc (o, "NoiseWidth", 2.0f).osc (o, "Volume", volume);
+        };
+        const auto lfo = [] (Builder& b, int l, LW wave, float hz)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), hz)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
+        {
+            for (const auto o : oscs)
+                b.osc (o, "Arp", 1.0f);
+            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
+             .set (ParamIDs::arp (0, "Gate"), gate);
+        };
+        const auto fm = [] (Builder& b, int o, float ratio, float amount)
+        {
+            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        const auto finish = [] (Builder& b, RT room, float size, float mix)
+        {
+            macros (b, "BRIGHT", "SPACE", "ICE AND FIRE");
+            reverb (b, room, size, mix, 20.0f, 4.5f);
+            space (b);
+        };
+
+        // ---- LEADS -------------------------------------------------------------------------------------------
+        auto horn = x.make ("Night's Watch Horn", 1, { "Lead", "North", "Horn", "Mono" },
+            "The Wall: a horn blown from the top of the ice, one long, lonely call. A saw and a square an octave down, a "
+            "filter that swells open on every note, each note scooping up into its pitch, a slow vibrato. MACRO 3: ICE, "
+            "the call freezing over. MOD WHEEL: more vibrato. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        horn.osc (0, "Wave", saw).osc (0, "Volume", 0.42f)
+            .osc (0, "VibAmount", 7.0f).osc (0, "VibRate", 4.6f).osc (0, "VibFade", 700.0f);
+        on (horn, 1, pulse, 0.32f);
+        horn.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.5f).osc (1, "VibAmount", 7.0f).osc (1, "VibRate", 4.6f);
+        pkBend (horn, -2.0f, 0.12f, -0.4f);
+        horn.filter (FilterType::lp24, 600.0f, 0.12f, 0.3f).filterEnvelope (280.0f, 900.0f, 0.6f, 700.0f)
+            .set (ParamIDs::fltKey, 0.4f)
+            .ampEnvelope (80.0f, 600.0f, 0.9f, 900.0f)
+            .mono (140.0f);
+        route (horn, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (horn, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (horn, RT::cathedral, 0.85f, 0.24f);
+        iceAndFire (horn, { ice, 0.75f, 0.35f, 0.5f, 0.7f });
+        horn.set (ParamIDs::patchLevel, 0.0f);
+        x.add (horn);
+
+        auto gold = x.make ("Lannister Gold", 2, { "Lead", "South", "Brass", "Proud" },
+            "Casterly Rock: proud, menacing brass, the colour of the gold under the rock. Three saws a few cents apart "
+            "with a brassy blat on the strike (the filter flaring and settling), a little drive, a slow vibrato. MACRO 3: "
+            "FIRE, the brass burning hotter. MOD WHEEL: brighter. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        gold.osc (0, "Wave", saw).osc (0, "Volume", 0.4f).osc (0, "VibAmount", 6.0f).osc (0, "VibRate", 5.0f).osc (0, "VibFade", 500.0f);
+        unison (gold, 0, 3, 0.7f, 0.12f, 0.5f);
+        on (gold, 1, saw, 0.2f);
+        gold.osc (1, "Transpose", -12.0f);
+        gold.filter (FilterType::lp24, 900.0f, 0.15f, 0.55f).filterEnvelope (30.0f, 350.0f, 0.45f, 400.0f)
+            .set (ParamIDs::fltKey, 0.5f).set (ParamIDs::fltDrive, 0.3f)
+            .ampEnvelope (25.0f, 400.0f, 0.85f, 450.0f);
+        pkVelocity (gold, 0.5f, 0.3f, 0.4f);
+        route (gold, "modWheel", ParamIDs::fltCutoff, 0.2f);
+        route (gold, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (gold, RT::hall, 0.7f, 0.18f);
+        iceAndFire (gold, { fire, 0.45f, 0.35f, 0.45f, 0.6f });
+        gold.set (ParamIDs::patchLevel, -9.1f);
+        x.add (gold);
+
+        auto duduk = x.make ("Meereen Duduk", 3, { "Lead", "Essos", "Reed", "Mono" },
+            "Meereen and Slaver's Bay: a duduk's mournful reed over the pyramids. A narrow pulse through a reedy band, a "
+            "breath of air, each note sliding up into its pitch and a slow, deep vibrato that comes in as you hold. MACRO 3: "
+            "FIRE, the desert heat. MOD WHEEL: more breath. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        duduk.osc (0, "Wave", pulse).osc (0, "Width", 0.18f).osc (0, "Volume", 0.45f)
+             .osc (0, "VibAmount", 16.0f).osc (0, "VibRate", 5.2f).osc (0, "VibFade", 600.0f).osc (0, "VibCurve", 0.5f);
+        noiseOsc (duduk, 1, 0.05f, 0.2f);
+        pkBend (duduk, -1.0f, 0.1f, 0.3f);
+        duduk.filter (FilterType::lp12, 1600.0f, 0.3f, 0.2f).filterEnvelope (40.0f, 300.0f, 0.7f, 300.0f)
+             .set (ParamIDs::fltKey, 0.7f)
+             .ampEnvelope (50.0f, 400.0f, 0.85f, 400.0f)
+             .mono (70.0f);
+        route (duduk, "modWheel", ParamIDs::osc (1, "Volume"), 0.08f);
+        route (duduk, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (duduk, "1/4 dotted", 0.35f, 0.14f, true, 4.0f);
+        finish (duduk, RT::hall, 0.8f, 0.2f);
+        iceAndFire (duduk, { fire, 0.35f, 0.3f, 0.5f, 0.7f });
+        duduk.set (ParamIDs::patchLevel, -1.0f);
+        x.add (duduk);
+
+        // ---- PADS --------------------------------------------------------------------------------------------
+        auto beyond = x.make ("Beyond The Wall", 4, { "Pad", "North", "Choir", "Cold" },
+            "The frozen lands past the Wall: wind across the ice, and far off a choir of the dead singing on a dark \"oo\". "
+            "Five saws through the VOICE filter, a sine an octave up, a hiss of wind, fading in over two seconds. MACRO 3: "
+            "ICE, the wastes freezing solid and cracking. MOD WHEEL: the vowel opens. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        beyond.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        pkSection (beyond, 0, 5, 0.14f, 8.0f, 4.0f, 500.0f);
+        beyond.set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.0f).set (ParamIDs::voiceSize, 0.35f)
+              .set (ParamIDs::voiceSharp, 0.4f).set (ParamIDs::voiceMix, 1.0f);
+        on (beyond, 1, sine, 0.15f);
+        beyond.osc (1, "Transpose", 12.0f).osc (1, "Voice", 0.0f);
+        noiseOsc (beyond, 2, 0.12f, 0.1f);
+        beyond.osc (2, "Voice", 0.0f);
+        beyond.filter (FilterType::lp12, 2600.0f, 0.05f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+              .ampEnvelope (2000.0f, 1000.0f, 0.9f, 2500.0f);
+        lfo (beyond, 0, LW::sine, 0.08f);
+        route (beyond, "lfo1", ParamIDs::osc (2, "Volume"), 0.05f);
+        route (beyond, "modWheel", ParamIDs::voiceVowel, 0.3f);
+        route (beyond, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (beyond, RT::cathedral, 0.9f, 0.3f);
+        iceAndFire (beyond, { ice, 0.9f, 0.5f, 0.6f, 0.8f });
+        beyond.set (ParamIDs::patchLevel, -8.1f);
+        x.add (beyond);
+
+        auto gardens = x.make ("Water Gardens", 5, { "Pad", "South", "Warm", "Shimmer" },
+            "Dorne: the Water Gardens at Sunspear in the heat, fountains and blood oranges. Warm saws and a fifth above "
+            "them over a low drone, a shimmer an octave up swaying like the heat, the filter breathing slowly. MACRO 3: "
+            "FIRE, the desert sun. MOD WHEEL: brighter. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        gardens.osc (0, "Wave", saw).osc (0, "Volume", 0.28f)
+               .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.35f).osc (0, "Ch1Pan", -0.3f);
+        unison (gardens, 0, 5, 0.65f, 0.18f, 0.8f);
+        on (gardens, 1, triangle, 0.14f);
+        gardens.osc (1, "Transpose", 12.0f).osc (1, "VibAmount", 12.0f).osc (1, "VibRate", 3.3f);
+        on (gardens, 2, sine, 0.22f);
+        gardens.osc (2, "Transpose", -12.0f);
+        gardens.filter (FilterType::lp24, 1500.0f, 0.15f, 0.2f).filterEnvelope (1200.0f, 1500.0f, 0.6f, 1500.0f)
+               .set (ParamIDs::fltKey, 0.3f)
+               .ampEnvelope (900.0f, 1000.0f, 0.9f, 2000.0f);
+        lfo (gardens, 0, LW::triangle, 0.09f);
+        route (gardens, "lfo1", ParamIDs::fltCutoff, 0.08f);
+        route (gardens, "modWheel", ParamIDs::fltCutoff, 0.15f);
+        route (gardens, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (gardens, RT::hall, 0.85f, 0.25f);
+        iceAndFire (gardens, { fire, 0.4f, 0.3f, 0.35f, 0.8f });
+        gardens.set (ParamIDs::patchLevel, -4.9f);
+        x.add (gardens);
+
+        auto doom = x.make ("Doom Of Valyria", 6, { "Pad", "Essos", "Dark", "Ruin" },
+            "Valyria after the Doom: smoking ruins on a boiling sea, haunted. Low saws and a pulse an octave under them "
+            "through a resonant filter wandering at random, a rumble underneath, a metal ring of FM. MACRO 3: FIRE, the "
+            "fires still burning. MOD WHEEL: more ring. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        doom.osc (0, "Wave", saw).osc (0, "Volume", 0.34f);
+        unison (doom, 0, 3, 0.6f, 0.2f, 0.7f);
+        on (doom, 1, pulse, 0.26f);
+        doom.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.35f);
+        on (doom, 2, sine, 0.12f);
+        doom.osc (2, "Transpose", 12.0f);
+        fm (doom, 2, 2.76f, 0.25f);
+        noiseOsc (doom, 3, 0.1f, 0.9f);
+        doom.filter (FilterType::lp24, 850.0f, 0.35f, 0.0f).set (ParamIDs::fltKey, 0.3f)
+            .ampEnvelope (1400.0f, 1000.0f, 0.9f, 2500.0f);
+        lfo (doom, 0, LW::smoothRandom, 0.25f);
+        route (doom, "lfo1", ParamIDs::fltCutoff, 0.14f);
+        route (doom, "modWheel", ParamIDs::osc (2, "FmAmount"), 0.2f);
+        route (doom, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (doom, RT::cathedral, 0.85f, 0.28f);
+        iceAndFire (doom, { fire, 0.8f, 0.6f, 0.6f, 0.8f });
+        doom.set (ParamIDs::patchLevel, -6.3f);
+        x.add (doom);
+
+        // ---- BASSES ------------------------------------------------------------------------------------------
+        auto crypts = x.make ("Winterfell Crypts", 7, { "Bass", "North", "Cello", "Deep" },
+            "The crypts under Winterfell, the stone kings by torchlight: a deep cello sung through the VOICE filter, a "
+            "clean sine under it, bowed in slowly, a slow vibrato. MACRO 3: ICE, the crypts' cold. MOD WHEEL: more bow. "
+            "MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        crypts.osc (0, "Wave", saw).osc (0, "Volume", 0.4f).osc (0, "VibAmount", 8.0f).osc (0, "VibRate", 4.8f).osc (0, "VibFade", 400.0f);
+        crypts.set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.15f).set (ParamIDs::voiceSize, 0.0f)
+              .set (ParamIDs::voiceSharp, 0.3f).set (ParamIDs::voiceMix, 0.7f);
+        on (crypts, 1, sine, 0.45f);
+        crypts.osc (1, "Voice", 0.0f).osc (1, "Filter", 0.0f);
+        crypts.filter (FilterType::lp24, 700.0f, 0.15f, 0.2f).filterEnvelope (120.0f, 500.0f, 0.7f, 400.0f)
+              .set (ParamIDs::fltKey, 0.4f)
+              .ampEnvelope (90.0f, 500.0f, 0.85f, 500.0f)
+              .mono (40.0f);
+        route (crypts, "modWheel", ParamIDs::fltCutoff, 0.2f);
+        route (crypts, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (crypts, RT::cathedral, 0.6f, 0.12f);
+        iceAndFire (crypts, { ice, 0.5f, 0.3f, 0.3f, 0.6f });
+        crypts.set (ParamIDs::patchLevel, 1.5f);
+        x.add (crypts);
+
+        auto dragonstone = x.make ("Dragonstone", 8, { "Bass", "South", "Drive", "Growl" },
+            "Dragonstone: a volcanic island of black rock and dragonglass, smouldering. A saw and a square an octave down "
+            "through a resonant, driven filter that rolls slowly open and shut like breath, a sub under it. MACRO 3: FIRE, "
+            "dragonfire. MOD WHEEL: a deeper growl. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        dragonstone.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        on (dragonstone, 1, pulse, 0.3f);
+        dragonstone.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.5f);
+        on (dragonstone, 2, sine, 0.35f);
+        dragonstone.osc (2, "Transpose", -12.0f).osc (2, "Filter", 0.0f);
+        dragonstone.filter (FilterType::lp24, 420.0f, 0.4f, 0.3f).filterEnvelope (5.0f, 300.0f, 0.4f, 250.0f)
+                   .set (ParamIDs::fltKey, 0.3f).set (ParamIDs::fltDrive, 0.55f)
+                   .ampEnvelope (4.0f, 500.0f, 0.85f, 250.0f)
+                   .mono (25.0f);
+        lfo (dragonstone, 0, LW::sine, 0.3f);
+        route (dragonstone, "lfo1", ParamIDs::fltCutoff, 0.1f);
+        route (dragonstone, "modWheel", ParamIDs::fltRes, 0.25f);
+        route (dragonstone, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (dragonstone, RT::room, 0.5f, 0.08f);
+        iceAndFire (dragonstone, { fire, 0.6f, 0.45f, 0.55f, 0.6f });
+        dragonstone.set (ParamIDs::patchLevel, -4.4f);
+        x.add (dragonstone);
+
+        auto dothraki = x.make ("Dothraki Sea", 9, { "Bass", "Essos", "Gallop", "Throat" },
+            "The Dothraki Sea, the grass to the horizon: a horse-lord's throat-sung bass galloping in triplets over a held "
+            "sine, a saw through the VOICE filter on \"ah\". MACRO 3: FIRE, the khalasar riding through burning grass. MOD "
+            "WHEEL: a harder gallop. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        dothraki.osc (0, "Wave", saw).osc (0, "Volume", 0.45f);
+        dothraki.set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.5f).set (ParamIDs::voiceSize, 0.0f)
+                .set (ParamIDs::voiceSharp, 0.45f).set (ParamIDs::voiceMix, 0.8f);
+        arpOn (dothraki, { 0 }, AM::up, "1/8", 1.0f, 0.55f);
+        dothraki.set (ParamIDs::arp (0, "Timing"), 1.0f);   // triplets: the gallop
+        on (dothraki, 1, sine, 0.4f);
+        dothraki.osc (1, "Voice", 0.0f).osc (1, "Filter", 0.0f);
+        dothraki.filter (FilterType::lp24, 650.0f, 0.25f, 0.45f).filterEnvelope (0.0f, 160.0f, 0.3f, 120.0f)
+                .set (ParamIDs::fltKey, 0.4f)
+                .ampEnvelope (3.0f, 400.0f, 0.8f, 200.0f);
+        route (dothraki, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (dothraki, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (dothraki, RT::hall, 0.5f, 0.08f);
+        iceAndFire (dothraki, { fire, 0.5f, 0.55f, 0.5f, 0.7f });
+        dothraki.set (ParamIDs::patchLevel, 2.0f);
+        x.add (dothraki);
+
+        // ---- KEYS --------------------------------------------------------------------------------------------
+        auto eyrie = x.make ("Eyrie Bells", 10, { "Keys", "North", "Bell", "Glass" },
+            "The Vale and the Eyrie, high on the mountain in thin air: glassy bells, a sine struck with FM at a bell's "
+            "ratio that dies away, an overtone two octaves up, ringing long. MACRO 3: ICE, the mountain's frost. MOD "
+            "WHEEL: a brighter strike. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        eyrie.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
+        fm (eyrie, 0, 3.5f, 0.3f);
+        pkShot (eyrie, 0, { { 0.0f, 1.0f, -0.5f }, { 0.5f, 0.0f, 0.0f } });
+        route (eyrie, "env1", ParamIDs::osc (0, "FmAmount"), 0.25f);
+        on (eyrie, 1, sine, 0.18f);
+        eyrie.osc (1, "Transpose", 24.0f).osc (1, "PhaseRand", 0.0f);
+        pkPartial (eyrie, 1, 2, 0.18f, 0.6f);
+        eyrie.filter (FilterType::lp12, 8000.0f, 0.0f, 0.0f)
+             .ampEnvelope (1.0f, 2600.0f, 0.0f, 1800.0f);
+        route (eyrie, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (eyrie, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (eyrie, "1/4", 0.3f, 0.12f, true, 5.0f);
+        finish (eyrie, RT::hall, 0.8f, 0.24f);
+        iceAndFire (eyrie, { ice, 0.7f, 0.4f, 0.55f, 0.8f });
+        eyrie.set (ParamIDs::patchLevel, -4.1f);
+        x.add (eyrie);
+
+        auto court = x.make ("Red Keep Court", 11, { "Keys", "South", "Harpsichord", "Court" },
+            "King's Landing: the court in the Red Keep, a harpsichord for the king's feast, and the bells of the Sept "
+            "behind it. A narrow pulse and a saw plucked bright and dying fast, a faint bell a twelfth up on each note. "
+            "MACRO 3: FIRE, wildfire under the city. MOD WHEEL: more bell. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        court.osc (0, "Wave", pulse).osc (0, "Width", 0.12f).osc (0, "Volume", 0.32f);
+        on (court, 1, saw, 0.2f);
+        court.osc (1, "Fine", 4.0f);
+        on (court, 2, sine, 0.06f);
+        court.osc (2, "Transpose", 19.0f).osc (2, "PhaseRand", 0.0f).osc (2, "Filter", 0.0f);
+        pkPartial (court, 2, 1, 0.06f, 0.9f);
+        court.filter (FilterType::lp24, 2400.0f, 0.1f, 0.4f).filterEnvelope (0.0f, 400.0f, 0.2f, 300.0f)
+             .set (ParamIDs::fltKey, 0.6f)
+             .ampEnvelope (1.0f, 900.0f, 0.12f, 300.0f);
+        route (court, "modWheel", ParamIDs::osc (2, "Volume"), 0.1f);
+        route (court, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (court, RT::hall, 0.6f, 0.16f);
+        iceAndFire (court, { fire, 0.4f, 0.5f, 0.35f, 0.6f });
+        court.set (ParamIDs::patchLevel, -3.1f);
+        x.add (court);
+
+        auto santur = x.make ("Volantis Santur", 12, { "Keys", "Essos", "Dulcimer", "Hammered" },
+            "The Free Cities' markets, Volantis and Pentos: a santur's hammered strings, each note two strings a few cents "
+            "apart struck with a hammer's click, ringing and dying away. MACRO 3: FIRE, the red priests' fires. MOD WHEEL: "
+            "a harder hammer. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        santur.osc (0, "Wave", saw).osc (0, "Volume", 0.3f);
+        on (santur, 1, saw, 0.26f);
+        santur.osc (1, "Fine", 7.0f);
+        pkStrike (santur, 2, 1, 0.08f, 6.0f, 0.2f);
+        santur.filter (FilterType::lp24, 1800.0f, 0.15f, 0.5f).filterEnvelope (0.0f, 500.0f, 0.15f, 600.0f)
+              .set (ParamIDs::fltKey, 0.6f)
+              .ampEnvelope (1.0f, 1800.0f, 0.1f, 900.0f);
+        pkVelocity (santur, 0.5f, 0.3f, 0.5f);
+        route (santur, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (santur, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (santur, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
+        finish (santur, RT::room, 0.6f, 0.16f);
+        iceAndFire (santur, { fire, 0.35f, 0.5f, 0.5f, 0.7f });
+        santur.set (ParamIDs::patchLevel, -1.5f);
+        x.add (santur);
+
+        // ---- ARPS --------------------------------------------------------------------------------------------
+        auto fleet = x.make ("Iron Fleet Oars", 13, { "Arp", "North", "Drum", "Sea" },
+            "The Iron Islands, the Iron Fleet rowing in time on a cold sea: a low, thudding pulse stepping through your "
+            "chord in eighths like oars, a knock of noise on each stroke. MACRO 3: ICE, the sea's cold. MOD WHEEL: a harder "
+            "stroke. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        fleet.osc (0, "Wave", pulse).osc (0, "Width", 0.4f).osc (0, "Volume", 0.45f).osc (0, "Transpose", -12.0f);
+        pkStrike (fleet, 1, 1, 0.1f, 25.0f, 0.6f);
+        arpOn (fleet, { 0, 1 }, AM::upDown, "1/8", 2.0f, 0.5f);
+        fleet.filter (FilterType::lp24, 500.0f, 0.2f, 0.5f).filterEnvelope (0.0f, 150.0f, 0.15f, 120.0f)
+             .set (ParamIDs::fltKey, 0.4f)
+             .ampEnvelope (1.0f, 300.0f, 0.4f, 150.0f);
+        route (fleet, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (fleet, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (fleet, "1/4", 0.3f, 0.12f, true, 3.5f);
+        finish (fleet, RT::hall, 0.6f, 0.12f);
+        iceAndFire (fleet, { ice, 0.55f, 0.45f, 0.4f, 0.7f });
+        fleet.set (ParamIDs::patchLevel, 1.6f);
+        x.add (fleet);
+
+        auto storms = x.make ("Storm's End", 14, { "Arp", "South", "Saw", "Storm" },
+            "Storm's End on its cliff, the sea storms breaking on its curtain wall: a resonant saw racing up and down your "
+            "chord in sixteenths, the filter snapping on each step, the echoes thrown back by the wind. MACRO 3: ICE, the "
+            "cold rain. MOD WHEEL: a harder snap. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        storms.osc (0, "Wave", saw).osc (0, "Volume", 0.42f);
+        on (storms, 1, saw, 0.2f);
+        storms.osc (1, "Fine", -9.0f).osc (1, "Transpose", 12.0f);
+        arpOn (storms, { 0, 1 }, AM::upDown, "1/16", 2.0f, 0.6f);
+        storms.filter (FilterType::lp24, 1000.0f, 0.45f, 0.5f).filterEnvelope (0.0f, 130.0f, 0.15f, 100.0f)
+              .set (ParamIDs::fltKey, 0.5f)
+              .ampEnvelope (1.0f, 200.0f, 0.5f, 100.0f);
+        route (storms, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (storms, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (storms, "1/8 dotted", 0.4f, 0.16f, true, 4.0f);
+        finish (storms, RT::hall, 0.6f, 0.12f);
+        iceAndFire (storms, { ice, 0.4f, 0.6f, 0.45f, 0.8f });
+        storms.set (ParamIDs::patchLevel, 2.3f);
+        x.add (storms);
+
+        auto jade = x.make ("Jade Sea Koto", 15, { "Arp", "Essos", "Koto", "Random" },
+            "Yi Ti and the Jade Sea, the far east of the world: a koto's silk strings picked at random through your chord "
+            "over two octaves, each pluck bending a hair up as a string is pressed. MACRO 3: FIRE, the shadow lands of "
+            "Asshai. MOD WHEEL: a brighter pluck. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        jade.osc (0, "Wave", saw).osc (0, "Volume", 0.42f);
+        on (jade, 1, pulse, 0.2f);
+        jade.osc (1, "Width", 0.3f).osc (1, "Fine", 5.0f);
+        pkBend (jade, -0.4f, 0.06f, 0.0f);
+        arpOn (jade, { 0, 1 }, AM::random, "1/16", 2.0f, 0.5f);
+        jade.filter (FilterType::lp24, 900.0f, 0.2f, 0.6f).filterEnvelope (0.0f, 200.0f, 0.1f, 150.0f)
+            .set (ParamIDs::fltKey, 0.6f)
+            .ampEnvelope (1.0f, 450.0f, 0.15f, 250.0f);
+        route (jade, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (jade, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (jade, "1/8", 0.3f, 0.14f, true, 4.5f);
+        finish (jade, RT::hall, 0.7f, 0.18f);
+        iceAndFire (jade, { fire, 0.45f, 0.5f, 0.45f, 0.8f });
+        jade.set (ParamIDs::patchLevel, 0.0f);
+        x.add (jade);
+
+        // ---- PLUCKS ------------------------------------------------------------------------------------------
+        auto trident = x.make ("Trident Dulcimer", 16, { "Pluck", "North", "Dulcimer", "River" },
+            "The Riverlands, Riverrun where the rivers meet and the Trident: a hammered dulcimer by the water, a sine and "
+            "a triangle struck with a bright, quickly gone partial and a soft hammer. MACRO 3: ICE, the river freezing. "
+            "MOD WHEEL: more partial. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        trident.osc (0, "Wave", triangle).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
+        on (trident, 1, sine, 0.25f);
+        trident.osc (1, "Transpose", 12.0f).osc (1, "Fine", 4.0f).osc (1, "PhaseRand", 0.0f);
+        pkPartial (trident, 1, 1, 0.25f, 0.15f);
+        pkStrike (trident, 2, 2, 0.06f, 8.0f, 0.3f);
+        trident.filter (FilterType::lp12, 5500.0f, 0.05f, 0.0f).set (ParamIDs::fltKey, 0.5f)
+               .ampEnvelope (1.0f, 1300.0f, 0.05f, 700.0f);
+        route (trident, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (trident, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (trident, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
+        finish (trident, RT::hall, 0.65f, 0.16f);
+        iceAndFire (trident, { ice, 0.6f, 0.5f, 0.5f, 0.7f });
+        trident.set (ParamIDs::patchLevel, -0.2f);
+        x.add (trident);
+
+        auto highgarden = x.make ("Highgarden Harp", 17, { "Pluck", "South", "Harp", "Soft" },
+            "The Reach, Highgarden among its roses: a harp's plucked gut strings, a narrow pulse's bright pluck and a "
+            "quiet saw an octave up, a little vibrato as each note rings, ringing a little in a sunlit hall. MACRO 3: FIRE, a summer's warmth. MOD WHEEL: a "
+            "brighter pluck. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        highgarden.osc (0, "Wave", pulse).osc (0, "Width", 0.22f).osc (0, "Volume", 0.42f).osc (0, "PhaseRand", 0.0f)
+                  .osc (0, "VibAmount", 5.0f).osc (0, "VibRate", 5.5f).osc (0, "VibFade", 300.0f);
+        on (highgarden, 1, saw, 0.1f);
+        highgarden.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        highgarden.filter (FilterType::lp24, 1600.0f, 0.05f, 0.5f).filterEnvelope (0.0f, 350.0f, 0.2f, 500.0f)
+                  .set (ParamIDs::fltKey, 0.6f)
+                  .ampEnvelope (2.0f, 1500.0f, 0.1f, 1000.0f);
+        pkVelocity (highgarden, 0.4f, 0.3f, 0.5f);
+        route (highgarden, "modWheel", ParamIDs::fltEnv, 0.2f);
+        route (highgarden, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (highgarden, "1/4", 0.25f, 0.1f, true, 4.0f);
+        finish (highgarden, RT::hall, 0.7f, 0.22f);
+        iceAndFire (highgarden, { fire, 0.35f, 0.35f, 0.3f, 0.6f });
+        highgarden.set (ParamIDs::patchLevel, -6.6f);
+        x.add (highgarden);
+
+        auto dancer = x.make ("Water Dancer", 18, { "Pluck", "Essos", "Mandolin", "Tremolo" },
+            "Braavos, the canals under the Titan, a water dancer's quick blade: a mandolin's pair of strings picked in a "
+            "fast tremolo while you hold, a bright pluck, an echo off the water. MACRO 3: ICE, the sea fog. MOD WHEEL: a "
+            "brighter pluck. MACROS: BRIGHT, SPACE, ICE AND FIRE.");
+        dancer.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        on (dancer, 1, saw, 0.3f);
+        dancer.osc (1, "Fine", 6.0f);
+        lfo (dancer, 0, LW::square, 13.0f);
+        dancer.set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::voice);
+        route (dancer, "lfo1", ParamIDs::osc (0, "Volume"), -0.3f);
+        route (dancer, "lfo1", ParamIDs::osc (1, "Volume"), -0.22f);
+        dancer.filter (FilterType::lp24, 1400.0f, 0.2f, 0.5f).filterEnvelope (0.0f, 250.0f, 0.3f, 200.0f)
+              .set (ParamIDs::fltKey, 0.6f)
+              .ampEnvelope (1.0f, 700.0f, 0.5f, 300.0f);
+        route (dancer, "modWheel", ParamIDs::fltCutoff, 0.2f);
+        route (dancer, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (dancer, "1/8 dotted", 0.35f, 0.14f, true, 4.0f);
+        finish (dancer, RT::room, 0.6f, 0.14f);
+        iceAndFire (dancer, { ice, 0.45f, 0.4f, 0.45f, 0.8f });
+        dancer.set (ParamIDs::patchLevel, -6.4f);
+        x.add (dancer);
+
+        // Zampler's Traveller and Ethnic Symphony (the owner's living-world picks: the rest are copies of recordings
+        // other banks play, or went to LOST WORLD), as sampled, each named for the place its sound is closest to and
+        // taking that place's side for ICE AND FIRE at 0.
+        const auto bankText = juce::String ("ICE AND FIRE (the sound freezes or burns, the side its place in the world takes).");
+        static const juce::StringArray frozen { "Bash Bass", "Big And Bold", "Incoming", "Down Under Drums", "Tank Girl", "Flutey Loop", "Open Field", "Rhythmic Dreamer", "Another Era", "Enigmatic", "Hollow Stringz", "New Dawn", "The Beginning", "We Come In Peace", "Vanilla Pluck", "Wonderpluck", "Perc Synth", "The Timer", "Wood Drum", "Rough Neck", "Singbass", "Cymbalium Lead", "Hollow Spirit", "Celebration Pad", "Flute Strings Pad", "Immensity", "Nature Born", "Synth Choir", "Woodklang", "Horns Of J" };   // the North's; the rest burn
+        const std::function<void (Builder&, const juce::String&)> bankFinish = [=] (Builder& b, const juce::String& type)
+        {
+            macros (b, "ECHO", "SPACE", "ICE AND FIRE");
+            const auto side = frozen.contains (b.rig.name) ? ice : fire;
+            if (type == "Pad")
+                iceAndFire (b, { side, 0.75f, 0.4f, 0.5f, 0.8f });
+            else if (type == "Bass")
+                iceAndFire (b, { side, 0.45f, 0.35f, 0.4f, 0.6f });
+            else if (type == "Drums")
+                iceAndFire (b, { side, 0.4f, 0.55f, 0.5f, 0.7f });
+            else
+                iceAndFire (b, { side, 0.55f, 0.45f, 0.5f, 0.7f });
+        };
+        auto last = zamplerBank (x, libraries::zamplerTraveller(), skTraveller, "Traveller", bankText, bankFinish, 18);
+        zamplerBank (x, libraries::zamplerEthnicSymphony(), skEthnicSymphony, "Ethnic Symphony", bankText, bankFinish, last);
+    }
+
 }
 
     // GUNSLINGER (0.84.0, the owner's theme and name: the spaghetti-western sound, our own sounds and phrases; no film,
@@ -29816,6 +30362,7 @@ std::vector<Rig> makeExpansionRigs()
     balance ({ Rig::numBanks + 50, rigs });
     archetype ({ Rig::numBanks + 51, rigs });
     lostWorld ({ Rig::numBanks + 52, rigs });
+    sevenKingdoms ({ Rig::numBanks + 53, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
 

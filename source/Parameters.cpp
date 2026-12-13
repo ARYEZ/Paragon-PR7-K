@@ -7,6 +7,7 @@
 #include "dsp/effects/SevenSeals.h"
 #include "dsp/effects/Sidekick.h"
 #include "dsp/effects/WarDrums.h"
+#include "dsp/effects/IceFire.h"
 
 namespace
 {
@@ -696,6 +697,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, warWidth, "War Drums Width", { 0.0f, 1.0f }, d.width, asPercent, stageWar);
         add (layout, warLevel, "War Drums Level", { 0.0f, 1.0f }, d.level,
              [] (float v, int) { return juce::String (W::levelDb (v), 1) + " DB"; }, stageWar);
+    }
+    // ICE AND FIRE (1.73.0): the sound freezes or burns; in presets. Off and at 0.
+    {
+        constexpr int stageIceFire = 81;
+        using I = effects::IceFire;
+        const I::Settings d;
+        addSwitch (layout, icefireOn, "Ice And Fire On", d.on, stageIceFire);
+        add (layout, icefireAmount, "Ice And Fire Amount", { 0.0f, 1.0f }, 0.0f, asPercent, stageIceFire);
+        addChoice (layout, icefireSide, "Ice And Fire Side", I::sideNames, d.side, stageIceFire);
+        add (layout, icefireAir, "Ice And Fire Air", { 0.0f, 1.0f }, d.air, asPercent, stageIceFire);
+        add (layout, icefireCrackle, "Ice And Fire Crackle", { 0.0f, 1.0f }, d.crackle, asPercent, stageIceFire);
+        add (layout, icefireTone, "Ice And Fire Tone", { 0.0f, 1.0f }, d.tone, asPercent, stageIceFire);
+        add (layout, icefireWidth, "Ice And Fire Width", { 0.0f, 1.0f }, d.width, asPercent, stageIceFire);
     }
 
     // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.

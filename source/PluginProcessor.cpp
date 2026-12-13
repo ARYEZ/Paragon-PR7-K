@@ -355,6 +355,7 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->sevenSeals.prepare (sampleRate, preparedBlockSize);
     rack->sidekick.prepare (sampleRate, preparedBlockSize);
     rack->warDrums.prepare (sampleRate, preparedBlockSize);
+    rack->iceFire.prepare (sampleRate, preparedBlockSize);
     rack->infernalBefore.setSize (2, preparedBlockSize);
     for (auto& bus : rack->buses)
     {
@@ -1711,6 +1712,19 @@ effects::WarDrums::Settings ParagonX1AudioProcessor::getWarDrumsSettings() const
     return r;
 }
 
+effects::IceFire::Settings ParagonX1AudioProcessor::getIceFireSettings() const noexcept
+{
+    effects::IceFire::Settings r;
+    r.on = isOn (ParamIDs::icefireOn);
+    r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("icefireAmount"), ParamIDs::icefireAmount));
+    r.side = (int) param (ParamIDs::icefireSide);
+    r.air = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("icefireAir"), ParamIDs::icefireAir));
+    r.crackle = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("icefireCrackle"), ParamIDs::icefireCrackle));
+    r.tone = param (ParamIDs::icefireTone);
+    r.width = param (ParamIDs::icefireWidth);
+    return r;
+}
+
 effects::Sidekick::Settings ParagonX1AudioProcessor::getSidekickSettings() const noexcept
 {
     effects::Sidekick::Settings r;
@@ -2212,6 +2226,9 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
         // 1.71.0: the war drums under the sound.
         if (const auto war = getWarDrumsSettings(); (war.on && war.amount >= 0.001f) || ! rack->warDrums.isResting())
             rack->warDrums.process (block, war, juce::jmax (20.0, hostBpm.load()), piecePpq);
+        // 1.73.0: the sound freezing or burning.
+        if (const auto iceFire = getIceFireSettings(); (iceFire.on && iceFire.amount >= 0.001f) || ! rack->iceFire.isResting())
+            rack->iceFire.process (block, iceFire);
         rack->crackle.process (block, getCrackleSettings());   // 0.56.0: a counter's clicks
         rack->downpour.addTo (block);                          // 0.57.0: the rain
         // 1.7.0: the trance gate, last, so the reverb, echoes and signature effects are chopped with the sound.

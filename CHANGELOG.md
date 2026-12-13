@@ -1,3 +1,34 @@
+## 1.73.0
+
+### SEVEN KINGDOMS, a new expansion (KG01-KG99)
+
+Your theme (the world of A Song Of Ice And Fire and Game Of Thrones, Westeros and Essos place by place) and name.
+Each of our 18 presets is one place, in three columns: the North (the Night's Watch horn on the Wall, the frozen
+lands beyond it with a choir of the dead, Winterfell's crypts, the Eyrie's glass bells, the Iron Fleet's oars, a
+hammered dulcimer on the Trident), the South (Lannister gold brass, Dorne's Water Gardens, smouldering Dragonstone,
+the Red Keep's harpsichord court, Storm's End, Highgarden's harp) and Essos (a duduk over Meereen, the Doom of
+Valyria, the Dothraki Sea's galloping throat bass, a santur in Volantis, a koto on the Jade Sea, a Braavosi water
+dancer's mandolin tremolo). Then the living-world picks from Zampler's Traveller (51) and Ethnic Symphony (30), as
+sampled, each named for the place its sound is closest to (Dornish Oud Bass, Horn Of Joramun, Yi Ti Koto, Qarth
+Sitar...). They need the folders "Zampler Traveller" and "Zampler Ethnic Symphony" in your Libraries folder.
+Pictures: the Wall of ice on the left, Dragonstone burning on the right with two dragons over it, the throne of
+swords in the middle on THE GRID.
+
+### ICE AND FIRE, a new signature effect (MACRO 3 on every SEVEN KINGDOMS preset)
+
+One knob, and a side each preset takes by its place: the North's sounds freeze, the dragons' lands burn.
+
+- ICE: the sound thins and turns glassy, a frozen cloud (the sound an octave up, ringing 3-12 s) hangs behind it,
+  and ice cracks (sharp, glassy bursts with a falling ping, up to 8 a second).
+- FIRE: the lows warm, the top darkens, the sound is driven and shimmers in the heat, under a roar of flames and
+  burning wood's pops (up to 25 a second).
+- The cracks, pops and roar follow your level, so silence stays silent; the level is kept within about 3 dB; turned
+  back to 0 the cloud melts within 2 s, and then the sound passes untouched, bit for bit.
+- AMOUNT, AIR and CRACKLE are matrix destinations; its page shows a crystal and a flame and where the sound is, from
+  FROZEN to BURNING.
+
+The sounds are our own designs, levelled by measurement; not checked by ear.
+
 ## 1.72.0
 
 ### LOST WORLD trimmed to your stars
