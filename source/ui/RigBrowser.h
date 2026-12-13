@@ -105,6 +105,13 @@ private:
     juce::Rectangle<int> expansionsHeading;
     void showExpansionButton (int index);   // scrolls the list so bankButtons[index] is in view
     juce::TextEditor search;
+    // (1.72.0, the owner's ask) the list's scroll bar in the family's neon, pink through red to orange (JUCE's was blue).
+    struct NeonScrollBar final : juce::LookAndFeel_V4
+    {
+        void drawScrollbar (juce::Graphics&, juce::ScrollBar&, int x, int y, int width, int height, bool isScrollbarVertical,
+                            int thumbStartPosition, int thumbSize, bool isMouseOver, bool isMouseDown) override;
+    };
+    NeonScrollBar neonScrollBar;   // before the list: it outlives it
     juce::ListBox list { "Rigs", this };
 
     juce::Label detailsTitle { {}, "SELECTED PRESET" }, info;

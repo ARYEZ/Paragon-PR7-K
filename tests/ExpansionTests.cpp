@@ -1024,8 +1024,22 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Keys"] == 3);
             continue;
         }
+        // (1.72.0) LOST WORLD: the owner's starred 65 of 89: 8 of our 18, then 50 Maya Gods and 7 Ethnic Pads patches.
+        if (x == 52)
+        {
+            REQUIRE (rigs.size() == (size_t) (8 + 50 + 7));
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                INFO (rigs[i].name);
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "LW" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("LOST WORLD"));
+                CHECK ((i >= 8) == rigs[i].tags.contains ("Sampled"));
+            }
+            continue;
+        }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
-        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 10 + 2 : x == 51 ? 43 + 44 : x == 52 ? 63 + 8 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
+        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 : x == 31 ? 34 + 42 : x == 32 ? 10 + 2 : x == 51 ? 43 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
         REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -7347,7 +7361,7 @@ TEST_CASE ("The owner's rejected presets are in no bank, and their banks are num
 TEST_CASE ("LOST WORLD: MACRO 3 is WAR DRUMS on every preset and nothing else", "[rigs][expansions][wardrums]")
 {
     const auto rigs = expansionRigs (52);
-    REQUIRE (rigs.size() == 18 + 63 + 8);
+    REQUIRE (rigs.size() == 8 + 50 + 7);   // (1.72.0) the owner's starred 65
     std::set<int> patterns;
     for (const auto& rig : rigs)
     {

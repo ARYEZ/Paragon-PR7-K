@@ -1,1000 +1,1000 @@
-434.554	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 3 of 6)
-429.402	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 6 of 6)
-416.201	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 4 of 6)
-347.308	No two expansion presets sound alike: every pair at least 3 apart on the audit's probe
-271.930	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 3 of 6)
-265.872	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 4 of 6)
-254.853	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 2 of 6)
-247.334	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 6 of 6)
-225.278	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 2 of 6)
-221.696	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 5 of 6)
-218.093	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 1 of 6)
-170.842	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 5 of 6)
-149.826	MIMIC: a steady held note has no movement
-109.188	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 1 of 6)
-42.233	PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with real piano versions, then the owner's Patched Grand patches as sampled; MACRO 3 BLOOM resting at its left
-32.426	HEXTECH: seven kept presets, then the owner's Trickster patches as sampled; MACRO 3 OVERCHARGE resting at its left; the orchestra's versions are real
-25.830	Fuzz: any settings, changed as notes play, never crash it or make it blow up
-23.865	DROWNED DECO: five kept presets, then the owner's Neurobass basses as sampled; MACRO 3 SUBMERGE resting at its left; the orchestra's versions are real
-23.063	OFFWORLD (was NEON RAIN): four kept presets, then the owner's Alpha Juno patches as sampled, MACRO 3 GRAVITY resting at its left
-20.013	SPECTRE: at DRIFT 0 the sides stay apart; silence stays silent
-19.033	Every factory preset plays: a note sounds, stays clean, and fades away after it's let go
-18.249	MOD / LO-FI: every type keeps a sound on the left on the left (PR7-G's mono chain summed them)
-15.809	Each expansion is a bank of its own after E: named, with two-letter slot names
-10.829	SPECTRE: MIX, LINGER and SHIFT are mod-matrix destinations (FX Spectre); MACRO 3 brings it in and out
-9.017	BLOOM in the plugin: off and at AMOUNT 0 change nothing; on, a held note rings on after the key
-8.962	HAZE: DEPTH, DOPPLER and WHOOSH are mod-matrix destinations (FX Haze); MACRO 3 brings it in and out
-8.840	SPECTRE: TRAIL puts it behind, LINGER holds it after
-8.671	OVERCHARGE: CHARGE, GLOW and CHAOS are mod-matrix destinations (FX Overcharge); MACRO 3 charges it and lets it go
-8.224	SPECTRE in the plugin: off and at MIX 0 change nothing; on, a note gains its ghost, which lingers after
-7.465	HAZE in the plugin: off and at DEPTH 0 change nothing; on, a held note's level moves with the pass
-7.366	MIMIC's refiner: a sound PR7-K made with known settings, rebuilt and refined: the match rises, the envelope nears the truth
-7.166	LEGION: SIZE, SPREAD and DETUNE are mod-matrix destinations (FX Legion); MACRO 3 brings the section and takes it back
-7.087	Fuzzes: Cosmonaut sustains with odd harmonics and scoops the mids; Halo clips unevenly and cleans up
-6.623	INSERTS: CPU, a chord on a bus through RABID (one a side, 8x oversampled) and GLITCH
-6.202	1.40.0: a factory preset can be renamed; it keeps its built-in name as its identity
-5.884	DILATION in the plugin: off and SLOW 0 change nothing; slowed, a held A4 comes out an octave down
-5.880	AFTERGLOW in the plugin: off, or on at 0, changes nothing; on, the note is its own and the sound wide
-5.787	SFZ in the plugin: a held looped note keeps its samples after the preset changes (0.82.1)
-5.441	OUTPUT and the preset's LEVEL apply their dB; BYPASS fades to silence
-5.321	MOD / LO-FI: CPU, a chord through AEON, the Rotary and the cassette
-5.254	MIMIC's sound for a slow movement: MOD ENVELOPE 1 loops INDEX round it, and the made sound moves as the recording did
-5.236	CPU: a bent supersaw chord
-5.172	RACK: CPU, a chord through all four, and nothing when they're off
-5.018	LEVIATHAN: MIX, GROWL and DRIFT are mod-matrix destinations (FX Leviathan); MACRO 3 brings it in and out
-5.013	Each preset's LEVEL adds to OUTPUT
-4.887	Wavetable packs: a preset plays the pack's table from Libraries, or its fallback and says what it needs
-4.859	INSERTS: a bus sends at its own amounts, after its effects; its oscillators' own sends aren't used
-4.834	PROXIMITY in the plugin: off and at 0 change nothing; on, the thump lands as the note starts
-4.784	< and > step through the presets in order
-4.760	AFTERMATH in the plugin: off and SEAL 0 change nothing; sealed in, a note darkens
-4.754	SENDS: REVERB's tail comes from what's sent to it; DELAY > REVERB sends the echoes on into it
-4.691	Wavetable packs: presets, projects and undo keep the reference; nothing leaves the Libraries folder
-4.594	WAH in the plugin: off changes nothing; on, the heel is dark and the toe bright
-4.508	LO-FI switched off by the next preset fades out without its hiss
-4.492	INSERTS: CPU of each DRIVE model, a side and a bus (both sides)
-4.386	NUCLEARSPRING in the plugin: off and at MIX 0 change nothing; on, a short note rings on in the tank
-4.384	MOD / LO-FI: after the sends' returns (the reverb's tail goes through the phone too), before the LIMITER
-4.368	SENDS: switching DELAY on mid-note re-routes nothing; send amounts don't matter while it's off
-4.288	SENDS: CPU, a chord through DELAY and REVERB
-4.260	RACK: left and right stay apart through all four
-4.254	SCRATCH in the plugin: parameters, matrix destinations, a chord cut up, the SIGNATURE slot and its page
-4.215	RACK: CONSTRICTOR turns a loud chord down; the LIMITER holds its ceiling
-4.153	The DAW project remembers which preset was loaded
-4.086	LOCKSTEP in the plugin: MACRO 3 drills it through the matrix and back to untouched
-3.980	SFZ in the plugin: a moved library is found by its folder's name; a missing one says so
-3.917	Expansion presets come after the user's banks and can't be filed into: a copy goes in A
-3.913	MIMIC's panel picks a note: the best at first, another by a click, the original the chosen note
-3.908	AEON: the flanger follows the BF-2's circuit and specifications
-3.828	CANYON in the plugin: off and AMOUNT 0 change nothing; at full a note comes back after it stops
-3.808	CARTRIDGE in the plugin: parameters, matrix destinations, a chord through the chip, the SIGNATURE slot and its page
-3.761	Modulation syncs to the tempo
-3.668	SFZ in the plugin: an oscillator loads it in the background and plays it
-3.662	Deleting the loaded preset keeps the sound, now unsaved
-3.637	LOCKSTEP in the plugin: off and AMOUNT 0 change nothing; drilled, a held note is cut into steps
-3.636	TALKBACK in the plugin: a played phrase answered, matrix destinations, the SIGNATURE slot and its page
-3.596	BLOOM: AMOUNT, RESONANCE and SIZE are mod-matrix destinations (FX Bloom); MACRO 3 blooms and comes back
-3.531	Limiter: no style lets a sample past the ceiling, with or without oversampling
-3.513	MIDI LEARN: a knob learns the next controller moved; the controller then turns it; links are kept
-3.474	NUCLEARSPRING: MIX, DRIP and BOING are mod-matrix destinations (FX Nuclearspring); MACRO 3 brings it in and out
-3.462	DOMINION: DEPTH sets how much, MAX CUT how far at most
-3.460	DOWNPOUR in the plugin: off changes nothing; on, drops on the chord, silence after
-3.452	CPU: SYNC, FM and AM on a supersaw chord
-3.389	SFZ HOLD: in the plugin a held note lasts as long as the key, and off it ends with its recording
-3.385	A rig's notes are saved with it and kept by Save As
-3.368	ENV in the plugin: settings reach the engine, shapes are kept with presets, projects and undo
-3.329	MIMIC's panel, part 2: MAKE shows a match; REFINE puts the refined sound in place, one undo from the made one
-3.314	SENDS: stereo is kept: a sound on the left echoes on the left; PING-PONG bounces a centred one
-3.284	ECHOES in the plugin: off changes nothing; on, a note comes back a bar later
-3.281	REMNANT: MIX, TONE and TAPER are mod-matrix destinations (FX Remnant); MACRO 3 brings it in and out
-3.269	SENDS: a send at 50% gives echoes 6 dB down
-3.263	INSERTS: with no oscillator on a bus, its effects change nothing, sample for sample
-3.254	CANYON in the plugin: MACRO 3 takes it up through the matrix and back to untouched
-3.216	PROXIMITY: NOISE, ROOM and CLOSE are mod-matrix destinations (FX Proximity); MACRO 3 brings it in and out
-3.150	INSERTS: on a bus with its effects off, an oscillator sounds as it did
-3.086	Libraries: Starwave is the owner's own: never offered for download, silent and named until its folder is in, then played (1.12.0)
-3.069	A preset that doesn't mention a parameter sets it to its default
-2.996	Libraries: the expansions' pianos play their synthesized fallback until the piano is in
-2.990	STEP SEQ in the plugin: its settings reach the engine, it gates from a fresh start, its steps are kept
-2.944	Libraries: GET THE PIANO downloads the library and a preset waiting for it plays
-2.893	PITCH in the plugin: its settings reach the engine, its envelope plays from a fresh start and is kept
-2.854	ECHOES: the MOD / LO-FI view's fourth unit, and its page
-2.849	LIGHTTRAIL in the plugin: off and MIX 0 change nothing; on, a short note leaves repeats after it
-2.844	DILATION: SLOW, TONE and MIX are mod-matrix destinations (FX Dilation); MACRO 3 brings it in
-2.788	PR7-K's factory presets: Init at A01, then starting points that say what they are; PR7-E's mixing rigs are gone
-2.766	Chimera: the Klon's clean blend, germanium clipping, mid hump and TREBLE
-2.750	RIG up and down jump to the first preset of the next or previous bank, round at the ends
-2.748	DOMINION: the depth curve steers it
-2.721	The STEP tab: its controls laid out cleanly; clicking sets heights, deletes and links steps
-2.718	Limiter: TRUE PEAK keeps the peaks between the samples under the ceiling too
-2.712	RACK: a preset keeps the rack's settings; CONSTRICTOR's and DOMINION's own presets load
-2.678	MIMIC (1.8.1): rounds that differ are each kept, at their own length and depth, not one averaged round repeated
-2.676	DILATION: the SIGNATURE slot's ninth effect, and its page
-2.674	BLACKHOLE: HOLD, PULL, TONE and MIX are mod-matrix destinations (FX Blackhole); MACRO 3 brings it in
-2.633	Undoing a preset change brings back the previous sound
-2.630	INFERNAL in the plugin: off and MIX 0 change nothing; on, a clean sine comes out destroyed, its sub clean
-2.627	OVERCHARGE in the plugin: off and at CHARGE 0 change nothing; on, a held note glows above itself
-2.575	DOMINION: SOFT acts the same at any level; HARD acts on what's loud
-2.556	DOWNPOUR: SPACE sends the rain into the REVERB
-2.545	Abyss: the MT-2's gain hump, diodes and EQ
-2.543	The newer modulation types
-2.539	DILATION: MACRO 3 up and back down: it catches up and leaves the sound untouched again
-2.530	LEVIATHAN in the plugin: off and at MIX 0 change nothing; on, a held note gains a voice an octave under it
-2.521	REMNANT in the plugin: off and MIX 0 change nothing; on, a held A4 has its layers beneath it
-2.503	Rigs are sorted by bank and number, and < > wrap round
-2.488	Libraries: Black And Green Guitars' audio, altered by GitHub's archive, is fetched again as stored (0.89.1)
-2.482	LEGION in the plugin: off and at SIZE 0 change nothing; on, a centred note spreads into a section
-2.476	SHAPER in the plugin: its parameters reach the engine, and presets keep them
-2.451	MOD in the plugin: routes play, and presets, projects and undo keep the matrix
-2.446	BLACKHOLE in the plugin: off and MIX 0 change nothing; on, a short note leaves a haze after it
-2.446	Skyline: a Tube Screamer whose ATTACK sets the bass into the clipping, with a gate
-2.435	INSERTS: the factory preset Driven Lead: its lead through bus A's drive, the sub clean
-2.434	Settings survive a save and reload, as in a DAW project
-2.408	Favourites stick, including on factory rigs
-2.407	Halo: the germanium fuzz circuit, its working point, FUZZ and clean-up
-2.401	SUBMERGE in the plugin: MACRO 3 sinks it through the matrix and back to untouched
-2.389	SEVEN SEALS in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
-2.387	A project saved with the old drums loads without them
-2.384	MOD / LO-FI: switched off they change nothing, whatever their settings
-2.351	1.40.0: renaming the factory preset playing shows its new name, in a saved project too
-2.349	The whole synth's sources move the effects; a note's own don't
-2.313	1.68.1: the PRESETS page opens on the preset playing, its bank shown and the preset selected in view
-2.294	Factory presets can't be saved over
-2.253	DUCK tucks the delay and the reverb under the playing, on any type
-2.223	Expansions: a bank's artwork is shown behind its list, and only for the banks that have one
-2.220	YOUR ART's FOLDER: pictures named for a bank in the chosen folder show by themselves under CUSTOM, found again when added by hand
-2.191	INSERTS: a bus's DRIVE works on its oscillators only
-2.189	DOMINION: left/right or mid/side, LINK and FOCUS
-2.177	DARK DESCENT: MACRO 3 is GEARWORKS on every preset, resting at its left; the libraries' versions are real
-2.155	SETTINGS' EXPR WHEEL CONTROLS VOLUME off: the wheel at the bottom doesn't silence a preset, and stays off across presets
-2.145	The modified marker tracks changes since loading or saving
-2.126	COLOSSUS in the plugin: off and SIZE 0 change nothing; at full a note gains a hall that rings on
-2.099	1.36.0: the quiet check: only in a real DAW, once a day, and it can be switched off
-2.096	CRACKLE: CLUSTER bunches the clicks into bursts and lulls
-2.076	1.68.0: every factory preset shows its themed name, keeps its own as its identity, and the list is written
-2.052	WETWARE: MACRO 3 is JACK-IN on every preset, resting at its left; the libraries' versions are real
-2.037	FLIP in the plugin: parameters, matrix destinations, a chord flipped, the SIGNATURE slot and its page
-2.029	CPU: an FFT-edited supersaw chord, with LP and HP, and pulsing
-2.026	The on-screen keyboard plays the synth
-1.995	WAVETABLE: the oscillator shows TABLE, INDEX, MODE and FRAMES in place of WIDTH, without overlaps
-1.978	Factory wavetables: ten of our own, each changing as INDEX moves
-1.977	The faceplate shows an expansion preset's bank picture in THE GRID's place; banks A-E keep THE GRID
-1.972	RACK: ECHELON cuts the band it's set to, on the synth
-1.972	SORT in the plugin: off and AMOUNT 0 change nothing; a falling phrase comes back rising
-1.949	HIGHNOON: MACRO 3 is RAGTIME on every preset, resting at its left; the libraries' versions are real
-1.944	The oscillator's FFT page: the editor, its views and knobs, laid out cleanly
-1.939	Undo and redo take back whole knob moves
-1.904	NUCLEARSPRING: the SIGNATURE slot's fifteenth effect, and its page
-1.902	Libraries: a library missing samples counts as not installed, is offered again and unpacks whole (0.89.2)
-1.901	TRANCE GATE in the plugin: chops the sound and the reverb's tail; matrix destinations, the SIGNATURE slot and its page
-1.899	A macro routed to REVERB's MIX brings the reverb in: the tail after a note follows the macro
-1.892	MOD / LO-FI: the factory preset Tape Keys: the Vortex in STEREO, an auto-pan, a cassette
-1.875	JACK-IN in the plugin: off and AMOUNT 0 change nothing; at full a held note is cut up
-1.865	Libraries: GET THE ORCHESTRA: a second library, found by its presets' references, downloaded and played
-1.854	CRACKLE in the plugin: off changes nothing; on, clicks come with the note and stop with it
-1.852	The oscillator's FM page: SYNC, FM and AM beside the wave, laid out cleanly
-1.837	LIGHTTRAIL: LENGTH, RISE, TONE and MIX are mod-matrix destinations (FX Lighttrail); MACRO 3 brings it in
-1.836	SENDS: the returns go through the rack (the LIMITER holds the echoes too)
-1.833	GUNSLINGER: MACRO 3 is CANYON on every preset, resting at its left; the libraries' versions are real
-1.824	FREEZE TAG in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
-1.824	DUST in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
-1.823	CHROMEFURY: MACRO 3 is REDLINE on every preset, resting at its left; the libraries' versions are real
-1.817	TRAVEL in the plugin: settings reach the engine, it moves from a fresh start, and its editors' data is kept
-1.816	INSERTS: a sound on the left stays on the left through every effect on a bus
-1.815	BLOOM: the SIGNATURE slot's seventeenth effect, and its page
-1.790	SUBMERGE in the plugin: off and DEPTH 0 change nothing; under, a note darkens
-1.786	AFTERGLOW: AGE, DRIFT, ENSEMBLE and TAPE are mod-matrix destinations (FX Afterglow); MACRO 3 moves AGE
-1.776	SEVERED (rebuilt in 0.94.0): MACRO 3 is SORT on every preset, resting at its left; the libraries' versions are real
-1.774	SANDSEA: MACRO 3 is POLYMETER on every preset, resting at its left; every note can be struck; the libraries' versions are real
-1.771	WAH: the peak follows the pedal, heel to toe, in each range
-1.765	PLAYGROUND: MACRO 3 is FREEZE TAG on every preset, resting at its left; the libraries' versions are real
-1.763	FACEPLATE ART: THE GRID keeps the faceplate plain on an expansion preset; BANK ARTWORK brings the picture back
-1.758	INSERTS: each bus is its own: a drive on A leaves B's oscillator clean
-1.744	CANYON: the SIGNATURE slot's twenty-fourth effect, with its page
-1.728	The SETTINGS page lists the MIDI links, each with a button to remove it
-1.717	VOICE: the plugin's parameters reach the engine (on, vowel, an oscillator's routing)
-1.713	PRESS in the plugin: parameters, matrix destinations, MACRO 3, the SIGNATURE slot and its page
-1.709	Effect modulation is smoothed, follows the knob under it, and lets go when the route goes
-1.696	TUNE (global) moves every note by cents
-1.691	SPECTRE: the SIGNATURE slot's thirteenth effect, and its page
-1.687	ECHOES: MIX is a mod-matrix destination (FX Echoes > Mix)
-1.673	The FX page: four rack units in the chain's order, each opening its page; laid out cleanly
-1.666	The window lays out cleanly at every size
-1.640	AFTERGLOW: the SIGNATURE slot's sixth effect, and its page
-1.636	Parameter IDs: none shared between the synth and the rack
-1.633	A mono output plays both sides folded together
-1.612	LAST DAY: MACRO 3 is SWEEP on every preset, resting at its left; the libraries' versions are real
-1.596	Expansions: the browser's list scrolls, so every bank can be reached however many there are
-1.593	The oscillator's VOICES page: unison, vibrato and the chorder, laid out cleanly
-1.586	The multipoint editor: double-click adds and removes points, dragging moves them and curves lines
-1.568	MIMIC's panel: what wasn't found can't be taken; MAKE THIS SOUND puts it in place
-1.561	The Screamer drive behaves like a Tube Screamer
-1.558	CPU: a supersaw chord through two shapers
-1.555	1.36.0: SETTINGS: the answer shown, the key lit by a quiet check, SETTINGS marked
-1.553	SENDS: the factory preset Echo Pluck: echoes and a hall on the pluck, the sub dry
-1.553	DOWNPOUR: the MOD / LO-FI view's SIGNATURE slot, and its page
-1.552	The ARP page, 5b: CHORDS lanes, the NOTES column, ROLL (undoable)
-1.552	WOBBLE in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
-1.537	CANYON: the far wall replies in time with the song, and REPEATS brings more back
-1.534	PRESETS and SETTINGS cover the synth panels; the keyboard stays
-1.533	INSERTS: the DRIVE leaves no offset behind (RABID's charged capacitor is blocked)
-1.508	Switching delay off lets the echoes ring out but stops new ones
-1.507	MIMIC in the plugin: the made sound plays the recording's tone at its note, and one undo takes it back
-1.490	The PITCH tab: its controls and the oscillators following it, laid out cleanly
-1.489	SWEEP in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
-1.485	CPU: a supersaw chord with SKEW moved by an LFO on every note
-1.483	COLOSSUS in the plugin: MACRO 3 takes it up through the matrix and back to untouched
-1.476	SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO 3 SPECTRE resting at its left
-1.476	SIDEKICK in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
-1.470	MIMIC: a slow movement in a held note is found (its round, how far it swings), and isn't taken for a decay
-1.458	Saving and loading a preset restores the sound but not the global settings
-1.452	SORT in the plugin: MACRO 3 re-files through the matrix and lets go, untouched again
-1.446	REMNANT: the SIGNATURE slot's tenth effect, and its page
-1.443	Each oscillator tab's LED switches that oscillator on and off
-1.440	DOMINION: more DETAIL, narrower cuts
-1.428	The TRAVEL page: laid out cleanly; dragging and clicking edit the steps and strengths
-1.427	RAGTIME in the plugin: matrix destinations, the SIGNATURE slot and its page
-1.424	Effect routes are kept with a preset
-1.406	SENDS: each oscillator's sends are on its WAVE page; the settings reach the engine
-1.406	FFT in the plugin: drawn, built in the background, kept with presets, projects and undo
-1.402	JACK-IN in the plugin: MACRO 3 takes it over through the matrix and back to untouched
-1.400	The front panel's PRESET and RIG keys sit right of the screen and step presets and banks
-1.383	MIMIC: unison (copies out of tune) and noise are heard; a single clean oscillator has neither
-1.367	SENDS: each oscillator's DELAY send: 100% echoes, 0% none, the dry sound as before
-1.355	RUNNER in the plugin: matrix destinations, the SIGNATURE slot and its page
-1.355	The MOD page: LFOs, macros and the matrix; adding and editing a route reaches the synth
-1.354	FREEFORM in the plugin: drawn, played, kept with presets, projects and undo, and FFT-edited
-1.352	DOWNPOUR: the drops ring on the notes sounding, OCTAVE up
-1.341	GEARWORKS in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
-1.334	BLACKHOLE: the SIGNATURE slot's eighth effect, and its page
-1.334	AFTERMATH in the plugin: MACRO 3 seals in through the matrix and back to untouched
-1.332	REDLINE: the scream climbs across each gear and drops back at the change, at any tempo
-1.328	REDLINE: the level is kept, silence stays silent, a silent side too, and turned down it rests untouched
-1.324	The rig library saves, finds, renames and deletes rigs
-1.304	The SIGNATURE slot: four units on MOD / LO-FI, one signature shown, the preset's own when it loads
-1.288	HAZE: the SIGNATURE slot's twelfth effect, and its page
-1.284	A loaded wavetable plays, and is kept with the project, the preset and undo
-1.281	WAH: the EXPR wheel rocks it through the matrix, and then leaves the volume alone
-1.276	INFERNAL: the REVERB hears the destroyed sound
-1.266	OVERCHARGE: the SIGNATURE slot's nineteenth effect, and its page
-1.264	Every factory rig is valid
-1.256	The doubler adds a take on each side
-1.243	YOUR ART: a picture of your own loaded for the preset's bank shows on the faceplate and behind the list under CUSTOM; REMOVE puts the built-in one back
-1.241	PR7-K is an instrument: no audio in, MIDI in, mono or stereo out
-1.232	The FILTER panel's SHP tabs: each shaper's page, its controls pointed at it, laid out cleanly
-1.229	CROSSROADS in the plugin: parameters, matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
-1.226	INSERTS: DRIVE's page draws what the drive does
-1.222	AFTERMATH: the SIGNATURE slot's twentieth effect, with its page
-1.221	CPU: a 7-copy supersaw chord, and the worst case of unison and chorder together
-1.220	DOWNPOUR: RAIN, DROPS, DISTANCE and LEVEL are mod-matrix destinations (FX Downpour)
-1.212	POLYMETER in the plugin: parameters, matrix destinations, MACRO 3, the SIGNATURE slot and its page
-1.204	RACK: off, it changes nothing, sample for sample, even with its settings made
-1.202	Reverb types: each is a stable stereo space of its own
-1.200	ORNAMENT in the plugin: parameters, matrix destination, MACRO 3, the SIGNATURE slot and its page
-1.197	ARP in the plugin: settings reach the engine, it plays from a fresh start, its patterns are kept
-1.184	SCRATCH keeps about the level of what it replaces: no bursts
-1.183	Delay types each do what they say
-1.181	Undo doesn't take back the global settings
-1.171	LIGHTTRAIL: the SIGNATURE slot's seventh effect, and its page
-1.168	JACK-IN: the SIGNATURE slot's twenty-fifth effect, with its page
-1.163	Oversized blocks (more than the DAW promised) play the same
-1.159	COLOSSUS: the SIGNATURE slot's twenty-third effect, with its page
-1.151	ARP 5b saving: chords, randomizers, NOTE SOURCE and ARPS TOGETHER kept; 0.15.0's blocks still read
-1.146	1.36.0: UPDATE for real: the helper waits for the DAW's process, then the new bundle replaces the loaded one
-1.145	Every expansion preset's settings, routes and macros are real ones
-1.139	Only .pr7rig files are rigs: the old Paragon X1 .x1rig files aren't read
-1.107	BLOODRUSH in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
-1.088	RACK: the factory preset Mastered Supersaw plays through ECHELON, CONSTRICTOR and the LIMITER
-1.062	CRACKLE: RATE, CLUSTER and LEVEL are mod-matrix destinations (FX Crackle)
-1.029	LO-FI: telephone, radio, megaphone, cassette and bitcrusher
-0.979	NOWHERE (NEGATIVE SPACE until 1.66.0): MACRO 3 is CLOSER on every preset, nothing added at its left
-0.969	GLITCH: each mode chops, repeats or smears the guitar as it says
-0.965	The front panel: SHOW RACK swaps it with the OSCILLATORS and FILTER panels; it shows the preset
-0.959	ARCHETYPE: MACRO 3 is SIDEKICK on every preset and nothing else
-0.955	CROSSROADS' effect: the light side adds an octave up, the dark side an octave down, the level kept
-0.950	REDLINE in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
-0.921	DOMINION: ATTACK and RELEASE, and the tilts that shape them
-0.903	Modulation effects
-0.898	THE GRID: the full faceplate hides the lower panels and the mod sources, the neon keyboard under it; the sparks follow the newest note's envelopes
-0.897	STOLEN SKY: MACRO 3 is AFTERMATH on every preset, resting at its left; the libraries' versions are real
-0.897	NEW EDEN: MACRO 3 is LOCKSTEP on every preset, resting at its left; the libraries' versions are real
-0.891	FILTER: what each type does to the sound matches the curve on its display
-0.890	WAR DRUMS: AMOUNT strikes each tier's drums and no others
-0.887	LOCKSTEP: the SIGNATURE slot's twenty-second effect, with its page
-0.886	DOMINION: DELTA is exactly what it takes away; MIX, WET TRIM and OUT
-0.883	The owner's rejected presets are in no bank, and their banks are numbered without gaps
-0.880	RACK: the delay it adds is told to the DAW
-0.875	SORT: the SIGNATURE slot's thirty-third effect, with its page
-0.874	CARTRIDGE: from a quarter, a held chord's notes take turns from the lowest up, in time with the song
-0.873	FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its left, in E minor; the libraries' versions are real
-0.872	ART STYLE: CUSTOM puts a bank's painted picture on the faceplate (none of your own loaded), GRID its grid one
-0.869	PANGEA (MAESTRO until 1.65.0): MACRO 3 is LEGION on every preset, resting at its left; every preset has a real orchestra version
-0.855	ARP MIDI export: the notes, times and lengths the arp plays, as a MIDI file
-0.850	CRACKLE: TONE sets the clicks' pitch, WIDTH their spread, LEVEL their peak
-0.838	SEVEN SEALS: each seal does its own thing as it opens
-0.833	Wavetable presets: the factory's play their tables
-0.831	VOICE: LEVELLING keeps every note near the level it went in at (no note jumping out), any vowel or size
-0.822	SETTINGS' FINISH: three finishes, the chosen one lit; the neon rings on pearl black and pearl white + neon only
-0.820	CROSSROADS' effect: silence and a silent side stay silent
-0.817	WAH: the INSERTS view has it first of five, and its page shows each mode's controls
-0.813	The ARP page: laid out cleanly; clicks put, move, lengthen and delete blocks; routing, shift, patterns
-0.807	SFZ HOLD: a loop found in the steady part of a held note, none in a struck or short one
-0.801	LEVIATHAN: the SIGNATURE slot's fourteenth effect, and its page
-0.793	Effect destinations: every one is a real parameter, listed under FX in the matrix
-0.792	INFERNAL: each chain adds harmonics, and they come out at about one level
-0.791	PROXIMITY: the SIGNATURE slot's eleventh effect, and its page
-0.785	The FX page's INSERTS view: the bus strip, each bus's units and pages
-0.763	CRACKLE: the MOD / LO-FI view's SIGNATURE slot, and its page
-0.761	LEGION: the SIGNATURE slot's eighteenth effect, and its page
-0.757	The oscillator tabs point one set of controls at the chosen oscillator
-0.756	STEEL TITANS: MACRO 3 is WOBBLE on every preset, resting at its left
-0.752	The FX page's SENDS view: DELAY and REVERB units, the matrix, their pages; laid out cleanly
-0.739	The oscillator's DRAW page: drawing switches the oscillator to FREEFORM and changes what plays
-0.734	The front panel's EXPR wheel swells the volume like an expression pedal, unless the preset routes EXPRESSION
-0.726	INFERNAL: DRIVE, MIX, NOISE and FEEDBACK are mod-matrix destinations (FX Infernal); the SIGNATURE slot's fifth
-0.719	Drag and drop: a source dropped on a knob routes it, a controller links it; the ring shows the routes
-0.718	TOMORROWLAND (was NIGHTDRIVE): MACRO 3 is HAZE on every preset, no movement at its left
-0.714	Expansions: ART STYLE PAINTED shows a bank's painted pictures where it has them, its grid ones where it hasn't
-0.712	The FX page's MOD / LO-FI view: three units, their pages, only the controls each type uses
-0.710	SIROCCO in the plugin: the answers sound, LEVEL is a matrix destination
-0.709	WAR DRUMS in the plugin: parameters, matrix destinations, the SIGNATURE slot, MACRO 3 and its page
-0.700	DOMINION SOFT: a resonance is turned down; the rest of the sound hardly at all
-0.700	The oscillator's SHAPE page: SKEW, PINCH, FORMANT and CRUSH beside the wave, laid out cleanly
-0.694	DREAMSTATE: MACRO 3 is DREAM on every preset, no layers at its left
-0.679	SEVEN SEALS: back to 0 it rests, and passes the sound untouched again
-0.673	A new PR7-K starts on the Init preset
-0.671	ORIGIN: pure synth in the spirit of Supersaw Lead and Unison Strings, MACRO 3 WIDTH
-0.667	RELENTLESS in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
-0.665	FILTER 2 in the plugin: its parameters, the oscillators' switch, and the matrix
-0.660	LIGHTCYCLE: the owner's Starwave patches as sampled, no stand-ins, MACRO 3 DATASTREAM resting at its left
-0.660	BLOODWAVE: the eleven kept presets as approved, then Synthia's patches with MACRO 3 RAGE
-0.655	Reverb adds a stereo tail that fades out
-0.653	OFFWORLD: two lines in every preset, MACRO 3 LINES moving only line II
-0.647	CRACKLE: RATE clicks a second, falling at random as a counter's
-0.647	Silent until a note plays; a note plays in tune, starting on its own sample
-0.646	SUNTHRONE: MACRO 3 is TALKBACK on every preset, its versions too
-0.644	CPU: SPECTRE, a drifting ghost
-0.640	Rabid: the RAT 2's op-amp gain, symmetric diodes and FILTER
-0.634	MIMIC in the plugin: the recording plays beside the synth, through OUTPUT, and stops at its end
-0.630	HELLFORGE: the owner's Viral Injection patches as sampled, no stand-ins, MACRO 3 DESTROY resting at its left
-0.626	Delay repeats at the set time
-0.624	The DAW's bypass button is our BYPASS
-0.620	STARCOURT: five kept presets, then the owner's String Theory patches as sampled, MACRO 3 GLOW resting at its left
-0.619	SPECTRE: the ghost keeps the outline but not the pitch
-0.619	VOICE: the matrix moves VOWEL, SIZE, SHARP and MIX (a note's own resonators), and they're in its list
-0.619	SHAPER anti-aliasing: far less folded-back noise than a plain distortion
-0.617	WAH: AUTO on a bus opens with each note
-0.608	GAME OVER: MACRO 3 is CARTRIDGE on every preset, its versions too
-0.608	CLOSING IN in the plugin: its parameters, the matrix, the SIGNATURE slot and the page
-0.606	Expansions are listed A-Z by name, after banks A-E, in the browser and the library
-0.605	DOWNPOUR: RAIN louder, DISTANCE darker, WIDTH spread, LEVEL in dB
-0.604	New destinations are in the matrix's list, each a real parameter
-0.603	Limiter: the processor reports the LIMITER's delay to the DAW
-0.598	BALANCE: MACRO 3 is DUST on every preset and nothing else; three risers and three downshifters
-0.578	SLINGBLADE: the owner's Death To The Kore patches as sampled, no stand-ins, MACRO 3 WAH resting at its left
-0.577	OUTPUT starts at -6 dB, for headroom when chords stack up
-0.577	OVERCHARGE: wilder, not louder; silence stays silent
-0.577	CPU: a supersaw chord through the step sequencer, each note its own
-0.574	SUBMERGE: the SIGNATURE slot's twenty-first effect, with its page
-0.566	MOD / LO-FI: each side is worked on its own: the left comes out the same whatever's on the right
-0.551	MIMIC PICK A NOTE: the chosen note is analysed alone
-0.545	CANYON: turned down, the echoes ring out, then it rests untouched; silence stays silent
-0.538	CPU: wavetable supersaw chords cost about what saw ones do
-0.533	OVERCHARGE: the second half overloads in bursts, more with more CHARGE and CHAOS
-0.524	WAR DRUMS: silence stays silent; the drums follow your level
-0.523	WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to be struck again
-0.506	MIMIC: vibrato (its rate, depth and late start) and a swoop into the note
-0.501	CPU: INFERNAL, every chain on
-0.499	SFZ HOLD: across the seam the loop keeps its level and has no step
-0.493	SEVEN SEALS: the level is kept and silence stays silent
-0.492	CPU: a chord of two wavetables, each travelling with its pattern
-0.488	MIDNIGHT SUN: MACRO 3 is BLOODRUSH on every preset and nothing else
-0.486	SCRATCH: silence stays silent, a silent side stays silent
-0.456	CPU: a supersaw chord with six routes per note
-0.445	CPU: a heavy patch runs many times faster than real time; silence costs nothing
-0.439	REDLINE: the scream is an octave up, rising by RISE over the gear
-0.434	MIMIC: the wavetable holds the sound's own tone (harmonic for harmonic) and how it changes
-0.429	Every factory and expansion preset has a name of its own
-0.428	SPECTRE: at MIX 1 the ghost is about as loud as the sound
-0.425	UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left
-0.417	Limiter: its heaviest settings still run comfortably in real time
-0.412	SWEEP: the brightness follows the shape, in time with the song at any tempo
-0.411	Limiter: a steady bass note driven into it stays clean, and doesn't roughen what's over it (0.18.1)
-0.408	PRIME TIME: MACRO 3 is CLOSING IN on every preset and nothing else
-0.405	RONIN: MACRO 3 is PRESS on every preset, in D in, its versions too
-0.404	LEVIATHAN: sings an octave or two below the lowest note sounding
-0.392	CANYON: TONE darkens the echoes; the sound itself passes unchanged
-0.380	SCRATCH: MIX 1 replaces the sound while the fader is cut, MIX 0 leaves it under; DIRT's harmonics
-0.376	SEVEN SEALS: JUDGMENT's thunder strikes on the bar lines, at two tempos and stopped
-0.369	DUST: the same passage loses the same notes; AMOUNT down brings them back
-0.365	HYPERDRIVE: the owner's Trance Future patches as sampled, no stand-ins, MACRO 3 ECHOES resting at its left
-0.360	MIMIC's match: the same sound scores 100% at any volume; a different loudness or tone scores lower
-0.357	ORNAMENT: AMOUNT is the share of notes ornamented, the same notes every time; AMOUNT to 0 brings them home
-0.353	DOMINION: no clicks switching on; it runs in real time comfortably
-0.348	BLOODRUSH: each pattern strikes on its own steps and nowhere else, at two tempos and every STEP
-0.339	Limiter: after a kick, a dense mix comes straight back up (it doesn't pump), except in PUNCHY and GLUE
-0.339	NIGHT REIGN: MACRO 3 is ORNAMENT on every preset, in D harmonic minor, its versions too
-0.332	BLOOM: the strings ring on at the notes sounding, not at a pitch the music doesn't share, for RING
-0.332	LAST DAY: seven kept presets, then the owner's Castor patches as sampled, MACRO 3 SWEEP resting at its left
-0.329	ATOMIC AGE: MACRO 3 is SPRING on every preset, the tank brought in by the macro
-0.322	REDLINE: the throb growls an octave under the note
-0.318	FFT LP with SLOPE: moving the cutoff changes the sound smoothly, never in jumps
-0.317	LOST WORLD: MACRO 3 is WAR DRUMS on every preset and nothing else
-0.313	COMP's bands: six bands at 48 dB/oct, stereo, run in real time comfortably
-0.312	REFRACTION: eight kept presets, then the owner's Alchemist patches as sampled; MACRO 3 PRISM resting at its left
-0.310	CPU: DOWNPOUR at a storm
+460.180	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 3 of 6)
+455.036	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 2 of 6)
+435.052	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 4 of 6)
+429.555	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 6 of 6)
+380.090	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 1 of 6)
+371.105	Zampler banks: at MACRO 3's left every preset is the sample exactly as starred, bit for bit (part 5 of 6)
+348.709	No two expansion presets sound alike: every pair at least 3 apart on the audit's probe
+315.515	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 5 of 6)
+274.541	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 4 of 6)
+265.059	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 2 of 6)
+235.877	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 6 of 6)
+229.183	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 3 of 6)
+196.585	Every expansion preset plays in time with a song: it sounds, stays clean, and ends (part 1 of 6)
+146.631	MIMIC: a steady held note has no movement
+64.654	PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with real piano versions, then the owner's Patched Grand patches as sampled; MACRO 3 BLOOM resting at its left
+42.179	HEXTECH: seven kept presets, then the owner's Trickster patches as sampled; MACRO 3 OVERCHARGE resting at its left; the orchestra's versions are real
+34.555	Each expansion is a bank of its own after E: named, with two-letter slot names
+27.452	DROWNED DECO: five kept presets, then the owner's Neurobass basses as sampled; MACRO 3 SUBMERGE resting at its left; the orchestra's versions are real
+25.378	Fuzz: any settings, changed as notes play, never crash it or make it blow up
+23.005	OFFWORLD (was NEON RAIN): four kept presets, then the owner's Alpha Juno patches as sampled, MACRO 3 GRAVITY resting at its left
+19.644	SPECTRE: at DRIFT 0 the sides stay apart; silence stays silent
+12.910	Every factory preset plays: a note sounds, stays clean, and fades away after it's let go
+11.146	MOD / LO-FI: every type keeps a sound on the left on the left (PR7-G's mono chain summed them)
+8.978	SPECTRE: TRAIL puts it behind, LINGER holds it after
+8.580	NUCLEARSPRING: MIX, DRIP and BOING are mod-matrix destinations (FX Nuclearspring); MACRO 3 brings it in and out
+8.180	SPECTRE: MIX, LINGER and SHIFT are mod-matrix destinations (FX Spectre); MACRO 3 brings it in and out
+8.046	LEGION: SIZE, SPREAD and DETUNE are mod-matrix destinations (FX Legion); MACRO 3 brings the section and takes it back
+7.986	SFZ in the plugin: an oscillator loads it in the background and plays it
+7.977	1.40.0: a factory preset can be renamed; it keeps its built-in name as its identity
+7.714	MIMIC's refiner: a sound PR7-K made with known settings, rebuilt and refined: the match rises, the envelope nears the truth
+7.311	NUCLEARSPRING in the plugin: off and at MIX 0 change nothing; on, a short note rings on in the tank
+7.310	AFTERGLOW in the plugin: off, or on at 0, changes nothing; on, the note is its own and the sound wide
+7.192	REMNANT: MIX, TONE and TAPER are mod-matrix destinations (FX Remnant); MACRO 3 brings it in and out
+7.133	PROXIMITY: NOISE, ROOM and CLOSE are mod-matrix destinations (FX Proximity); MACRO 3 brings it in and out
+7.100	LEVIATHAN: MIX, GROWL and DRIFT are mod-matrix destinations (FX Leviathan); MACRO 3 brings it in and out
+6.927	MIMIC's panel, part 2: MAKE shows a match; REFINE puts the refined sound in place, one undo from the made one
+6.716	INSERTS: CPU, a chord on a bus through RABID (one a side, 8x oversampled) and GLITCH
+6.415	SENDS: stereo is kept: a sound on the left echoes on the left; PING-PONG bounces a centred one
+6.394	OVERCHARGE in the plugin: off and at CHARGE 0 change nothing; on, a held note glows above itself
+6.360	WAH in the plugin: off changes nothing; on, the heel is dark and the toe bright
+6.287	Wavetable packs: a preset plays the pack's table from Libraries, or its fallback and says what it needs
+6.228	Skyline: a Tube Screamer whose ATTACK sets the bass into the clipping, with a gate
+6.112	HAZE: DEPTH, DOPPLER and WHOOSH are mod-matrix destinations (FX Haze); MACRO 3 brings it in and out
+6.081	LEGION in the plugin: off and at SIZE 0 change nothing; on, a centred note spreads into a section
+6.041	MIMIC's sound for a slow movement: MOD ENVELOPE 1 loops INDEX round it, and the made sound moves as the recording did
+5.908	REMNANT in the plugin: off and MIX 0 change nothing; on, a held A4 has its layers beneath it
+5.858	RACK: a preset keeps the rack's settings; CONSTRICTOR's and DOMINION's own presets load
+5.660	SPECTRE in the plugin: off and at MIX 0 change nothing; on, a note gains its ghost, which lingers after
+5.509	DILATION: MACRO 3 up and back down: it catches up and leaves the sound untouched again
+5.455	LIGHTTRAIL: LENGTH, RISE, TONE and MIX are mod-matrix destinations (FX Lighttrail); MACRO 3 brings it in
+5.434	ECHOES in the plugin: off changes nothing; on, a note comes back a bar later
+5.429	SENDS: REVERB's tail comes from what's sent to it; DELAY > REVERB sends the echoes on into it
+5.257	Expansion presets come after the user's banks and can't be filed into: a copy goes in A
+5.243	Favourites stick, including on factory rigs
+5.118	PROXIMITY in the plugin: off and at 0 change nothing; on, the thump lands as the note starts
+5.095	Abyss: the MT-2's gain hump, diodes and EQ
+4.926	LIGHTTRAIL in the plugin: off and MIX 0 change nothing; on, a short note leaves repeats after it
+4.860	MOD / LO-FI: CPU, a chord through AEON, the Rotary and the cassette
+4.854	INFERNAL in the plugin: off and MIX 0 change nothing; on, a clean sine comes out destroyed, its sub clean
+4.814	CPU: a bent supersaw chord
+4.768	SFZ in the plugin: a moved library is found by its folder's name; a missing one says so
+4.684	AFTERMATH in the plugin: off and SEAL 0 change nothing; sealed in, a note darkens
+4.654	Each preset's LEVEL adds to OUTPUT
+4.589	RACK: CPU, a chord through all four, and nothing when they're off
+4.481	The DAW project remembers which preset was loaded
+4.457	RACK: left and right stay apart through all four
+4.430	FLIP in the plugin: parameters, matrix destinations, a chord flipped, the SIGNATURE slot and its page
+4.426	< and > step through the presets in order
+4.387	MIMIC (1.8.1): rounds that differ are each kept, at their own length and depth, not one averaged round repeated
+4.352	1.40.0: renaming the factory preset playing shows its new name, in a saved project too
+4.349	SORT in the plugin: off and AMOUNT 0 change nothing; a falling phrase comes back rising
+4.292	MOD / LO-FI: after the sends' returns (the reverb's tail goes through the phone too), before the LIMITER
+4.182	INSERTS: CPU of each DRIVE model, a side and a bus (both sides)
+4.160	LOCKSTEP in the plugin: MACRO 3 drills it through the matrix and back to untouched
+4.117	The modified marker tracks changes since loading or saving
+4.098	SUBMERGE in the plugin: off and DEPTH 0 change nothing; under, a note darkens
+4.096	CARTRIDGE in the plugin: parameters, matrix destinations, a chord through the chip, the SIGNATURE slot and its page
+4.042	COLOSSUS in the plugin: off and SIZE 0 change nothing; at full a note gains a hall that rings on
+4.034	Undo doesn't take back the global settings
+4.024	JACK-IN in the plugin: off and AMOUNT 0 change nothing; at full a held note is cut up
+4.018	DOWNPOUR in the plugin: off changes nothing; on, drops on the chord, silence after
+3.971	TRANCE GATE in the plugin: chops the sound and the reverb's tail; matrix destinations, the SIGNATURE slot and its page
+3.965	SENDS: CPU, a chord through DELAY and REVERB
+3.936	CANYON in the plugin: off and AMOUNT 0 change nothing; at full a note comes back after it stops
+3.907	INSERTS: a bus sends at its own amounts, after its effects; its oscillators' own sends aren't used
+3.876	MIDI LEARN: a knob learns the next controller moved; the controller then turns it; links are kept
+3.854	TALKBACK in the plugin: a played phrase answered, matrix destinations, the SIGNATURE slot and its page
+3.832	Deleting the loaded preset keeps the sound, now unsaved
+3.803	SFZ HOLD: in the plugin a held note lasts as long as the key, and off it ends with its recording
+3.756	SFZ in the plugin: a held looped note keeps its samples after the preset changes (0.82.1)
+3.718	DILATION: SLOW, TONE and MIX are mod-matrix destinations (FX Dilation); MACRO 3 brings it in
+3.707	BLACKHOLE: HOLD, PULL, TONE and MIX are mod-matrix destinations (FX Blackhole); MACRO 3 brings it in
+3.705	RACK: CONSTRICTOR turns a loud chord down; the LIMITER holds its ceiling
+3.681	RIG up and down jump to the first preset of the next or previous bank, round at the ends
+3.619	BLOOM: AMOUNT, RESONANCE and SIZE are mod-matrix destinations (FX Bloom); MACRO 3 blooms and comes back
+3.605	SENDS: switching DELAY on mid-note re-routes nothing; send amounts don't matter while it's off
+3.548	ARP in the plugin: settings reach the engine, it plays from a fresh start, its patterns are kept
+3.512	A macro routed to REVERB's MIX brings the reverb in: the tail after a note follows the macro
+3.451	LO-FI switched off by the next preset fades out without its hiss
+3.393	MIMIC's panel: what wasn't found can't be taken; MAKE THIS SOUND puts it in place
+3.359	OVERCHARGE: CHARGE, GLOW and CHAOS are mod-matrix destinations (FX Overcharge); MACRO 3 charges it and lets it go
+3.268	BLOOM in the plugin: off and at AMOUNT 0 change nothing; on, a held note rings on after the key
+3.252	CPU: SYNC, FM and AM on a supersaw chord
+3.245	ENV in the plugin: settings reach the engine, shapes are kept with presets, projects and undo
+3.172	A rig's notes are saved with it and kept by Save As
+3.130	A preset that doesn't mention a parameter sets it to its default
+3.100	COLOSSUS in the plugin: MACRO 3 takes it up through the matrix and back to untouched
+3.057	INSERTS: a bus's DRIVE works on its oscillators only
+2.990	CANYON: the far wall replies in time with the song, and REPEATS brings more back
+2.943	MIMIC: a slow movement in a held note is found (its round, how far it swings), and isn't taken for a decay
+2.930	LEVIATHAN in the plugin: off and at MIX 0 change nothing; on, a held note gains a voice an octave under it
+2.930	Halo: the germanium fuzz circuit, its working point, FUZZ and clean-up
+2.919	SUBMERGE in the plugin: MACRO 3 sinks it through the matrix and back to untouched
+2.837	DOMINION: left/right or mid/side, LINK and FOCUS
+2.830	INFERNAL: the REVERB hears the destroyed sound
+2.829	Expansions: a bank's artwork is shown behind its list, and only for the banks that have one
+2.813	AEON: the flanger follows the BF-2's circuit and specifications
+2.808	SORT in the plugin: MACRO 3 re-files through the matrix and lets go, untouched again
+2.794	JACK-IN in the plugin: MACRO 3 takes it over through the matrix and back to untouched
+2.767	DUCK tucks the delay and the reverb under the playing, on any type
+2.764	Fuzzes: Cosmonaut sustains with odd harmonics and scoops the mids; Halo clips unevenly and cleans up
+2.755	A loaded wavetable plays, and is kept with the project, the preset and undo
+2.712	The faceplate shows an expansion preset's bank picture in THE GRID's place; banks A-E keep THE GRID
+2.672	AFTERMATH in the plugin: MACRO 3 seals in through the matrix and back to untouched
+2.637	Limiter: TRUE PEAK keeps the peaks between the samples under the ceiling too
+2.615	CRACKLE: CLUSTER bunches the clicks into bursts and lulls
+2.608	DOMINION: the depth curve steers it
+2.607	TRAVEL in the plugin: settings reach the engine, it moves from a fresh start, and its editors' data is kept
+2.606	SENDS: each oscillator's DELAY send: 100% echoes, 0% none, the dry sound as before
+2.595	FREEFORM in the plugin: drawn, played, kept with presets, projects and undo, and FFT-edited
+2.586	REDLINE: the level is kept, silence stays silent, a silent side too, and turned down it rests untouched
+2.585	INSERTS: with no oscillator on a bus, its effects change nothing, sample for sample
+2.581	The whole synth's sources move the effects; a note's own don't
+2.575	The rig library saves, finds, renames and deletes rigs
+2.560	MOD / LO-FI: switched off they change nothing, whatever their settings
+2.559	OUTPUT and the preset's LEVEL apply their dB; BYPASS fades to silence
+2.529	RACK: ECHELON cuts the band it's set to, on the synth
+2.523	Wavetable packs: presets, projects and undo keep the reference; nothing leaves the Libraries folder
+2.500	STEP SEQ in the plugin: its settings reach the engine, it gates from a fresh start, its steps are kept
+2.488	Delay types each do what they say
+2.483	PITCH in the plugin: its settings reach the engine, its envelope plays from a fresh start and is kept
+2.482	Oversized blocks (more than the DAW promised) play the same
+2.471	The newer modulation types
+2.453	DOMINION: SOFT acts the same at any level; HARD acts on what's loud
+2.434	DILATION in the plugin: off and SLOW 0 change nothing; slowed, a held A4 comes out an octave down
+2.423	Libraries: a library missing samples counts as not installed, is offered again and unpacks whole (0.89.2)
+2.418	A project saved with the old drums loads without them
+2.414	Libraries: Starwave is the owner's own: never offered for download, silent and named until its folder is in, then played (1.12.0)
+2.403	Undo and redo take back whole knob moves
+2.401	PLAYGROUND: MACRO 3 is FREEZE TAG on every preset, resting at its left; the libraries' versions are real
+2.355	BLACKHOLE in the plugin: off and MIX 0 change nothing; on, a short note leaves a haze after it
+2.345	Libraries: Black And Green Guitars' audio, altered by GitHub's archive, is fetched again as stored (0.89.1)
+2.340	SENDS: a send at 50% gives echoes 6 dB down
+2.323	PR7-K's factory presets: Init at A01, then starting points that say what they are; PR7-E's mixing rigs are gone
+2.323	INSERTS: on a bus with its effects off, an oscillator sounds as it did
+2.321	SHAPER in the plugin: its parameters reach the engine, and presets keep them
+2.318	Factory presets can't be saved over
+2.303	Settings survive a save and reload, as in a DAW project
+2.290	LOCKSTEP in the plugin: off and AMOUNT 0 change nothing; drilled, a held note is cut into steps
+2.284	MOD in the plugin: routes play, and presets, projects and undo keep the matrix
+2.267	HAZE in the plugin: off and at DEPTH 0 change nothing; on, a held note's level moves with the pass
+2.240	Libraries: GET THE PIANO downloads the library and a preset waiting for it plays
+2.222	SETTINGS' FINISH: three finishes, the chosen one lit; the neon rings on pearl black and pearl white + neon only
+2.124	SCRATCH in the plugin: parameters, matrix destinations, a chord cut up, the SIGNATURE slot and its page
+2.061	YOUR ART: a picture of your own loaded for the preset's bank shows on the faceplate and behind the list under CUSTOM; REMOVE puts the built-in one back
+2.011	Effect modulation is smoothed, follows the knob under it, and lets go when the route goes
+1.950	CPU: an FFT-edited supersaw chord, with LP and HP, and pulsing
+1.945	DARK DESCENT: MACRO 3 is GEARWORKS on every preset, resting at its left; the libraries' versions are real
+1.944	Modulation syncs to the tempo
+1.941	WAH: the INSERTS view has it first of five, and its page shows each mode's controls
+1.926	NEW EDEN: MACRO 3 is LOCKSTEP on every preset, resting at its left; the libraries' versions are real
+1.905	GUNSLINGER: MACRO 3 is CANYON on every preset, resting at its left; the libraries' versions are real
+1.872	INFERNAL: DRIVE, MIX, NOISE and FEEDBACK are mod-matrix destinations (FX Infernal); the SIGNATURE slot's fifth
+1.869	SEVERED (rebuilt in 0.94.0): MACRO 3 is SORT on every preset, resting at its left; the libraries' versions are real
+1.867	FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its left, in E minor; the libraries' versions are real
+1.864	WAH: the peak follows the pedal, heel to toe, in each range
+1.863	LAST DAY: MACRO 3 is SWEEP on every preset, resting at its left; the libraries' versions are real
+1.837	Rigs are sorted by bank and number, and < > wrap round
+1.824	CHROMEFURY: MACRO 3 is REDLINE on every preset, resting at its left; the libraries' versions are real
+1.800	THE GRID: the full faceplate hides the lower panels and the mod sources, the neon keyboard under it; the sparks follow the newest note's envelopes
+1.791	CRACKLE: the MOD / LO-FI view's SIGNATURE slot, and its page
+1.790	SANDSEA: MACRO 3 is POLYMETER on every preset, resting at its left; every note can be struck; the libraries' versions are real
+1.781	The on-screen keyboard plays the synth
+1.775	PANGEA (MAESTRO until 1.65.0): MACRO 3 is LEGION on every preset, resting at its left; every preset has a real orchestra version
+1.771	PROXIMITY: the SIGNATURE slot's eleventh effect, and its page
+1.771	AFTERGLOW: AGE, DRIFT, ENSEMBLE and TAPE are mod-matrix destinations (FX Afterglow); MACRO 3 moves AGE
+1.757	MIMIC: unison (copies out of tune) and noise are heard; a single clean oscillator has neither
+1.757	INSERTS: the DRIVE leaves no offset behind (RABID's charged capacitor is blocked)
+1.741	ART STYLE: CUSTOM puts a bank's painted picture on the faceplate (none of your own loaded), GRID its grid one
+1.731	HIGHNOON: MACRO 3 is RAGTIME on every preset, resting at its left; the libraries' versions are real
+1.727	CRACKLE in the plugin: off changes nothing; on, clicks come with the note and stop with it
+1.716	Limiter: no style lets a sample past the ceiling, with or without oversampling
+1.713	A mono output plays both sides folded together
+1.707	SEVEN SEALS: each seal does its own thing as it opens
+1.706	FFT in the plugin: drawn, built in the background, kept with presets, projects and undo
+1.704	SETTINGS' EXPR WHEEL CONTROLS VOLUME off: the wheel at the bottom doesn't silence a preset, and stays off across presets
+1.703	HAZE: the SIGNATURE slot's twelfth effect, and its page
+1.692	WOBBLE in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
+1.668	The front panel's EXPR wheel swells the volume like an expression pedal, unless the preset routes EXPRESSION
+1.666	AFTERGLOW: the SIGNATURE slot's sixth effect, and its page
+1.665	DOMINION: DEPTH sets how much, MAX CUT how far at most
+1.618	The FX page's MOD / LO-FI view: three units, their pages, only the controls each type uses
+1.613	The oscillator's SHAPE page: SKEW, PINCH, FORMANT and CRUSH beside the wave, laid out cleanly
+1.610	SIROCCO in the plugin: the answers sound, LEVEL is a matrix destination
+1.610	Saving and loading a preset restores the sound but not the global settings
+1.583	CROSSROADS in the plugin: parameters, matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
+1.581	The ARP page: laid out cleanly; clicks put, move, lengthen and delete blocks; routing, shift, patterns
+1.578	Every expansion preset's settings, routes and macros are real ones
+1.568	BLOOM: the SIGNATURE slot's seventeenth effect, and its page
+1.568	OVERCHARGE: the SIGNATURE slot's nineteenth effect, and its page
+1.568	The FX page: four rack units in the chain's order, each opening its page; laid out cleanly
+1.560	The TRAVEL page: laid out cleanly; dragging and clicking edit the steps and strengths
+1.542	The PITCH tab: its controls and the oscillators following it, laid out cleanly
+1.540	MIMIC's panel picks a note: the best at first, another by a click, the original the chosen note
+1.525	LEVIATHAN: the SIGNATURE slot's fourteenth effect, and its page
+1.522	The FX page's INSERTS view: the bus strip, each bus's units and pages
+1.520	The SETTINGS page lists the MIDI links, each with a button to remove it
+1.520	1.36.0: SETTINGS: the answer shown, the key lit by a quiet check, SETTINGS marked
+1.513	ARP 5b saving: chords, randomizers, NOTE SOURCE and ARPS TOGETHER kept; 0.15.0's blocks still read
+1.507	REMNANT: the SIGNATURE slot's tenth effect, and its page
+1.501	The multipoint editor: double-click adds and removes points, dragging moves them and curves lines
+1.501	The oscillator's FM page: SYNC, FM and AM beside the wave, laid out cleanly
+1.500	Expansions are listed A-Z by name, after banks A-E, in the browser and the library
+1.496	Each oscillator tab's LED switches that oscillator on and off
+1.489	LEGION: the SIGNATURE slot's eighteenth effect, and its page
+1.488	CRACKLE: RATE clicks a second, falling at random as a counter's
+1.483	The FILTER panel's SHP tabs: each shaper's page, its controls pointed at it, laid out cleanly
+1.482	BLACKHOLE: the SIGNATURE slot's eighth effect, and its page
+1.482	SWEEP in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
+1.480	CANYON in the plugin: MACRO 3 takes it up through the matrix and back to untouched
+1.477	Libraries: the expansions' pianos play their synthesized fallback until the piano is in
+1.473	CPU: a supersaw chord through two shapers
+1.462	1.68.0: every factory preset shows its themed name, keeps its own as its identity, and the list is written
+1.461	WETWARE: MACRO 3 is JACK-IN on every preset, resting at its left; the libraries' versions are real
+1.454	CPU: a supersaw chord with SKEW moved by an LFO on every note
+1.444	REDLINE in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
+1.437	LIGHTTRAIL: the SIGNATURE slot's seventh effect, and its page
+1.435	WAH: AUTO on a bus opens with each note
+1.428	WAVETABLE: the oscillator shows TABLE, INDEX, MODE and FRAMES in place of WIDTH, without overlaps
+1.418	POLYMETER in the plugin: parameters, matrix destinations, MACRO 3, the SIGNATURE slot and its page
+1.416	DOMINION: more DETAIL, narrower cuts
+1.391	FREEZE TAG in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
+1.378	BLOODRUSH in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
+1.374	INSERTS: a sound on the left stays on the left through every effect on a bus
+1.373	Reverb adds a stereo tail that fades out
+1.369	Drag and drop: a source dropped on a knob routes it, a controller links it; the ring shows the routes
+1.364	SEVEN SEALS in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
+1.363	SENDS: the factory preset Echo Pluck: echoes and a hall on the pluck, the sub dry
+1.363	The ARP page, 5b: CHORDS lanes, the NOTES column, ROLL (undoable)
+1.363	Rabid: the RAT 2's op-amp gain, symmetric diodes and FILTER
+1.361	Undoing a preset change brings back the previous sound
+1.349	REDLINE: the scream climbs across each gear and drops back at the change, at any tempo
+1.340	The oscillator's VOICES page: unison, vibrato and the chorder, laid out cleanly
+1.339	INSERTS: DRIVE's page draws what the drive does
+1.336	ORNAMENT in the plugin: parameters, matrix destination, MACRO 3, the SIGNATURE slot and its page
+1.334	INSERTS: each bus is its own: a drive on A leaves B's oscillator clean
+1.334	DOWNPOUR: the drops ring on the notes sounding, OCTAVE up
+1.322	MOD / LO-FI: the factory preset Tape Keys: the Vortex in STEREO, an auto-pan, a cassette
+1.316	RACK: the factory preset Mastered Supersaw plays through ECHELON, CONSTRICTOR and the LIMITER
+1.307	1.68.1: the PRESETS page opens on the preset playing, its bank shown and the preset selected in view
+1.306	Effect routes are kept with a preset
+1.299	INSERTS: the factory preset Driven Lead: its lead through bus A's drive, the sub clean
+1.294	Modulation effects
+1.291	DOWNPOUR: SPACE sends the rain into the REVERB
+1.289	OUTPUT starts at -6 dB, for headroom when chords stack up
+1.282	CANYON: the SIGNATURE slot's twenty-fourth effect, with its page
+1.280	RACK: the delay it adds is told to the DAW
+1.278	ECHOES: MIX is a mod-matrix destination (FX Echoes > Mix)
+1.265	SIDEKICK in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
+1.263	Silent until a note plays; a note plays in tune, starting on its own sample
+1.258	Chimera: the Klon's clean blend, germanium clipping, mid hump and TREBLE
+1.250	DOWNPOUR: RAIN, DROPS, DISTANCE and LEVEL are mod-matrix destinations (FX Downpour)
+1.248	1.36.0: the quiet check: only in a real DAW, once a day, and it can be switched off
+1.246	The doubler adds a take on each side
+1.245	CRACKLE: RATE, CLUSTER and LEVEL are mod-matrix destinations (FX Crackle)
+1.241	WAH: the EXPR wheel rocks it through the matrix, and then leaves the volume alone
+1.239	Expansions: the browser's list scrolls, so every bank can be reached however many there are
+1.223	VOICE: the matrix moves VOWEL, SIZE, SHARP and MIX (a note's own resonators), and they're in its list
+1.223	Libraries: GET THE ORCHESTRA: a second library, found by its presets' references, downloaded and played
+1.221	The front panel's PRESET and RIG keys sit right of the screen and step presets and banks
+1.213	SHAPER anti-aliasing: far less folded-back noise than a plain distortion
+1.210	Limiter: the processor reports the LIMITER's delay to the DAW
+1.210	Every factory rig is valid
+1.202	OVERCHARGE: wilder, not louder; silence stays silent
+1.200	ARP MIDI export: the notes, times and lengths the arp plays, as a MIDI file
+1.195	PRESS in the plugin: parameters, matrix destinations, MACRO 3, the SIGNATURE slot and its page
+1.190	AFTERMATH: the SIGNATURE slot's twentieth effect, with its page
+1.178	The DAW's bypass button is our BYPASS
+1.178	RACK: off, it changes nothing, sample for sample, even with its settings made
+1.177	1.36.0: UPDATE for real: the helper waits for the DAW's process, then the new bundle replaces the loaded one
+1.172	The Screamer drive behaves like a Tube Screamer
+1.168	SENDS: each oscillator's sends are on its WAVE page; the settings reach the engine
+1.158	SCRATCH keeps about the level of what it replaces: no bursts
+1.158	A new PR7-K starts on the Init preset
+1.158	FILTER 2 in the plugin: its parameters, the oscillators' switch, and the matrix
+1.155	Switching delay off lets the echoes ring out but stops new ones
+1.154	New destinations are in the matrix's list, each a real parameter
+1.142	SORT: the SIGNATURE slot's thirty-third effect, with its page
+1.140	CPU: a 7-copy supersaw chord, and the worst case of unison and chorder together
+1.128	PR7-K is an instrument: no audio in, MIDI in, mono or stereo out
+1.119	The SIGNATURE slot: four units on MOD / LO-FI, one signature shown, the preset's own when it loads
+1.107	LOCKSTEP: the SIGNATURE slot's twenty-second effect, with its page
+1.096	Parameter IDs: none shared between the synth and the rack
+1.088	WAR DRUMS: AMOUNT strikes each tier's drums and no others
+1.075	SFZ HOLD: a loop found in the steady part of a held note, none in a struck or short one
+1.004	SEVEN SEALS: the level is kept and silence stays silent
+0.941	CROSSROADS' effect: the light side adds an octave up, the dark side an octave down, the level kept
+0.938	JACK-IN: the SIGNATURE slot's twenty-fifth effect, with its page
+0.938	DUST in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
+0.937	FILTER: what each type does to the sound matches the curve on its display
+0.913	DILATION: the SIGNATURE slot's ninth effect, and its page
+0.895	YOUR ART's FOLDER: pictures named for a bank in the chosen folder show by themselves under CUSTOM, found again when added by hand
+0.891	REDLINE: the scream is an octave up, rising by RISE over the gear
+0.887	STOLEN SKY: MACRO 3 is AFTERMATH on every preset, resting at its left; the libraries' versions are real
+0.876	STEEL TITANS: MACRO 3 is WOBBLE on every preset, resting at its left
+0.871	OVERCHARGE: the second half overloads in bursts, more with more CHARGE and CHAOS
+0.865	Only .pr7rig files are rigs: the old Paragon X1 .x1rig files aren't read
+0.859	ATOMIC AGE: MACRO 3 is SPRING on every preset, the tank brought in by the macro
+0.854	SENDS: the returns go through the rack (the LIMITER holds the echoes too)
+0.853	ECHOES: the MOD / LO-FI view's fourth unit, and its page
+0.849	BALANCE: MACRO 3 is DUST on every preset and nothing else; three risers and three downshifters
+0.845	RUNNER in the plugin: matrix destinations, the SIGNATURE slot and its page
+0.843	DOMINION: DELTA is exactly what it takes away; MIX, WET TRIM and OUT
+0.827	FACEPLATE ART: THE GRID keeps the faceplate plain on an expansion preset; BANK ARTWORK brings the picture back
+0.824	CRACKLE: TONE sets the clicks' pitch, WIDTH their spread, LEVEL their peak
+0.817	CROSSROADS' effect: silence and a silent side stay silent
+0.816	GAME OVER: MACRO 3 is CARTRIDGE on every preset, its versions too
+0.810	WAR DRUMS in the plugin: parameters, matrix destinations, the SIGNATURE slot, MACRO 3 and its page
+0.796	MIMIC in the plugin: the made sound plays the recording's tone at its note, and one undo takes it back
+0.793	The front panel: SHOW RACK swaps it with the OSCILLATORS and FILTER panels; it shows the preset
+0.791	CLOSING IN in the plugin: its parameters, the matrix, the SIGNATURE slot and the page
+0.774	Limiter: a steady bass note driven into it stays clean, and doesn't roughen what's over it (0.18.1)
+0.757	The FX page's SENDS view: DELAY and REVERB units, the matrix, their pages; laid out cleanly
+0.754	The oscillator tabs point one set of controls at the chosen oscillator
+0.754	DOWNPOUR: the MOD / LO-FI view's SIGNATURE slot, and its page
+0.752	Every factory and expansion preset has a name of its own
+0.752	PRESETS and SETTINGS cover the synth panels; the keyboard stays
+0.749	COLOSSUS: the SIGNATURE slot's twenty-third effect, with its page
+0.748	HYPERDRIVE: the owner's Trance Future patches as sampled, no stand-ins, MACRO 3 ECHOES resting at its left
+0.747	The MOD page: LFOs, macros and the matrix; adding and editing a route reaches the synth
+0.741	HARDWIRED: MACRO 3 is SCRATCH on the sounds that hit, FLIP on those that groove, its versions too
+0.740	Expansions: ART STYLE PAINTED shows a bank's painted pictures where it has them, its grid ones where it hasn't
+0.738	ARCHETYPE: MACRO 3 is SIDEKICK on every preset and nothing else
+0.731	NUCLEARSPRING: the SIGNATURE slot's fifteenth effect, and its page
+0.728	OFFWORLD: two lines in every preset, MACRO 3 LINES moving only line II
+0.728	RAGTIME in the plugin: matrix destinations, the SIGNATURE slot and its page
+0.718	The STEP tab: its controls laid out cleanly; clicking sets heights, deletes and links steps
+0.714	SPECTRE: the SIGNATURE slot's thirteenth effect, and its page
+0.713	The oscillator's FFT page: the editor, its views and knobs, laid out cleanly
+0.707	SANCTUM: the owner's Aenigma patches as sampled, no stand-ins, MACRO 3 SPECTRE resting at its left
+0.706	The oscillator's DRAW page: drawing switches the oscillator to FREEFORM and changes what plays
+0.705	RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else
+0.703	PSI STORM: the owner's Polar Fox patches as sampled, no stand-ins, MACRO 3 POWER resting at its left
+0.701	The window lays out cleanly at every size
+0.698	Wavetable presets: the factory's play their tables
+0.696	LIGHTCYCLE: the owner's Starwave patches as sampled, no stand-ins, MACRO 3 DATASTREAM resting at its left
+0.695	DOWNPOUR: RAIN louder, DISTANCE darker, WIDTH spread, LEVEL in dB
+0.688	ORIGIN: pure synth in the spirit of Supersaw Lead and Unison Strings, MACRO 3 WIDTH
+0.687	SUBMERGE: the SIGNATURE slot's twenty-first effect, with its page
+0.683	GEARWORKS in the plugin: matrix destinations, MACRO 3 to rest, the SIGNATURE slot and its page
+0.679	REFRACTION: eight kept presets, then the owner's Alchemist patches as sampled; MACRO 3 PRISM resting at its left
+0.674	LAST DAY: seven kept presets, then the owner's Castor patches as sampled, MACRO 3 SWEEP resting at its left
+0.665	RELENTLESS in the plugin: parameters, matrix destinations, the SIGNATURE slot and its page
+0.661	LO-FI: telephone, radio, megaphone, cassette and bitcrusher
+0.659	SUNTHRONE: MACRO 3 is TALKBACK on every preset, its versions too
+0.654	DREAMSTATE: MACRO 3 is DREAM on every preset, no layers at its left
+0.635	MACHINE SUPREMACY (was CYBERDYNE): MACRO 3 is RELENTLESS on every preset, both rhythms used, every note able to be struck
+0.634	NOWHERE (NEGATIVE SPACE until 1.66.0): MACRO 3 is CLOSER on every preset, nothing added at its left
+0.630	PRIME TIME: MACRO 3 is CLOSING IN on every preset and nothing else
+0.630	TOMORROWLAND (was NIGHTDRIVE): MACRO 3 is HAZE on every preset, no movement at its left
+0.629	STARCOURT: five kept presets, then the owner's String Theory patches as sampled, MACRO 3 GLOW resting at its left
+0.629	BLOODWAVE: the eleven kept presets as approved, then Synthia's patches with MACRO 3 RAGE
+0.629	TUNE (global) moves every note by cents
+0.622	SPECTRE: the ghost keeps the outline but not the pitch
+0.618	Delay repeats at the set time
+0.617	RONIN: MACRO 3 is PRESS on every preset, in D in, its versions too
+0.612	NIGHT REIGN: MACRO 3 is ORNAMENT on every preset, in D harmonic minor, its versions too
+0.608	Reverb types: each is a stable stereo space of its own
+0.595	The owner's rejected presets are in no bank, and their banks are numbered without gaps
+0.590	GLITCH: each mode chops, repeats or smears the guitar as it says
+0.585	MIMIC in the plugin: the recording plays beside the synth, through OUTPUT, and stops at its end
+0.581	CPU: SPECTRE, a drifting ghost
+0.577	MOD / LO-FI: each side is worked on its own: the left comes out the same whatever's on the right
+0.576	Effect destinations: every one is a real parameter, listed under FX in the matrix
+0.558	MIMIC PICK A NOTE: the chosen note is analysed alone
+0.556	VOICE: the plugin's parameters reach the engine (on, vowel, an oscillator's routing)
+0.540	REMNANT: your sound passes untouched; each layer is beneath it at its own pitch, as many as LAYERS says
+0.526	INFERNAL: each chain adds harmonics, and they come out at about one level
+0.524	SCRATCH: MIX 1 replaces the sound while the fader is cut, MIX 0 leaves it under; DIRT's harmonics
+0.516	CANYON: turned down, the echoes ring out, then it rests untouched; silence stays silent
+0.513	SFZ HOLD: across the seam the loop keeps its level and has no step
+0.506	SCRATCH: silence stays silent, a silent side stays silent
+0.487	LEVIATHAN: sings an octave or two below the lowest note sounding
+0.486	CPU: wavetable supersaw chords cost about what saw ones do
+0.473	CPU: INFERNAL, every chain on
+0.469	REDLINE: the throb growls an octave under the note
+0.469	DOMINION: listening to a band plays only its part of what's taken away
+0.458	MIDNIGHT SUN: MACRO 3 is BLOODRUSH on every preset and nothing else
+0.451	CPU: a supersaw chord through the step sequencer, each note its own
+0.449	DOMINION: ATTACK and RELEASE, and the tilts that shape them
+0.448	SPECTRE: at MIX 1 the ghost is about as loud as the sound
+0.444	HELLFORGE: the owner's Viral Injection patches as sampled, no stand-ins, MACRO 3 DESTROY resting at its left
+0.441	CARTRIDGE: from a quarter, a held chord's notes take turns from the lowest up, in time with the song
+0.441	CPU: a supersaw chord with six routes per note
+0.435	CPU: a chord of two wavetables, each travelling with its pattern
+0.426	WOBBLE: the level is kept, silence stays silent, and turned down it rests untouched
+0.426	LOST WORLD: MACRO 3 is WAR DRUMS on every preset and nothing else
+0.425	SWEEP: the brightness follows the shape, in time with the song at any tempo
+0.422	MIMIC: the wavetable holds the sound's own tone (harmonic for harmonic) and how it changes
+0.418	SEVEN SEALS: back to 0 it rests, and passes the sound untouched again
+0.416	VOICE: LEVELLING keeps every note near the level it went in at (no note jumping out), any vowel or size
+0.415	CPU: a heavy patch runs many times faster than real time; silence costs nothing
+0.389	Limiter: its heaviest settings still run comfortably in real time
+0.385	CANYON: TONE darkens the echoes; the sound itself passes unchanged
+0.384	INFERNAL: silence in is silence out, the chains resting at exactly zero
+0.377	SEVEN SEALS: JUDGMENT's thunder strikes on the bar lines, at two tempos and stopped
+0.375	DUST: the same passage loses the same notes; AMOUNT down brings them back
+0.364	NUCLEARSPRING: the tank about as loud as the sound at MIX 1; it falls 60 dB in about DECAY's time
+0.363	WAR DRUMS: silence stays silent; the drums follow your level
+0.359	DOMINION SOFT: a resonance is turned down; the rest of the sound hardly at all
+0.350	UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left
+0.345	REMNANT: TAPER makes each deeper layer quieter
+0.342	DOMINION: no clicks switching on; it runs in real time comfortably
+0.341	CYBERSHRINE: MACRO 3 is SPECTRE on every preset, no ghost at its left
+0.336	BLOOM: the strings ring on at the notes sounding, not at a pitch the music doesn't share, for RING
+0.335	MIMIC: the sound it makes: the wavetable walked by TRAVEL, the loudness, the movement, as chosen
+0.331	JACK-IN: at full nearly every slice is taken; CHAOS brings reverses and octaves; DROPS tape stops
+0.328	FFT LP with SLOPE: moving the cutoff changes the sound smoothly, never in jumps
+0.326	INFERNAL: off and MIX 0 leave the sound exactly as it was
+0.320	SLINGBLADE: the owner's Death To The Kore patches as sampled, no stand-ins, MACRO 3 WAH resting at its left
+0.316	JACK-IN: nothing clicks or blows up; both sides taken the same way
+0.313	WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to be struck again
 0.309	Loudness: INTEGRATED gates out the quiet parts (EBU Tech 3341, case 3)
-0.304	CYBERSHRINE: MACRO 3 is SPECTRE on every preset, no ghost at its left
-0.300	PSI STORM: the owner's Polar Fox patches as sampled, no stand-ins, MACRO 3 POWER resting at its left
-0.299	RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else
-0.290	HARDWIRED: MACRO 3 is SCRATCH on the sounds that hit, FLIP on those that groove, its versions too
-0.288	DOWNPOUR: off makes nothing; on, RAIN sets the patter's count, falling at random
-0.288	SCRATCH CPU
-0.287	LOW CUT: a resonant high-pass in front of each filter, as steep as it, as its curve says
-0.287	MACHINE SUPREMACY (was CYBERDYNE): MACRO 3 is RELENTLESS on every preset, both rhythms used, every note able to be struck
-0.280	CPU: AFTERGLOW's effect, ENSEMBLE and TAPE at full
-0.278	OVERCHARGE: the first half charges: crystal tones above the note, no bursts yet
-0.277	REMNANT: your sound passes untouched; each layer is beneath it at its own pitch, as many as LAYERS says
-0.273	MIMIC: a held note's pitch, cents and loudness (attack, decay, sustain, release) come back as made
-0.268	SUBMERGE: bubbles rise only while there's music, as many as BUBBLES says
-0.249	Limiter: DITHER rounds to the bit depth with a little noise, and NOISE SHAPING moves that noise up
-0.245	LEVIATHAN: as loud as the sound at MIX 1, half as loud at MIX 0.5; it glides to a new note
-0.242	SHAPE stays clean: hard edges smoothed, far less folds back than done the plain way
-0.240	DOMINION: listening to a band plays only its part of what's taken away
-0.237	CANYON: the near walls answer when SIZE says, the first from the left, the second from the right
-0.236	AFTERGLOW: AGE gives each note its own tuning, within its limit, and its own brightness
-0.227	CPU: REDLINE
-0.226	SFZ: a long sample streams from disk and plays exactly as written; without a stream, its head and a fade
+0.307	BLOODRUSH: each pattern strikes on its own steps and nowhere else, at two tempos and every STEP
+0.300	DOWNPOUR: off makes nothing; on, RAIN sets the patter's count, falling at random
+0.296	MIMIC: a held note's pitch, cents and loudness (attack, decay, sustain, release) come back as made
+0.295	COMP's bands: six bands at 48 dB/oct, stereo, run in real time comfortably
+0.292	SCRATCH CPU
+0.288	CPU: DOWNPOUR at a storm
+0.283	CPU: AFTERGLOW's effect, ENSEMBLE and TAPE at full
+0.277	SUBMERGE: bubbles rise only while there's music, as many as BUBBLES says
+0.270	SYNC, FM and AM stay clean: far less folds back than done the plain way
+0.270	LIGHTTRAIL: the trail dies away to silence, even climbing at full LENGTH
+0.257	MIMIC: vibrato (its rate, depth and late start) and a swoop into the note
+0.253	Limiter: DITHER rounds to the bit depth with a little noise, and NOISE SHAPING moves that noise up
+0.249	SCRATCH: the pitch follows the record's speed, a JUGGLE as recorded, a BABY's stroke out higher
+0.246	COLOSSUS: the hall rings on after the sound stops, as long as HALL says
+0.245	SUBMERGE: the sea rings on after the sound, by SEA
+0.242	LEVIATHAN: as loud as the sound at MIX 1, half as loud at MIX 0.5; it glides to a new note
+0.240	AFTERGLOW: AGE gives each note its own tuning, within its limit, and its own brightness
+0.238	SHAPE stays clean: hard edges smoothed, far less folds back than done the plain way
+0.233	CANYON: the near walls answer when SIZE says, the first from the left, the second from the right
+0.232	Limiter: below the ceiling it changes nothing but the delay it reports
 0.226	WOBBLE: the filter opens and shuts on each beat's speed, in time with the song at any tempo
-0.225	CPU: REMNANT, three layers
-0.222	COLOSSUS: at full the whole stays about as loud (the hall added on top)
-0.217	CPU: NUCLEARSPRING, a full tank
-0.216	WOBBLE: the level is kept, silence stays silent, and turned down it rests untouched
-0.214	COLOSSUS: the hall rings on after the sound stops, as long as HALL says
-0.212	INFERNAL: FEEDBACK blooms in an octave up while a note is held
-0.210	CPU: LIGHTTRAIL, rising, every repeat crossing
-0.204	WAVETABLE is as free of aliasing as the saw: a bright frame high up the keyboard
-0.200	INFERNAL: silence in is silence out, the chains resting at exactly zero
-0.199	WAR DRUMS: nearer is louder and brighter, and less echo
-0.197	WAR DRUMS: back to 0 it rests, and passes the sound untouched again
-0.197	SFZ: CPU, 16 held notes streaming
-0.196	BLOOM: the hall opens as a chord is held (SWELL); the added sound sits under the chord
-0.195	CROSSROADS' effect: off and AMOUNT 0 leave the sound untouched bit for bit, and it rests
-0.193	NUCLEARSPRING: the tank about as loud as the sound at MIX 1; it falls 60 dB in about DECAY's time
-0.192	LEVIATHAN: GROWL creaks, a lower shadow between the harmonics; the vowel wanders
-0.192	SFZ: FIL_TYPE low- and high-pass at CUTOFF, moved by FIL_VELTRACK, FIL_KEYTRACK and CUTOFF_CC1
-0.191	CPU: PROXIMITY, a fast run with the room
-0.188	LEVIATHAN: DELAY puts it behind; silence stays silent
-0.188	BLACKHOLE: the haze dies away to silence
-0.182	MIMIC: the sound it makes: the wavetable walked by TRAVEL, the loudness, the movement, as chosen
-0.182	INFERNAL: off and MIX 0 leave the sound exactly as it was
-0.179	FLIP: MIX, CRUNCH and PUMP
-0.178	MIMIC PICK A NOTE: a fresh attack on the same pitch splits; vibrato and a slide inside a note don't; legato steps do
-0.174	SFZ: loops hold a note for as long as it's held; LOOP_SUSTAIN lets go at the release; a WAV's own loop
+0.223	CPU: REDLINE
+0.220	INFERNAL: FEEDBACK blooms in an octave up while a note is held
+0.215	PRESS: AMOUNT is the share of notes pressed, the same ones every time
+0.213	MIMIC: a plucked note that dies away is found as dying, and how fast
+0.211	CPU: NUCLEARSPRING, a full tank
+0.209	BLOOM: the hall opens as a chord is held (SWELL); the added sound sits under the chord
+0.209	WAVETABLE is as free of aliasing as the saw: a bright frame high up the keyboard
+0.206	CROSSROADS' effect: off and AMOUNT 0 leave the sound untouched bit for bit, and it rests
+0.206	CPU: LIGHTTRAIL, rising, every repeat crossing
+0.195	CPU: REMNANT, three layers
+0.191	WAR DRUMS: nearer is louder and brighter, and less echo
+0.186	LEVIATHAN: GROWL creaks, a lower shadow between the harmonics; the vowel wanders
+0.186	CPU: PROXIMITY, a fast run with the room
+0.185	MIMIC PICK A NOTE: a fresh attack on the same pitch splits; vibrato and a slide inside a note don't; legato steps do
+0.181	Factory wavetables: ten of our own, each changing as INDEX moves
+0.180	MIMIC's match: the same sound scores 100% at any volume; a different loudness or tone scores lower
+0.178	FLIP keeps about the level of what it replaces: no bursts
+0.177	BLACKHOLE: the haze dies away to silence
+0.175	SFZ: loops hold a note for as long as it's held; LOOP_SUSTAIN lets go at the release; a WAV's own loop
+0.175	SHAPE bends wavetables, unison copies and chord notes too
+0.174	FLIP: MIX, CRUNCH and PUMP
 0.174	CRACKLE: FOLLOW clicks only while the sound plays, so silence stays silent
-0.174	ECHOES LOOP: a bar repeated as many times as set, then the next; or for ever
-0.174	FLIP keeps about the level of what it replaces: no bursts
-0.173	REMNANT: TAPER makes each deeper layer quieter
-0.170	JACK-IN: nothing clicks or blows up; both sides taken the same way
-0.168	SPECTRE: SHIFT moves the outline up or down an octave
-0.168	CPU: OVERCHARGE fully overloading with eight notes
-0.167	JACK-IN: at full nearly every slice is taken; CHAOS brings reverses and octaves; DROPS tape stops
-0.165	NUCLEARSPRING: BOING kicks a sudden hit harder than the same level faded in
-0.164	LEGION: DETUNE makes the players drift in and out of tune (a held note beats)
-0.163	LIGHTTRAIL: the trail dies away to silence, even climbing at full LENGTH
-0.160	AFTERMATH: the room rings on after the sound stops, longer with RING
-0.156	DUST: a chosen note crumbles from the grid line after it and is gone after CRUMBLE; a kept one plays on
-0.155	FLIP: what the pads play: LOOP the bar before's first beat, CHOP its sixteenths re-ordered, UP and DOWN pitched
+0.174	ORNAMENT: AMOUNT is the share of notes ornamented, the same notes every time; AMOUNT to 0 brings them home
+0.172	TALKBACK answers on the next bar line in the phrase's rhythm, at two tempos and while stopped
+0.172	ECHOES LOOP: a bar repeated as many times as set, then the next; or for ever
+0.171	SFZ: CPU, 16 held notes streaming
+0.169	LEVIATHAN: DELAY puts it behind; silence stays silent
+0.168	Limiter: after a kick, a dense mix comes straight back up (it doesn't pump), except in PUNCHY and GLUE
+0.166	WOBBLE: TALK moves the tone as a vowel, OO shut to AH open
+0.163	SPECTRE: SHIFT moves the outline up or down an octave
+0.163	LEGION: DETUNE makes the players drift in and out of tune (a held note beats)
+0.161	AFTERMATH: the room rings on after the sound stops, longer with RING
+0.159	CPU: OVERCHARGE fully overloading with eight notes
+0.156	RELENTLESS: each pattern strikes on its own steps and nowhere else, at two tempos and every STEP
+0.155	DUST: a chosen note crumbles from the grid line after it and is gone after CRUMBLE; a kept one plays on
 0.155	CPU: LEVIATHAN, a growling voice
-0.149	SFZ: AMP_VELCURVE_N sets each layer's level by velocity, straight between its points
-0.149	SWEEP: the level is kept, silence stays silent, and turned down it rests untouched
-0.147	TALKBACK: past halfway the drummer adds a flam before long notes and a falling tag; NEXT BEAT
-0.147	CPU: BLACKHOLE, a long haze
-0.146	AFTERGLOW's TAPE: the wow sways the pitch, the saturation adds harmonics, the top is softer
-0.145	SUBMERGE: the pressure bends the pitch unevenly, by CURRENT
-0.145	TALKBACK CPU
-0.144	RELENTLESS: each pattern strikes on its own steps and nowhere else, at two tempos and every STEP
-0.142	REMNANT: the layers die away after the sound stops
-0.138	TRAVEL SEQ: each step plays the envelope its own way
+0.152	FLIP: what the pads play: LOOP the bar before's first beat, CHOP its sixteenths re-ordered, UP and DOWN pitched
+0.152	REMNANT: the layers die away after the sound stops
+0.146	CPU: BLACKHOLE, a long haze
+0.145	SWEEP: the level is kept, silence stays silent, and turned down it rests untouched
+0.143	Dynamic EQ: AUTO's threshold settles above the band's usual level, and acts on what stands out
+0.141	TALKBACK CPU
+0.140	LEGION: a full section is bigger, not louder (within about 1 dB on a saw chord and on noise)
+0.138	SFZ: FIL_TYPE low- and high-pass at CUTOFF, moved by FIL_VELTRACK, FIL_KEYTRACK and CUTOFF_CC1
+0.138	OVERCHARGE: the first half charges: crystal tones above the note, no bursts yet
+0.136	Loudness: a stereo 1 kHz sine at -23 dBFS reads -23 LUFS (EBU Tech 3341, cases 1 and 2)
 0.136	Loudness: RANGE is the spread of the short-term loudness (EBU Tech 3342, case 1)
-0.132	BLOOM: CPU
-0.130	SYNC, FM and AM stay clean: far less folds back than done the plain way
-0.130	CPU: HAZE, passing with the wind
-0.129	GEARWORKS: each tooth cuts its own step, in time with the song at any tempo
-0.129	CLOSING IN: the strike lands on each cycle's bar line, at 120 and 90 BPM; none with STRIKE 0, none in silence
+0.135	CLOSING IN: the strike lands on each cycle's bar line, at 120 and 90 BPM; none with STRIKE 0, none in silence
+0.133	OVERCHARGE: off and at CHARGE 0 the sound passes untouched, and comes back untouched after charging
+0.132	SFZ: a long sample streams from disk and plays exactly as written; without a stream, its head and a fade
+0.131	AFTERGLOW's TAPE: the wow sways the pitch, the saturation adds harmonics, the top is softer
+0.130	SFZ: each key plays its region at the right pitch, with TUNE, PITCH_KEYTRACK and the oscillator's own pitch
 0.128	NUCLEARSPRING: nothing under 100 Hz goes in; WIDTH 0 puts the tail in the middle
-0.128	JACK-IN: a tape stop slows to nothing by the end of its beat
-0.124	SCRATCH: the pitch follows the record's speed, a JUGGLE as recorded, a BABY's stroke out higher
-0.121	SUBMERGE: the sea rings on after the sound, by SEA
-0.120	HAZE: the sides stay apart; the whoosh stops in silence
-0.119	MIMIC PICK A NOTE: a phrase's notes are found where they start, at their pitches
-0.119	DUST: off, or AMOUNT 0, leaves every note untouched bit for bit
-0.117	MIMIC PICK A NOTE: a dense chord or a noise has nothing to follow
+0.127	BLOOM: CPU
+0.127	CPU: HAZE, passing with the wind
+0.124	TRAVEL SEQ: each step plays the envelope its own way
+0.124	MIMIC PICK A NOTE: a phrase's notes are found where they start, at their pitches
+0.123	Limiter: the styles sound different: AGGRESSIVE distorts most, SAFE least
+0.123	SUBMERGE: the pressure bends the pitch unevenly, by CURRENT
+0.123	LOW CUT: a resonant high-pass in front of each filter, as steep as it, as its curve says
+0.122	MIMIC PICK A NOTE: a dense chord or a noise has nothing to follow
 0.114	GEARWORKS: the level kept over a whole turn
-0.112	COLOSSUS: a boom under each new note played (one for a chord), none in silence
+0.113	JACK-IN: a tape stop slows to nothing by the end of its beat
+0.112	TALKBACK: each stroke's pitch follows the melody by RANGE, a long note bending up
+0.112	COLOSSUS: at full the whole stays about as loud (the hall added on top)
+0.111	CARTRIDGE: off, or AMOUNT 0, leaves every note untouched bit for bit
 0.109	GEARWORKS: CLANK strikes on the teeth, and silence and a silent side stay silent
-0.109	TALKBACK: each stroke's pitch follows the melody by RANGE, a long note bending up
-0.109	MIMIC: a plucked note that dies away is found as dying, and how fast
-0.105	Limiter: below the ceiling it changes nothing but the delay it reports
-0.104	BLACKHOLE: after a note stops, the haze hangs at its pitch as long as HOLD says
-0.104	PRESS: AMOUNT is the share of notes pressed, the same ones every time
-0.104	LOCKSTEP: the whole stays about as loud
-0.100	AFTERGLOW's notes: off, or on at AGE and DRIFT 0, every sample as before
-0.100	Dynamic EQ: 24 dynamic bands still run in real time comfortably
-0.097	New destinations: the shapers' EQ, PITCH RANGE and KEYTRACK, TRAVEL STRENGTH and PHASE, STEP SEQ VOL MIX
-0.097	SCRATCH starts each cut on its sixteenth, at two tempos and while stopped
-0.096	EQ Match: the analyser hears a spectrum's shape and ignores silence
-0.095	REMNANT: the sides stay apart
-0.094	FLIP CPU
-0.092	COLOSSUS: CPU
-0.091	TALKBACK answers on the next bar line in the phrase's rhythm, at two tempos and while stopped
-0.088	SUBMERGE: the whole stays about as loud
-0.087	FREEZE TAG: untouched while it plays, frozen on its beat at any tempo
-0.086	LEGION: CPU
-0.085	FLIP: silence stays silent, a silent side stays silent
-0.084	SHAPE bends wavetables, unison copies and chord notes too
-0.082	JACK-IN: turned down it rests, untouched again; silence stays silent; stopped it keeps its own count
-0.081	ECHOES: CPU, and catching a long loop doesn't stall a block
-0.080	NOISE: COLOUR goes from bright to dark at about the same loudness; WIDTH from stereo to mono
-0.080	WOBBLE: TALK moves the tone as a vowel, OO shut to AH open
-0.078	Loudness: K-weighting lifts the highs and cuts the deep lows as BS.1770 says
-0.078	Limiter: DYNAMIC keeps more of the hits' punch than CLEAR
-0.077	Limiter: GLUE starts working under the ceiling, as a bus compressor would; CLEAR doesn't
-0.077	TRAVEL: STRENGTH and INDEX, FLIP, PHASE, and LOOP / PING PONG / ONE SHOT
-0.076	RAGTIME: off, or AMOUNT 0, leaves every note untouched bit for bit
-0.076	SFZ: each key plays its region at the right pitch, with TUNE, PITCH_KEYTRACK and the oscillator's own pitch
-0.074	RUNNER: off, or AMOUNT 0, leaves every note untouched bit for bit
-0.074	LEGION: a full section is bigger, not louder (within about 1 dB on a saw chord and on noise)
-0.074	CLOSING IN: the level stays near the sound's, and back at 0 it rests untouched
-0.074	CPU: DILATION, slowed and catching up
-0.073	CROSSROADS in the engine: on the dark side every note sits its steps down the scale, home on the light side
-0.072	Every wave plays in tune: A4 is 440 Hz, TRANSPOSE and FINE move it
-0.072	RELENTLESS: off, or AMOUNT 0, leaves every note untouched bit for bit
-0.072	CLOSING IN: the hunter grows from nothing to loud across each cycle, from one side then the other
+0.108	COLOSSUS: a boom under each new note played (one for a chord), none in silence
+0.107	DUST: off, or AMOUNT 0, leaves every note untouched bit for bit
+0.106	EQ Match: the analyser hears a spectrum's shape and ignores silence
+0.106	BLACKHOLE: after a note stops, the haze hangs at its pitch as long as HOLD says
+0.105	AFTERGLOW's notes: off, or on at AGE and DRIFT 0, every sample as before
+0.105	FREEZE TAG: silence and a silent side stay silent, and turned down it rests untouched
+0.104	POLYMETER: two notes, 4 against 3: each struck where its own meter falls, at two tempos and two cycles
+0.104	SFZ: AMP_VELCURVE_N sets each layer's level by velocity, straight between its points
+0.102	SCRATCH starts each cut on its sixteenth, at two tempos and while stopped
+0.101	GEARWORKS: each tooth cuts its own step, in time with the song at any tempo
+0.099	LOCKSTEP: the whole stays about as loud
+0.096	WAR DRUMS: back to 0 it rests, and passes the sound untouched again
+0.095	SORT: the first window plays live, then each window is the one before, re-filed
+0.094	SUBMERGE: the whole stays about as loud
+0.093	Dynamic EQ: 24 dynamic bands still run in real time comfortably
+0.092	FREEZE TAG: untouched while it plays, frozen on its beat at any tempo
+0.092	LEGION: CPU
+0.091	SORT: the sides are kept apart, and silence stays silent
+0.091	COLOSSUS: CPU
+0.089	CROSSROADS in the engine: off, or AMOUNT under halfway, leaves every note untouched bit for bit
+0.088	WAR DRUMS: the strikes land on their sixteenths at two tempos and stopped
+0.088	FLIP CPU
+0.087	FLIP: silence stays silent, a silent side stays silent
+0.086	NUCLEARSPRING: BOING kicks a sudden hit harder than the same level faded in
+0.085	PRESS: off, or AMOUNT 0, leaves every note untouched bit for bit
+0.085	NOISE: COLOUR goes from bright to dark at about the same loudness; WIDTH from stereo to mono
+0.085	REMNANT: the sides stay apart
+0.081	WOBBLE: the pattern's speed changes beat by beat
+0.080	ECHOES: stretches line up with the song's beats; AGE darkens; off and MIX
+0.079	JACK-IN: turned down it rests, untouched again; silence stays silent; stopped it keeps its own count
+0.079	CLOSING IN: the level stays near the sound's, and back at 0 it rests untouched
+0.078	CLOSING IN: the hunter grows from nothing to loud across each cycle, from one side then the other
+0.077	POLYMETER: off, or AMOUNT 0, leaves every note untouched bit for bit
+0.076	ECHOES: CPU, and catching a long loop doesn't stall a block
+0.075	TRAVEL: STRENGTH and INDEX, FLIP, PHASE, and LOOP / PING PONG / ONE SHOT
+0.075	BLOOM: off and at AMOUNT 0 untouched; silence stays silent; back to untouched once settled
+0.075	TALKBACK: past halfway the drummer adds a flam before long notes and a falling tag; NEXT BEAT
+0.073	BLOODRUSH: off, or AMOUNT 0, leaves every note untouched bit for bit
+0.073	RAGTIME: off, or AMOUNT 0, leaves every note untouched bit for bit
+0.073	CPU: WOBBLE
+0.072	RUNNER: off, or AMOUNT 0, leaves every note untouched bit for bit
 0.072	EQ: zero latency, 24 bands run in real time comfortably, and unused slots do nothing
-0.071	CARTRIDGE: at the top stage the turns run at 60 Hz and only the newest CHANNELS notes sound
-0.071	Loudness: a stereo 1 kHz sine at -23 dBFS reads -23 LUFS (EBU Tech 3341, cases 1 and 2)
-0.071	Dynamic EQ: AUTO's threshold settles above the band's usual level, and acts on what stands out
-0.071	CPU: WOBBLE
-0.068	Libraries: a zip unpacks, nothing lands outside the folder; GET THE CHOIR fetches its four sections into one (1.6.0)
-0.067	Limiter: the styles sound different: AGGRESSIVE distorts most, SAFE least
-0.066	SIDEKICK: AMOUNT plays the tiers' notes and no others
-0.066	OVERCHARGE: off and at CHARGE 0 the sound passes untouched, and comes back untouched after charging
-0.065	SFZ: SFZ KEY plays one key's samples, at their own pitch, from every key (0.81.0)
-0.064	AFTERGLOW's effect: off and at 0 untouched; ENSEMBLE spreads a centred sound wide at about its level
-0.063	INFERNAL: the lows under TIGHT pass clean under the destruction
-0.063	TRAVEL MOD: each step's strength curve; velocity and SMOOTH
-0.063	PROXIMITY: the room follows the music and leaves silence silent; the hum is at its frequency
-0.063	LOCKSTEP: CPU
-0.062	HAZE: further away is darker as well as quieter
-0.062	TRANCE GATE: each step opens and closes on its own time, at any tempo and while stopped
-0.062	LEGION: SPREAD places the players across the stage; at 0 a centred sound stays centred
-0.061	CARTRIDGE: off, or AMOUNT 0, leaves every note untouched bit for bit
-0.060	SFZ: GAIN_CC1 raises the level with the wheel; SET_CC1 stands for the wheel until it's moved
-0.060	FLIP starts each flip on its sixteenth, at two tempos and while stopped
-0.058	BLACKHOLE: PULL sinks the haze in pitch, a little more each time round
-0.056	COLOSSUS: the sound gains its octave under, as loud as DEPTH says
-0.056	STEP SEQ: STEREO plays a row on each side; WIDTH 0 makes them the same
-0.055	JACK-IN: taken slices are the sound's own past, whole beats back at CHAOS 0
-0.055	NUCLEARSPRING: DRIP spreads a click out in time, its low and high parts arriving apart
-0.055	Wavetables survive saving: 16-bit, compressed, within a 32767th
-0.055	SFZ: through the synth: the FILTER, and a mono lead's new note
-0.054	SWEEP: RESONANCE makes a peak at the cutoff
-0.054	SUBMERGE: CPU
-0.053	POLYMETER: two notes, 4 against 3: each struck where its own meter falls, at two tempos and two cycles
-0.053	CPU: CRACKLE at a storm
-0.052	AFTERGLOW's effect fades in without a jump as TAPE and ENSEMBLE turn up from 0
-0.052	CPU: SWEEP
-0.049	BLOOM: off and at AMOUNT 0 untouched; silence stays silent; back to untouched once settled
-0.049	CPU: GEARWORKS
-0.048	COLOSSUS: WEIGHT drives it (harmonics up), its level kept
+0.071	Every wave plays in tune: A4 is 440 Hz, TRANSPOSE and FINE move it
+0.070	SFZ: round-robins take turns, LORAND / HIRAND by chance, LOCC64 / HICC64 by the pedal
+0.070	RELENTLESS: off, or AMOUNT 0, leaves every note untouched bit for bit
+0.069	SFZ: LOOP_MODE=one_shot plays the whole sample from a tap (1.54.0)
+0.069	AFTERGLOW's effect: off and at 0 untouched; ENSEMBLE spreads a centred sound wide at about its level
+0.068	CARTRIDGE: at the top stage the turns run at 60 Hz and only the newest CHANNELS notes sound
+0.068	FLIP starts each flip on its sixteenth, at two tempos and while stopped
+0.067	HAZE: further away is darker as well as quieter
+0.065	TRANCE GATE: each step opens and closes on its own time, at any tempo and while stopped
+0.064	CPU: DILATION, slowed and catching up
+0.062	LOCKSTEP: CPU
+0.061	BLACKHOLE: PULL sinks the haze in pitch, a little more each time round
+0.060	SIDEKICK: the notes strike on the sixteenths at two tempos and stopped, sounding the first half of each
+0.060	TALKBACK: the song jumping drops what was heard; PAN places the drum; it dies away
+0.059	Compressor: AUTO lets go quickly after a short peak, slowly after long compression
+0.059	SFZ: through the synth: the FILTER, and a mono lead's new note
+0.059	Libraries: a zip unpacks, nothing lands outside the folder; GET THE CHOIR fetches its four sections into one (1.6.0)
+0.059	Wavetables survive saving: 16-bit, compressed, within a 32767th
+0.058	JACK-IN: taken slices are the sound's own past, whole beats back at CHAOS 0
+0.058	SFZ: GAIN_CC1 raises the level with the wheel; SET_CC1 stands for the wheel until it's moved
+0.057	PROXIMITY: the room follows the music and leaves silence silent; the hum is at its frequency
+0.057	RUNNER: each speed strikes on its own grid, at two tempos
+0.057	SFZ: SFZ KEY plays one key's samples, at their own pitch, from every key (0.81.0)
+0.056	SFZ: the mod wheel crossfades layers (XFIN / XFOUT_LOCC1) live while the note holds, without a click
+0.056	SIROCCO: VOICES come in one at a time as LEVEL rises
+0.056	SIDEKICK: silence stays silent; its level follows yours
+0.055	CROSSROADS in the engine: on the dark side every note sits its steps down the scale, home on the light side
+0.055	SFZ: velocity crossfades (XFIN / XFOUT_LOVEL / HIVEL) blend layers, equal power or straight
+0.054	SFZ: PITCHLFO and PITCHEG move a note; DELAY and DELAY_CCn hold it back (1.2.0)
+0.053	TALKBACK off, at AMOUNT 0 or with nothing played adds nothing at all
+0.053	BLACKHOLE: WIDTH 0 puts the same haze on both sides; at 1 the sides differ
+0.053	Compressor: FET adds harmonics when it works hard; VCA stays clean
+0.053	FFT LP and HP: harmonics above (or below) the cutoff taken away, live
+0.053	SUBMERGE: CPU
+0.052	TRAVEL MOD: each step's strength curve; velocity and SMOOTH
+0.052	HAZE: the sides stay apart; the whoosh stops in silence
+0.051	CPU: CRACKLE at a storm
+0.049	New destinations: the shapers' EQ, PITCH RANGE and KEYTRACK, TRAVEL STRENGTH and PHASE, STEP SEQ VOL MIX
+0.048	NUCLEARSPRING: DRIP spreads a click out in time, its low and high parts arriving apart
 0.048	RAGTIME: STRIDE strikes the bass on its steps and the chord on its own
-0.047	RUNNER: each speed strikes on its own grid, at two tempos
-0.046	Limiter: LOOKAHEAD makes heavy limiting cleaner
-0.046	SFZ: key switches (SW_LOKEY / SW_HIKEY / SW_LAST / SW_DEFAULT / SW_LABEL) pick the regions, and play nothing
-0.046	SORT: the first window plays live, then each window is the one before, re-filed
-0.046	JACK-IN: CPU
-0.045	WAR DRUMS: the strikes land on their sixteenths at two tempos and stopped
-0.045	INFERNAL: the noise is pulsed at the pitch of the notes sounding
-0.044	PRESS: off, or AMOUNT 0, leaves every note untouched bit for bit
-0.044	SFZ: the mod wheel crossfades layers (XFIN / XFOUT_LOCC1) live while the note holds, without a click
-0.044	SFZ + PRESS: a pressed note's recording keeps its press when it rings on after the key (its tail)
-0.044	SORT: the CPU it takes
-0.044	CPU: a four-note chord of three-voice unison saws through the VOICE filter
-0.043	COMP's bands: MIX from none to twice, and SOLO
-0.043	SFZ: other controllers stay at their starting values: a mixer's channels, tuning and level (0.82.0)
-0.043	FREEZE TAG: silence and a silent side stay silent, and turned down it rests untouched
-0.042	SORT: turned down, it rests and is untouched again
-0.042	STEP SEQ: SHUFFLE starts every second step late; TRIPLET and DOTTED steps
-0.042	TALKBACK off, at AMOUNT 0 or with nothing played adds nothing at all
-0.042	CROSSROADS in the engine: off, or AMOUNT under halfway, leaves every note untouched bit for bit
-0.042	SFZ: velocity layers, AMP_VELTRACK, VOLUME and AMPLITUDE
-0.041	SORT: silent slices go to the end, or stay in place
-0.041	WOBBLE: the pattern's speed changes beat by beat
-0.041	COMP's bands: a band is flat inside, half way at its edges, untouched outside
-0.041	SFZ: velocity crossfades (XFIN / XFOUT_LOVEL / HIVEL) blend layers, equal power or straight
-0.040	Limiter: UNITY plays it back at the input's level; DELTA plays only what it takes away
-0.040	SORT: the sides are kept apart, and silence stays silent
-0.040	DILATION: TONE 0 darkens the slowed sound; TONE 1 leaves its top
-0.040	BLOODRUSH: off, or AMOUNT 0, leaves every note untouched bit for bit
-0.039	SFZ: round-robins take turns, LORAND / HIRAND by chance, LOCC64 / HICC64 by the pedal
-0.039	A note ends as soon as it can't be heard (below -90 dB), before a long release is over
-0.038	LOCKSTEP: SQUEEZE flattens the sound (harmonics up) and keeps its level
-0.038	ORNAMENT: off, or AMOUNT 0, leaves every note untouched bit for bit
-0.038	LOCKSTEP: a boot on every step while there's music, none in silence
-0.038	ECHOES: stretches line up with the song's beats; AGE darkens; off and MIX
-0.037	TRAVEL: VOICE, FIRST NOTE and LAST NOTE
-0.037	SFZ: samples at another rate play at their pitch; stereo samples keep their sides; PAN
-0.037	New destinations: the matrix moves SKEW and PINCH (a note's own curve, within a hair of the exact one)
-0.037	HAZE: loudest as it passes, about 13.5 dB down at the edges, a whole pass as loud as the sound; leaning to its side
-0.036	DRIVE saturates: harmonics on a sine, without the folded-back tones of a plain clipper
-0.036	POLYMETER: off, or AMOUNT 0, leaves every note untouched bit for bit
-0.035	HAZE: the pitch rises as it comes and falls as it goes, by about DOPPLER's cents
-0.034	SYNC: a copy restarted every cycle, running faster, at the note's pitch
-0.034	GEARWORKS: METAL rings at 2.76 x the lowest note
-0.034	GEARWORKS: turned down it rests untouched
-0.033	CROSSROADS in the engine: BEND slides into the pull
-0.033	SCRATCH: the first stroke after a rest is as loud as the rest
-0.033	FILTER 2 off, unrouted, and LOW CUT at its lowest change nothing at all
-0.033	TALKBACK: the song jumping drops what was heard; PAN places the drum; it dies away
-0.033	SFZ: PITCHLFO and PITCHEG move a note; DELAY and DELAY_CCn hold it back (1.2.0)
-0.033	Compressor: AUTO lets go quickly after a short peak, slowly after long compression
-0.032	FILTER slopes: two octaves above the cutoff, each low-pass is down by about its slope
-0.032	LOCKSTEP: back to AMOUNT 0, it rests untouched again
-0.032	SHAPER DRIVE VEL: softer notes are driven less; full velocity gets DRIVE as set
-0.031	AFTERMATH: sealed in, the top of the sound darkens
-0.031	ARP: velocity modes, HUMANIZE, STRUM, SHUFFLE
-0.031	Limiter: the meters read input, output, true peak, reduction and loudness
-0.030	Dynamic EQ: cutting a held low note doesn't distort it
-0.030	CLOSING IN: stopped, it keeps its own count and strikes every cycle
-0.029	FREEFORM plays the drawing: a drawn sine is a pure note, band-limited high up
-0.029	STEP SEQ: a trance gate: open for GATE of each step, shut for the rest, step after step
-0.029	The saw is band-limited: nothing folds back between its harmonics, unlike a plain ramp
-0.029	Limiter: AUTO lets go quickly after a short peak, slowly under steady limiting
-0.029	BLOODRUSH: AMOUNT brings the offbeats in first, then the groove, then every strike
-0.029	SIROCCO: VOICES come in one at a time as LEVEL rises
-0.028	CARTRIDGE's crunch and glitches: held, stepped, at about the rate asked; silence stays silent; rests bit for bit
-0.028	COMP's bands: compression and expansion, down and up, only in the band
-0.028	SIDEKICK: silence stays silent; its level follows yours
-0.028	SFZ: AMPEG_RELEASE longer than the AMP's lets a sample ring on after its key (undamped strings)
-0.028	FFT LP and HP: harmonics above (or below) the cutoff taken away, live
-0.028	EQ Match: fitting is quick enough to follow DETAIL and AMOUNT as they turn
-0.028	CPU: FREEZE TAG
-0.027	VOICE: off, or an oscillator not routed to it, is the sound unchanged; MIX 0 is the dry sound
-0.027	FREEZE TAG: woken inside a freeze, it waits for the next one
+0.047	HAZE: the pitch rises as it comes and falls as it goes, by about DOPPLER's cents
+0.047	A note ends as soon as it can't be heard (below -90 dB), before a long release is over
+0.046	INFERNAL: the lows under TIGHT pass clean under the destruction
+0.046	RAGTIME: AMOUNT plays the roll's tiers in order
+0.045	SWEEP: RESONANCE makes a peak at the cutoff
+0.045	SCRATCH: off, AMOUNT 0 and the bars it leaves alone are untouched bit for bit
+0.044	SFZ: AMPEG_RELEASE longer than the AMP's lets a sample ring on after its key (undamped strings)
+0.044	BLOODRUSH: AMOUNT brings the offbeats in first, then the groove, then every strike
+0.044	AFTERGLOW's effect fades in without a jump as TAPE and ENSEMBLE turn up from 0
+0.044	SFZ: flex pitch envelopes bend a note as the koto's presses do; their sustain point waits for the release (1.2.0)
+0.044	INFERNAL: the noise is pulsed at the pitch of the notes sounding
+0.044	SFZ: other controllers stay at their starting values: a mixer's channels, tuning and level (0.82.0)
+0.043	STEP SEQ: STEREO plays a row on each side; WIDTH 0 makes them the same
+0.042	TRAVEL: the envelope moves the note through the table, a cycle each SPEED period
+0.042	COMP's bands: a band is flat inside, half way at its edges, untouched outside
+0.042	COMP's bands: MIX from none to twice, and SOLO
+0.042	CPU: a four-note chord of three-voice unison saws through the VOICE filter
+0.041	Limiter: UNITY plays it back at the input's level; DELTA plays only what it takes away
+0.041	FREEZE TAG: woken inside a freeze, it waits for the next one
+0.041	DILATION: it never falls further behind than REACH, and stays slowed past it
+0.041	COLOSSUS: the sound gains its octave under, as loud as DEPTH says
+0.041	SORT: turned down, it rests and is untouched again
+0.041	SFZ: samples at another rate play at their pitch; stereo samples keep their sides; PAN
+0.041	ECHOES TAPE: a stretch comes back at half speed, an octave down, over twice its length
+0.040	SHAPER DRIVE VEL: softer notes are driven less; full velocity gets DRIVE as set
+0.040	ORNAMENT: off, or AMOUNT 0, leaves every note untouched bit for bit
+0.040	CPU: GEARWORKS
+0.039	LOCKSTEP: SQUEEZE flattens the sound (harmonics up) and keeps its level
+0.039	PINCH zooms the middle of the wave in (gentler there) or out (steeper)
+0.039	SFZ + PRESS: a pressed note's recording keeps its press when it rings on after the key (its tail)
+0.039	SYNC's WIN modes fade the copy in and out each cycle, so it never jumps
+0.039	ORNAMENT: a trill alternates the note and the step above on SPEED's steps for LENGTH, at two tempos
+0.038	FREEFORM plays the drawing: a drawn sine is a pure note, band-limited high up
+0.037	TRANCE GATE: SWING starts every second step up to half a step late
+0.037	SORT: off and AMOUNT 0 leave the sound untouched, bit for bit
+0.037	LOCKSTEP: back to AMOUNT 0, it rests untouched again
+0.037	COLOSSUS: WEIGHT drives it (harmonics up), its level kept
+0.036	GEARWORKS: turned down it rests untouched
+0.036	SYNC: a copy restarted every cycle, running faster, at the note's pitch
+0.036	SKEW squashes one side of the wave: the sine's peak comes earlier (right) or later (left)
+0.036	SORT: STRIKE hits each piece's start and lets it fall
+0.036	SHAPER OUTPUT and MIX: -6 dB halves it; 50% MIX is half each
+0.036	Limiter: LOOKAHEAD makes heavy limiting cleaner
+0.035	ARP modes: DOWN, UP/DOWN, DOWN/UP, AS PLAYED, RANDOM, POLY; OCTAVES
+0.035	STEP SEQ: SHUFFLE starts every second step late; TRIPLET and DOTTED steps
+0.035	Limiter: GLUE starts working under the ceiling, as a bus compressor would; CLEAR doesn't
+0.035	SORT: the CPU it takes
+0.034	STEP SEQ: CONTOUR softens the edges; DECAY lets each block fall away
+0.034	DILATION: TONE 0 darkens the slowed sound; TONE 1 leaves its top
+0.034	LEGION: SPREAD places the players across the stage; at 0 a centred sound stays centred
+0.034	Limiter: AUTO lets go quickly after a short peak, slowly under steady limiting
+0.034	Limiter: DYNAMIC keeps more of the hits' punch than CLEAR
+0.034	SIROCCO: a mono lead's answer glides with it; an arp's notes are answered
+0.033	HAZE: loudest as it passes, about 13.5 dB down at the edges, a whole pass as loud as the sound; leaning to its side
+0.033	CLOSING IN: stopped, it keeps its own count and strikes every cycle
+0.033	JACK-IN: CPU
+0.032	FILTER 2 filters only the oscillators set to it; the first filter the others
+0.032	FILTER 2 off, unrouted, and LOW CUT at its lowest change nothing at all
+0.032	LOCKSTEP: drilled, the sound is cut into the song's steps, open for GATE of each
+0.032	Loudness: K-weighting lifts the highs and cuts the deep lows as BS.1770 says
+0.032	RANDOM: alternating goes sharp then flat; PHASE fixed starts every note the same
+0.032	SIROCCO: the answer sounds at its note, 3 dB under, and off or LEVEL 0 changes nothing
+0.032	MOD LFO PHASE, OFFSET, DELAY, FADE IN and ONE SHOT
+0.032	DRIVE saturates: harmonics on a sine, without the folded-back tones of a plain clipper
+0.032	LOCKSTEP: a boot on every step while there's music, none in silence
+0.032	CPU: SWEEP
+0.031	The saw is band-limited: nothing folds back between its harmonics, unlike a plain ramp
+0.031	SCRATCH: the first stroke after a rest is as loud as the rest
+0.031	SFZ: velocity layers, AMP_VELTRACK, VOLUME and AMPLITUDE
+0.031	STEP SEQ: DELAY and FADE IN bring it in after the note starts; the key zone
+0.030	VIBRATO INDEPENDENT: each copy wobbles on its own; GLOBAL: together
+0.030	SIDEKICK: a step names the held notes by place, the lowest first, round again; OCTAVE moves the line
+0.030	STEP SEQ: each step's height, deleted steps, and linked steps holding the gate open
+0.030	ARP blocks: rests, TRANSPOSE, BLOCKS long, VELOCITY, RATCHET, SLIDE
+0.030	PRESS: PRESS waits for the next WHEN line, then rises and holds, at two tempos and two divisions
+0.030	COMP's bands: compression and expansion, down and up, only in the band
+0.029	CARTRIDGE's crunch and glitches: held, stepped, at about the rate asked; silence stays silent; rests bit for bit
+0.029	SIDEKICK: AMOUNT plays the tiers' notes and no others
+0.029	EQ Match: fitting is quick enough to follow DETAIL and AMOUNT as they turn
+0.028	MIMIC: what it can't use says why (too short, too quiet, no single pitch)
+0.028	AFTERMATH: SEAL turned up and back down returns to the untouched sound bit for bit
+0.028	SFZ: release samples play when the note lets go (after the pedal), quieter by RT_DECAY, past the AMP
+0.027	Limiter: the two LINK knobs: unlinked, a peak on one side leaves the other alone
+0.027	DILATION: GLIDE catches up faster than real time, then passes the sound untouched again
+0.027	TRAVEL: VOICE, FIRST NOTE and LAST NOTE
+0.027	FREEZE TAG: CAUGHT sinks the ghost
 0.027	SUBMERGE: back to DEPTH 0, it rests untouched again
-0.027	TRANCE GATE: STEREO gives the right side its own pattern; LINKED both the left's
-0.027	SFZ: release samples play when the note lets go (after the pedal), quieter by RT_DECAY, past the AMP
-0.027	FORMANT's MODE: CUT leaves a hard edge, FADE, X-FADE and X-FADE 2 don't
-0.027	BLACKHOLE: WIDTH 0 puts the same haze on both sides; at 1 the sides differ
-0.026	MIMIC: what it can't use says why (too short, too quiet, no single pitch)
-0.026	SIDEKICK: the notes strike on the sixteenths at two tempos and stopped, sounding the first half of each
-0.025	SCRATCH: off, AMOUNT 0 and the bars it leaves alone are untouched bit for bit
-0.025	SUB: a sine an octave (or two) under the note, at its level; INVERT flips it
+0.027	AFTERMATH: CPU
+0.026	CROSSROADS in the engine: BEND slides into the pull
+0.026	New destinations: the matrix moves SKEW and PINCH (a note's own curve, within a hair of the exact one)
+0.026	CPU: FREEZE TAG
+0.025	Dynamic EQ: cutting a held low note doesn't distort it
+0.025	STEP SEQ: VOL MIX sets how deep it cuts; LENGTH where it starts over
 0.025	RELENTLESS: a held sound is struck too, by the LIFT; a released note isn't
-0.024	EQ Match: the target is the tone difference, not the level, minus what the EQ already does
+0.025	COLOSSUS: back to SIZE 0, it rests untouched again
+0.025	AFTERGLOW: DRIFT sways a held note's tuning slowly
+0.024	DILATION: the sides stay apart
+0.024	BLOODRUSH: ACCENT strikes off the first tier softer
+0.024	RELENTLESS: ACCENT strikes off the landings softer
+0.024	Limiter: DC FILTER takes out an offset, and leaves the music
+0.024	STEP SEQ as a matrix source, with the trance gate itself off
 0.024	POLYMETER: a lone note plays every meter in, and nothing between
-0.024	FREEZE TAG: CAUGHT sinks the ghost
-0.024	AFTERMATH: SEAL turned up and back down returns to the untouched sound bit for bit
-0.024	REMNANT: a MIX eased down to almost nothing rests, and the sound passes untouched again
-0.024	FFT: an edited saw plays its curve: cut harmonics gone, the rest as they were
-0.024	BLOODRUSH: a held sound is struck too, by the LIFT; a released note isn't
-0.024	SORT: off and AMOUNT 0 leave the sound untouched, bit for bit
-0.024	AFTERMATH: CPU
-0.023	TRANCE GATE: MIX sets how deep it cuts, a step's level how much it lets through
-0.023	DILATION: the sides stay apart
-0.023	RELENTLESS: ACCENT strikes off the landings softer
-0.023	Limiter: DYNAMIC leaves a steady note alone: only real hits are lifted (0.18.1)
+0.024	Limiter: the true-peak detector finds the peaks between the samples
+0.024	MOD sources: velocity, the mod wheel, aftertouch, keytrack, macros; routes to one knob add up
+0.024	STEP SEQ: a trance gate: open for GATE of each step, shut for the rest, step after step
+0.024	MOD per note: velocity on the filter makes softer notes darker
+0.023	MONO: the last key plays; LOW and HIGH play the lowest or highest held; letting go goes back
+0.023	FREEZE TAG: frozen, the new note is cut and a ghost holds the old one near its level
+0.023	Dynamic EQ: a cut works only when the band's part is loud, by as much as it's over, up to its range
+0.023	RAGTIME: a sustained sound is struck too, by the damper's LIFT
 0.023	DOWNPOUR: FOLLOW rains only while the sound plays, and ends in exact silence
-0.022	LEGION: turning SIZE up at once doesn't click; silence stays silent
-0.022	CROSSROADS: the pulled note always lands in key; AMOUNT pulls from halfway, up to PULL's steps
-0.022	ARP CHORDS: each block a chord on the next note, its tones switched, a sub note under it
-0.022	CLOSING IN: off and AMOUNT 0 leave the sound untouched bit for bit
-0.022	PRESS: PRESS waits for the next WHEN line, then rises and holds, at two tempos and two divisions
-0.022	SFZ: LOOP_MODE=one_shot plays the whole sample from a tap (1.54.0)
-0.022	STEP SEQ: VOL MIX sets how deep it cuts; LENGTH where it starts over
-0.022	SFZ: flex pitch envelopes bend a note as the koto's presses do; their sustain point waits for the release (1.2.0)
-0.022	RELENTLESS: AMOUNT brings the landings in first, then the push, then every strike
-0.022	DILATION: slowed, the pitch falls with the speed: half speed is an octave down
-0.021	RAGTIME: AMOUNT plays the roll's tiers in order
+0.023	FFT VSPEED and VSTRENGTH: the harmonics swell and fade at VSPEED
+0.023	EQ Match: the target is the tone difference, not the level, minus what the EQ already does
+0.022	FLIP: off, AMOUNT 0 and the bars it leaves alone are untouched bit for bit
+0.022	AMP: VELOCITY scales the level; SPIKE adds a click at the start; PAN and SPREAD place notes
+0.022	REMNANT: a MIX eased down to almost nothing rests, and the sound passes untouched again
+0.022	SFZ: key switches (SW_LOKEY / SW_HIKEY / SW_LAST / SW_DEFAULT / SW_LABEL) pick the regions, and play nothing
+0.022	Drives: the op-amp swing from a table is the formula's curve to within 1e-9
+0.022	SUBMERGE: under, the water takes the top, as far as MURK says
 0.021	UNISON SPREAD places the copies across the stereo field
-0.021	ARP AUTODICE: a new pattern each cycle, the same on every run
-0.021	DILATION: it never falls further behind than REACH, and stays slowed past it
-0.021	FORMANT: faster with a gap after it (left), or only the start of the wave, slower (right)
+0.021	Limiter: SOFT eases in just below the threshold; BRICK doesn't
+0.021	Limiter: the meters read input, output, true peak, reduction and loudness
+0.021	CROSSROADS: the pulled note always lands in key; AMOUNT pulls from halfway, up to PULL's steps
+0.021	FFT: an edited saw plays its curve: cut harmonics gone, the rest as they were
+0.021	SHAPER paths: oscillators on different routes don't distort each other
+0.021	Limiter: DYNAMIC leaves a steady note alone: only real hits are lifted (0.18.1)
+0.021	UNISON: copies at the pitches DETUNE says, at MIX's level
 0.021	LIGHTTRAIL: RISE moves each repeat's pitch
-0.021	Compressor: FET adds harmonics when it works hard; VCA stays clean
-0.021	CANYON: CPU
-0.020	FM reads the wave ahead and behind as the modulator swings: exactly phase modulation
-0.020	TRAVEL: the envelope moves the note through the table, a cycle each SPEED period
-0.020	FILTER velocity: softer notes are darker, by as much as VELOCITY says
-0.020	SFZ: the sustain pedal plays its own sounds (ON_LOCC64 / ON_HICC64), keys don't
-0.020	ECHOES REVERSE: the last stretch comes back backwards during the next
-0.020	RUNNER: ACCENT strikes off the beat softer
-0.019	ORNAMENT: a mordent flicks up and back, a turn goes above, home, below, home; then the note
-0.019	LEGION: off, and on at SIZE 0, leave the sound untouched bit for bit
-0.019	MONO: the last key plays; LOW and HIGH play the lowest or highest held; letting go goes back
-0.019	COLOSSUS: back to SIZE 0, it rests untouched again
-0.019	ARP FIXED NOTE: a held chord's root alone; FIXED NOTE + moves the pattern's minor intervals over a major chord
-0.018	VIBRATO INDEPENDENT: each copy wobbles on its own; GLOBAL: together
+0.021	RELENTLESS: AMOUNT brings the landings in first, then the push, then every strike
+0.020	VOICE: each vowel's resonances sit at its formants (AH's first two near 600 and 1040 Hz for a bass)
+0.020	DILATION: RAMP is how long the slide takes
+0.020	CANYON: CPU
+0.019	ARP CHORDS: each block a chord on the next note, its tones switched, a sub note under it
+0.019	SFZ: the sustain pedal plays its own sounds (ON_LOCC64 / ON_HICC64), keys don't
+0.019	ENV TRIGGER: VOICE gives each note its own, LAST NOTE restarts one for all
+0.019	SFZ: controllers through their curves; includes found from the main file's folder (0.82.2)
+0.019	ARP: velocity modes, HUMANIZE, STRUM, SHUFFLE
+0.019	DUST: crumbling breaks the note into grains, coarser with GRAIN
+0.019	ARP routing: only its oscillators; the others play the keys; its key zone; the sustain pedal
+0.019	AM at full is ring modulation: the sum and difference, not the note
+0.019	DILATION: slowed, the pitch falls with the speed: half speed is an octave down
+0.019	ECHOES REVERSE: the last stretch comes back backwards during the next
+0.019	SHAPER off: the sound is exactly as before, whatever the shapers are set to
+0.018	LEGION: turning SIZE up at once doesn't click; silence stays silent
+0.018	ARP FIXED NOTE: a held chord's root alone; FIXED NOTE + moves the pattern's minor intervals over a major chord
 0.018	VIBRATO: the pitch wobbles by AMOUNT at RATE, and FADE IN grows it
-0.018	SKEW squashes one side of the wave: the sine's peak comes earlier (right) or later (left)
-0.018	MOD LFO TRIGGER: VOICE gives each note its own, GLOBAL and FIRST NOTE one for all, LAST NOTE restarts
-0.018	AFTERMATH: the machinery hums at its pitch while there's music, and silence stays silent
-0.018	SUBMERGE: under, the water takes the top, as far as MURK says
-0.018	TRANCE GATE: SWING starts every second step up to half a step late
-0.017	FFT VSPEED and VSTRENGTH: the harmonics swell and fade at VSPEED
-0.017	GLIDE CURVE bends the glide's path; at 0 it's the straight glide, sample for sample
-0.017	ECHOES TAPE: a stretch comes back at half speed, an octave down, over twice its length
-0.017	EQ sound: switched off, or with no bands, it leaves the sound exactly as it was
-0.017	SUBMERGE: turning DEPTH up at once only sags the pitch a little
-0.017	Libraries: a RAR archive unpacks, nothing lands outside the folder, and a damaged file is caught (1.2.0)
-0.017	PINCH zooms the middle of the wave in (gentler there) or out (steeper)
-0.017	ARP patterns: the one chosen; CHAIN plays those with blocks in turn; LENGTH
-0.017	Dynamic EQ: a cut works only when the band's part is loud, by as much as it's over, up to its range
+0.018	SUBMERGE: turning DEPTH up at once only sags the pitch a little
+0.018	RAGTIME: the strikes land on the roll's steps, and SWING moves every second one late
+0.018	RUNNER: ACCENT strikes off the beat softer
+0.018	FILTER slopes: two octaves above the cutoff, each low-pass is down by about its slope
+0.017	COMP's bands: LOOK-AHEAD makes COMP 20 ms late and has the band ready before a peak
+0.017	Compressor: OPTO's soft knee starts working below the threshold, VCA's hardly
+0.017	DUST keeps to the song's grid lines while it plays
+0.017	VOICE: the formants stay put whatever note is played (the vowel doesn't move with the pitch)
+0.017	ARP AUTODICE: a new pattern each cycle, the same on every run
+0.017	MOD LFO on pitch: a 2 Hz square moves the note up and down 100 cents, at the right times
+0.017	TRANCE GATE: GATE shortens each open step; LENGTH sets when the pattern comes round
+0.017	ORNAMENT: a mordent flicks up and back, a turn goes above, home, below, home; then the note
 0.017	JACK-IN: the first change comes exactly on a slice of the song's grid
-0.017	SIROCCO: the answer sounds at its note, 3 dB under, and off or LEVEL 0 changes nothing
-0.016	RAGTIME: ACCENT plays the off-beats softer than the main beats
-0.016	SORT: STRIKE hits each piece's start and lets it fall
-0.016	Wavetables: each frame keeps its own harmonics, scaled so the loudest frame peaks at 1
-0.016	Libraries: a broken download isn't unpacked and leaves nothing behind
-0.016	SHAPER models' harmonics: SOFT odd only, TUBE and DIODE add even ones, RECTIFY an octave up
-0.016	Compressor: the SOFT ratio grows with level
-0.016	CHORDER: each extra note at its interval, level and pan, with its own unison copies
-0.016	PROXIMITY: off, and at NOISE, ROOM and CLOSE 0, leave the sound exactly as it was
-0.016	An oscillator's own VOICES limit: 1 keeps that oscillator to the newest note
-0.016	SHAPER OUTPUT and MIX: -6 dB halves it; 50% MIX is half each
-0.016	MOD LFO on pitch: a 2 Hz square moves the note up and down 100 cents, at the right times
-0.016	FREEZE TAG: off and AMOUNT 0 leave the sound untouched bit for bit
-0.016	ENV TRIGGER: VOICE gives each note its own, LAST NOTE restarts one for all
-0.016	Limiter: the two LINK knobs: unlinked, a peak on one side leaves the other alone
-0.016	SIROCCO: a mono lead's answer glides with it; an arp's notes are answered
-0.016	STEP SEQ: CONTOUR softens the edges; DECAY lets each block fall away
-0.016	RAGTIME: a sustained sound is struck too, by the damper's LIFT
-0.015	ARP routing: only its oscillators; the others play the keys; its key zone; the sustain pedal
-0.015	RUNNER: a held sound is struck too, by the LIFT
-0.015	SFZ: SET_HDCCn starts a controller in high resolution; the orchestra's piano is centred (1.64.0)
-0.015	SHAPER PLACE: before the filter its buzz is filtered away; after it, it isn't
-0.015	HAZE: off and at DEPTH 0 the sound passes exactly as it was
-0.015	ORNAMENT: a trill alternates the note and the step above on SPEED's steps for LENGTH, at two tempos
-0.015	VOICE: the formants stay put whatever note is played (the vowel doesn't move with the pitch)
-0.015	LOCKSTEP: drilled, the sound is cut into the song's steps, open for GATE of each
-0.015	Limiter: SOFT eases in just below the threshold; BRICK doesn't
-0.015	Oscillators: VOLUME, PAN, GAIN, INVERT and TO FILTER
-0.014	MOD per note: velocity on the filter makes softer notes darker
-0.014	MOD LFO PHASE, OFFSET, DELAY, FADE IN and ONE SHOT
+0.017	RUNNER: a held sound is struck too, by the LIFT
+0.017	FORMANT's MODE: CUT leaves a hard edge, FADE, X-FADE and X-FADE 2 don't
+0.017	AFTERMATH: the machinery hums at its pitch while there's music, and silence stays silent
+0.017	GEARWORKS: METAL rings at 2.76 x the lowest note
+0.016	FM from another oscillator: it modulates, and isn't heard itself
+0.016	SFZ: SET_HDCCn starts a controller in high resolution; the orchestra's piano is centred (1.64.0)
+0.016	WAVETABLE: INDEX glides, with no clicks, when it moves while a note plays
+0.016	ENV in a note: a one-second rise moves the pitch up 100 cents, as drawn
+0.016	VOICE: off, or an oscillator not routed to it, is the sound unchanged; MIX 0 is the dry sound
+0.016	FILTER velocity: softer notes are darker, by as much as VELOCITY says
+0.016	AFTERMATH: sealed in, the top of the sound darkens
+0.016	SORT: silent slices go to the end, or stay in place
+0.015	POLYMETER follows the song's position, and leaves a released note alone
+0.015	FM reads the wave ahead and behind as the modulator swings: exactly phase modulation
+0.015	SIDEKICK: off or AMOUNT 0 changes nothing, bit for bit
+0.015	CHORDER: each extra note at its interval, level and pan, with its own unison copies
+0.015	POLY: VOICES limits the notes at once; the quietest fading note makes way first
+0.015	MONO LEGATO: an overlapping note carries on without restarting the envelope; GLIDE slides to it
+0.015	Compressor: the SOFT ratio grows with level
+0.015	LOCKSTEP: with the song stopped it keeps its own count
+0.015	PROXIMITY: off, and at NOISE, ROOM and CLOSE 0, leave the sound exactly as it was
+0.015	TRANCE GATE: STEREO gives the right side its own pattern; LINKED both the left's
+0.015	BLOODRUSH: a held sound is struck too, by the LIFT; a released note isn't
+0.014	DILATION: SNAP comes back to real time at once
+0.014	SIROCCO: a legato phrase begun with LEVEL at 0 is answered from its next note
+0.014	LOCKSTEP: the steps off the beat sit lower by ACCENT
+0.014	SHAPER models: each curve's antiderivative matches it, and a full-scale sine comes out near full scale
+0.014	Libraries: GET THE KOTO fetches its maker's RAR and unpacks it; a refusal from Google Drive says why (1.2.0)
 0.014	FILTER: RESONANCE makes a peak at the cutoff; KEYTRACK makes the cutoff follow the note
-0.014	Limiter: the true-peak detector finds the peaks between the samples
-0.014	STEP SEQ: DELAY and FADE IN bring it in after the note starts; the key zone
-0.014	DILATION: RAMP is how long the slide takes
-0.014	SYNC's WIN modes fade the copy in and out each cycle, so it never jumps
-0.013	EQ SOLO plays only the band's part of the spectrum
-0.013	POLYMETER follows the song's position, and leaves a released note alone
-0.013	DILATION: GLIDE catches up faster than real time, then passes the sound untouched again
-0.013	Libraries: GET THE KOTO fetches its maker's RAR and unpacks it; a refusal from Google Drive says why (1.2.0)
-0.013	Dynamic EQ: becoming dynamic, and static again, glides; cuts and other shapes can't be dynamic
-0.013	FILTER 2 filters only the oscillators set to it; the first filter the others
-0.013	ARPS TOGETHER: an arp started part way through a step waits for the next one, in step with the others
-0.013	ARP modes: DOWN, UP/DOWN, DOWN/UP, AS PLAYED, RANDOM, POLY; OCTAVES
-0.013	AMP: VELOCITY scales the level; SPIKE adds a click at the start; PAN and SPREAD place notes
-0.013	MOD sources: velocity, the mod wheel, aftertouch, keytrack, macros; routes to one knob add up
-0.012	PITCH envelope: the top is +RANGE, the middle no change; it moves the note as drawn
-0.012	COMP's bands: a band that isn't working leaves the sound exactly as it was
-0.012	BLOODRUSH: ACCENT strikes off the first tier softer
-0.012	WAVETABLE plays the frame INDEX points at, blends SMOOTH between frames, and jumps STEPPY
-0.012	Drives: the op-amp swing from a table is the formula's curve to within 1e-9
-0.012	CARTRIDGE: the chip's tuning and its 16 steps of loudness
-0.012	LOW CUT moves with its filter: keytrack and the envelope move both
-0.012	UNISON: copies at the pitches DETUNE says, at MIX's level
-0.012	RAGTIME: the strikes land on the roll's steps, and SWING moves every second one late
-0.011	WAH: AUTO opens with how loud you play, then falls back
-0.011	AM at full is ring modulation: the sum and difference, not the note
-0.011	FREEFORM EDGE: ADAPT and ZERO join the cycle's end to its start; SYMMETRY mirrors it
-0.011	Libraries: a .tar.gz unpacks, long names too, and nothing lands outside the folder
-0.011	Limiter: DC FILTER takes out an offset, and leaves the music
-0.011	Envelope curves: negative falls fast then slows, positive the other way
-0.011	COMP's bands: on the sides only, the middle is left alone
-0.010	SYNC's envelope sweeps it from each note's start and falls back over LENGTH
-0.010	ARP NOTES trigger: an envelope restarted by every note the arp plays
-0.010	PROXIMITY: a press thuds on its sample; harder is louder, lower is lower
-0.010	STEP SEQ: each step's height, deleted steps, and linked steps holding the gate open
-0.010	SHAPER EQ: each band boosts or cuts where it's set, as its picture shows; 0 dB is no band
-0.010	SHAPER off: the sound is exactly as before, whatever the shapers are set to
-0.010	STEP SEQ: SONG follows the song's beats; VOICE, FIRST NOTE and LAST NOTE start with notes
-0.010	Compressor: OPTO's soft knee starts working below the threshold, VCA's hardly
-0.010	FREEZE TAG: frozen, the new note is cut and a ghost holds the old one near its level
-0.010	AFTERGLOW: DRIFT sways a held note's tuning slowly
-0.010	SIDEKICK: a step names the held notes by place, the lowest first, round again; OCTAVE moves the line
-0.010	STEP SEQ as a matrix source, with the trance gate itself off
-0.010	COMP's bands: LOOK-AHEAD makes COMP 20 ms late and has the band ready before a peak
-0.010	DUST keeps to the song's grid lines while it plays
-0.010	PITCH BEND LAG: the wheel's jump glides
-0.010	Libraries: the Versilian collection and Sam's Sonor; what a library skips isn't unpacked
-0.010	FLIP: off, AMOUNT 0 and the bars it leaves alone are untouched bit for bit
-0.010	SHAPER oversampling: flat to 18 kHz but for the anti-aliasing's gentle top, and exactly its stated delay
-0.009	LEGION: each player is the sound a little late: an impulse comes back once per player, at its lateness
-0.009	Compressor: a hard ratio turns the overshoot down by the ratio
-0.009	SIDEKICK: back to 0 it rests, and passes the sound untouched again
+0.014	GLIDE CURVE bends the glide's path; at 0 it's the straight glide, sample for sample
+0.014	GLIDE SPLIT: notes below it don't glide, and aren't glided from
+0.013	PHASE LOCK: every note the same; unlocked, each note's modulator starts anywhere
+0.013	Limiter: no mode lets a peak past the threshold
+0.013	RAGTIME: ACCENT plays the off-beats softer than the main beats
+0.013	UNISON at MIX 0 is off: the sound is exactly as without it
+0.013	Libraries: a RAR archive unpacks, nothing lands outside the folder, and a damaged file is caught (1.2.0)
+0.013	Limiter: MIX blends the limited sound with the dry
+0.013	PULSE: 50% WIDTH is a square (no even harmonics); 25% has no 4th
+0.013	Envelope curves: negative falls fast then slows, positive the other way
+0.013	MOD LFO TRIGGER: VOICE gives each note its own, GLOBAL and FIRST NOTE one for all, LAST NOTE restarts
+0.013	SHAPER PLACE: before the filter its buzz is filtered away; after it, it isn't
+0.013	FORMANT: faster with a gap after it (left), or only the start of the wave, slower (right)
+0.012	SIROCCO: DETUNE puts the answer that many cents sharp
+0.012	SFZ: #include names take the #defines, redefined between them (0.76.0)
+0.012	BLOODRUSH: SWING sets the odd steps late, the even ones where they were
+0.012	PROXIMITY: CLOSE lifts the lows and leaves the highs, and wakes without a step
+0.012	WAVETABLE FRAMES: INDEX steps through that many frames, spread from first to last
+0.012	PRESS: PUSH goes up and comes back, RELEASE is struck pressed and let down
+0.011	Oscillators: VOLUME, PAN, GAIN, INVERT and TO FILTER
+0.011	An oscillator's own VOICES limit: 1 keeps that oscillator to the newest note
+0.011	LOW CUT moves with its filter: keytrack and the envelope move both
+0.011	ARPS TOGETHER: an arp started part way through a step waits for the next one, in step with the others
+0.011	Dynamic EQ: becoming dynamic, and static again, glides; cuts and other shapes can't be dynamic
+0.010	PITCH envelope: the top is +RANGE, the middle no change; it moves the note as drawn
+0.010	ECHOES ECHO: a click comes back exactly a beat later, and FEEDBACK echoes it again
+0.010	RUNNER follows the song's position while it plays
+0.010	SHAPER models' harmonics: SOFT odd only, TUBE and DIODE add even ones, RECTIFY an octave up
+0.010	REMNANT: off and MIX 0 leave the sound exactly as it was
+0.010	HAZE: it follows the song's position
+0.010	FREEFORM drawings: flat is silent, a drawn sine is one harmonic, a drawn saw a saw's
+0.010	FREEZE TAG: off and AMOUNT 0 leave the sound untouched bit for bit
+0.010	Compressor: FET's grit doesn't fold back down (aliasing)
+0.010	Wavetables: each frame keeps its own harmonics, scaled so the loudest frame peaks at 1
 0.009	Dynamic EQ: a band listens only to its own part of the spectrum
-0.009	RELENTLESS keeps to the song's bar lines
-0.009	DILATION: at SLOW 0, or off, the sound passes exactly as it was
-0.009	SFZ: controllers through their curves; includes found from the main file's folder (0.82.2)
-0.009	Dynamic EQ: ATTACK and RELEASE set how quickly it acts and lets go
+0.009	HAZE: off and at DEPTH 0 the sound passes exactly as it was
 0.009	SHAPER: changing MODEL while a note plays doesn't blow up
-0.009	SHAPER paths: oscillators on different routes don't distort each other
-0.009	UNISON at MIX 0 is off: the sound is exactly as without it
-0.009	TRANCE GATE: ATTACK and RELEASE keep the edges click-free and shape them
-0.009	PULSE: 50% WIDTH is a square (no even harmonics); 25% has no 4th
-0.009	ECHOES ECHO: a click comes back exactly a beat later, and FEEDBACK echoes it again
-0.009	REDLINE: off and THROTTLE 0 leave the sound untouched bit for bit
-0.009	PROXIMITY: CLOSE lifts the lows and leaves the highs, and wakes without a step
-0.009	WAVETABLE: INDEX glides, with no clicks, when it moves while a note plays
-0.009	Dynamic EQ: a positive range boosts when loud
-0.009	SHAPER models: each curve's antiderivative matches it, and a full-scale sine comes out near full scale
-0.008	TRANCE GATE: GATE shortens each open step; LENGTH sets when the pattern comes round
+0.009	SIDEKICK: back to 0 it rests, and passes the sound untouched again
+0.009	WOBBLE: off and AMOUNT 0 leave the sound untouched bit for bit
+0.009	PRESS: turned to 0 mid-note, the press lets go
+0.009	RUNNER: turning AMOUNT up lands on the new speed's grid without a stumble
+0.009	MOD LAG: a stepped source glides instead of jumping
+0.009	LEVIATHAN: off and at MIX 0 the sound passes exactly as it was
+0.009	SEVEN SEALS: off or AMOUNT 0 changes nothing, bit for bit
+0.009	RELENTLESS keeps to the song's bar lines
+0.009	WAH: the peak stands out, sharper with RESONANCE; BODY keeps the low end
+0.009	CRUSH RATE holds the wave in steps: 3 a cycle at most
+0.009	Dynamic EQ: ATTACK and RELEASE set how quickly it acts and lets go
+0.009	ARP NOTES trigger: an envelope restarted by every note the arp plays
+0.009	Compressor: at infinite ratio the level stops at the threshold
+0.009	WAH: a low saw comes out about as loud as it went in
+0.009	WAVETABLE plays the frame INDEX points at, blends SMOOTH between frames, and jumps STEPPY
+0.009	FILTER 2 has its own envelope: it opens and closes on its own timing
+0.009	PITCH envelope: RANGE, FLIP, STEPS, and only the oscillators that follow it
+0.009	Compressor: switching it on, or its character, doesn't click
+0.008	EQ SOLO plays only the band's part of the spectrum
+0.008	Compressor: MAKE UP brings the level back up
+0.008	PROXIMITY: a press thuds on its sample; harder is louder, lower is lower
+0.008	CARTRIDGE: the chip's tuning and its 16 steps of loudness
+0.008	Compressor: below the threshold, nothing changes
+0.008	RUNNER lets go when the key does
+0.008	TRANCE GATE: MIX sets how deep it cuts, a step's level how much it lets through
+0.008	POLYMETER: DENSITY strikes every meter twice as often; ACCENT softens the subdivisions
+0.008	PRESS: WOBBLE swings above the note and never below it
+0.008	SUB: a sine an octave (or two) under the note, at its level; INVERT flips it
+0.008	TRANCE GATE turned down rests untouched
 0.008	ARP SONG: a key on the beat (or a hair late) plays that step, not the next
-0.008	Compressor: at infinite ratio the level stops at the threshold
-0.008	RAGTIME: a note the pedal holds is struck, and lets go when the pedal comes up
-0.008	WAH: the peak stands out, sharper with RESONANCE; BODY keeps the low end
-0.008	1.36.0: a release zip unpacked and the bundle found in it
-0.008	GLIDE SPLIT: notes below it don't glide, and aren't glided from
-0.008	LOCKSTEP: the steps off the beat sit lower by ACCENT
-0.008	PITCH envelope: RANGE, FLIP, STEPS, and only the oscillators that follow it
-0.008	NUCLEARSPRING: off and at MIX 0 the sound passes exactly as it was
-0.008	Drawn LFO shapes: CUSTOM plays the shape drawn
-0.008	RUNNER: turning AMOUNT up lands on the new speed's grid without a stumble
-0.008	LIGHTTRAIL: off and MIX 0 leave the sound exactly as it was
-0.008	PROXIMITY: a release clicks, quieter than the press; the pedal is heard going down and up
-0.008	FILTER 2 has its own envelope: it opens and closes on its own timing
-0.008	LOCKSTEP: with the song stopped it keeps its own count
-0.008	VOICE: each vowel's resonances sit at its formants (AH's first two near 600 and 1040 Hz for a bass)
-0.007	EQ sound: no clicks when a band changes shape or switches on, no zipper when dragging
-0.007	AMP envelope: ATTACK, HOLD, DECAY to SUSTAIN, RELEASE take the times they say
-0.007	EQ sound: stereo, left, right, mid and side bands work on just that
-0.007	CRACKLE: off changes nothing; the sound passes unchanged under the clicks
-0.007	Limiter: switching it on, or between modes, doesn't click
-0.007	SIROCCO: DELAY, and letting go with the note
-0.007	Limiter: the ceiling rises with MAKE UP
-0.007	RUNNER follows the song's position while it plays
-0.007	SIDEKICK: its pitch is the note's
-0.007	Compressor: LINK turns both sides down together
-0.007	Compressor: below the threshold, nothing changes
-0.007	ENV in a note: a one-second rise moves the pitch up 100 cents, as drawn
-0.007	Compressor: MAKE UP brings the level back up
-0.007	PITCH KEYTRACK: 0% plays every key as middle C, -100% turns the keyboard upside down
-0.007	POLY: a stolen note fades out in 3 ms, not a click
+0.007	The pitch wheel bends by BEND UP and BEND DOWN
 0.007	EQ sound: bands change the level of what they're set to, and nothing else
-0.007	Limiter: switching a new style on doesn't click
-0.007	JACK-IN: off and AMOUNT 0 leave the sound untouched, bit for bit
-0.007	GEARWORKS: off and AMOUNT 0 leave the sound untouched bit for bit
-0.007	ARP blocks: rests, TRANSPOSE, BLOCKS long, VELOCITY, RATCHET, SLIDE
-0.007	DUST: crumbling breaks the note into grains, coarser with GRAIN
-0.007	WAVETABLE FRAMES: INDEX steps through that many frames, spread from first to last
-0.006	Compressor: FET's grit doesn't fold back down (aliasing)
-0.006	BLOODRUSH: SWING sets the odd steps late, the even ones where they were
+0.007	SYNC's envelope sweeps it from each note's start and falls back over LENGTH
+0.007	The circuit solver behaves like the circuit: an RC low-pass
+0.007	LIGHTTRAIL: off and MIX 0 leave the sound exactly as it was
+0.007	EQ sound: switched off, or with no bands, it leaves the sound exactly as it was
+0.007	SPECTRE: off and at MIX 0 the sound passes exactly as it was
+0.007	UNISON OCTAVES stacks the extra copies up an octave
+0.007	COMP's bands: on the sides only, the middle is left alone
+0.007	Dynamic EQ: a band on one channel listens to and works on just that
+0.007	COMP's bands: a band that isn't working leaves the sound exactly as it was
+0.007	Libraries: a broken download isn't unpacked and leaves nothing behind
+0.007	Drawn LFO shapes: CUSTOM plays the shape drawn
+0.007	Dynamic EQ: a positive range boosts when loud
+0.007	1.39.0: UPDATE into a protected VST3 folder asks Windows for permission, then installs by itself
+0.006	Wavetables: every level holds only the harmonics it's allowed, so nothing can alias
+0.006	FILTER envelope: a positive amount opens it as the note starts, then closes as it decays
+0.006	Compressor: LINK turns both sides down together
+0.006	WAR DRUMS: off or AMOUNT 0 changes nothing, bit for bit
+0.006	PITCH BEND LAG: the wheel's jump glides
+0.006	EQ sound: no clicks when a band changes shape or switches on, no zipper when dragging
+0.006	CLOSING IN: off and AMOUNT 0 leave the sound untouched bit for bit
+0.006	REDLINE: off and THROTTLE 0 leave the sound untouched bit for bit
+0.006	CRACKLE: off changes nothing; the sound passes unchanged under the clicks
+0.006	Libraries: the Versilian collection and Sam's Sonor; what a library skips isn't unpacked
+0.006	PITCH KEYTRACK: 0% plays every key as middle C, -100% turns the keyboard upside down
+0.006	FREEFORM EDGE: ADAPT and ZERO join the cycle's end to its start; SYMMETRY mirrors it
 0.006	SHAPER routing: only the oscillators ticked go through it
-0.006	FM from another oscillator: it modulates, and isn't heard itself
-0.006	BLOODRUSH keeps to the song's bar lines
-0.006	SIROCCO: a chord held while LEVEL comes up is answered
-0.006	BLACKHOLE: off and MIX 0 leave the sound exactly as it was
-0.006	PRESS: PUSH goes up and comes back, RELEASE is struck pressed and let down
-0.006	PRESS: WOBBLE swings above the note and never below it
-0.006	DILATION: SNAP comes back to real time at once
-0.006	POLY: VOICES limits the notes at once; the quietest fading note makes way first
-0.005	Compressor: switching it on, or its character, doesn't click
-0.005	RANDOM: alternating goes sharp then flat; PHASE fixed starts every note the same
-0.005	LIGHTTRAIL: the repeats come every sixteenth at 120 BPM, each quieter by LENGTH
-0.005	PHASE LOCK: every note the same; unlocked, each note's modulator starts anywhere
+0.005	EQ sound: stereo, left, right, mid and side bands work on just that
+0.005	AFTERMATH: off and at SEAL 0 the sound is untouched bit for bit
+0.005	Limiter: switching it on, or between modes, doesn't click
+0.005	Limiter: LINK limits both sides together
+0.005	TRANCE GATE off, or at MIX 0, leaves the sound untouched bit for bit
+0.005	PRESS follows the song's position; a note struck just before a line waits for the one after
+0.005	TRANCE GATE: ATTACK and RELEASE keep the edges click-free and shape them
 0.005	SHAPER in a note: EQ SPLIT gives the left band 1 and the right band 2
-0.005	MOD LAG: a stepped source glides instead of jumping
-0.005	Resampler: a long file cut by root note, every nth frame, spread, or a part of it
-0.005	REMNANT: off and MIX 0 leave the sound exactly as it was
-0.005	TRANCE GATE turned down rests untouched
-0.005	UNISON OCTAVES stacks the extra copies up an octave
-0.005	CRUSH RATE holds the wave in steps: 3 a cycle at most
+0.005	LEGION: off, and on at SIZE 0, leave the sound untouched bit for bit
+0.005	DILATION: at SLOW 0, or off, the sound passes exactly as it was
+0.005	LEGION: each player is the sound a little late: an impulse comes back once per player, at its lateness
+0.005	BLOODRUSH keeps to the song's bar lines
+0.005	Limiter: a steady tone over the threshold comes out at the threshold
+0.005	JACK-IN: off and AMOUNT 0 leave the sound untouched, bit for bit
 0.005	CONTROLLER TO MOD WHEEL: a switched-on controller drives the mod wheel's routes
-0.005	Limiter: no mode lets a peak past the threshold
-0.005	SIROCCO: DETUNE puts the answer that many cents sharp
-0.005	SIROCCO: a legato phrase begun with LEVEL at 0 is answered from its next note
-0.005	Dynamic EQ: a band on one channel listens to and works on just that
-0.005	1.36.0: UPDATE: the helper set up, the message names the DAW; nowhere to put it says so
-0.004	SIDEKICK: off or AMOUNT 0 changes nothing, bit for bit
+0.005	SHAPER EQ: each band boosts or cuts where it's set, as its picture shows; 0 dB is no band
+0.004	SIROCCO: DELAY, and letting go with the note
+0.004	RAGTIME: a note the pedal holds is struck, and lets go when the pedal comes up
+0.004	LIGHTTRAIL: the repeats come every sixteenth at 120 BPM, each quieter by LENGTH
+0.004	PROXIMITY: a release clicks, quieter than the press; the pedal is heard going down and up
+0.004	FREEFORM drawings are saved as text and come back the same
+0.004	NUCLEARSPRING: off and at MIX 0 the sound passes exactly as it was
+0.004	STEP SEQ: SONG follows the song's beats; VOICE, FIRST NOTE and LAST NOTE start with notes
 0.004	CRUSH BIT rounds the wave to fewer levels: at full, a sine becomes a square
-0.004	HAZE: it follows the song's position
-0.004	PRESS: turned to 0 mid-note, the press lets go
-0.004	LEVIATHAN: off and at MIX 0 the sound passes exactly as it was
-0.004	POLYMETER: DENSITY strikes every meter twice as often; ACCENT softens the subdivisions
-0.003	WOBBLE: off and AMOUNT 0 leave the sound untouched bit for bit
-0.003	The pitch wheel bends by BEND UP and BEND DOWN
-0.003	PRESS follows the song's position; a note struck just before a line waits for the one after
-0.003	WAR DRUMS: off or AMOUNT 0 changes nothing, bit for bit
-0.003	Limiter: MIX blends the limited sound with the dry
-0.003	RUNNER lets go when the key does
-0.003	Limiter: a steady tone over the threshold comes out at the threshold
-0.003	SPECTRE: off and at MIX 0 the sound passes exactly as it was
-0.003	Limiter: LINK limits both sides together
-0.003	WAV files: cut into frames by their clm chunk, as one cycle, or in 2048s
-0.003	WAH: the LFO sweeps at its rate, or in time with the song
+0.004	WAV files: cut into frames by their clm chunk, as one cycle, or in 2048s
+0.004	ARP: UP plays the held notes one a step, low to high, round again; GATE leaves a gap
+0.004	Compressor: a hard ratio turns the overshoot down by the ratio
 0.003	The sustain pedal holds notes after their keys are let go
 0.003	SWEEP: off and AMOUNT 0 leave the sound untouched bit for bit
-0.003	Wavetables: every level holds only the harmonics it's allowed, so nothing can alias
-0.003	ARP: UP plays the held notes one a step, low to high, round again; GATE leaves a gap
-0.003	FILTER envelope: a positive amount opens it as the note starts, then closes as it decays
-0.003	The circuit solver behaves like the circuit: an RC low-pass
-0.002	SFZ: CUTOFF on another controller at its starting value; TRIGGER=LEGATO layers left out (0.83.0)
+0.003	Libraries: a .tar.gz unpacks, long names too, and nothing lands outside the folder
+0.003	1.36.0: UPDATE: the helper set up, the message names the DAW; nowhere to put it says so
+0.003	Limiter: the ceiling rises with MAKE UP
+0.003	ARP patterns: the one chosen; CHAIN plays those with blocks in turn; LENGTH
+0.003	SHAPER oversampling: flat to 18 kHz but for the anti-aliasing's gentle top, and exactly its stated delay
+0.003	Resampler: a long file cut by root note, every nth frame, spread, or a part of it
+0.003	PROXIMITY: WIDTH places a note where it is on the keyboard
+0.003	WAH: AUTO opens with how loud you play, then falls back
+0.003	Limiter: switching a new style on doesn't click
+0.003	SIROCCO: a chord held while LEVEL comes up is answered
+0.003	AMP envelope: ATTACK, HOLD, DECAY to SUSTAIN, RELEASE take the times they say
+0.003	DUST's ash: nothing with nothing crumbling, grains while notes crumble, a silent side silent
+0.003	SIDEKICK: its pitch is the note's
+0.002	ORNAMENT: every step lands on the scale, one step up or down
+0.002	1.36.0: a release zip unpacked and the bundle found in it
+0.002	GEARWORKS: off and AMOUNT 0 leave the sound untouched bit for bit
 0.002	PITCH ENV as a matrix source, even with the pitch envelope itself off
-0.002	1.39.0: UPDATE into a protected VST3 folder asks Windows for permission, then installs by itself
-0.002	MONO LEGATO: an overlapping note carries on without restarting the envelope; GLIDE slides to it
 0.002	EQ curves: shelves, cuts and the other shapes
-0.002	COLOSSUS: off and SIZE 0 leave the sound untouched bit for bit
-0.002	PROXIMITY: WIDTH places a note where it is on the keyboard
+0.002	1.36.0: PR7-K's update source: its repository, version, zips and folder
+0.002	SFZ: the reader takes headers, inheritance, #define, #include and note names
+0.002	BLACKHOLE: off and MIX 0 leave the sound exactly as it was
+0.002	SFZ: CUTOFF on another controller at its starting value; TRIGGER=LEGATO layers left out (0.83.0)
+0.002	WAH: the LFO sweeps at its rate, or in time with the song
 0.002	Compressor: ATTACK sets how quickly it clamps down
-0.002	SFZ: #include names take the #defines, redefined between them (0.76.0)
-0.002	SUBMERGE: off and DEPTH 0 leave the sound untouched bit for bit
 0.002	EQ Match: the bands it adds follow the difference; DETAIL and AMOUNT
-0.002	ARP SONG: in step with the song's beats while it plays
-0.002	WAH: a low saw comes out about as loud as it went in
-0.001	Limiter: below the threshold, nothing changes
-0.001	FREEFORM drawings: flat is silent, a drawn sine is one harmonic, a drawn saw a saw's
-0.001	Compressor: a block bigger than promised is handled in pieces
-0.001	SFZ: the reader takes headers, inheritance, #define, #include and note names
-0.001	PRESS: a press lands on the scale, one or two steps up; the koto's scales are right
-0.001	DOMINION: switched off, it leaves the sound alone; there's no delay
-0.001	LIGHTTRAIL: SPREAD at full puts each repeat on the other side
-0.001	CANYON: off and AMOUNT 0 leave the sound untouched, bit for bit
-0.001	ORNAMENT: every step lands on the scale, one step up or down
-0.001	MOD / LO-FI: what the pages draw is what plays
-0.001	EQ OUTPUT, GAIN SCALE and AUTO GAIN
-0.001	DUST's ash: nothing with nothing crumbling, grains while notes crumble, a silent side silent
-0.001	AFTERMATH: off and at SEAL 0 the sound is untouched bit for bit
-0.001	TRANCE GATE off, or at MIX 0, leaves the sound untouched bit for bit
-0.001	1.36.0: the .vst3 bundle found from the module's path
-0.001	LOCKSTEP: off and AMOUNT 0 leave the sound untouched bit for bit
 0.001	WAH: each side its own; MIX; off changes nothing
-0.000	SIROCCO: the answers keep to the scale
-0.000	MOD LFO waves: each shape where it should be
-0.000	Presets live in their own Paragon PR7-K folder, apart from its siblings' rigs
-0.000	FLIP: AMOUNT's share of each bar, the cells filling it to the bar line, the same bar the same way
+0.001	SUBMERGE: off and DEPTH 0 leave the sound untouched bit for bit
+0.001	LOCKSTEP: off and AMOUNT 0 leave the sound untouched bit for bit
+0.001	POLY: a stolen note fades out in 3 ms, not a click
+0.001	PRESS: a press lands on the scale, one or two steps up; the koto's scales are right
+0.001	Limiter: below the threshold, nothing changes
+0.001	DOMINION: switched off, it leaves the sound alone; there's no delay
+0.001	COLOSSUS: off and SIZE 0 leave the sound untouched bit for bit
+0.001	MOD / LO-FI: what the pages draw is what plays
+0.001	LIGHTTRAIL: SPREAD at full puts each repeat on the other side
+0.001	EQ OUTPUT, GAIN SCALE and AUTO GAIN
+0.001	ARP SONG: in step with the song's beats while it plays
+0.001	CANYON: off and AMOUNT 0 leave the sound untouched, bit for bit
+0.000	1.36.0: the .vst3 bundle found from the module's path
+0.000	TALKBACK: AMOUNT's share of phrases answered, the drummer's own touches past halfway
+0.000	WAR DRUMS: every pattern has a war drum backbone, and AMOUNT brings the tiers in by thirds
+0.000	Libraries: Karoryfer's three, each pinned to one commit and found by its own reference (0.82.0)
+0.000	ENV shapes: straight and curved lines between points, held before the first and after the last
+0.000	1.36.0: the helper waits for the DAW, copies the bundle over the loaded one, restarts nothing
+0.000	A rig survives being written to a file and read back
+0.000	Libraries: the western bank's five, each pinned to one commit and credited (0.84.0)
+0.000	SEVEN SEALS: each seal opens over its own seventh of AMOUNT
+0.000	FREEFORM SMOOTH: rounds the corners, taking away high harmonics; SPLIT gives the parts their own
+0.000	SCRATCH: the hand's strokes
+0.000	The window opens at 1536 x 864, smaller only where that doesn't fit above the taskbar
 0.000	RELENTLESS: the patterns' steps and tiers, and AMOUNT's thirds
-0.000	SHAPE at its neutral settings is off: nothing is bent
+0.000	POLYMETER: AMOUNT brings the meters in one a quarter; notes take them from the lowest
+0.000	1.36.0: UPDATED TO once, the first time a newer version opens
+0.000	FLIP: AMOUNT's share of each bar, the cells filling it to the bar line, the same bar the same way
+0.000	1.36.0: GitHub's releases read, drafts and prereleases left out, the answer for this computer
+0.000	Stack: a preset builder keeps its preset on the heap
+0.000	SORT: the orders
+0.000	Compressor: a block bigger than promised is handled in pieces
 0.000	Dynamic EQ: the gain curve, with its soft knee and range
-0.000	Stack: presets, the mod matrix, the settings and the engine stay small enough to copy on Windows' stack
-0.000	1.36.0: PR7-K's update source: its repository, version, zips and folder
+0.000	BLOODRUSH: the patterns' tiers, AMOUNT's steps and the swing
+0.000	SCRATCH: AMOUNT's share of each bar, the routine filling it to the bar line, the same every time
 0.000	COMP's bands: the static curve for the four kinds of dynamics
 0.000	Files that aren't rigs, or are from a newer version, are refused
-0.000	TALKBACK: AMOUNT's share of phrases answered, the drummer's own touches past halfway
-0.000	Stack: a preset builder keeps its preset on the heap
-0.000	FREEFORM SMOOTH: rounds the corners, taking away high harmonics; SPLIT gives the parts their own
-0.000	1.68.1: an expansion preset's details tell its bank's story, then its macros, without the Needs line
-0.000	Libraries: the western bank's five, each pinned to one commit and credited (0.84.0)
-0.000	FFT curve: each band's gain, SWEEP moving it and FLIP turning it over
-0.000	SORT: the orders
-0.000	The window opens at 1536 x 864, smaller only where that doesn't fit above the taskbar
-0.000	1.36.0: UPDATED TO once, the first time a newer version opens
-0.000	DUST: the share, the lines and the hash
-0.000	ARP RANDOMIZER: a roll keeps to the scale and the chances, the same seed the same pattern; SYMMETRY
-0.000	SEVEN SEALS: off or AMOUNT 0 changes nothing, bit for bit
-0.000	EQ curves: a bell matches the analog curve, far closer than an ordinary digital EQ near the top
-0.000	GEARWORKS: the gears' teeth, a turn, the share cut
-0.000	The arp randomizer's added scales: Phrygian dominant, double harmonic and pelog
-0.000	SCRATCH: AMOUNT's share of each bar, the routine filling it to the bar line, the same every time
-0.000	SEVEN SEALS: each seal opens over its own seventh of AMOUNT
-0.000	ENV modes: one shot, sustain, sustain jump, loop, ping pong, and their releases
 0.000	RUNNER: AMOUNT steps the speed every fifth of the knob, from 1/4 to 1/64
-0.000	1.36.0: versions compare number by number
-0.000	BLOODRUSH: the patterns' tiers, AMOUNT's steps and the swing
-0.000	POLYMETER: AMOUNT brings the meters in one a quarter; notes take them from the lowest
+0.000	MOD LFO waves: each shape where it should be
+0.000	Presets live in their own Paragon PR7-K folder, apart from its siblings' rigs
 0.000	An engine is small enough to make on the stack (Windows gives a thread 1 MB)
-0.000	1.36.0: the helper waits for the DAW, copies the bundle over the loaded one, restarts nothing
-0.000	1.36.0: GitHub's releases read, drafts and prereleases left out, the answer for this computer
-0.000	MOD: CURVE bends the source, + adds, % takes a share of the travel left
-0.000	The modulator's RATE lands on its GRID's ratios
-0.000	WAR DRUMS: every pattern has a war drum backbone, and AMOUNT brings the tiers in by thirds
-0.000	SIDEKICK: every pattern has a backbone, and AMOUNT brings the tiers in by thirds
-0.000	Wave tables: each level holds a third of an octave fewer harmonics, all under the limit
-0.000	Libraries: Karoryfer's three, each pinned to one commit and found by its own reference (0.82.0)
-0.000	SCRATCH: the hand's strokes
-0.000	ENV shapes: straight and curved lines between points, held before the first and after the last
-0.000	Updates: the web pages stand in when GitHub's API says no
+0.000	GEARWORKS: the gears' teeth, a turn, the share cut
+0.000	SIROCCO: the answers keep to the scale
+0.000	The arp randomizer's added scales: Phrygian dominant, double harmonic and pelog
+0.000	1.68.1: an expansion preset's details tell its bank's story, then its macros, without the Needs line
 0.000	Undo history steps back and forward and forgets redo after a new edit
-0.000	FREEFORM drawings are saved as text and come back the same
-0.000	A rig survives being written to a file and read back
+0.000	1.36.0: versions compare number by number
+0.000	Stack: presets, the mod matrix, the settings and the engine stay small enough to copy on Windows' stack
+0.000	ENV modes: one shot, sustain, sustain jump, loop, ping pong, and their releases
+0.000	SIDEKICK: every pattern has a backbone, and AMOUNT brings the tiers in by thirds
+0.000	FFT curve: each band's gain, SWEEP moving it and FLIP turning it over
+0.000	MOD: CURVE bends the source, + adds, % takes a share of the travel left
+0.000	DUST: the share, the lines and the hash
+0.000	SHAPE at its neutral settings is off: nothing is bent
+0.000	EQ curves: a bell matches the analog curve, far closer than an ordinary digital EQ near the top
+0.000	Wave tables: each level holds a third of an octave fewer harmonics, all under the limit
+0.000	The modulator's RATE lands on its GRID's ratios
+0.000	Updates: the web pages stand in when GitHub's API says no
+0.000	ARP RANDOMIZER: a roll keeps to the scale and the chances, the same seed the same pattern; SYMMETRY

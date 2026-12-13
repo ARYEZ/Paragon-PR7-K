@@ -372,7 +372,8 @@ namespace expansions
           "marimbas, the ritual fire) and the beast (its roar, the mountain of skulls, giant footfalls, the theatre organ "
           "on opening night in the city, the chase, the chains snapping). Built round WAR DRUMS (1.71.0) and MACRO 3, WAR "
           "DRUMS: a ritual drum circle under what you play, coming nearer through the jungle, in time with the song. Our "
-          "own sounds. Then Zampler's Revenge Of The Maya Gods and the Ethnic Pads you chose, as sampled (your own copies)." },
+          "own sounds. Then Zampler's Revenge Of The Maya Gods and the Ethnic Pads you chose, as sampled (your own copies). "
+          "(1.72.0) The 65 you starred of 89." },
 
     }};
 }

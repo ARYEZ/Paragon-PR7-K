@@ -1,3 +1,27 @@
+## 1.72.0
+
+### LOST WORLD trimmed to your stars
+
+The 65 presets you starred of 89 stay (LW01-LW65, renumbered without gaps); the other 24 (10 of our own, 13 Revenge
+Of The Maya Gods patches, 1 Ethnic Pads patch) are taken out and on the rejected list, so they won't be used again.
+Your favourites and projects find the kept ones by their built-in names, as before.
+
+### The PRESETS page
+
+- NOW PLAYING sits centred between the panel's top and the picture (it sat high).
+- The list's scroll bar is in the family's neon, pink through red to orange (it was JUCE's blue).
+
+### Faster builds and releases
+
+- A new version no longer recompiles the whole plugin: the version number reaches only the few files that show it,
+  so a version bump rebuilds 13 files (about 5 minutes) instead of everything (18-35).
+- The tests run in parallel (four at a time on GitHub), the speed checks afterwards on their own. On Linux GitHub's
+  test step went from 33 minutes to about 15-20; on Windows from 71 to about 50 (GitHub's Windows machines are the
+  slow part).
+- Your choice: the four heaviest preset checks (the Zampler banks bit for bit, every preset playing in time, no two
+  presets alike, PANGEA's pianos) run on Linux only. They check preset data, the same on both systems, and took about
+  30 minutes of GitHub's Windows test step; Windows still builds and runs every other test.
+
 ## 1.71.0
 
 ### LOST WORLD, a new expansion (LW01-LW89)

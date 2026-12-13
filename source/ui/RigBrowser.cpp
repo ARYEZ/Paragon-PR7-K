@@ -163,6 +163,7 @@ RigBrowser::RigBrowser (ParagonX1AudioProcessor& p) : processor (p)
     // (1.25.0) The list's background is painted by the browser, so a bank's artwork can sit behind the rows.
     list.setColour (juce::ListBox::backgroundColourId, juce::Colours::transparentBlack);
     list.setColour (juce::ListBox::outlineColourId, ParagonColours::panelEdge);
+    list.getVerticalScrollBar().setLookAndFeel (&neonScrollBar);
     list.setOutlineThickness (0);   // (1.70.0) the panels behind it draw the edges
     addAndMakeVisible (list);
 
@@ -244,6 +245,7 @@ RigBrowser::~RigBrowser()
 {
     processor.rigBroadcaster.removeChangeListener (this);
     Finish::changes().removeChangeListener (this);
+    list.getVerticalScrollBar().setLookAndFeel (nullptr);
 }
 
 void RigBrowser::changeListenerCallback (juce::ChangeBroadcaster* source)
@@ -721,7 +723,8 @@ void RigBrowser::paint (juce::Graphics& g)
             }
             const auto dest = juce::Rectangle<int> (width, height)
                                   .withCentre (room.getCentre().translated (0, -(signHeight + signGap) / 2));
-            const auto sign = juce::Rectangle<int> (dest.getX(), dest.getY() - signGap - signHeight, dest.getWidth(), signHeight).toFloat();
+            // (1.72.0, the owner's ask) the sign centred between the panel's top and the picture (it sat high).
+            const auto sign = juce::Rectangle<int> (dest.getX(), middlePanel.getY(), dest.getWidth(), dest.getY() - middlePanel.getY()).toFloat();
             paintStage (g, middlePanel.toFloat(), dest.toFloat());
             {
                 juce::Graphics::ScopedSaveState state (g);
@@ -879,4 +882,34 @@ void RigBrowser::resized()
     deleteButton.setBounds (row);
     details.removeFromBottom (8);
     info.setBounds (details);
+}
+
+void RigBrowser::NeonScrollBar::drawScrollbar (juce::Graphics& g, juce::ScrollBar&, int x, int y, int width, int height,
+                                               bool isScrollbarVertical, int thumbStartPosition, int thumbSize,
+                                               bool isMouseOver, bool isMouseDown)
+{
+    // The track a faint line, the thumb the family's neon (pink at its top / left, red, orange), with a soft glow.
+    const juce::Colour pink (0xffff2d6e), red (0xffff2a2e), orange (0xffff6a24);
+    const auto area = juce::Rectangle<int> (x, y, width, height).toFloat();
+    auto thumb = isScrollbarVertical ? juce::Rectangle<float> ((float) x, (float) thumbStartPosition, (float) width, (float) thumbSize)
+                                     : juce::Rectangle<float> ((float) thumbStartPosition, (float) y, (float) thumbSize, (float) height);
+    const auto across = isScrollbarVertical ? (float) width : (float) height;
+    g.setColour (juce::Colours::white.withAlpha (0.05f));
+    g.fillRoundedRectangle (area.reduced (across * 0.3f, 0.0f), across * 0.2f);
+    if (thumbSize <= 0)
+        return;
+    thumb = isScrollbarVertical ? thumb.reduced (across * 0.22f, 1.0f) : thumb.reduced (1.0f, across * 0.22f);
+    const auto grad = [&] (float alpha)
+    {
+        juce::ColourGradient gr = isScrollbarVertical
+            ? juce::ColourGradient (pink.withAlpha (alpha), 0.0f, thumb.getY(), orange.withAlpha (alpha), 0.0f, thumb.getBottom(), false)
+            : juce::ColourGradient (pink.withAlpha (alpha), thumb.getX(), 0.0f, orange.withAlpha (alpha), thumb.getRight(), 0.0f, false);
+        gr.addColour (0.5, red.withAlpha (alpha));
+        return gr;
+    };
+    const auto radius = juce::jmin (thumb.getWidth(), thumb.getHeight()) * 0.5f;
+    g.setGradientFill (grad (0.25f));
+    g.fillRoundedRectangle (thumb.expanded (1.5f), radius + 1.5f);
+    g.setGradientFill (grad (isMouseDown ? 1.0f : isMouseOver ? 0.95f : 0.85f));
+    g.fillRoundedRectangle (thumb, radius);
 }

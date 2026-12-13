@@ -53,8 +53,14 @@ jobs:
         # folders). One after another they took 71 minutes on Windows and 33 on Linux.
         shell: bash
         run: |
-          if [ "$RUNNER_OS" = "Windows" ]; then TESTS=build/tests/Release/ParagonX1Tests.exe; else TESTS=build/tests/ParagonX1Tests; fi
-          python tools/run_tests.py "$TESTS" --jobs 4
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # (1.72.0, the owner's choice) The four heaviest preset checks run on Linux only: they check preset data,
+            # the same on both, and on GitHub's Windows machines they took about 30 minutes of the test step.
+            python tools/run_tests.py build/tests/Release/ParagonX1Tests.exe --jobs 4 \
+              "~\"Zampler banks: at MACRO 3's left*\" ~\"Every expansion preset plays in time*\" ~\"No two expansion presets sound alike*\" ~\"PANGEA's pianos*\""
+          else
+            python tools/run_tests.py build/tests/ParagonX1Tests --jobs 4
+          fi
 
       - name: Validate with pluginval
         shell: bash

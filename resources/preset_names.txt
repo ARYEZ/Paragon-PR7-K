@@ -5052,95 +5052,71 @@ SC94	Word Keys	Morse Code Keys
 SC95	Dunno Keys	Dustin's Shrug
 SC96	Modelled Bell	Hawkins School Bell
 SC97	ZerrerB Keys	Zero Hour Hawkins
-LW01	Fog Horn Call	Venture Fog Horn
-LW02	Bone Flute	Skull Island Flute
-LW03	Beast Roar	Kong's Roar
-LW04	Fog Bank	Uncharted Fog Bank
-LW05	Jungle Canopy	Skull Island Canopy
-LW06	Skull Mountain	Skull Mountain Choir
-LW07	Steamer Engine	SS Venture Engine
-LW08	The Great Wall	The Great Gate
-LW09	Giant Footfall	Kong's Footfall
-LW10	Cabin Upright	Denham's Cabin Piano
-LW11	Temple Marimba	Altar Marimba
-LW12	Opening Night Organ	Eighth Wonder Organ
-LW13	Morse Signal	Venture Radio Morse
-LW14	Ritual Fire	Sacrifice Fire
-LW15	The Chase	Tyrannosaur Chase
-LW16	Rigging Pluck	Jack Driscoll's Rope
-LW17	Island Kalimba	Gate Ceremony Kalimba
-LW18	Snapping Chains	Broadway Chains Snap
-LW19	Fear Addicted Isle	Fear On Skull Island
-LW20	And Relax	Calm Before The Wall
-LW21	Bad Karma	Carl Denham's Gamble
-LW22	Bouncy	Bouncing Canoe
-LW23	Energetic Chakra	Raft Through The Mist
-LW24	Ethno Moog	Expedition Bass
-LW25	Ethnorocker	Island Stomp Bass
-LW26	Inner Rumble	Rumble Beyond The Gate
-LW27	Steel Feel	Steel Cage Bass
-LW28	Throat Bass	Throat Of The Beast
-LW29	Bananawood	Hollow Log Knock
-LW30	Block Log	Gate Bar Drum
-LW31	Desert Shaker	Bone Rattle Shaker
-LW32	Djembe A	Ceremony Drum I
-LW33	Djembe B	Ceremony Drum II
-LW34	Djembe C	Ceremony Drum III
-LW35	Glass Perc	Glass Bead Rattle
-LW36	Klangholz A	Sound Wood I
-LW37	Klangholz B	Sound Wood II
-LW38	Repeater	Signal Drum Repeater
-LW39	Tabla Rasa	Village Hand Drum
-LW40	Thin Tom	Log Canoe Tom
-LW41	Thin Tube	Bamboo Tube Drum
-LW42	Tim Tom	Night Watch Tom
-LW43	Chimpy Magic	Ape Mischief
-LW44	Airy Tension	Ann Darrow's Fear
-LW45	Berimbau	Bowstring Trap
-LW46	Distant Horn	Ship's Horn Ashore
-LW47	Djembells	Drum And Bells Ritual
-LW48	Flutamat	Explorer's Flute
-LW49	Glassy Dreams	Ann's Dream
-LW50	Sunrise	Dawn On Skull Island
-LW51	The Oracle	Elder Of The Island
-LW52	Witch Flute	Sorceress Flute
-LW53	Ethnotics	Captain Englehorn's Lead
-LW54	Pan Orama	Panorama From The Ridge
-LW55	Shaku Organ	Bamboo Organ
-LW56	The Horns	Horns Over The Gate
-LW57	Airy Power	Mist Off The Cliffs
-LW58	Birdyman	Pterodactyl Cry
-LW59	Bonanza	Treasure Of The Island
-LW60	Brass Hammer	Hammered Gate Brass
-LW61	Building Tension	Something Behind The Wall
-LW62	Center Yourself	Still Lagoon
-LW63	Guru Meditation Pad	Elder's Meditation
-LW64	Hollow Pad	Hollow Mountain
-LW65	Holy Mountains	Sacred Peaks
-LW66	Jungle Malfunction	Jungle Gone Wrong
-LW67	Multi Singularity	Lost In The Fog
-LW68	Mystic Stairways	Stairs To The Altar
-LW69	Nature In Effect	Living Jungle
-LW70	Piccoloisius	Birds In The Canopy
-LW71	Pilgrims Pan	Pilgrims To The Island
-LW72	Sizzly Strings	Heat Haze Strings
-LW73	Steel Strings	Steel Wire Strings
-LW74	Teatime Ritual	Afternoon Ritual
-LW75	Throaty Zoo	Night Creatures
-LW76	Wave Pool	Surf Below The Cliffs
-LW77	Bowed Glass	Bowed Bone
-LW78	Ghostly Bells	Ghost Bells Of The Wall
-LW79	Magic Ritual	Bride Ritual
-LW80	Parallel Universe Pluck	Another World Pluck
-LW81	The Sphere	Moon Over Skull Island
-LW82	Big Choir	Island Chorus
-LW83	Choir Sphere	Choir At The Gate
-LW84	Horned	Horned Beast Pad
-LW85	Tape Choir Strings	Old Reel Strings
-LW86	Magic Strings	Enchanted Jungle Strings
-LW87	Dreamers Choice Pad	Dreamer's Island
-LW88	Sitaria	Far East Sitar
-LW89	World Chimes	Wind Chimes Of The Wall
+LW01	Fog Bank	Uncharted Fog Bank
+LW02	Jungle Canopy	Skull Island Canopy
+LW03	Skull Mountain	Skull Mountain Choir
+LW04	The Great Wall	The Great Gate
+LW05	Opening Night Organ	Eighth Wonder Organ
+LW06	Ritual Fire	Sacrifice Fire
+LW07	Island Kalimba	Gate Ceremony Kalimba
+LW08	Snapping Chains	Broadway Chains Snap
+LW09	Fear Addicted Isle	Fear On Skull Island
+LW10	And Relax	Calm Before The Wall
+LW11	Bad Karma	Carl Denham's Gamble
+LW12	Energetic Chakra	Raft Through The Mist
+LW13	Ethno Moog	Expedition Bass
+LW14	Ethnorocker	Island Stomp Bass
+LW15	Inner Rumble	Rumble Beyond The Gate
+LW16	Steel Feel	Steel Cage Bass
+LW17	Throat Bass	Throat Of The Beast
+LW18	Bananawood	Hollow Log Knock
+LW19	Block Log	Gate Bar Drum
+LW20	Desert Shaker	Bone Rattle Shaker
+LW21	Djembe A	Ceremony Drum I
+LW22	Glass Perc	Glass Bead Rattle
+LW23	Klangholz A	Sound Wood I
+LW24	Tabla Rasa	Village Hand Drum
+LW25	Tim Tom	Night Watch Tom
+LW26	Chimpy Magic	Ape Mischief
+LW27	Airy Tension	Ann Darrow's Fear
+LW28	Distant Horn	Ship's Horn Ashore
+LW29	Djembells	Drum And Bells Ritual
+LW30	Flutamat	Explorer's Flute
+LW31	The Oracle	Elder Of The Island
+LW32	Witch Flute	Sorceress Flute
+LW33	Ethnotics	Captain Englehorn's Lead
+LW34	Pan Orama	Panorama From The Ridge
+LW35	Shaku Organ	Bamboo Organ
+LW36	The Horns	Horns Over The Gate
+LW37	Airy Power	Mist Off The Cliffs
+LW38	Birdyman	Pterodactyl Cry
+LW39	Bonanza	Treasure Of The Island
+LW40	Brass Hammer	Hammered Gate Brass
+LW41	Center Yourself	Still Lagoon
+LW42	Guru Meditation Pad	Elder's Meditation
+LW43	Hollow Pad	Hollow Mountain
+LW44	Holy Mountains	Sacred Peaks
+LW45	Jungle Malfunction	Jungle Gone Wrong
+LW46	Multi Singularity	Lost In The Fog
+LW47	Mystic Stairways	Stairs To The Altar
+LW48	Nature In Effect	Living Jungle
+LW49	Piccoloisius	Birds In The Canopy
+LW50	Sizzly Strings	Heat Haze Strings
+LW51	Steel Strings	Steel Wire Strings
+LW52	Teatime Ritual	Afternoon Ritual
+LW53	Throaty Zoo	Night Creatures
+LW54	Wave Pool	Surf Below The Cliffs
+LW55	Bowed Glass	Bowed Bone
+LW56	Ghostly Bells	Ghost Bells Of The Wall
+LW57	Magic Ritual	Bride Ritual
+LW58	Parallel Universe Pluck	Another World Pluck
+LW59	Big Choir	Island Chorus
+LW60	Choir Sphere	Choir At The Gate
+LW61	Horned	Horned Beast Pad
+LW62	Tape Choir Strings	Old Reel Strings
+LW63	Magic Strings	Enchanted Jungle Strings
+LW64	Sitaria	Far East Sitar
+LW65	World Chimes	Wind Chimes Of The Wall
 PA137	Foggy Island	Isla Nublar Fog
 PA138	New Day In The Bush	Gallimimus Morning
 PA139	Primeval Forest	Primeval Isla Sorna
