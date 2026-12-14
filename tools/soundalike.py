@@ -60,19 +60,21 @@ def renderPack (tests, out, work, job, folder, places, slots, sfzPath):
     shutil.rmtree (here, ignore_errors=True)
     os.makedirs (os.path.join (here, "libs"))
     try:
-        key, path = places[0]
+        key, path = min (places, key=lambda kp: len (kp[1]))   # the outermost: the whole pack
         clone = os.path.join (here, "repo")
         run (["git", "clone", "-q", "--depth", "1", "--filter=blob:none", "--sparse", REPOS[key], clone])
         run (["git", "-C", clone, "sparse-checkout", "set", "--no-cone", "/" + path + "/"])
-        # The library's folder is the one holding the .sfz files (a pack can nest a same-named folder in itself).
-        chosen = None
-        for _, p in sorted (places, key=lambda kp: -len (kp[1])):
-            if os.path.isfile (os.path.join (clone, p, sfzPath)):
-                chosen = p
-                break
+        # The library's folder is the one holding the .sfz files, anywhere in the pack (Trickster's sit in "Trickster
+        # Soundbank"); where two hold them (Analog Warrior nests a smaller copy of itself), the one with the most samples.
+        chosen, most = None, -1
+        for root, _, files in os.walk (os.path.join (clone, path)):
+            if os.path.isfile (os.path.join (root, sfzPath)):
+                wavs = sum (f.lower().endswith (".wav") for f in files)
+                if wavs > most:
+                    chosen, most = root, wavs
         if chosen is None:
             return folder, "no .sfz found"
-        os.symlink (os.path.join (clone, chosen), os.path.join (here, "libs", folder))
+        os.symlink (chosen, os.path.join (here, "libs", folder))
         only = os.path.join (here, "only.txt")
         open (only, "w").write ("\n".join (slots) + "\n")
         env = dict (os.environ, PARAGON_SOUNDALIKE=out, PARAGON_SOUNDALIKE_ONLY=only, PARAGON_LIBRARIES=os.path.join (here, "libs"),
@@ -143,15 +145,28 @@ def compare (out, rows, themed, limit):
             pairs.append ((float (d[k]), i, i + 1 + int (k)))
     pairs.sort()
     name = lambda r: themed.get (r["slot"], r["name"])
-    lines = ["Sound-alike audit: pairs of expansion presets that measure alike on the same probe (A3 alone, then A3 C4 E4",
-             "held; basses an octave down; macros at rest), closest first. The number is how far apart they measure:",
-             "under 3 usually sounds like the same preset, 3-5 very close, 5-6 close; unrelated presets measure about 19.",
-             "A close pair isn't proof of a repeat: listen and decide.", "",
-             "%d presets compared (%d pairs under %.0f)." % (n, len (pairs), limit), ""]
-    for d, i, j in pairs:
-        a, b = kept[i], kept[j]
-        lines.append ("%5.2f  %-6s %-32s (%s, %s)   <->   %-6s %-32s (%s, %s)" % (d, a["slot"], name (a), a["bank"], a["type"],
-                                                                                 b["slot"], name (b), b["bank"], b["type"]))
+    sections = [(0.01, "IDENTICAL (0.00): the very same sound: the same recording filed in two packs, or the same patch twice. One of each pair can go."),
+                (3.0, "UNDER 3: usually sounds like the same preset. Listen to both: often one can go."),
+                (limit, "3 TO %g: very close, the same kind of sound made much the same way. Worth a listen; many will turn out different enough." % limit)]
+    lines = ["SOUND-ALIKE AUDIT",
+             "",
+             "Every expansion preset played the same test (A3 alone, then A3 C4 E4 held; basses an octave down; all macros at",
+             "rest) and was measured: its tone (40 bands, 50 Hz to 16 kHz) and loudness over time. Each pair's number is how",
+             "far apart they measure: 0 identical, under 3 usually the same preset, unrelated presets about 19.",
+             "A close pair isn't proof of a repeat (the test is one short phrase): listen and decide.",
+             "Each line: number, then each preset's slot, name, (bank, type). Find a preset by its slot on the PRESETS page.",
+             "",
+             "%d presets compared, %d pairs under %g. Not measured: PSI STORM's Polar Fox, SANDSEA's Sand Dune, the presets" % (n, len (pairs), limit),
+             "on the Salamander piano; presets with an orchestra or other free-library version were measured as synthesized.", ""]
+    low = 0.0
+    for top, title in sections:
+        part = [(d, i, j) for d, i, j in pairs if low <= d < top]
+        low = top
+        lines += ["", "=" * 120, "%s  (%d pairs)" % (title, len (part)), "=" * 120, ""]
+        for d, i, j in part:
+            a, b = kept[i], kept[j]
+            lines.append ("%5.2f   %-6s %s (%s, %s)   <->   %-6s %s (%s, %s)" % (d, a["slot"], name (a), a["bank"], a["type"],
+                                                                              b["slot"], name (b), b["bank"], b["type"]))
     return lines
 
 
@@ -161,7 +176,7 @@ def main():
     ap.add_argument ("out")
     ap.add_argument ("--jobs", type=int, default=4)
     ap.add_argument ("--compare-only", action="store_true")
-    ap.add_argument ("--limit", type=float, default=6.0)
+    ap.add_argument ("--limit", type=float, default=4.0)
     a = ap.parse_args()
     tests, out = os.path.abspath (a.tests), os.path.abspath (a.out)
     os.makedirs (out, exist_ok=True)
