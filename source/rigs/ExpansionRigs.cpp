@@ -13852,6 +13852,293 @@ namespace
 
     }
 
+    // DROWNED DECO's atmospheres (1.76.0, the owner's ask: "10 atmosphere presets for drowned deco"): DD94-DD103, our
+    // own, each built a different way, held for 10-30 s rather than played. MACRO 3 SUBMERGE as the rest of the bank.
+    void drownedAtmospheres (Expansion x)
+    {
+        using SPA = synth::mod::ShapePoint;
+        using EMa = effects::Echoes::Mode;
+        const auto ratio = [] (float r) { return 0.5f + std::log2 (r) / 8.0f; };   // FM / AM RATE for a ratio
+        const auto lfo = [] (Builder& b, int l, synth::mod::LfoWave wave, float rate)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), rate)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto noise = [] (Builder& b, int o, float volume, float colour)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Gain", 0.0f).osc (o, "Noise", 0.5f).osc (o, "NoiseColour", colour)
+             .osc (o, "NoiseWidth", 2.0f).osc (o, "Volume", volume);
+        };
+        const auto finish = [] (Builder& b, const char* one, float level, Waters w)
+        {
+            macros (b, one, "SPACE", "SUBMERGE");
+            space (b);
+            b.set (ParamIDs::patchLevel, level);
+            submerge (b, w);
+        };
+        int n = 94;
+
+        // 1. The band playing on behind a bulkhead: a swing chord, muffled, bouncing on the beat, the tape warped.
+        auto ballroom = x.make ("Ballroom Through The Walls", n++, { "Atmos", "Party", "Muffled", "Warped" },
+            "A 1940s band still playing somewhere behind the steel: hold a chord and it comes through the bulkhead, "
+            "muffled and far off, bouncing on a slow swing beat, the old tape wowing under it. MOD WHEEL: the door "
+            "opens a crack (brighter). MACROS: DOOR, SPACE, SUBMERGE.");
+        ballroom.osc (0, "Wave", saw).osc (0, "Volume", 0.35f)
+                .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.35f).osc (1, "Transpose", 12.0f).osc (1, "Volume", 0.18f)
+                .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", -12.0f).osc (2, "Volume", 0.3f)
+                .filter (FilterType::lp24, 520.0f, 0.25f, 0.1f).set (ParamIDs::fltKey, 0.2f)
+                .ampEnvelope (900.0f, 1500.0f, 0.9f, 2500.0f);
+        pkSection (ballroom, 0, 4, 0.12f, 9.0f, 5.0f, 600.0f);
+        ballroom.set (ParamIDs::lfo (0, "Wave"), (float) synth::mod::LfoWave::sine)
+                .set (ParamIDs::lfo (0, "Sync"), (float) synth::mod::LfoSync::triplet).set (ParamIDs::lfo (0, "Division"), lfoDivision ("1/4"))
+                .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        route (ballroom, "lfo1", ParamIDs::fltCutoff, 0.06f);
+        route (ballroom, "lfo1", ParamIDs::ampVolume, 0.1f);
+        route (ballroom, "modWheel", ParamIDs::fltCutoff, 0.2f);
+        route (ballroom, "macro1", ParamIDs::fltCutoff, 0.25f);
+        ballroom.set (ParamIDs::afterglowOn, 1.0f).set (ParamIDs::afterglowAge, 0.4f).set (ParamIDs::afterglowDrift, 0.3f)
+                .set (ParamIDs::afterglowEnsemble, 0.0f).set (ParamIDs::afterglowTape, 0.85f);
+        reverb (ballroom, RT::room, 0.6f, 0.35f, 15.0f, 3.0f);
+        finish (ballroom, "DOOR", -4.0f, { 0.5f, 0.5f, 0.4f, 0.5f, 0.7f });
+        x.add (ballroom);
+
+        // 2. The hull under strain: low FM metal whose pitch is dragged round slowly, ticking as it gives.
+        auto hull = x.make ("Hull Groan", n++, { "Atmos", "Metal", "Fall", "Deep" },
+            "The steel straining under the weight of the sea: a low metal groan whose pitch is dragged slowly round, "
+            "ringing like a struck plate, rivets ticking now and then as it gives. Hold a low note or two. MOD WHEEL: "
+            "more strain (harsher). MACROS: STRAIN, SPACE, SUBMERGE.");
+        hull.osc (0, "Wave", sine).osc (0, "Volume", 0.6f).osc (0, "FmSource", 0.0f).osc (0, "FmAmount", 0.35f)
+            .osc (0, "ModGrid", 0.0f).osc (0, "ModRate", ratio (2.76f))
+            .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Transpose", -12.0f).osc (1, "Fine", -9.0f).osc (1, "Volume", 0.45f)
+            .osc (1, "AmShape", 0.0f).osc (1, "ModGrid", 0.0f).osc (1, "ModRate", ratio (1.5f)).osc (1, "AmAmount", 0.4f)
+            .filter (FilterType::bp12, 380.0f, 0.45f, 0.1f).set (ParamIDs::fltKey, 0.5f)
+            .ampEnvelope (2000.0f, 2000.0f, 0.9f, 3000.0f);
+        lfo (hull, 0, synth::mod::LfoWave::smoothRandom, 0.12f);
+        route (hull, "lfo1", ParamIDs::osc (0, "Fine"), 0.4f);
+        route (hull, "lfo1", ParamIDs::osc (1, "Fine"), 0.3f);
+        lfo (hull, 1, synth::mod::LfoWave::smoothRandom, 0.3f);
+        route (hull, "lfo2", ParamIDs::fltCutoff, 0.12f);
+        route (hull, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.25f);
+        route (hull, "macro1", ParamIDs::osc (0, "FmAmount"), 0.3f);
+        hull.set (ParamIDs::crackleOn, 1.0f).set (ParamIDs::crackleRate, 2.5f).set (ParamIDs::crackleCluster, 0.9f)
+            .set (ParamIDs::crackleTone, 1800.0f).set (ParamIDs::crackleWidth, 0.9f).set (ParamIDs::crackleFollow, 1.0f)
+            .set (ParamIDs::crackleLevel, -20.0f);
+        reverb (hull, RT::hall, 0.9f, 0.4f, 40.0f, 3.0f);
+        finish (hull, "STRAIN", -3.9f, { 0.6f, 0.4f, 0.3f, 0.7f, 0.8f });
+        x.add (hull);
+
+        // 3. The weight of the sea: a sub and a rumble swelling and falling like a slow breath.
+        auto depth = x.make ("Crushing Depth", n++, { "Atmos", "Sub", "Sea", "Pressure" },
+            "The weight of a mile of water: a sub an octave down and a dark rumble swelling and falling like a slow "
+            "breath, a muffled chord in it. Hold one low note or a chord. MOD WHEEL: the pressure builds (the rumble "
+            "opens). MACROS: PRESSURE, SPACE, SUBMERGE.");
+        depth.osc (0, "Wave", sine).osc (0, "Transpose", -12.0f).osc (0, "Volume", 0.7f).osc (0, "Filter", 0.0f)
+             .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Volume", 0.45f).osc (1, "Fine", -6.0f)
+             .osc (2, "On", 1.0f).osc (2, "Wave", saw).osc (2, "Volume", 0.45f).osc (2, "Fine", 6.0f)
+             .filter (FilterType::lp24, 180.0f, 0.3f, 0.2f).set (ParamIDs::fltKey, 0.3f)
+             .ampEnvelope (3000.0f, 2000.0f, 0.95f, 3500.0f);
+        noise (depth, 3, 0.25f, 0.85f);
+        lfo (depth, 0, synth::mod::LfoWave::sine, 0.08f);
+        route (depth, "lfo1", ParamIDs::fltCutoff, 0.18f);
+        route (depth, "lfo1", ParamIDs::osc (3, "Volume"), 0.15f);
+        route (depth, "modWheel", ParamIDs::fltCutoff, 0.2f);
+        route (depth, "macro1", ParamIDs::fltCutoff, 0.15f);
+        route (depth, "macro1", ParamIDs::osc (3, "Volume"), 0.2f);
+        reverb (depth, RT::hall, 0.7f, 0.2f, 20.0f, 2.0f);
+        finish (depth, "PRESSURE", -11.4f, { 0.7f, 0.35f, 0.5f, 0.7f, 0.6f });
+        x.add (depth);
+
+        // 4. An empty arcade's signs failing: a buzz on the chord, flickering, sparks crackling, the mains humming.
+        auto neon = x.make ("Dying Neon", n++, { "Atmos", "Buzz", "Fall", "Electric" },
+            "An empty arcade's signs failing in the dark: the chord as an electric buzz that flickers and drops out, "
+            "sparks crackling off it, the mains humming under the room. Hold a chord. MOD WHEEL: the flicker "
+            "worsens. MACROS: FLICKER, SPACE, SUBMERGE.");
+        neon.osc (0, "Wave", pulse).osc (0, "Width", 0.08f).osc (0, "Volume", 0.5f)
+            .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", 12.0f).osc (1, "Fine", 4.0f).osc (1, "Volume", 0.2f)
+            .filter (FilterType::bp12, 2200.0f, 0.35f, 0.15f).set (ParamIDs::fltKey, 0.2f)
+            .ampEnvelope (40.0f, 1000.0f, 1.0f, 600.0f);
+        lfo (neon, 0, synth::mod::LfoWave::sampleHold, 7.0f);
+        route (neon, "lfo1", ParamIDs::ampVolume, 0.18f);
+        lfo (neon, 1, synth::mod::LfoWave::smoothRandom, 0.4f);
+        route (neon, "lfo2", ParamIDs::osc (0, "Volume"), 0.25f);
+        route (neon, "modWheel", ParamIDs::ampVolume, 0.15f);
+        route (neon, "macro1", ParamIDs::crackleRate, 0.4f);
+        route (neon, "macro1", ParamIDs::ampVolume, 0.12f);
+        neon.set (ParamIDs::crackleOn, 1.0f).set (ParamIDs::crackleRate, 14.0f).set (ParamIDs::crackleCluster, 0.85f)
+            .set (ParamIDs::crackleTone, 4800.0f).set (ParamIDs::crackleWidth, 0.6f).set (ParamIDs::crackleFollow, 1.0f)
+            .set (ParamIDs::crackleLevel, -18.0f)
+            .set (ParamIDs::proximityOn, 1.0f).set (ParamIDs::proximityNoise, 0.0f).set (ParamIDs::proximityRoom, 0.45f)
+            .set (ParamIDs::proximityHum, 2.0f).set (ParamIDs::proximityClose, 0.0f).set (ParamIDs::proximityWidth, 0.5f);
+        reverb (neon, RT::room, 0.5f, 0.25f, 10.0f, 5.0f);
+        finish (neon, "FLICKER", 0.5f, { 0.05f, 0.3f, 0.3f, 0.4f, 0.6f });   // little murk: the water would swallow the buzz
+        x.add (neon);
+
+        // 5. Something vast calling across the deep: a hollow voice gliding up and down, the deep voice under it.
+        auto call = x.make ("Leviathan Call", n++, { "Atmos", "Voice", "Sea", "Vast" },
+            "Something vast calling across the deep: a hollow, moaning voice that glides slowly up and back down, its "
+            "mouth opening and closing, a deeper voice answering far under it. Hold one note. MOD WHEEL: the call "
+            "opens. MACROS: CALL, SPACE, SUBMERGE.");
+        call.osc (0, "Wave", triangle).osc (0, "Volume", 0.6f)
+            .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 12.0f).osc (1, "Fine", 5.0f).osc (1, "Volume", 0.25f)
+            .filter (FilterType::lp24, 2400.0f, 0.15f, 0.1f)
+            .ampEnvelope (1500.0f, 2000.0f, 0.9f, 3000.0f)
+            .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.1f).set (ParamIDs::voiceSize, 0.15f)
+            .set (ParamIDs::voiceSharp, 0.6f).set (ParamIDs::voiceMix, 1.0f)
+            .set (ParamIDs::pitchEnvOn, 1.0f).set (ParamIDs::pitchEnvRange, 7.0f)
+            .set (ParamIDs::pitchEnvMode, (float) synth::mod::EnvelopeMode::loop);
+        call.rig.modulation.pitchEnvelope = { { SPA { 0.0f, 0.5f, 0.0f }, SPA { 2.0f, 0.5f, 0.6f }, SPA { 5.5f, 0.86f, -0.3f },
+                                                SPA { 7.5f, 0.86f, 0.5f }, SPA { 11.0f, 0.36f, -0.4f }, SPA { 14.0f, 0.5f, 0.0f } },
+                                              -1, 0, 5 };
+        lfo (call, 0, synth::mod::LfoWave::smoothRandom, 0.2f);
+        route (call, "lfo1", ParamIDs::voiceVowel, 0.25f);
+        route (call, "modWheel", ParamIDs::voiceVowel, 0.35f);
+        route (call, "macro1", ParamIDs::fltCutoff, 0.2f);
+        route (call, "macro1", ParamIDs::voiceVowel, 0.2f);
+        call.set (ParamIDs::leviathanOn, 1.0f).set (ParamIDs::leviathanMix, 0.4f).set (ParamIDs::leviathanDepth, 1.0f)
+            .set (ParamIDs::leviathanDrift, 0.5f).set (ParamIDs::leviathanGrowl, 0.15f).set (ParamIDs::leviathanDelay, 0.4f)
+            .set (ParamIDs::leviathanSize, 0.8f);
+        delay (call, "1/2", 0.35f, 0.18f, true, 3.0f);
+        reverb (call, RT::hall, 0.95f, 0.38f, 50.0f, 3.0f);
+        finish (call, "CALL", -17.4f, { 0.55f, 0.5f, 0.5f, 0.8f, 0.9f });
+        x.add (call);
+
+        // 6. Voices in the dark: breath through a moving vowel, a ghost of it trailing, some of it backwards.
+        auto whispers = x.make ("Splicer Whispers", n++, { "Atmos", "Breath", "Fall", "Haunted" },
+            "Voices whispering in the flooded dark: breath shaped into vowels that come and go in gusts, wandering "
+            "from side to side, a ghost of every word trailing after it and some of them coming back reversed. Hold a "
+            "chord. MOD WHEEL: the whispers grow. MACROS: VOICES, SPACE, SUBMERGE.");
+        whispers.osc (0, "Gain", 0.0f).osc (0, "Noise", 0.5f).osc (0, "NoiseColour", 0.1f).osc (0, "NoiseWidth", 2.0f).osc (0, "Volume", 0.8f)
+                .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Volume", 0.05f)
+                .filter (FilterType::hp12, 350.0f, 0.1f, 0.0f).set (ParamIDs::fltKey, 0.0f)
+                .ampEnvelope (1200.0f, 1500.0f, 0.9f, 2500.0f)
+                .set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.5f).set (ParamIDs::voiceSize, 0.7f)
+                .set (ParamIDs::voiceSharp, 0.75f).set (ParamIDs::voiceMix, 1.0f);
+        lfo (whispers, 0, synth::mod::LfoWave::sampleHold, 2.2f);
+        route (whispers, "lfo1", ParamIDs::voiceVowel, 0.4f, 60.0f);
+        lfo (whispers, 1, synth::mod::LfoWave::smoothRandom, 0.7f);
+        route (whispers, "lfo2", ParamIDs::osc (0, "Volume"), 0.6f);
+        lfo (whispers, 2, synth::mod::LfoWave::smoothRandom, 0.25f);
+        route (whispers, "lfo3", ParamIDs::ampPan, 0.6f);
+        route (whispers, "modWheel", ParamIDs::spectreMix, 0.3f);
+        route (whispers, "macro1", ParamIDs::spectreMix, 0.35f);
+        whispers.set (ParamIDs::spectreOn, 1.0f).set (ParamIDs::spectreMix, 0.45f).set (ParamIDs::spectreTrail, 0.5f)
+                .set (ParamIDs::spectreLinger, 0.55f).set (ParamIDs::spectreAir, 0.8f).set (ParamIDs::spectreDrift, 0.8f)
+                .set (ParamIDs::spectreShift, -0.2f)
+                .set (ParamIDs::echoOn, 1.0f).set (ParamIDs::echoMode, (float) (int) EMa::reverse).set (ParamIDs::echoDistance, 1.0f)
+                .set (ParamIDs::echoMix, 0.35f).set (ParamIDs::echoFeedback, 0.1f).set (ParamIDs::echoAge, 0.5f);
+        reverb (whispers, RT::hall, 0.8f, 0.35f, 30.0f, 4.0f);
+        finish (whispers, "VOICES", -1.7f, { 0.5f, 0.5f, 0.5f, 0.6f, 0.9f });
+        x.add (whispers);
+
+        // 7. A gramophone in a flooded parlour, stuck: a sweet old chord, warped and crackling, a fragment repeating.
+        auto gramophone = x.make ("Broken Gramophone", n++, { "Atmos", "Record", "Party", "Loop" },
+            "A gramophone in a flooded parlour, its record stuck: a sweet old chord heard through the horn, warped "
+            "and crackling, a fragment of it catching and repeating over and over. Hold a chord. MOD WHEEL: the "
+            "needle skips harder. MACROS: WEAR, SPACE, SUBMERGE.");
+        gramophone.osc (0, "Wave", triangle).osc (0, "Volume", 0.5f)
+                  .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Volume", 0.25f).osc (1, "Fine", 7.0f)
+                  .filter (FilterType::bp12, 1300.0f, 0.2f, 0.1f).set (ParamIDs::fltKey, 0.3f)
+                  .ampEnvelope (300.0f, 1500.0f, 0.85f, 2000.0f);
+        pkSection (gramophone, 0, 3, 0.08f, 7.0f, 5.5f, 400.0f);
+        gramophone.set (ParamIDs::afterglowOn, 1.0f).set (ParamIDs::afterglowAge, 0.5f).set (ParamIDs::afterglowDrift, 0.5f)
+                  .set (ParamIDs::afterglowEnsemble, 0.0f).set (ParamIDs::afterglowTape, 1.0f)
+                  .set (ParamIDs::lofiOn, 1.0f).set (ParamIDs::lofiType, (float) (int) effects::LoFi::Type::amRadio)
+                  .set (ParamIDs::lofiAmount, 4.0f).set (ParamIDs::lofiNoise, 0.0f).set (ParamIDs::lofiMix, 0.7f)
+                  .set (ParamIDs::crackleOn, 1.0f).set (ParamIDs::crackleRate, 22.0f).set (ParamIDs::crackleCluster, 0.4f)
+                  .set (ParamIDs::crackleTone, 2600.0f).set (ParamIDs::crackleWidth, 0.3f).set (ParamIDs::crackleFollow, 1.0f)
+                  .set (ParamIDs::crackleLevel, -16.0f)
+                  .set (ParamIDs::echoOn, 1.0f).set (ParamIDs::echoMode, (float) (int) EMa::loop).set (ParamIDs::echoDistance, 0.0f)
+                  .set (ParamIDs::echoMix, 0.6f).set (ParamIDs::echoFeedback, 0.55f).set (ParamIDs::echoAge, 0.6f);
+        route (gramophone, "modWheel", ParamIDs::echoMix, 0.3f);
+        route (gramophone, "macro1", ParamIDs::afterglowAge, 0.4f);
+        route (gramophone, "macro1", ParamIDs::crackleLevel, 0.15f);
+        reverb (gramophone, RT::room, 0.55f, 0.25f, 10.0f, 4.0f);
+        finish (gramophone, "WEAR", 2.6f, { 0.5f, 0.4f, 0.4f, 0.5f, 0.5f });
+        x.add (gramophone);
+
+        // 8. Going down: the chord sinking a whole octave over twelve seconds, darkening, sonar pinging every two.
+        auto descent = x.make ("Bathysphere Descent", n++, { "Atmos", "Sinking", "Sea", "Sonar" },
+            "Going down in the sphere: hold a chord and it sinks a whole octave over twelve seconds, darkening as "
+            "the light goes, while a sonar ping sounds every two seconds and echoes back from the dark. MOD WHEEL: "
+            "the pings ring louder. MACROS: LIGHT, SPACE, SUBMERGE.");
+        descent.osc (0, "Wave", saw).osc (0, "Volume", 0.4f)
+               .osc (1, "On", 1.0f).osc (1, "Wave", pulse).osc (1, "Width", 0.25f).osc (1, "Transpose", -12.0f).osc (1, "Volume", 0.3f)
+               .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 24.0f).osc (2, "Volume", 0.0f).osc (2, "Filter", 0.0f)
+               .osc (2, "PitchEnv", 0.0f).osc (2, "PhaseRand", 0.0f)
+               .filter (FilterType::lp24, 2500.0f, 0.25f, 0.1f).set (ParamIDs::fltKey, 0.4f)
+               .filterEnvelope (100.0f, 12000.0f, 0.15f, 2000.0f).set (ParamIDs::fltEnv, -0.25f)
+               .ampEnvelope (1200.0f, 2000.0f, 0.9f, 2500.0f)
+               .set (ParamIDs::pitchEnvOn, 1.0f).set (ParamIDs::pitchEnvRange, 12.0f);
+        pkSection (descent, 0, 3, 0.1f, 4.0f, 4.0f, 800.0f);
+        descent.rig.modulation.pitchEnvelope = { { SPA { 0.0f, 0.5f, 0.3f }, SPA { 12.0f, 0.0f, 0.0f } }, -1, -1, -1 };
+        descent.set (ParamIDs::lfo (0, "Wave"), (float) synth::mod::LfoWave::custom1).set (ParamIDs::lfo (0, "Rate"), 0.5f)
+               .set (ParamIDs::lfo (0, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        descent.rig.modulation.lfoShapes[0] = { { SPA { 0.0f, 1.0f, -0.8f }, SPA { 0.2f, 0.0f, 0.0f }, SPA { 1.0f, 0.0f, 0.0f } }, -1, -1, -1 };
+        route (descent, "lfo1", ParamIDs::osc (2, "Volume"), 0.22f);
+        route (descent, "modWheel", ParamIDs::osc (2, "Volume"), 0.15f);
+        route (descent, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (descent, "1/4 dotted", 0.4f, 0.25f, true, 2.5f);
+        reverb (descent, RT::hall, 0.85f, 0.3f, 40.0f, 3.0f);
+        finish (descent, "LIGHT", -9.9f, { 0.6f, 0.4f, 0.6f, 0.7f, 0.8f });
+        x.add (descent);
+
+        // 9. Seawater coming through the dome: a glassy chord, water pouring, drops falling on its notes.
+        auto atrium = x.make ("Atrium Leak", n++, { "Atmos", "Water", "Fall", "Glass" },
+            "Seawater coming through a crack in the great glass dome: a glassy chord ringing in the atrium, water "
+            "pouring and gusting behind it, and drops falling and ringing on the notes you hold. Hold a chord. MOD "
+            "WHEEL: the leak opens (more water). MACROS: LEAK, SPACE, SUBMERGE.");
+        atrium.osc (0, "Wave", sine).osc (0, "Volume", 0.4f)
+              .osc (1, "On", 1.0f).osc (1, "Wave", triangle).osc (1, "Transpose", 12.0f).osc (1, "Fine", 6.0f).osc (1, "Volume", 0.2f)
+              .osc (1, "Filter", 0.0f)
+              .filter (FilterType::bp12, 900.0f, 0.2f, 0.0f).set (ParamIDs::fltKey, 0.0f)
+              .ampEnvelope (1500.0f, 2000.0f, 0.9f, 3000.0f);
+        noise (atrium, 2, 0.5f, 0.3f);
+        atrium.osc (0, "Filter", 0.0f);
+        lfo (atrium, 0, synth::mod::LfoWave::smoothRandom, 0.5f);
+        route (atrium, "lfo1", ParamIDs::osc (2, "Volume"), 0.3f);
+        route (atrium, "lfo1", ParamIDs::fltCutoff, 0.08f);
+        route (atrium, "modWheel", ParamIDs::downpourRain, 0.3f);
+        route (atrium, "modWheel", ParamIDs::osc (2, "Volume"), 0.3f);
+        route (atrium, "macro1", ParamIDs::downpourRain, 0.3f);
+        route (atrium, "macro1", ParamIDs::downpourDrops, 0.3f);
+        atrium.set (ParamIDs::downpourOn, 1.0f).set (ParamIDs::downpourRain, 0.45f).set (ParamIDs::downpourDrops, 0.55f)
+              .set (ParamIDs::downpourOctave, 1.0f).set (ParamIDs::downpourDistance, 0.4f).set (ParamIDs::downpourSpace, 0.5f)
+              .set (ParamIDs::downpourWidth, 0.9f).set (ParamIDs::downpourFollow, 1.0f).set (ParamIDs::downpourLevel, -6.0f);
+        reverb (atrium, RT::hall, 0.85f, 0.35f, 30.0f, 4.5f);
+        finish (atrium, "LEAK", -10.5f, { 0.5f, 0.45f, 0.5f, 0.6f, 0.9f });
+        x.add (atrium);
+
+        // 10. The way in: a tall bell over open water, wind sweeping past, the light's slow turn in a haze.
+        auto beacon = x.make ("Lighthouse Beacon", n++, { "Atmos", "Bell", "Sea", "Storm" },
+            "The lighthouse at the way in, alone on the open sea: a tall bell rings out over the water when you "
+            "strike the keys, wind sweeping round the tower in long gusts, the light's slow turn felt as a swell, all "
+            "of it drawn into a vast haze. Hold a chord. MOD WHEEL: the storm rises. MACROS: STORM, SPACE, SUBMERGE.");
+        beacon.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f).osc (0, "Filter", 0.0f)
+              .osc (1, "On", 1.0f).osc (1, "Wave", sine).osc (1, "Transpose", 17.0f).osc (1, "Fine", 58.0f).osc (1, "PhaseRand", 0.0f)
+              .osc (1, "Filter", 0.0f)
+              .osc (2, "On", 1.0f).osc (2, "Wave", sine).osc (2, "Transpose", 29.0f).osc (2, "Fine", 20.0f).osc (2, "PhaseRand", 0.0f)
+              .osc (2, "Filter", 0.0f)
+              .filter (FilterType::bp12, 700.0f, 0.3f, 0.0f).set (ParamIDs::fltKey, 0.0f)
+              .ampEnvelope (5.0f, 9000.0f, 0.35f, 4000.0f).set (ParamIDs::ampDecayCurve, -0.6f);
+        pkPartial (beacon, 1, 0, 0.3f, 6.0f);
+        pkPartial (beacon, 2, 1, 0.15f, 3.0f);
+        noise (beacon, 3, 0.35f, 0.25f);
+        lfo (beacon, 0, synth::mod::LfoWave::smoothRandom, 0.15f);
+        route (beacon, "lfo1", ParamIDs::fltCutoff, 0.25f);
+        route (beacon, "lfo1", ParamIDs::osc (3, "Volume"), 0.25f);
+        lfo (beacon, 1, synth::mod::LfoWave::sine, 0.12f);
+        route (beacon, "lfo2", ParamIDs::ampPan, 0.4f);
+        route (beacon, "modWheel", ParamIDs::osc (3, "Volume"), 0.35f);
+        route (beacon, "macro1", ParamIDs::osc (3, "Volume"), 0.3f);
+        route (beacon, "macro1", ParamIDs::fltRes, 0.2f);
+        beacon.set (ParamIDs::blackholeOn, 1.0f).set (ParamIDs::blackholeHold, 0.5f).set (ParamIDs::blackholeSize, 0.7f)
+              .set (ParamIDs::blackholePull, 0.1f).set (ParamIDs::blackholeTone, 0.4f).set (ParamIDs::blackholeWidth, 0.9f)
+              .set (ParamIDs::blackholeMix, 0.3f);
+        reverb (beacon, RT::hall, 0.9f, 0.3f, 50.0f, 4.0f);
+        finish (beacon, "STORM", -6.9f, { 0.5f, 0.45f, 0.4f, 0.8f, 0.9f });
+        x.add (beacon);
+    }
+
     // DROWNED DECO (1.24.0, rebuilt: bank Rig::numBanks + 30, DD01-DD26; the owner's ask: "combine these three pics into
     // the new DROWNED DECO expansion rig"): the five presets the owner kept from the 0.80.0 bank (`drownedDecoKept`,
     // DD01-DD05, as approved; Chandelier Strings and Abyssal Choir keep their orchestra versions), then the 21 basses
@@ -13963,6 +14250,7 @@ namespace
             { "Bass", "Thunder Thrill Bass", "BS Xperimental - Thunder", -9.08f },
         };
         zamplerBank (x, libraries::zamplerBassThrill(), bassThrill, "Bass Thrill", packText, packFinish, 5 + 21);
+        drownedAtmospheres (x);
     }
     // ---- NEW EDEN (0.81.0) ------------------------------------------------------------------------------------
     // The owner's theme (a series about a near-future theocracy that took power by force, leaning into its military

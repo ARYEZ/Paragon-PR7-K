@@ -1981,6 +1981,16 @@ DD90	Overweight Vintage Bass	Mr Bubbles Bass
 DD91	Magic Bass	Plasmid Magic Bass
 DD92	Lazer Bass	Security Bot Laser Bass
 DD93	Thunder Thrill Bass	Storm Over Lighthouse
+DD94	Ballroom Through The Walls	Ballroom Through The Walls
+DD95	Hull Groan	Hull Groan
+DD96	Crushing Depth	Crushing Depth
+DD97	Dying Neon	Dying Neon
+DD98	Leviathan Call	Leviathan Call
+DD99	Splicer Whispers	Splicer Whispers
+DD100	Broken Gramophone	Broken Gramophone
+DD101	Bathysphere Descent	Bathysphere Descent
+DD102	Atrium Leak	Atrium Leak
+DD103	Lighthouse Beacon	Lighthouse Beacon
 HD01	101 Brass	Throne Room Brass
 HD02	Accento	Red Five Lead
 HD03	Age Of Trance	Galactic Empire Trance

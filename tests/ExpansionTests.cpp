@@ -217,7 +217,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 30)
         {
             // DROWNED DECO (1.24.0): the five kept presets, then the 21 Neurobass basses the owner chose (1.51.0: and Bass Thrill's 67).
-            REQUIRE (rigs.size() == 26 + 67);
+            REQUIRE (rigs.size() == 26 + 67 + 10);   // (1.76.0: and our ten atmospheres)
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -229,6 +229,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Pad"] == 3);
             CHECK (perType["Bass"] == 22 + 67);
             CHECK (perType["Arp"] == 1);
+            CHECK (perType["Atmos"] == 10);
             continue;
         }
         if (x == 47)
@@ -2048,6 +2049,16 @@ TEST_CASE ("DROWNED DECO: five kept presets, then the owner's Neurobass basses a
             const auto as = render (true), without = render (false);
             REQUIRE (as.size() == without.size());
             CHECK (std::equal (as.begin(), as.end(), without.begin()));
+        }
+        else if (count > 93)
+        {
+            // Our own atmospheres (1.76.0): synthesized, no library, MACRO 3 only SUBMERGE.
+            CHECK (rig.tags[0] == "Atmos");
+            CHECK (rig.sfz.empty());
+            CHECK (rig.sampled == nullptr);
+            for (const auto& r : rig.modulation.routes)
+                if (r.source == "macro3")
+                    CHECK (r.destination == ParamIDs::submergeDepth);
         }
         else
         {
@@ -4684,7 +4695,14 @@ TEST_CASE ("Render a clip of each expansion preset", "[.render]")
             // bubbles and sea.
             const std::vector<std::vector<int>> chords { { 41, 53, 56, 60, 63 }, { 37, 49, 53, 56, 60 },
                                                          { 34, 46, 49, 53, 56 }, { 36, 48, 52, 55, 58 } };
-            if (type == "Lead")
+            if (type == "Atmos")
+            {
+                // An atmosphere (1.76.0): one dark chord (F minor 9, low) held 16 seconds, then left to die away.
+                chord (e, 0.0, at (24.5), { 41, 48, 56, 60, 67 }, 90);
+                wheel (12.0, 20.0, 80);
+                length = 31.0 * beat;
+            }
+            else if (type == "Lead")
             {
                 line ({ { 0, 1, 72 }, { 1, 0.5, 70 }, { 1.5, 0.5, 68 }, { 2, 2, 65 }, { 4, 1, 73 }, { 5, 1, 72 }, { 6, 2, 68 },
                         { 8, 1.5, 70 }, { 9.5, 0.5, 68 }, { 10, 2, 65 }, { 12, 4, 64 } }, 95);
