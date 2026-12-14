@@ -1,3 +1,12 @@
+## Unreleased
+
+### BALANCE: your 71 starred presets
+
+BALANCE keeps the 71 presets you starred (BL01-BL71, renumbered without gaps): six of our own synth presets (Fury's
+Pager, Fourteen Million Futures, Ruins Of Titan, Grateful Universe, Thanos's Farm, Don't Feel So Good), the three
+risers, 27 from The Icon and 35 from Maxifreak. The other 71, the three downshifters among them, are on the rejected
+list so they won't come back. A favourite or project that used one of them won't find it.
+
 ## 1.76.0
 
 ### DROWNED DECO: nine atmospheres of our own (DD94-DD102)

@@ -1215,148 +1215,77 @@ SP86	Space Organ	Multiverse Organ
 SP87	Strumming Dummy	Porch Strum
 SP88	Viol8tor I	Doorbreaker I
 SP89	Viol8tor III	Doorbreaker III
-BL01	Cold Arithmetic	Half Of All Life
-BL02	Iron Will	Strongest Wills
-BL03	Last Signal	Fury's Pager
-BL04	Frozen Calculus	Fourteen Million Futures
-BL05	Barren Throne	Ruins Of Titan
-BL06	Hollow World	Grateful Universe
-BL07	Zero Sum	Perfectly Balanced
-BL08	Inevitable	Dread It Run From It
-BL09	Empty Orbit	Sanctuary II Orbit
-BL10	Glass Machine	Mind Stone Glass
-BL11	Black Organ	Red Skull's Vigil
-BL12	Fading Keys	Thanos's Farm
-BL13	Cold Countdown	One In 14 Million
-BL14	Gathering Steps	Mad Titan Approaches
-BL15	Last Heartbeat	Don't Feel So Good
-BL16	Shard	Shattered Stone
-BL17	Cold Iron	Nidavellir Anvil
-BL18	Ash Pluck	Dust In The Hand
-BL19	Gathering Storm	Bifrost Arrival
-BL20	Final Ascent	Soul Stone Ascent
-BL21	Rising Will	Six Stones Gathered
-BL22	Collapse	The Snap
-BL23	Freefall	Vormir Cliff Fall
-BL24	Worlds Fall	Moon Hurled On Titan
-BL25	Broken Hifi	Broken Gauntlet
-BL26	Critical Mass Lead	Neutron Star Forge
-BL27	Dark Fader	Fading Spider-Man
-BL28	Destroya	Destroyer Of Xandar
-BL29	El Puncho	Hulk Smash Denied
-BL30	Flutey	Groot's Whistle
-BL31	Funk Machine Lead	Star-Lord Mixtape
-BL32	Interplanetary	Benatar Cruise
-BL33	Less Glitter	Collector's Vault
-BL34	Loud Whispers	Ebony Maw Whispers
-BL35	Paraglider Lead	Falcon Wings
-BL36	Poisonous	Proxima's Spear
-BL37	Super Fun Man	Mantis Laughs
-BL38	The Crusher	Cull Obsidian
-BL39	The Drone I	Q-Ship Drone I
-BL40	The Drone II	Q-Ship Drone II
-BL41	Rafter Lead	Stormbreaker Lead
-BL42	White Dove	Gamora's Innocence
-BL43	Beach Ball	Knowhere Glow
-BL44	Butter Me	Soul World Water
-BL45	Cleaned Up	Clean Slate Universe
-BL46	Digital Nature	Wakandan Forest
-BL47	Going Easy	Sunrise On The Farm
-BL48	Hectorette	Heimdall's Last Light
-BL49	Resonating 432	Space Stone Hum
-BL50	Wayfarer	Guardians Adrift
-BL51	Analogue Balloon	Rocket's Gadget
-BL52	Bonkers	Drax Goes Bonkers
-BL53	Candle Flicker	Vision's Flicker
-BL54	Talking Machine FX	Friday Talks
-BL55	The Drone III	Q-Ship Drone III
-BL56	Awkward Award	Peter Quill's Slip
-BL57	Barker	Corvus Glaive
-BL58	Basic Fun	Rabbit Rocket
-BL59	Boumer	Titan Shockwave
-BL60	Chromatic Bass	Reality Stone Bass
-BL61	Fatboy Bass	Eitri's Hammer
-BL62	Fully Loaded Bass	Fully Loaded Gauntlet
-BL63	Grease	Outrider Grease
-BL64	Iconic Lowend	Mad Titan Low End
-BL65	Jimbob	Bucky's Bionic Arm
-BL66	KO Punch	Captain's KO Punch
-BL67	Lazer Baze	Iron Man Repulsor
-BL68	Plutonian Bottom	Black Order Depths
-BL69	Polished	Vibranium Polish
-BL70	Icon Pulse Bass	Infinity Pulse
-BL71	Second Square	Second Snap
-BL72	The Icon Of Synth	The Mad Titan
-BL73	Unstable System	Unstable Tesseract
-BL74	Your Expectation	Fate Arrives
-BL75	Arp Bouncer	Time Stone Loop
-BL76	Autoplay	Strange's Forecast
-BL77	Butter Belly	Wong's Sanctum
-BL78	Delicate Keys	Little Gamora
-BL79	Flexible Brain	Mind Stone Keys
-BL80	Harmoniac	Harmony Of Six
-BL81	Machinery Keys	Stark Workshop
-BL82	Organic Growth Keys	Groot's New Arm
-BL83	Retro Maniac	Grandmaster Disco
-BL84	Tiny Dirt Bag	Rocket Raccoon
-BL85	Too Simple	Coin Flip Mercy
-BL86	12AX7 Kick	Gauntlet Fist Kick
-BL87	Tech Kicker	Nanotech Kick
-BL88	5 am	Dawn On Titan
-BL89	Aftermovie	Post-Credits Pager
-BL90	As Cold As Nice	Cold As The Mad Titan
-BL91	Bella Famosa Lead	Daughter's Song
-BL92	Brutal Bells	Brutal Benevolence
-BL93	Corde	Strange's Whip
-BL94	Devest8	Devastated Xandar
-BL95	Dirty Handle	Glaive Handle
-BL96	Distance	Nebula's Distance
-BL97	Evoked Emotion	Tears For Gamora
-BL98	Groooooowl	Hulkbuster Growl
-BL99	Hi-Fi VHS	Milano Cassette
-BL100	Leader	Leader Of The Order
-BL101	Lila Lola	Shuri's Lab
-BL102	Misunderstood	Misunderstood Titan
-BL103	Moio	Okoye's Cry
-BL104	No Justice	No Mercy No Justice
-BL105	Panja Banjo	Sakaar Banjo
-BL106	So Nineties Lead	Carol's Nineties
-BL107	Splittah	Split Universe
-BL108	The Fatness Lead	Hulkbuster Heft
-BL109	Thunky	Axe In The Chest
-BL110	Turbulency	Statesman Wreck
-BL111	Very Indirect	Loki's Misdirection
-BL112	Viralo	Snap Spreads
-BL113	What Is It	What Did It Cost
-BL114	Digital Snow	Ash Like Snow
-BL115	On The Edge	Edge Of Vormir
-BL116	Roompler	Throne Room Air
-BL117	Simplicity	Simple Calculus
-BL118	Spacious Tale	Tale Of Titan
-BL119	The Abyss	Space Between Stars
-BL120	Triumph	Battle For Wakanda
-BL121	Underwater Pad	Drowned Asgard
-BL122	Vapor	Vaporized Half
-BL123	Beafy	Black Dwarf Bass
-BL124	Freak Crusher Bass	Crusher Of Worlds
-BL125	Cuttah	Cut Off The Head
-BL126	Doubler Bass	Doubled Gauntlet
-BL127	Glidah	Glide Of The Glaive
-BL128	Harming Bass	Harm Without Malice
-BL129	Freak Heavy Bass	Heavy Is The Head
-BL130	House Mode II	Wakandan Groove II
-BL131	House Modo	Wakandan Groove
-BL132	Freak Intimate Bass	Quiet Burden
-BL133	Knackor	Knuckle Of Thanos
-BL134	Mista Fonky	Mister Quill Funk
-BL135	Mister Donk	Mister Stark Down
-BL136	Monstah	Monster Of Titan
-BL137	Subcult	Children Of Thanos
-BL138	Sullivan	Sorcerer Supreme
-BL139	Vary Hoof	Hooves Of Outriders
-BL140	Vocab	Groot Speaks
-BL141	Drom	Dora Drum Line
-BL142	Vult	Vault Of Souls
+BL01	Last Signal	Fury's Pager
+BL02	Frozen Calculus	Fourteen Million Futures
+BL03	Barren Throne	Ruins Of Titan
+BL04	Hollow World	Grateful Universe
+BL05	Fading Keys	Thanos's Farm
+BL06	Last Heartbeat	Don't Feel So Good
+BL07	Gathering Storm	Bifrost Arrival
+BL08	Final Ascent	Soul Stone Ascent
+BL09	Rising Will	Six Stones Gathered
+BL10	Broken Hifi	Broken Gauntlet
+BL11	Destroya	Destroyer Of Xandar
+BL12	Flutey	Groot's Whistle
+BL13	Less Glitter	Collector's Vault
+BL14	Loud Whispers	Ebony Maw Whispers
+BL15	The Drone I	Q-Ship Drone I
+BL16	The Drone II	Q-Ship Drone II
+BL17	Beach Ball	Knowhere Glow
+BL18	Butter Me	Soul World Water
+BL19	Cleaned Up	Clean Slate Universe
+BL20	Digital Nature	Wakandan Forest
+BL21	Going Easy	Sunrise On The Farm
+BL22	Hectorette	Heimdall's Last Light
+BL23	Resonating 432	Space Stone Hum
+BL24	Wayfarer	Guardians Adrift
+BL25	Candle Flicker	Vision's Flicker
+BL26	The Drone III	Q-Ship Drone III
+BL27	Fatboy Bass	Eitri's Hammer
+BL28	KO Punch	Captain's KO Punch
+BL29	The Icon Of Synth	The Mad Titan
+BL30	Unstable System	Unstable Tesseract
+BL31	Autoplay	Strange's Forecast
+BL32	Butter Belly	Wong's Sanctum
+BL33	Delicate Keys	Little Gamora
+BL34	Flexible Brain	Mind Stone Keys
+BL35	Retro Maniac	Grandmaster Disco
+BL36	12AX7 Kick	Gauntlet Fist Kick
+BL37	As Cold As Nice	Cold As The Mad Titan
+BL38	Bella Famosa Lead	Daughter's Song
+BL39	Brutal Bells	Brutal Benevolence
+BL40	Corde	Strange's Whip
+BL41	Evoked Emotion	Tears For Gamora
+BL42	Groooooowl	Hulkbuster Growl
+BL43	Hi-Fi VHS	Milano Cassette
+BL44	Misunderstood	Misunderstood Titan
+BL45	Moio	Okoye's Cry
+BL46	No Justice	No Mercy No Justice
+BL47	Panja Banjo	Sakaar Banjo
+BL48	So Nineties Lead	Carol's Nineties
+BL49	Splittah	Split Universe
+BL50	The Fatness Lead	Hulkbuster Heft
+BL51	Thunky	Axe In The Chest
+BL52	Turbulency	Statesman Wreck
+BL53	Very Indirect	Loki's Misdirection
+BL54	Viralo	Snap Spreads
+BL55	What Is It	What Did It Cost
+BL56	Digital Snow	Ash Like Snow
+BL57	On The Edge	Edge Of Vormir
+BL58	Roompler	Throne Room Air
+BL59	Simplicity	Simple Calculus
+BL60	Spacious Tale	Tale Of Titan
+BL61	The Abyss	Space Between Stars
+BL62	Triumph	Battle For Wakanda
+BL63	Underwater Pad	Drowned Asgard
+BL64	Vapor	Vaporized Half
+BL65	Freak Crusher Bass	Crusher Of Worlds
+BL66	Cuttah	Cut Off The Head
+BL67	Doubler Bass	Doubled Gauntlet
+BL68	Glidah	Glide Of The Glaive
+BL69	Freak Heavy Bass	Heavy Is The Head
+BL70	Vocab	Groot Speaks
+BL71	Vult	Vault Of Souls
 CF01	Flame Guitar	Doof Warrior
 CF02	Warlord Brass	Immortan's Call
 CF03	Lone Cello	Road Warrior Lament

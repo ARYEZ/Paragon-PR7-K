@@ -597,8 +597,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 50)
         {
-            // BALANCE (1.63.0): its 18 synth presets and 6 risers and downshifters, then The Icon's 63 and Maxifreak's 55.
-            REQUIRE (rigs.size() == 24 + 63 + 55);
+            // BALANCE (1.63.0): its synth presets and risers, then The Icon's and Maxifreak's; 1.77.0: the owner's 71 of 142
+            // (6 synth, the 3 risers, 27 from The Icon, 35 from Maxifreak).
+            REQUIRE (rigs.size() == 9 + 27 + 35);
             int icon = 0, fx = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -606,11 +607,11 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].getSlotName() == "BL" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 icon += rigs[i].tags.contains ("The Icon") ? 1 : 0;
-                fx += i < 24 && typeOf (rigs[i]) == "FX" ? 1 : 0;
-                CHECK ((i < 24) == ! (rigs[i].tags.contains ("The Icon") || rigs[i].tags.contains ("Maxifreak")));
+                fx += i < 9 && typeOf (rigs[i]) == "FX" ? 1 : 0;
+                CHECK ((i < 9) == ! (rigs[i].tags.contains ("The Icon") || rigs[i].tags.contains ("Maxifreak")));
             }
-            CHECK (icon == 63);
-            CHECK (fx == 6);
+            CHECK (icon == 27);
+            CHECK (fx == 3);
             continue;
         }
         if (x == 49)
@@ -2920,8 +2921,8 @@ TEST_CASE ("ARCHETYPE: MACRO 3 is SIDEKICK on every preset and nothing else", "[
 TEST_CASE ("BALANCE: MACRO 3 is DUST on every preset and nothing else; three risers and three downshifters", "[rigs][expansions][dust]")
 {
     // 1.63.0: DUST on at AMOUNT 0 (the macro's left is the preset as built), MACRO 3 straight to AMOUNT at 1 and to
-    // nothing else; every WHEN used across the synth presets; the risers' PITCH envelopes end above the note, the
-    // downshifters' below.
+    // nothing else; the risers' PITCH envelopes end above the note. 1.77.0: the owner kept 6 synth presets and the three
+    // risers (the downshifters went), so three of the four WHENs are used.
     int count = 0, sampled = 0, risers = 0, downs = 0;
     std::set<int> whens;
     for (const auto& rig : makeExpansionRigs())
@@ -2947,7 +2948,7 @@ TEST_CASE ("BALANCE: MACRO 3 is DUST on every preset and nothing else; three ris
                 ++toAmount;
             }
         CHECK (toAmount == 1);
-        if (rig.number > 24)
+        if (rig.tags.contains ("The Icon") || rig.tags.contains ("Maxifreak"))
         {
             ++sampled;
             CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler The Icon}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler MaxiFreak}/")));
@@ -2980,11 +2981,11 @@ TEST_CASE ("BALANCE: MACRO 3 is DUST on every preset and nothing else; three ris
             CHECK (keys);
         }
     }
-    CHECK (count == 24);
-    CHECK (sampled == 63 + 55);
+    CHECK (count == 9);
+    CHECK (sampled == 27 + 35);
     CHECK (risers == 3);
-    CHECK (downs == 3);
-    CHECK (whens.size() == 4);
+    CHECK (downs == 0);
+    CHECK (whens.size() == 3);
 }
 
 TEST_CASE ("RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else", "[rigs][expansions][sevenseals]")
