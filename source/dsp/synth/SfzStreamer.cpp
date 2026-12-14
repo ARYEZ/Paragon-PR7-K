@@ -17,10 +17,14 @@ namespace synth::sfz
                     const auto state = stream->state.load (std::memory_order_acquire);
                     if (state == 3)
                     {
-                        // Freed by the audio thread: ready for the next note.
+                        // Freed by the audio thread: ready for the next note (looked at again under the lock: a
+                        // bouncing claim may have taken it back meanwhile).
                         const std::scoped_lock lock (stream->fillLock);
-                        stream->source = nullptr;
-                        stream->state.store (0, std::memory_order_release);
+                        if (stream->state.load (std::memory_order_acquire) == 3)
+                        {
+                            stream->source = nullptr;
+                            stream->state.store (0, std::memory_order_release);
+                        }
                     }
                     else if (state == 2)
                         busy = owner.fill (*stream) || busy;
@@ -52,7 +56,7 @@ namespace synth::sfz
         thread->stopThread (2000);
     }
 
-    int Streamer::claim (const StreamSource& source) noexcept
+    int Streamer::claim (const StreamSource& source, bool reclaim) noexcept
     {
         for (int k = 0; k < maxStreams; ++k)
         {
@@ -66,6 +70,28 @@ namespace synth::sfz
             s.state.store (2, std::memory_order_release);
             return k;
         }
+        if (reclaim)
+            for (int k = 0; k < maxStreams; ++k)
+            {
+                // Let go of (3) or cleared meanwhile by the disk thread (0): either is free for this note.
+                auto& s = *streams[(size_t) k];
+                const auto state = s.state.load (std::memory_order_acquire);
+                if (state != 3 && state != 0)
+                    continue;
+                const std::scoped_lock lock (s.fillLock);
+                auto expected = 3;
+                if (! s.state.compare_exchange_strong (expected, 1, std::memory_order_acq_rel))
+                {
+                    expected = 0;
+                    if (! s.state.compare_exchange_strong (expected, 1, std::memory_order_acq_rel))
+                        continue;
+                }
+                s.source = &source;
+                s.written.store (source.headFrames, std::memory_order_relaxed);
+                s.read.store (source.headFrames, std::memory_order_relaxed);
+                s.state.store (2, std::memory_order_release);
+                return k;
+            }
         return -1;
     }
 

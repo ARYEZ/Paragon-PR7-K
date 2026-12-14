@@ -3863,7 +3863,7 @@ namespace synth
             balance (region.pan, l, r);
             player->gainLeft = gain * l;
             player->gainRight = gain * r;
-            player->stream = sample.stream != nullptr && streamer != nullptr ? streamer->claim (*sample.stream) : -1;
+            player->stream = sample.stream != nullptr && streamer != nullptr ? streamer->claim (*sample.stream, waitForDisk) : -1;
         }
         // The released note's ringing samples, carried on here (their streams too).
         if (release && startingTail != nullptr)

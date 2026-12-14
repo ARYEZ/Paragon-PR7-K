@@ -23,6 +23,14 @@ no library needed, each built a different way, to hold for 10-30 seconds rather 
 MACRO 3 SUBMERGE on every one, as the rest of the bank; levelled from renders (within about 1 dB at full SUBMERGE).
 DROWNED DECO now has 102 presets.
 
+### Offline renders no longer cut sampled notes short
+
+When a DAW bounced a project offline and the computer was busy, PR7-K could start notes faster than its
+background loader freed up the sample slots of notes already finished. A note that found no free slot then
+played only its first quarter of a second of sample. Rendering offline, PR7-K now frees a finished slot itself,
+so a bounce is the same every time however busy the computer is. (Found by one of PR7-K's own checks, which
+failed about one run in fourteen under load.)
+
 ## 1.75.0
 
 ### AERIUM, a new expansion (AE01-AE71)

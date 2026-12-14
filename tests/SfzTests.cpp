@@ -2545,3 +2545,23 @@ TEST_CASE ("SFZ: a bought bank made into user presets, one a patch, each loading
     temp.deleteRecursively();
     CHECK (silent == 0);
 }
+
+TEST_CASE ("SFZ: bouncing never runs out of streams waiting for the disk thread to clear the ones let go (1.76.0)", "[sfz]")
+{
+    // An offline render can start notes faster than a disk thread starved of CPU clears the streams let go of: they
+    // sat "freed, not yet cleared" and new notes found none, playing only their heads (the bit-for-bit test failed so,
+    // now and then, under load). Bouncing takes such a stream back itself.
+    using synth::sfz::Streamer;
+    Streamer streamer;
+    synth::sfz::StreamSource source;   // no file: never read here
+    source.length = 96000;
+    source.headFrames = 12000;
+    std::array<bool, Streamer::maxStreams> none {};
+    for (int round = 0; round < 50; ++round)
+    {
+        for (int k = 0; k < Streamer::maxStreams; ++k)
+            REQUIRE (streamer.claim (source, true) >= 0);
+        CHECK (streamer.claim (source, true) == -1);   // all in use: none taken from a note still playing
+        streamer.release (none);                       // all let go at once: the disk thread may not have cleared any
+    }
+}

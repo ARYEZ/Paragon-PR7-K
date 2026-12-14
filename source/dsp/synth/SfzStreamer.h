@@ -42,7 +42,10 @@ namespace synth::sfz
 
         // Audio thread: a stream for a note (-1: none free: the note plays its head only); where the note has read
         // up to; a frame of a channel (0: not read yet, and counted, unless `waitForDisk`: bouncing).
-        int claim (const StreamSource&) noexcept;
+        // A free stream for a note, or -1. `reclaim` (bouncing, 1.76.0): with none free, a stream the audio thread
+        // has let go of but the disk thread hasn't cleared yet is taken back here, so an offline render never
+        // depends on the disk thread having had the CPU (under load it didn't, and notes lost all but their head).
+        int claim (const StreamSource&, bool reclaim = false) noexcept;
         void consumed (int stream, juce::int64 frame) noexcept;
         float sample (int stream, int channel, juce::int64 frame, bool waitForDisk) noexcept;
         // (1.13.1, for speed) What a stream holds now, for reading the frames already there straight from its ring:

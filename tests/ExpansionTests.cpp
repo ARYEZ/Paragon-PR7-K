@@ -3876,7 +3876,19 @@ static void zamplerBitForBit (int part, int parts)
             const auto as = render (true);
             const auto without = render (false);
             REQUIRE (as.size() == without.size());
-            CHECK (std::equal (as.begin(), as.end(), without.begin()));
+            {
+                // Where they part, to tell a timing difference from a level one.
+                size_t firstDiff = as.size();
+                float biggest = 0.0f;
+                for (size_t i = 0; i < as.size(); ++i)
+                    if (as[i] != without[i])
+                    {
+                        firstDiff = juce::jmin (firstDiff, i);
+                        biggest = juce::jmax (biggest, std::abs (as[i] - without[i]));
+                    }
+                INFO ("first difference at sample " << firstDiff << " of " << as.size() / 2 << " a side, largest " << biggest);
+                CHECK (std::equal (as.begin(), as.end(), without.begin()));
+            }
             float loudest = 0.0f;
             for (const auto v : as)
                 loudest = juce::jmax (loudest, std::abs (v));
