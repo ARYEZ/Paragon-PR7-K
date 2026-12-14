@@ -7550,3 +7550,68 @@ TEST_CASE ("AERIUM: MACRO 3 is RESLEEVE on every preset and nothing else", "[rig
     }
     CHECK (counts == std::set<int> { 1, 2 });   // 3 and 4 sleeves used
 }
+
+//======================================================================================================================
+// SOUND-ALIKE AUDIT (1.77.0, the owner's ask: find presets across the expansions that sound the same, so the banks can
+// be trimmed to sounds of their own). Every expansion preset plays the "no two alike" check's probe as it really plays
+// (its Zampler pack linked in from PARAGON_LIBRARIES), and its probe is written to PARAGON_SOUNDALIKE as raw floats
+// for a script to compare every pair the same way (`apart`). PARAGON_SOUNDALIKE_PLAN=1 writes plan.tsv instead: each
+// preset's bank, slot, built-in name, type and SFZ references, so a script knows which packs a bank needs.
+// PARAGON_SOUNDALIKE_BANKS=n,m renders only those banks (expansion numbers); PARAGON_SOUNDALIKE_ONLY=<file> only the
+// slots it lists (tools/soundalike.py runs it a pack at a time, the pack fetched and deleted around it).
+TEST_CASE ("Sound-alike audit: every expansion preset's probe as it plays", "[.soundalike]")
+{
+    const juce::File folder (juce::SystemStats::getEnvironmentVariable ("PARAGON_SOUNDALIKE", {}));
+    REQUIRE (folder.getFullPathName().isNotEmpty());
+    folder.createDirectory();
+    const auto rigs = makeExpansionRigs();
+    if (juce::SystemStats::getEnvironmentVariable ("PARAGON_SOUNDALIKE_PLAN", {}).isNotEmpty())
+    {
+        juce::String plan;
+        for (const auto& rig : rigs)
+        {
+            plan << (rig.bank - Rig::numBanks) << "\t" << Rig::bankName (rig.bank) << "\t" << rig.getSlotName() << "\t"
+                 << rig.name << "\t" << typeOf (rig) << "\t";
+            for (const auto& [osc, ref] : rig.sfz)
+                plan << ref << "|";
+            plan << "\n";
+        }
+        folder.getChildFile ("plan.tsv").replaceWithText (plan);
+        return;
+    }
+    std::set<int> wanted;
+    for (const auto& b : juce::StringArray::fromTokens (juce::SystemStats::getEnvironmentVariable ("PARAGON_SOUNDALIKE_BANKS", {}), ",", {}))
+        wanted.insert (b.getIntValue());
+    // PARAGON_SOUNDALIKE_ONLY: a file of slot names, one a line (a pack's presets, so packs can be fetched one at a time).
+    const juce::File onlyFile (juce::SystemStats::getEnvironmentVariable ("PARAGON_SOUNDALIKE_ONLY", {}));
+    juce::StringArray onlySlots;
+    if (onlyFile.existsAsFile())
+        onlySlots.addLines (onlyFile.loadFileAsString());
+    Plugin p;
+    p.song.bpm = 120.0;
+    const int frames = (int) ((4.8 * rate / block * block - 2048) / 1024) + 1;
+    for (const auto& rig : rigs)
+    {
+        const auto x = rig.bank - Rig::numBanks;
+        if (! wanted.empty() && wanted.count (x) == 0)
+            continue;
+        if (onlyFile.existsAsFile() && ! onlySlots.contains (rig.getSlotName()))
+            continue;
+        const auto file = folder.getChildFile (rig.getSlotName() + ".probe");
+        juce::String status = "ok";
+        if (p.waitsForOwnLibrary (rig))
+            status = "missing";
+        else
+        {
+            const auto probe = probeOf (p, rig, frames);
+            status = probe.silent ? "silent" : "ok";
+            juce::FileOutputStream out (file);
+            out.setPosition (0);
+            out.truncate();
+            out.write (probe.shape.data(), probe.shape.size() * sizeof (float));
+            out.write (probe.level.data(), probe.level.size() * sizeof (float));
+            out.write (probe.active.data(), probe.active.size());
+        }
+        folder.getChildFile (rig.getSlotName() + ".status").replaceWithText (status + "\t" + juce::String (frames) + "\n");
+    }
+}
