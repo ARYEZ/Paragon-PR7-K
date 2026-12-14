@@ -53,6 +53,7 @@
 #include "ui/WarDrumsPage.h"
 #include "ui/IceFirePage.h"
 #include "ui/ZeroGPage.h"
+#include "ui/ResleevePage.h"
 #include "ui/EqPage.h"
 #include "ui/InsertPages.h"
 #include "ui/LimiterPage.h"
@@ -92,7 +93,7 @@ public:
                       haze,                                                 // 0.66.0 (the SIGNATURE slot)
                       spectre,                                              // 0.67.0 (the SIGNATURE slot)
                       leviathan,                                            // 0.68.0 (the SIGNATURE slot)
-                      nuclearSpring, bloom, legion, overcharge, aftermath, submerge, lockstep, colossus, canyon, jackIn, sweep, redline, freezeTag, crossroads, gearworks, ragtime, sort, wobble, runner, press, polymeter, ornament, tranceGate, talkBack, cartridge, scratch, flip, relentless, closingIn, bloodrush, dust, sevenSeals, sidekick, warDrums, iceFire, zeroG };                                      // 0.69.0 (the SIGNATURE slot)
+                      nuclearSpring, bloom, legion, overcharge, aftermath, submerge, lockstep, colossus, canyon, jackIn, sweep, redline, freezeTag, crossroads, gearworks, ragtime, sort, wobble, runner, press, polymeter, ornament, tranceGate, talkBack, cartridge, scratch, flip, relentless, closingIn, bloodrush, dust, sevenSeals, sidekick, warDrums, iceFire, zeroG, resleeve };                                      // 0.69.0 (the SIGNATURE slot)
     void show (View);
     View getView() const noexcept { return view; }
 
@@ -145,6 +146,7 @@ public:
     WarDrumsPage& getWarDrumsPage() noexcept { return warDrumsPage; }
     IceFirePage& getIceFirePage() noexcept { return iceFirePage; }
     ZeroGPage& getZeroGPage() noexcept { return zeroGPage; }
+    ResleevePage& getResleevePage() noexcept { return resleevePage; }
     BloomPage& getBloomPage() noexcept { return bloomPage; }
     LegionPage& getLegionPage() noexcept { return legionPage; }
     OverchargePage& getOverchargePage() noexcept { return overchargePage; }
@@ -180,7 +182,7 @@ private:
     View view = View::rack;
     std::array<std::unique_ptr<RackUnit>, 4> units;
     std::array<std::unique_ptr<RackUnit>, 2> sendUnits;
-    std::array<std::unique_ptr<RackUnit>, 53> modFxUnits;   // MOD, MOD 2, LO-FI, then the SIGNATURE slot's four
+    std::array<std::unique_ptr<RackUnit>, 54> modFxUnits;   // MOD, MOD 2, LO-FI, then the SIGNATURE slot's four
     int signatureShown = 0;
     juce::String followedRig;
     void chooseSignature();
@@ -246,6 +248,7 @@ private:
     WarDrumsPage warDrumsPage;           // 1.71.0 (LOST WORLD)
     IceFirePage iceFirePage;             // 1.73.0 (SEVEN KINGDOMS)
     ZeroGPage zeroGPage;                 // 1.74.0 (OASIS)
+    ResleevePage resleevePage;           // 1.75.0 (AERIUM)
     EqPage eqPage;
     DominionPage dominionPage;
     CompPage compPage;

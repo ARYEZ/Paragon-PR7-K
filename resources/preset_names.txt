@@ -5275,3 +5275,74 @@ OA83	Snapper Keys	Overlook Keys
 OA84	The Base	Gunter Base Keys
 OA85	Thick Plucker	Iron Giant Pluck
 OA86	Zero Thirty	Midnight Gunter Keys
+AE01	Envoy Lead	Envoy Lead
+AE02	Bancroft's Fanfare	Bancroft's Fanfare
+AE03	Poe's Voice	Poe's Voice
+AE04	Bay City Rain	Bay City Rain
+AE05	Above The Clouds	Above The Clouds
+AE06	Needlecast	Needlecast
+AE07	Neurachem Bass	Neurachem Bass
+AE08	Meth Money	Meth Money
+AE09	Real Death	Real Death
+AE10	Raven Hotel Keys	Raven Hotel Keys
+AE11	Head In The Clouds	Head In The Clouds
+AE12	Virtual Interrogation	Virtual Interrogation
+AE13	Street Chase	Street Chase
+AE14	Sky Traffic	Sky Traffic
+AE15	Stack Data	Stack Data
+AE16	Sleeve Snap	Sleeve Snap
+AE17	Champagne Glass	Champagne Glass
+AE18	Spinal Click	Spinal Click
+AE19	Slither	Reileen's Slither
+AE20	Liquid Crystals	Elder Crystals
+AE21	Skyscraper	Suntouch House Spire
+AE22	Fury	Envoy Fury Bass
+AE23	Hostile	Protectorate Hostile Bass
+AE24	Inhamornic Operator	Psychasec Operator
+AE25	No Remorse Bass	Dimi's No Remorse Bass
+AE26	Ploon	Fight Drome Bass
+AE27	Tiez	Millsport Keys
+AE28	Glittah	Miriam's Glitter Lead
+AE29	Only OTT Knows	Only Quell Knows
+AE30	Starborne	Harlan's World Starborne
+AE31	Wastelands	Bay City Wastelands
+AE32	Calm As Hell	Virtual Hell Calm
+AE33	Flutter Cutter	Angelfire Flutter
+AE34	Planet Of Spice	Harlan's Spice Planet
+AE35	Destructive Mono	Ghostwalker Bass
+AE36	It Has PWM	Ortega's Pulse Bass
+AE37	Noise Injection	Stack Injection Bass
+AE38	Loalita	Panama Rose Keys
+AE39	Noisebed	Freight Noisebed
+AE40	Piano Pinta	Raven Lounge Piano
+AE41	Big Drama	Bancroft Trial Drama
+AE42	Cryboy	Lizzie's Cry
+AE43	Morning Coffee	Takeshi's Morning
+AE44	Other Ucker	Rogue Envoy Lead
+AE45	Rave Siren	Fight Drome Siren
+AE46	Rotten Glitter	Jerry's Closet Glitter
+AE47	Showmaster	Head In The Clouds Host
+AE48	Take Me To Your Leader	Take Me To Quell
+AE49	Uberkiller	Kawahara Uberkiller
+AE50	Voc Rocker	Vernon's Voice Lead
+AE51	Widescreen	Aerium Widescreen
+AE52	Big Peace	Quell's Big Peace
+AE53	Endtime	Elder Endtime
+AE54	Future Dreams	Sleeve Future Dreams
+AE55	Intromaker	Resleeving Intro
+AE56	Organator	Bancroft Organ
+AE57	Weichmacher	Wei Clinic Pad
+AE58	Analog Badass	Bay City Badass Bass
+AE59	Massive Bass Bed	Stronghold Bass Bed
+AE60	Croconut	Mercenary Croconut Bass
+AE61	Friendly Agressor	Poe's Friendly Aggressor
+AE62	Knorz	Protectorate Knorz Bass
+AE63	Analog Throat	Synthetic Throat
+AE64	Arpeggiation	Stack Arpeggiation
+AE65	Dirty Spooks	Ghost Sleeve Keys
+AE66	Lifter	Sky Lifter Keys
+AE67	Not So Clean String	Not So Clean Sleeve
+AE68	Pearls	Miriam's Pearls
+AE69	Perfect Perv	Perfect Vice
+AE70	Smombie	Sleepwalker Sleeve
+AE71	Whooom	Needlecast Whoom

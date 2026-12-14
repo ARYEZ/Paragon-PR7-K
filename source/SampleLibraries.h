@@ -154,6 +154,8 @@ namespace libraries
     const Library& zamplerTraveller();           // (1.73.0) SEVEN KINGDOMS' places across the world
     const Library& zamplerPeaktime();        // (1.74.0) OASIS
     const Library& zamplerMelodic();
+    const Library& zamplerLiquidDnB();       // (1.75.0) AERIUM (with Colours and Synth Massive)
+    const Library& zamplerColours();
     const Library& zamplerEthnicSymphony();      // (1.73.0) SEVEN KINGDOMS' too
     const Library& zamplerDarkOrchestra();       // (1.64.0) RAPTURE's
     const Library& zamplerHybridOrchestra();

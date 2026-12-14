@@ -110,6 +110,7 @@ add_executable(ParagonX1Tests
     WarDrumsTests.cpp
     IceFireTests.cpp
     ZeroGTests.cpp
+    ResleeveTests.cpp
     PressTests.cpp
     PolymeterTests.cpp
     OrnamentTests.cpp

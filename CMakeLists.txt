@@ -118,6 +118,7 @@ target_sources(ParagonX1
         source/dsp/effects/WarDrums.cpp
         source/dsp/effects/IceFire.cpp
         source/dsp/effects/ZeroG.cpp
+        source/dsp/effects/Resleeve.cpp
         source/dsp/effects/Colossus.cpp
         source/dsp/effects/Canyon.cpp
         source/dsp/effects/JackIn.cpp
@@ -210,6 +211,7 @@ target_sources(ParagonX1
         source/ui/WarDrumsPage.cpp
         source/ui/IceFirePage.cpp
         source/ui/ZeroGPage.cpp
+        source/ui/ResleevePage.cpp
         source/ui/PressPage.cpp
         source/ui/PolymeterPage.cpp
         source/ui/OrnamentPage.cpp

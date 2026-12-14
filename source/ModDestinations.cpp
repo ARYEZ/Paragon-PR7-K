@@ -127,7 +127,8 @@ namespace ModDestinations
                 { "FX Sidekick", "Amount" }, { "FX Sidekick", "Cutoff" }, { "FX Sidekick", "Resonance" },
                 { "FX War Drums", "Amount" }, { "FX War Drums", "Space" }, { "FX War Drums", "Level" },
                 { "FX Ice And Fire", "Amount" }, { "FX Ice And Fire", "Air" }, { "FX Ice And Fire", "Crackle" },
-                { "FX Zero G", "Amount" }, { "FX Zero G", "Rise" }, { "FX Zero G", "Drop" } };
+                { "FX Zero G", "Amount" }, { "FX Zero G", "Rise" }, { "FX Zero G", "Drop" },
+                { "FX Resleeve", "Amount" }, { "FX Resleeve", "Pitch" }, { "FX Resleeve", "Grit" } };
             static_assert (std::size (effects) == (size_t) numEffects);
             for (int k = 0; k < numEffects; ++k)
                 d.push_back ({ effectIds[k], effects[k].first, effects[k].second, {}, k });

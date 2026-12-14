@@ -9,6 +9,7 @@
 #include "dsp/effects/WarDrums.h"
 #include "dsp/effects/IceFire.h"
 #include "dsp/effects/ZeroG.h"
+#include "dsp/effects/Resleeve.h"
 
 namespace
 {
@@ -724,6 +725,19 @@ juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout()
         add (layout, zerogAir, "Zero G Air", { 0.0f, 1.0f }, d.air, asPercent, stageZeroG);
         add (layout, zerogDrop, "Zero G Drop", { 0.0f, 1.0f }, d.drop, asPercent, stageZeroG);
         add (layout, zerogWidth, "Zero G Width", { 0.0f, 1.0f }, d.width, asPercent, stageZeroG);
+    }
+    // RESLEEVE (1.75.0): the sound jumps into a new sleeve at each turn, in time with the song; in presets. Off and at 0.
+    {
+        constexpr int stageResleeve = 83;
+        using R = effects::Resleeve;
+        const R::Settings d;
+        addSwitch (layout, resleeveOn, "Resleeve On", d.on, stageResleeve);
+        add (layout, resleeveAmount, "Resleeve Amount", { 0.0f, 1.0f }, 0.0f, asPercent, stageResleeve);
+        addChoice (layout, resleeveSleeves, "Resleeve Sleeves", R::countNames, d.sleeves, stageResleeve);
+        add (layout, resleevePitch, "Resleeve Pitch", { 0.0f, 1.0f }, d.pitch, asPercent, stageResleeve);
+        add (layout, resleeveTone, "Resleeve Tone", { 0.0f, 1.0f }, d.tone, asPercent, stageResleeve);
+        add (layout, resleeveGrit, "Resleeve Grit", { 0.0f, 1.0f }, d.grit, asPercent, stageResleeve);
+        add (layout, resleeveGlide, "Resleeve Glide", { 0.0f, 1.0f }, d.glide, asPercent, stageResleeve);
     }
 
     // ORNAMENT (1.6.0): trills, mordents and turns in key; in presets. Off and at 0 by default.

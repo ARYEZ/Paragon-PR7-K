@@ -787,6 +787,69 @@ namespace
         { "Keys", "Zero Thirty", "SY Zero Thirty", -2.15f },
     };
 
+    // AERIUM (1.75.0): the owner's picks of Zampler's Liquid DnB (9), Colours (13) and Synth Massive (31), as sampled.
+    // Renamed where another preset had the name (Liquid Crystals, No Remorse Bass, Massive Bass Bed) or a product's
+    // (Destructive Mono); Ploon and Tiez without their sources' words.
+    static const Patch aeriumLiquid[] {
+        { "Lead", "Slither", "LD Slither", -2.44f },
+        { "Pad", "Liquid Crystals", "PD Crystals", -9.45f },
+        { "Pad", "Skyscraper", "PD Skyscraper", -5.71f },
+        { "Bass", "Fury", "BS Fury", 5.14f },
+        { "Bass", "Hostile", "BS Hostile", -9.45f },
+        { "Bass", "Inhamornic Operator", "BS Inhamornic Operator", -6.90f },
+        { "Bass", "No Remorse Bass", "BS No Remorse", -6.00f },
+        { "Bass", "Ploon", "BS Ploon - Soundschool", -3.06f },
+        { "Keys", "Tiez", "SY Tiez - FM4", -1.88f },
+    };
+    static const Patch aeriumColours[] {
+        { "Lead", "Glittah", "LD Glittah", 0.50f },
+        { "Lead", "Only OTT Knows", "LD Only OTT Knows", -1.64f },
+        { "Lead", "Starborne", "LD Starborne", 0.95f },
+        { "Lead", "Wastelands", "LD Wastelands", 0.62f },
+        { "Pad", "Calm As Hell", "PD Calm As Hell", -4.70f },
+        { "Pad", "Flutter Cutter", "PD Flutter Cutter", -5.37f },
+        { "Pad", "Planet Of Spice", "PD Planet Of Spice", -5.24f },
+        { "Bass", "Destructive Mono", "BS Destructive MS-20", -0.65f },
+        { "Bass", "It Has PWM", "BS It Has PWM", -3.03f },
+        { "Bass", "Noise Injection", "BS Noise Injection", -2.24f },
+        { "Keys", "Loalita", "SY Loalita", -5.24f },
+        { "Keys", "Noisebed", "SY Noisebed", -5.48f },
+        { "Keys", "Piano Pinta", "SY Piano Pinta", -4.80f },
+    };
+    static const Patch aeriumSynthMassive[] {
+        { "Lead", "Big Drama", "LD Big Drama", 1.12f },
+        { "Lead", "Cryboy", "LD Cryboy", 1.61f },
+        { "Lead", "Morning Coffee", "LD Morning Coffee", -1.06f },
+        { "Lead", "Other Ucker", "LD Other Ucker", 1.03f },
+        { "Lead", "Rave Siren", "LD Rave Siren", -1.72f },
+        { "Lead", "Rotten Glitter", "LD Rotten Glitter", -1.89f },
+        { "Lead", "Showmaster", "LD Showmaster", -2.70f },
+        { "Lead", "Take Me To Your Leader", "LD Take Me To Your Leader", 2.90f },
+        { "Lead", "Uberkiller", "LD Uberkiller", -0.43f },
+        { "Lead", "Voc Rocker", "LD Voc Rocker", -4.12f },
+        { "Lead", "Widescreen", "LD Widescreen", 0.28f },
+        { "Pad", "Big Peace", "PD Big Peace", -5.56f },
+        { "Pad", "Endtime", "PD Endtime", -1.37f },
+        { "Pad", "Future Dreams", "PD Future Dreams", -3.31f },
+        { "Pad", "Intromaker", "PD Intromaker", -4.26f },
+        { "Pad", "Organator", "PD Organator", -11.81f },
+        { "Pad", "Weichmacher", "PD Weichmacher", 4.46f },
+        { "Bass", "Analog Badass", "BS Analog Badass", -3.69f },
+        { "Bass", "Massive Bass Bed", "BS Bass Bed", -8.93f },
+        { "Bass", "Croconut", "BS Croconut", -5.03f },
+        { "Bass", "Friendly Agressor", "BS Friendly Agressor", -6.15f },
+        { "Bass", "Knorz", "BS Knorz", -7.03f },
+        { "Keys", "Analog Throat", "SY Analog Throat", -6.05f },
+        { "Keys", "Arpeggiation", "SY Arpeggiation", 1.10f },
+        { "Keys", "Dirty Spooks", "SY Dirty Spooks", -5.38f },
+        { "Keys", "Lifter", "SY Lifter", -4.60f },
+        { "Keys", "Not So Clean String", "SY Not So Clean String", -3.20f },
+        { "Keys", "Pearls", "SY Pearls", 1.86f },
+        { "Keys", "Perfect Perv", "SY Perfect Perv", 4.24f },
+        { "Keys", "Smombie", "SY Smombie", -6.84f },
+        { "Drums", "Whooom", "DR Whooom", -5.76f },
+    };
+
     // (1.69.0, the owner's ask) PANGEA's trap side and its lo-fi pianos moved to banks they suit: Trap Orchestra's 808s,
     // trap keys and trap percussion to SUNTHRONE (its films' scores set 808s beside African drums and marimba), and
     // Patched Grand's honky-tonk pianos to GUNSLINGER, its toy piano to PLAYGROUND, its taped and vinyl pianos to FINAL
@@ -22651,6 +22714,458 @@ namespace
         zamplerBank (x, libraries::zamplerMelodic(), oasisMelodic, "Melodic", bankText, bankFinish, last);
     }
 
+    // ---- AERIUM (1.75.0, the owner's theme (Altered Carbon: minds stored on stacks and moved between bodies, Bay City's
+    // streets, the Meths' towers above the clouds) and name). 18 presets of our own in three columns, Bay City / the
+    // Meths' Aerium / the stack, kept clear of OFFWORLD (no warm 1980s polysynth brass or misty pads, no rain on neon):
+    // digital, cold and expensive above, hard drum-and-bass basses below. MACRO 3 RESLEEVE on every preset: at each turn
+    // the same notes jump into a new sleeve. Our own sounds, not tuned by ear.
+    struct Sleeve
+    {
+        int sleeves = 2;       // effects::Resleeve::countNames: 2, 3 or 4 sleeves in turn
+        float pitch = 1.0f, tone = 0.5f, grit = 0.5f, glide = 0.2f;
+        float top = 1.0f;      // the macro's AMOUNT at full
+    };
+
+    void resleeve (Builder& b, Sleeve s)
+    {
+        b.set (ParamIDs::resleeveOn, 1.0f).set (ParamIDs::resleeveAmount, 0.0f).set (ParamIDs::resleeveSleeves, (float) s.sleeves)
+         .set (ParamIDs::resleevePitch, s.pitch).set (ParamIDs::resleeveTone, s.tone).set (ParamIDs::resleeveGrit, s.grit)
+         .set (ParamIDs::resleeveGlide, s.glide);
+        route (b, "macro3", ParamIDs::resleeveAmount, s.top);   // the macro is AMOUNT: nothing else
+    }
+
+    void aerium (Expansion x)
+    {
+        using LW = synth::mod::LfoWave;
+        using AM = synth::arp::Mode;
+        const auto unison = [] (Builder& b, int o, int voices, float mix, float detune, float spread)
+        {
+            b.osc (o, "UniVoices", (float) voices).osc (o, "UniMix", mix).osc (o, "UniDetune", detune).osc (o, "UniSpread", spread);
+        };
+        const auto on = [] (Builder& b, int o, float wave, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wave).osc (o, "Volume", volume);
+        };
+        const auto noiseOsc = [] (Builder& b, int o, float volume, float colour)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Gain", 0.0f).osc (o, "Noise", 0.5f).osc (o, "NoiseColour", colour)
+             .osc (o, "NoiseWidth", 2.0f).osc (o, "Volume", volume);
+        };
+        const auto lfo = [] (Builder& b, int l, LW wave, float hz)
+        {
+            b.set (ParamIDs::lfo (l, "Wave"), (float) wave).set (ParamIDs::lfo (l, "Rate"), hz)
+             .set (ParamIDs::lfo (l, "Trigger"), (float) synth::mod::LfoTrigger::global);
+        };
+        const auto arpOn = [] (Builder& b, std::initializer_list<int> oscs, AM mode, const char* step, float octaves, float gate)
+        {
+            for (const auto o : oscs)
+                b.osc (o, "Arp", 1.0f);
+            b.set (ParamIDs::arp (0, "On"), 1.0f).set (ParamIDs::arp (0, "Mode"), (float) mode)
+             .set (ParamIDs::arp (0, "Division"), division (step)).set (ParamIDs::arp (0, "Octaves"), octaves)
+             .set (ParamIDs::arp (0, "Gate"), gate);
+        };
+        const auto fm = [] (Builder& b, int o, float ratio, float amount)
+        {
+            b.osc (o, "FmSource", 0.0f).osc (o, "FmAmount", amount).osc (o, "ModGrid", 0.0f)
+             .osc (o, "ModRate", 0.5f + std::log2 (ratio) / 8.0f);
+        };
+        const auto wt = [] (Builder& b, int o, const char* name, float index, float volume)
+        {
+            b.osc (o, "On", 1.0f).osc (o, "Wave", wavetable).osc (o, "Table", table (name)).osc (o, "WtIndex", index).osc (o, "Volume", volume);
+        };
+        const auto finish = [] (Builder& b, RT room, float size, float mix)
+        {
+            macros (b, "BRIGHT", "SPACE", "RESLEEVE");
+            reverb (b, room, size, mix, 20.0f, 5.0f);
+            space (b);
+        };
+
+        // ---- LEADS -------------------------------------------------------------------------------------------
+        auto envoy = x.make ("Envoy Lead", 1, { "Lead", "Bay City", "Mono", "Hard" },
+            "Bay City's streets and the Envoy hunting through them: a hard, focused lead. The Hard Sync wavetable swept by "
+            "an envelope on every note, driven through a tight filter, a quick glide and a vibrato that waits. MACRO 3: "
+            "RESLEEVE, the hunter in a new body every turn. MOD WHEEL: the sweep further. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        wt (envoy, 0, "Hard Sync", 0.3f, 0.5f);
+        envoy.osc (0, "VibAmount", 10.0f).osc (0, "VibRate", 5.5f).osc (0, "VibFade", 500.0f);
+        pkShot (envoy, 0, { { 0.0f, 1.0f, -0.4f }, { 0.35f, 0.0f, 0.0f } });
+        route (envoy, "env1", ParamIDs::osc (0, "WtIndex"), 0.45f);
+        on (envoy, 1, pulse, 0.18f);
+        envoy.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.3f);
+        envoy.filter (FilterType::lp24, 3000.0f, 0.2f, 0.2f).filterEnvelope (0.0f, 300.0f, 0.6f, 300.0f)
+             .set (ParamIDs::fltKey, 0.4f).set (ParamIDs::fltDrive, 0.55f)
+             .ampEnvelope (3.0f, 300.0f, 0.85f, 250.0f)
+             .mono (30.0f);
+        route (envoy, "modWheel", ParamIDs::osc (0, "WtIndex"), 0.3f);
+        route (envoy, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (envoy, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
+        finish (envoy, RT::plate, 0.5f, 0.12f);
+        resleeve (envoy, { 2, 1.0f, 0.4f, 0.6f, 0.1f });
+        envoy.set (ParamIDs::patchLevel, -7.6f);
+        x.add (envoy);
+
+        auto bancroft = x.make ("Bancroft's Fanfare", 2, { "Lead", "Aerium", "FM", "Cold" },
+            "The Meths' tower above the clouds and the man who has lived three hundred years: cold, regal brass, made by FM "
+            "rather than by saws, so it is glassy and hard where a warm brass would glow. A sine pushed by a sine at the same "
+            "pitch, its brightness swelling in on each note, a narrow pulse an octave up. MACRO 3: RESLEEVE, the old man "
+            "trying on new bodies. MOD WHEEL: brassier. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        bancroft.osc (0, "Wave", sine).osc (0, "Volume", 0.46f).osc (0, "PhaseRand", 0.0f);
+        fm (bancroft, 0, 1.0f, 0.2f);
+        pkShot (bancroft, 0, { { 0.0f, 0.0f, 0.4f }, { 0.12f, 1.0f, 0.0f }, { 0.6f, 0.6f, 0.0f } });
+        route (bancroft, "env1", ParamIDs::osc (0, "FmAmount"), 0.25f);
+        on (bancroft, 1, pulse, 0.1f);
+        bancroft.osc (1, "Transpose", 12.0f).osc (1, "Width", 0.15f);
+        bancroft.filter (FilterType::lp12, 6000.0f, 0.0f, 0.0f)
+                .ampEnvelope (30.0f, 500.0f, 0.85f, 400.0f)
+                .mono (60.0f);
+        route (bancroft, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.2f);
+        route (bancroft, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (bancroft, RT::cathedral, 0.75f, 0.2f);
+        resleeve (bancroft, { 1, 1.0f, 0.5f, 0.4f, 0.25f });
+        bancroft.set (ParamIDs::patchLevel, 3.9f);
+        x.add (bancroft);
+
+        auto poe = x.make ("Poe's Voice", 3, { "Lead", "Stack", "Vocal", "Synthetic" },
+            "The hotel's AI, a poet who only plays at being human: a warm, synthetic singing lead. The Vowels table moving "
+            "slowly through its vowels, through the VOICE filter, a gentle glide and a singer's vibrato. MACRO 3: "
+            "RESLEEVE, the AI choosing a new face. MOD WHEEL: more vibrato. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        wt (poe, 0, "Vowels", 0.4f, 1.3f);
+        poe.osc (0, "VibAmount", 16.0f).osc (0, "VibRate", 5.2f).osc (0, "VibFade", 400.0f);
+        lfo (poe, 0, LW::sine, 0.2f);
+        route (poe, "lfo1", ParamIDs::osc (0, "WtIndex"), 0.25f);
+        poe.set (ParamIDs::voiceOn, 1.0f).set (ParamIDs::voiceVowel, 0.4f).set (ParamIDs::voiceSize, 0.6f).set (ParamIDs::voiceMix, 0.7f);
+        poe.filter (FilterType::lp24, 4500.0f, 0.1f, 0.1f)
+           .ampEnvelope (40.0f, 400.0f, 0.9f, 450.0f)
+           .mono (80.0f);
+        route (poe, "modWheel", ParamIDs::osc (0, "VibAmount"), 0.3f);
+        route (poe, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (poe, "1/4", 0.3f, 0.12f, false, 5.0f);
+        finish (poe, RT::hall, 0.7f, 0.2f);
+        resleeve (poe, { 2, 0.6f, 0.5f, 0.35f, 0.35f });
+        poe.set (ParamIDs::patchLevel, -1.9f);
+        x.add (poe);
+
+        // ---- PADS --------------------------------------------------------------------------------------------
+        auto bay = x.make ("Bay City Rain", 4, { "Pad", "Bay City", "Dark", "Digital" },
+            "Bay City under its endless storm, heard from inside a sleeve: a dark, digital pad, the Comb Sweep wavetable "
+            "drifting slowly, a cold hiss of air through a high band, nothing warm in it. MACRO 3: RESLEEVE, the city "
+            "heard through different bodies. MOD WHEEL: more hiss. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        wt (bay, 0, "Comb Sweep", 0.3f, 0.45f);
+        unison (bay, 0, 4, 0.6f, 0.12f, 0.9f);
+        lfo (bay, 0, LW::triangle, 0.07f);
+        route (bay, "lfo1", ParamIDs::osc (0, "WtIndex"), 0.3f);
+        noiseOsc (bay, 1, 0.05f, 0.1f);
+        bay.filter (FilterType::lp24, 1800.0f, 0.15f, 0.1f)
+           .ampEnvelope (900.0f, 1000.0f, 0.9f, 2000.0f);
+        route (bay, "modWheel", ParamIDs::osc (1, "Volume"), 0.08f);
+        route (bay, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (bay, RT::hall, 0.8f, 0.24f);
+        resleeve (bay, { 2, 1.0f, 0.6f, 0.4f, 0.6f });
+        bay.set (ParamIDs::patchLevel, -4.7f);
+        x.add (bay);
+
+        auto clouds = x.make ("Above The Clouds", 5, { "Pad", "Aerium", "Glass", "Weightless" },
+            "The Meths' world, built above the clouds where the sun always shines: a glassy, weightless pad. Sines struck "
+            "gently with FM at a bell's ratio so they glint, a fifth above them, slow to arrive and slower to leave, a long "
+            "ping-pong echo. MACRO 3: RESLEEVE, the view changing body. MOD WHEEL: more glint. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        clouds.osc (0, "Wave", sine).osc (0, "Volume", 0.36f).osc (0, "PhaseRand", 0.0f)
+              .osc (0, "Ch1On", 1.0f).osc (0, "Ch1Coarse", 7.0f).osc (0, "Ch1Vol", 0.5f);
+        fm (clouds, 0, 3.5f, 0.12f);
+        unison (clouds, 0, 3, 0.6f, 0.08f, 1.0f);
+        on (clouds, 1, triangle, 0.12f);
+        clouds.osc (1, "Transpose", 24.0f);
+        clouds.filter (FilterType::lp12, 8000.0f, 0.0f, 0.0f)
+              .ampEnvelope (1200.0f, 1500.0f, 0.9f, 2600.0f);
+        route (clouds, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (clouds, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (clouds, "1/4 dotted", 0.45f, 0.18f, true, 6.0f);
+        finish (clouds, RT::hall, 0.9f, 0.26f);
+        resleeve (clouds, { 1, 1.0f, 0.3f, 0.3f, 0.8f });
+        clouds.set (ParamIDs::patchLevel, -7.1f);
+        x.add (clouds);
+
+        auto needlecast = x.make ("Needlecast", 6, { "Pad", "Stack", "Shimmer", "Data" },
+            "A mind sent across light-years as data: a shimmering pad, the FM Sweep wavetable running quickly back and forth "
+            "so it flickers, lightly crushed, a high triangle shimmering over it. MACRO 3: RESLEEVE, arriving in a new body. "
+            "MOD WHEEL: a faster flicker. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        wt (needlecast, 0, "FM Sweep", 0.5f, 0.42f);
+        needlecast.osc (0, "Crush", 0.15f).osc (0, "CrushMode", 0.0f);
+        unison (needlecast, 0, 3, 0.6f, 0.1f, 0.9f);
+        lfo (needlecast, 0, LW::triangle, 3.0f);
+        route (needlecast, "lfo1", ParamIDs::osc (0, "WtIndex"), 0.25f);
+        on (needlecast, 1, triangle, 0.1f);
+        needlecast.osc (1, "Transpose", 19.0f).osc (1, "VibAmount", 12.0f).osc (1, "VibRate", 7.0f);
+        needlecast.filter (FilterType::lp24, 3500.0f, 0.15f, 0.1f)
+                  .ampEnvelope (700.0f, 1000.0f, 0.9f, 2200.0f);
+        route (needlecast, "modWheel", ParamIDs::lfo (0, "Rate"), 0.2f);
+        route (needlecast, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (needlecast, "1/8 dotted", 0.5f, 0.16f, true, 6.0f);
+        finish (needlecast, RT::digital, 0.8f, 0.24f);
+        resleeve (needlecast, { 2, 1.0f, 0.5f, 0.6f, 0.4f });
+        needlecast.set (ParamIDs::patchLevel, -7.0f);
+        x.add (needlecast);
+
+        // ---- BASSES ------------------------------------------------------------------------------------------
+        auto neurachem = x.make ("Neurachem Bass", 7, { "Bass", "Bay City", "Reese", "Snarl" },
+            "The street drug and the implant that make a fighter faster than thought: a snarling drum-and-bass reese, two "
+            "saws a few cents apart beating against each other through a band that sweeps, a sine under it. MACRO 3: "
+            "RESLEEVE, the fighter in a new body every turn. MOD WHEEL: a faster sweep. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        neurachem.osc (0, "Wave", saw).osc (0, "Volume", 0.36f);
+        unison (neurachem, 0, 2, 1.0f, 0.18f, 0.3f);
+        on (neurachem, 1, saw, 0.3f);
+        neurachem.osc (1, "Fine", -14.0f);
+        on (neurachem, 2, sine, 0.4f);
+        neurachem.osc (2, "Transpose", -12.0f).osc (2, "Filter", 0.0f);
+        neurachem.filter (FilterType::lp24, 700.0f, 0.35f, 0.15f)
+                 .set (ParamIDs::fltKey, 0.3f).set (ParamIDs::fltDrive, 0.6f)
+                 .ampEnvelope (2.0f, 400.0f, 0.9f, 150.0f)
+                 .mono (15.0f);
+        lfo (neurachem, 0, LW::sine, 0.6f);
+        route (neurachem, "lfo1", ParamIDs::fltCutoff, 0.15f);
+        route (neurachem, "modWheel", ParamIDs::lfo (0, "Rate"), 0.3f);
+        route (neurachem, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (neurachem, RT::room, 0.4f, 0.05f);
+        resleeve (neurachem, { 2, 1.0f, 0.4f, 0.7f, 0.08f });
+        neurachem.set (ParamIDs::patchLevel, -8.1f);
+        x.add (neurachem);
+
+        auto money = x.make ("Meth Money", 8, { "Bass", "Aerium", "Sub", "Smooth" },
+            "Old money, three centuries of it: a smooth, expensive bass, a sine underneath and a soft square beside it "
+            "through a warm filter that opens a little on each note, sliding between notes without a hair out of place. "
+            "MACRO 3: RESLEEVE, the money changing hands. MOD WHEEL: more of the square. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        money.osc (0, "Wave", sine).osc (0, "Volume", 0.42f).osc (0, "PhaseRand", 0.0f).osc (0, "Filter", 0.0f);
+        on (money, 1, pulse, 0.3f);
+        money.osc (1, "Width", 0.5f);
+        money.filter (FilterType::lp12, 450.0f, 0.2f, 0.3f).filterEnvelope (5.0f, 350.0f, 0.4f, 200.0f)
+             .set (ParamIDs::fltKey, 0.6f)
+             .ampEnvelope (5.0f, 400.0f, 0.95f, 200.0f)
+             .mono (70.0f);
+        route (money, "modWheel", ParamIDs::osc (1, "Volume"), 0.15f);
+        route (money, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (money, RT::room, 0.4f, 0.04f);
+        resleeve (money, { 1, 0.5f, 0.5f, 0.3f, 0.2f });
+        money.set (ParamIDs::patchLevel, 0.7f);
+        x.add (money);
+
+        auto death = x.make ("Real Death", 9, { "Bass", "Stack", "Drop", "Crushing" },
+            "The only death that counts, the stack destroyed: a crushing, final drop. Every note falls an octave into "
+            "itself, the Wavefold table driven hard, a square underneath, the filter slamming shut. MACRO 3: RESLEEVE, no "
+            "body to come back to. MOD WHEEL: more fold. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        wt (death, 0, "Wavefold", 0.45f, 0.4f);
+        on (death, 1, pulse, 0.3f);
+        death.osc (1, "Transpose", -12.0f).osc (1, "Width", 0.5f);
+        pkBend (death, 12.0f, 0.35f, 0.5f);
+        death.filter (FilterType::lp24, 900.0f, 0.3f, 0.4f).filterEnvelope (0.0f, 400.0f, 0.3f, 300.0f)
+             .set (ParamIDs::fltKey, 0.3f).set (ParamIDs::fltDrive, 0.7f)
+             .ampEnvelope (2.0f, 500.0f, 0.8f, 250.0f)
+             .mono (0.0f);
+        route (death, "modWheel", ParamIDs::osc (0, "WtIndex"), 0.3f);
+        route (death, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (death, RT::room, 0.5f, 0.06f);
+        resleeve (death, { 2, 1.0f, 0.6f, 0.8f, 0.05f });
+        death.set (ParamIDs::patchLevel, -7.4f);
+        x.add (death);
+
+        // ---- KEYS --------------------------------------------------------------------------------------------
+        auto raven = x.make ("Raven Hotel Keys", 10, { "Keys", "Bay City", "Piano", "Old" },
+            "The old hotel run by an AI who loves the past: an old-world piano, a sine struck with FM that fades as the "
+            "note rings, a soft hammer of noise, a second string a hair out of tune. MACRO 3: RESLEEVE, the hotel's guests "
+            "changing bodies. MOD WHEEL: a harder hammer. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        raven.osc (0, "Wave", sine).osc (0, "Volume", 0.42f).osc (0, "PhaseRand", 0.0f);
+        fm (raven, 0, 1.0f, 0.2f);
+        pkShot (raven, 0, { { 0.0f, 1.0f, -0.6f }, { 0.5f, 0.0f, 0.0f } });
+        route (raven, "env1", ParamIDs::osc (0, "FmAmount"), 0.3f);
+        on (raven, 1, triangle, 0.16f);
+        raven.osc (1, "Fine", 4.0f);
+        pkStrike (raven, 2, 1, 0.06f, 30.0f, 0.4f);
+        raven.filter (FilterType::lp12, 4200.0f, 0.0f, 0.2f).filterEnvelope (0.0f, 800.0f, 0.4f, 600.0f)
+             .set (ParamIDs::fltKey, 0.5f)
+             .ampEnvelope (1.0f, 2500.0f, 0.2f, 700.0f);
+        pkVelocity (raven, 0.5f, 0.3f, 0.6f);
+        route (raven, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.2f);
+        route (raven, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (raven, RT::room, 0.6f, 0.16f);
+        resleeve (raven, { 1, 1.0f, 0.5f, 0.4f, 0.3f });
+        raven.set (ParamIDs::patchLevel, -4.1f);
+        x.add (raven);
+
+        auto head = x.make ("Head In The Clouds", 11, { "Keys", "Aerium", "Electric Piano", "Decadent" },
+            "The floating pleasure house above Bay City: a decadent electric piano, a tine struck with FM at fourteen times "
+            "its pitch, a bell on top, a slow tremolo swaying between the sides. MACRO 3: RESLEEVE, the night in a new body "
+            "every turn. MOD WHEEL: a deeper tremolo. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        head.osc (0, "Wave", sine).osc (0, "Volume", 0.42f).osc (0, "PhaseRand", 0.0f);
+        fm (head, 0, 14.0f, 0.12f);
+        pkShot (head, 0, { { 0.0f, 1.0f, -0.7f }, { 0.25f, 0.0f, 0.0f } });
+        route (head, "env1", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        on (head, 1, sine, 0.14f);
+        head.osc (1, "Transpose", 12.0f).osc (1, "PhaseRand", 0.0f);
+        head.filter (FilterType::lp12, 5000.0f, 0.0f, 0.0f)
+            .ampEnvelope (1.0f, 2000.0f, 0.35f, 600.0f);
+        pkVelocity (head, 0.3f, 0.2f, 0.5f);
+        chorus (head, ParamIDs::modIds, MT::autoPan, 0.35f, 0.4f, 0.5f);
+        route (head, "modWheel", ParamIDs::modIds.depth, 0.3f);
+        route (head, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (head, RT::plate, 0.6f, 0.16f);
+        resleeve (head, { 2, 1.0f, 0.4f, 0.4f, 0.3f });
+        head.set (ParamIDs::patchLevel, -4.4f);
+        x.add (head);
+
+        auto interrogation = x.make ("Virtual Interrogation", 12, { "Keys", "Stack", "Glitch", "Cold" },
+            "Questioned inside a simulation where pain can be repeated for ever: cold, glitching keys. The Bit Steps table "
+            "crushed to a few levels, each note held in jagged steps, a cold square chime over it, dying fast. MACRO 3: "
+            "RESLEEVE, the subject in one body after another. MOD WHEEL: more crush. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        wt (interrogation, 0, "Bit Steps", 0.6f, 0.4f);
+        interrogation.osc (0, "Crush", 0.35f).osc (0, "CrushMode", 0.0f);
+        on (interrogation, 1, pulse, 0.1f);
+        interrogation.osc (1, "Transpose", 24.0f).osc (1, "Width", 0.5f);
+        pkPartial (interrogation, 1, 0, 0.1f, 0.3f);
+        interrogation.filter (FilterType::lp24, 4000.0f, 0.15f, 0.2f).filterEnvelope (0.0f, 400.0f, 0.3f, 300.0f)
+                     .ampEnvelope (1.0f, 900.0f, 0.15f, 400.0f);
+        route (interrogation, "modWheel", ParamIDs::osc (0, "Crush"), 0.3f);
+        route (interrogation, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (interrogation, "1/16 dotted", 0.35f, 0.12f, true, 5.0f);
+        finish (interrogation, RT::digital, 0.5f, 0.12f);
+        resleeve (interrogation, { 2, 1.0f, 0.5f, 0.8f, 0.05f });
+        interrogation.set (ParamIDs::patchLevel, -1.6f);
+        x.add (interrogation);
+
+        // ---- ARPS --------------------------------------------------------------------------------------------
+        auto chase = x.make ("Street Chase", 13, { "Arp", "Bay City", "Rolling", "Fast" },
+            "A chase on foot through Bay City's streets: a fast, rolling drum-and-bass arp, a detuned saw tumbling up and "
+            "down your chord in sixteenths over two octaves, the filter snapping on every step. MACRO 3: RESLEEVE, the chase "
+            "jumping bodies. MOD WHEEL: brighter. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        chase.osc (0, "Wave", saw).osc (0, "Volume", 0.4f);
+        unison (chase, 0, 3, 0.6f, 0.12f, 0.6f);
+        arpOn (chase, { 0 }, AM::upDown, "1/16", 2.0f, 0.5f);
+        on (chase, 1, sine, 0.2f);   // the keys layer under the arp
+        chase.osc (1, "Transpose", -12.0f).osc (1, "Filter", 0.0f);
+        chase.filter (FilterType::lp24, 1500.0f, 0.3f, 0.45f).filterEnvelope (0.0f, 150.0f, 0.2f, 100.0f)
+             .set (ParamIDs::fltKey, 0.5f)
+             .ampEnvelope (1.0f, 200.0f, 0.5f, 120.0f);
+        route (chase, "modWheel", ParamIDs::fltCutoff, 0.2f);
+        route (chase, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (chase, "1/8", 0.3f, 0.1f, true, 4.0f);
+        finish (chase, RT::room, 0.5f, 0.1f);
+        resleeve (chase, { 2, 1.0f, 0.5f, 0.6f, 0.05f });
+        chase.set (ParamIDs::patchLevel, 1.6f);
+        x.add (chase);
+
+        auto traffic = x.make ("Sky Traffic", 14, { "Arp", "Aerium", "Smooth", "Pulse" },
+            "Air-cars gliding between the towers: smooth pulses, a soft sine and triangle stepping up your chord in eighths, "
+            "each step rounded, a long echo trailing behind like lights in the dark. MACRO 3: RESLEEVE, the traffic in "
+            "different bodies. MOD WHEEL: longer steps. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        traffic.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
+        on (traffic, 1, triangle, 0.2f);
+        traffic.osc (1, "Transpose", 12.0f);
+        arpOn (traffic, { 0, 1 }, AM::up, "1/8", 2.0f, 0.7f);
+        traffic.filter (FilterType::lp12, 3500.0f, 0.0f, 0.0f)
+               .ampEnvelope (20.0f, 400.0f, 0.6f, 300.0f);
+        route (traffic, "modWheel", ParamIDs::arp (0, "Gate"), 0.25f);
+        route (traffic, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (traffic, "1/4 dotted", 0.5f, 0.2f, true, 5.0f);
+        finish (traffic, RT::hall, 0.7f, 0.18f);
+        resleeve (traffic, { 1, 1.0f, 0.4f, 0.3f, 0.4f });
+        traffic.set (ParamIDs::patchLevel, 0.1f);
+        x.add (traffic);
+
+        auto data = x.make ("Stack Data", 15, { "Arp", "Stack", "Random", "Ticking" },
+            "A mind's data streaming off its stack: a ticking stream of code, a narrow pulse picking notes of your chord at "
+            "random in thirty-seconds, very short, a crushed tick on each. MACRO 3: RESLEEVE, the data written into a new "
+            "body. MOD WHEEL: more crush. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        data.osc (0, "Wave", pulse).osc (0, "Width", 0.12f).osc (0, "Volume", 0.4f).osc (0, "Crush", 0.15f).osc (0, "CrushMode", 0.0f);
+        arpOn (data, { 0 }, AM::random, "1/32", 3.0f, 0.3f);
+        data.filter (FilterType::hp12, 300.0f, 0.1f, 0.0f)
+            .ampEnvelope (1.0f, 80.0f, 0.2f, 60.0f);
+        route (data, "modWheel", ParamIDs::osc (0, "Crush"), 0.3f);
+        route (data, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (data, "1/16 dotted", 0.4f, 0.14f, true, 6.0f);
+        finish (data, RT::digital, 0.5f, 0.12f);
+        resleeve (data, { 2, 1.0f, 0.5f, 0.6f, 0.05f });
+        data.set (ParamIDs::patchLevel, 4.3f);
+        x.add (data);
+
+        // ---- PLUCKS ------------------------------------------------------------------------------------------
+        auto snap = x.make ("Sleeve Snap", 16, { "Pluck", "Bay City", "Sync", "Sharp" },
+            "A body taken off the rack and woken: a sharp, snapping pluck, a saw synced to a chirp that falls in a few "
+            "milliseconds, a click of noise on the strike, a resonant filter snapping shut. MACRO 3: RESLEEVE, a new sleeve "
+            "each turn. MOD WHEEL: more chirp. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        snap.osc (0, "Wave", saw).osc (0, "Volume", 0.42f)
+            .osc (0, "SyncAmount", 0.15f).osc (0, "SyncEnv", 0.6f).osc (0, "SyncEnvTime", 60.0f);
+        pkStrike (snap, 1, 0, 0.14f, 6.0f, 0.05f);
+        snap.filter (FilterType::lp24, 2800.0f, 0.55f, 0.5f).filterEnvelope (0.0f, 120.0f, 0.0f, 120.0f)
+            .set (ParamIDs::fltKey, 0.6f)
+            .ampEnvelope (1.0f, 250.0f, 0.05f, 200.0f);
+        pkVelocity (snap, 0.5f, 0.3f, 0.5f);
+        route (snap, "modWheel", ParamIDs::osc (0, "SyncEnv"), 0.3f);
+        route (snap, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (snap, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
+        finish (snap, RT::room, 0.5f, 0.1f);
+        resleeve (snap, { 2, 1.0f, 0.5f, 0.6f, 0.05f });
+        snap.set (ParamIDs::patchLevel, 3.3f);
+        x.add (snap);
+
+        auto glass = x.make ("Champagne Glass", 17, { "Pluck", "Aerium", "Crystal", "Bright" },
+            "A toast in the Meths' sky-palace: a crystal pluck, a sine struck by FM at a glass's ratio, ringing high and "
+            "thin, a second ring a twelfth above fading first. MACRO 3: RESLEEVE, the glass in other hands. MOD WHEEL: a "
+            "brighter strike. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        glass.osc (0, "Wave", sine).osc (0, "Volume", 0.42f).osc (0, "PhaseRand", 0.0f);
+        fm (glass, 0, 5.4f, 0.22f);
+        pkShot (glass, 0, { { 0.0f, 1.0f, -0.6f }, { 0.2f, 0.0f, 0.0f } });
+        route (glass, "env1", ParamIDs::osc (0, "FmAmount"), 0.2f);
+        on (glass, 1, sine, 0.12f);
+        glass.osc (1, "Transpose", 31.0f).osc (1, "PhaseRand", 0.0f);
+        pkPartial (glass, 1, 1, 0.12f, 0.4f);
+        glass.filter (FilterType::lp12, 10000.0f, 0.0f, 0.0f)
+             .ampEnvelope (1.0f, 1200.0f, 0.05f, 900.0f);
+        pkVelocity (glass, 0.4f, 0.2f, 0.5f);
+        route (glass, "modWheel", ParamIDs::osc (0, "FmAmount"), 0.15f);
+        route (glass, "macro1", ParamIDs::fltCutoff, 0.2f);
+        delay (glass, "1/4", 0.35f, 0.14f, true, 6.0f);
+        finish (glass, RT::hall, 0.8f, 0.22f);
+        resleeve (glass, { 1, 1.0f, 0.3f, 0.3f, 0.3f });
+        glass.set (ParamIDs::patchLevel, -3.9f);
+        x.add (glass);
+
+        auto spinal = x.make ("Spinal Click", 18, { "Pluck", "Stack", "Click", "Deep" },
+            "A stack clicking home into a spine: a deep, clicking pluck, a sine thumping down a fifth into the note, a hard "
+            "click of noise and a low square tail. MACRO 3: RESLEEVE, the stack in a new spine each turn. MOD WHEEL: a "
+            "deeper thump. MACROS: BRIGHT, SPACE, RESLEEVE.");
+        spinal.osc (0, "Wave", sine).osc (0, "Volume", 0.5f).osc (0, "PhaseRand", 0.0f);
+        pkBend (spinal, 7.0f, 0.06f, 0.6f);
+        pkStrike (spinal, 1, 0, 0.18f, 4.0f, 0.0f);
+        on (spinal, 2, pulse, 0.12f);
+        spinal.osc (2, "Transpose", -12.0f).osc (2, "Width", 0.3f);
+        spinal.filter (FilterType::lp24, 2000.0f, 0.15f, 0.3f).filterEnvelope (0.0f, 120.0f, 0.1f, 120.0f)
+              .set (ParamIDs::fltKey, 0.4f)
+              .ampEnvelope (1.0f, 350.0f, 0.05f, 250.0f);
+        pkVelocity (spinal, 0.5f, 0.3f, 0.5f);
+        route (spinal, "modWheel", ParamIDs::pitchEnvRange, 0.2f);
+        route (spinal, "macro1", ParamIDs::fltCutoff, 0.2f);
+        finish (spinal, RT::room, 0.5f, 0.1f);
+        resleeve (spinal, { 2, 1.0f, 0.5f, 0.7f, 0.05f });
+        spinal.set (ParamIDs::patchLevel, -0.8f);
+        x.add (spinal);
+
+        // The owner's picks of Zampler's Liquid DnB, Colours and Synth Massive, as sampled. RESLEEVE at 0.
+        const auto bankText = juce::String ("RESLEEVE (at each turn the same notes jump into a new sleeve, in time with the song).");
+        const std::function<void (Builder&, const juce::String&)> bankFinish = [=] (Builder& b, const juce::String& type)
+        {
+            macros (b, "ECHO", "SPACE", "RESLEEVE");
+            if (type == "Pad")
+                resleeve (b, { 2, 1.0f, 0.5f, 0.4f, 0.6f });
+            else if (type == "Bass")
+                resleeve (b, { 2, 1.0f, 0.5f, 0.7f, 0.05f });
+            else if (type == "Drums")
+                resleeve (b, { 1, 0.5f, 0.5f, 0.6f, 0.05f });
+            else if (type == "Lead")
+                resleeve (b, { 2, 1.0f, 0.5f, 0.5f, 0.15f });
+            else
+                resleeve (b, { 2, 1.0f, 0.5f, 0.5f, 0.2f });
+        };
+        auto last = zamplerBank (x, libraries::zamplerLiquidDnB(), aeriumLiquid, "Liquid DnB", bankText, bankFinish, 18);
+        last = zamplerBank (x, libraries::zamplerColours(), aeriumColours, "Colours", bankText, bankFinish, last);
+        zamplerBank (x, libraries::zamplerSynthMassive(), aeriumSynthMassive, "Synth Massive", bankText, bankFinish, last);
+    }
+
 }
 
     // GUNSLINGER (0.84.0, the owner's theme and name: the spaghetti-western sound, our own sounds and phrases; no film,
@@ -30873,6 +31388,114 @@ const std::vector<RejectedPreset>& rejectedPresets()
         { "KG", "Nature Born", "Ethnic Symphony", "PD Nature Born" },
         { "KG", "Asian Style", "Ethnic Symphony", "SY Asian Style" },
         { "KG", "Drums And Synths", "Ethnic Symphony", "SY Drums And Synths" },
+        // AERIUM (1.75.0): the owner's unstarred Liquid DnB (13), Colours (11) and Synth Massive (11) auditions, and all of
+        // Deep Horizons (71, every one a copy of recordings other banks play). Named " (pack)" where a preset has the name.
+        { "AE", "Hyper Saw", "Liquid DnB", "LD Hyper Saw" },
+        { "AE", "It Can Do House", "Liquid DnB", "LD It Can Do House" },
+        { "AE", "Drunk Birds", "Liquid DnB", "PD Drunk Birds" },
+        { "AE", "Chunky", "Liquid DnB", "BS Chunky" },
+        { "AE", "Fatty Boom Boom", "Liquid DnB", "BS Fatty Boom Boom" },
+        { "AE", "House Me", "Liquid DnB", "BS House Me" },
+        { "AE", "Kickboxer", "Liquid DnB", "BS Kickboxer" },
+        { "AE", "Pumpernickel", "Liquid DnB", "BS Pumpernickel" },
+        { "AE", "Reaction", "Liquid DnB", "BS Reaction" },
+        { "AE", "Tower Taurus", "Liquid DnB", "BS Tower Taurus" },
+        { "AE", "Slow - Deep House", "Liquid DnB", "SY Slow - Deep House" },
+        { "AE", "Tuned Bongo - Prism", "Liquid DnB", "SY Tuned Bongo - Prism" },
+        { "AE", "Warm - Deep House", "Liquid DnB", "SY Warm - Deep House" },
+        { "AE", "Gollum", "Colours", "LD Gollum" },
+        { "AE", "Indiana Bones", "Colours", "LD Indiana Bones" },
+        { "AE", "Stranger", "Colours", "LD Stranger" },
+        { "AE", "Alpha Bravo", "Colours", "PD Alpha Bravo" },
+        { "AE", "Glass House", "Colours", "PD Glass House" },
+        { "AE", "Graindead", "Colours", "PD Graindead" },
+        { "AE", "Harpcore", "Colours", "BS Harpcore" },
+        { "AE", "Slapdance", "Colours", "BS Slapdance" },
+        { "AE", "Terminate", "Colours", "BS Terminate" },
+        { "AE", "Blipper", "Colours", "SY Blipper" },
+        { "AE", "Endless Keys", "Colours", "SY Endless Keys" },
+        { "AE", "Old Fart Happiness", "Synth Massive", "LD Old Fart Happiness" },
+        { "AE", "Wide N Bright", "Synth Massive", "LD Wide N Bright" },
+        { "AE", "Clubber", "Synth Massive", "BS Clubber" },
+        { "AE", "Whacky Boom", "Synth Massive", "BS Whacky Boom" },
+        { "AE", "X-Fat", "Synth Massive", "BS X-Fat" },
+        { "AE", "Dub Chorder", "Synth Massive", "SY Dub Chorder" },
+        { "AE", "Heavy Wood", "Synth Massive", "SY Heavy Wood" },
+        { "AE", "Playful Strikes", "Synth Massive", "SY Playful Strikes" },
+        { "AE", "Rigger", "Synth Massive", "SY Rigger" },
+        { "AE", "Some Byte Free", "Synth Massive", "SY Some Byte Free" },
+        { "AE", "Zynth Brazz", "Synth Massive", "SY Zynth Brazz" },
+        { "AE", "Alienated Bass I (Deep Horizons)", "Deep Horizons", "BS Alienated Bass I" },
+        { "AE", "Alienated Bass II (Deep Horizons)", "Deep Horizons", "BS Alienated Bass II" },
+        { "AE", "Choppy Bass (Deep Horizons)", "Deep Horizons", "BS Choppy Bass" },
+        { "AE", "Classic Friends (Deep Horizons)", "Deep Horizons", "BS Classic Friends" },
+        { "AE", "Dirtbass (Deep Horizons)", "Deep Horizons", "BS Dirtbass" },
+        { "AE", "Dubber (Deep Horizons)", "Deep Horizons", "BS Dubber" },
+        { "AE", "House Party (Deep Horizons)", "Deep Horizons", "BS House Party" },
+        { "AE", "Lowender (Deep Horizons)", "Deep Horizons", "BS Lowender" },
+        { "AE", "Mini M-Bass", "Deep Horizons", "BS Mini M-Bass" },
+        { "AE", "No Grit Like This (Deep Horizons)", "Deep Horizons", "BS No Grit Like This" },
+        { "AE", "OB Vibes", "Deep Horizons", "BS OB Vibes" },
+        { "AE", "Real Wombat (Deep Horizons)", "Deep Horizons", "BS Real Wombat" },
+        { "AE", "Running Man (Deep Horizons)", "Deep Horizons", "BS Running Man" },
+        { "AE", "Screambass (Deep Horizons)", "Deep Horizons", "BS Screambass" },
+        { "AE", "Smash Bass (Deep Horizons)", "Deep Horizons", "BS Smash Bass" },
+        { "AE", "Smooth Operator (Deep Horizons)", "Deep Horizons", "BS Smooth Operator" },
+        { "AE", "Timmy Freaks (Deep Horizons)", "Deep Horizons", "BS Timmy Freaks" },
+        { "AE", "Wooden Chest II (Deep Horizons)", "Deep Horizons", "BS Wooden Chest II" },
+        { "AE", "Wub Wab (Deep Horizons)", "Deep Horizons", "BS Wub Wab" },
+        { "AE", "Neural Network (Deep Horizons)", "Deep Horizons", "FX Neural Network" },
+        { "AE", "Rise Of The Downer (Deep Horizons)", "Deep Horizons", "FX Rise Of The Downer" },
+        { "AE", "Ethnica (Deep Horizons)", "Deep Horizons", "IN Ethnica" },
+        { "AE", "Flute Rocker (Deep Horizons)", "Deep Horizons", "IN Flute Rocker" },
+        { "AE", "Honky (Deep Horizons)", "Deep Horizons", "IN Honky" },
+        { "AE", "Soft Guitar (Deep Horizons)", "Deep Horizons", "IN Soft Guitar" },
+        { "AE", "Woods And Synths (Deep Horizons)", "Deep Horizons", "IN Woods And Synths" },
+        { "AE", "Brass Drop (Deep Horizons)", "Deep Horizons", "LD Brass Drop" },
+        { "AE", "Chaos Days (Deep Horizons)", "Deep Horizons", "LD Chaos Days" },
+        { "AE", "Chirping Funk (Deep Horizons)", "Deep Horizons", "LD Chirping Funk" },
+        { "AE", "Depechig", "Deep Horizons", "LD Depechig" },
+        { "AE", "Energy Eater (Deep Horizons)", "Deep Horizons", "LD Energy Eater" },
+        { "AE", "Lead Machine (Deep Horizons)", "Deep Horizons", "LD Lead Machine" },
+        { "AE", "Lead Piano (Deep Horizons)", "Deep Horizons", "LD Lead Piano" },
+        { "AE", "Mountain Chords (Deep Horizons)", "Deep Horizons", "LD Mountain Chords" },
+        { "AE", "Neuropleaser (Deep Horizons)", "Deep Horizons", "LD Neuropleaser" },
+        { "AE", "Poly Canadia (Deep Horizons)", "Deep Horizons", "LD Poly Canadia" },
+        { "AE", "Shami Zen (Deep Horizons)", "Deep Horizons", "LD Shami Zen" },
+        { "AE", "Solo Stringz (Deep Horizons)", "Deep Horizons", "LD Solo Stringz" },
+        { "AE", "Ah Choir", "Deep Horizons", "PD Ah Choir" },
+        { "AE", "Broken Bell Pad (Deep Horizons)", "Deep Horizons", "PD Broken Bell Pad" },
+        { "AE", "Coming Storm (Deep Horizons)", "Deep Horizons", "PD Coming Storm" },
+        { "AE", "English Horn", "Deep Horizons", "PD English Horn" },
+        { "AE", "Falling Bell Pad (Deep Horizons)", "Deep Horizons", "PD Falling Bell Pad" },
+        { "AE", "Fluctuation (Deep Horizons)", "Deep Horizons", "PD Fluctuation" },
+        { "AE", "Glider (Deep Horizons)", "Deep Horizons", "PD Glider" },
+        { "AE", "Hangar Choir (Deep Horizons)", "Deep Horizons", "PD Hangar Choir" },
+        { "AE", "Horny Saws (Deep Horizons)", "Deep Horizons", "PD Horny Saws" },
+        { "AE", "Jam Jarr Pad (Deep Horizons)", "Deep Horizons", "PD Jam Jarr Pad" },
+        { "AE", "Pan Pad (Deep Horizons)", "Deep Horizons", "PD Pan Pad" },
+        { "AE", "R2DBro", "Deep Horizons", "PD R2DBro" },
+        { "AE", "Rebellish (Deep Horizons)", "Deep Horizons", "PD Rebellish" },
+        { "AE", "Reflections (Deep Horizons)", "Deep Horizons", "PD Reflections" },
+        { "AE", "Release Yourself (Deep Horizons)", "Deep Horizons", "PD Release Yourself" },
+        { "AE", "String Quartet (Deep Horizons)", "Deep Horizons", "PD String Quartet" },
+        { "AE", "Tradi Trio (Deep Horizons)", "Deep Horizons", "PD Tradi Trio" },
+        { "AE", "Tragedy (Deep Horizons)", "Deep Horizons", "PD Tragedy" },
+        { "AE", "Ultra Wide Pad (Deep Horizons)", "Deep Horizons", "PD Ultra Wide Pad" },
+        { "AE", "Uranus (Deep Horizons)", "Deep Horizons", "PD Uranus" },
+        { "AE", "Wallis Dream (Deep Horizons)", "Deep Horizons", "PD Wallis Dream" },
+        { "AE", "Belly Ensemble (Deep Horizons)", "Deep Horizons", "SY Belly Ensemble" },
+        { "AE", "Eastern Style (Deep Horizons)", "Deep Horizons", "SY Eastern Style" },
+        { "AE", "Fret Bells (Deep Horizons)", "Deep Horizons", "SY Fret Bells" },
+        { "AE", "Helicopter Harp (Deep Horizons)", "Deep Horizons", "SY Helicopter Harp" },
+        { "AE", "Hyperborea (Deep Horizons)", "Deep Horizons", "SY Hyperborea" },
+        { "AE", "Malletrition (Deep Horizons)", "Deep Horizons", "SY Malletrition" },
+        { "AE", "Otherworld (Deep Horizons)", "Deep Horizons", "SY Otherworld" },
+        { "AE", "Retro Leader (Deep Horizons)", "Deep Horizons", "SY Retro Leader" },
+        { "AE", "Stellar Harps (Deep Horizons)", "Deep Horizons", "SY Stellar Harps" },
+        { "AE", "Synthasia (Deep Horizons)", "Deep Horizons", "SY Synthasia" },
+        { "AE", "Whistle Hustler (Deep Horizons)", "Deep Horizons", "SY Whistle Hustler" },
+        { "AE", "Yellow River (Deep Horizons)", "Deep Horizons", "SY Yellow River" },
     };
     return list;
 }
@@ -30936,6 +31559,7 @@ std::vector<Rig> makeExpansionRigs()
     lostWorld ({ Rig::numBanks + 52, rigs });
     sevenKingdoms ({ Rig::numBanks + 53, rigs });
     oasis ({ Rig::numBanks + 54, rigs });
+    aerium ({ Rig::numBanks + 55, rigs });
     // 1.8.0: the presets that sounded like another bank's, made their own (rigs/DistinctPass.cpp).
     rigpatch::apply (rigs, distinctPassTable());
 

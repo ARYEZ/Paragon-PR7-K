@@ -357,6 +357,7 @@ void ParagonX1AudioProcessor::prepareToPlay (double sampleRate, int samplesPerBl
     rack->warDrums.prepare (sampleRate, preparedBlockSize);
     rack->iceFire.prepare (sampleRate, preparedBlockSize);
     rack->zeroG.prepare (sampleRate, preparedBlockSize);
+    rack->resleeve.prepare (sampleRate, preparedBlockSize);
     rack->infernalBefore.setSize (2, preparedBlockSize);
     for (auto& bus : rack->buses)
     {
@@ -1713,6 +1714,19 @@ effects::WarDrums::Settings ParagonX1AudioProcessor::getWarDrumsSettings() const
     return r;
 }
 
+effects::Resleeve::Settings ParagonX1AudioProcessor::getResleeveSettings() const noexcept
+{
+    effects::Resleeve::Settings r;
+    r.on = isOn (ParamIDs::resleeveOn);
+    r.amount = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("resleeveAmount"), ParamIDs::resleeveAmount));
+    r.sleeves = (int) param (ParamIDs::resleeveSleeves);
+    r.pitch = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("resleevePitch"), ParamIDs::resleevePitch));
+    r.tone = param (ParamIDs::resleeveTone);
+    r.grit = juce::jlimit (0.0f, 1.0f, effectParam (ModDestinations::effect ("resleeveGrit"), ParamIDs::resleeveGrit));
+    r.glide = param (ParamIDs::resleeveGlide);
+    return r;
+}
+
 effects::ZeroG::Settings ParagonX1AudioProcessor::getZeroGSettings() const noexcept
 {
     effects::ZeroG::Settings r;
@@ -2246,6 +2260,9 @@ void ParagonX1AudioProcessor::processChunk (juce::AudioBuffer<float>& buffer, co
         // 1.74.0: the sound floating and landing.
         if (const auto zeroG = getZeroGSettings(); (zeroG.on && zeroG.amount >= 0.001f) || ! rack->zeroG.isResting())
             rack->zeroG.process (block, zeroG, juce::jmax (20.0, hostBpm.load()), piecePpq);
+        // 1.75.0: the sound jumping into a new sleeve at each turn.
+        if (const auto resleeve = getResleeveSettings(); (resleeve.on && resleeve.amount >= 0.001f) || ! rack->resleeve.isResting())
+            rack->resleeve.process (block, resleeve, juce::jmax (20.0, hostBpm.load()), piecePpq);
         rack->crackle.process (block, getCrackleSettings());   // 0.56.0: a counter's clicks
         rack->downpour.addTo (block);                          // 0.57.0: the rain
         // 1.7.0: the trance gate, last, so the reverb, echoes and signature effects are chopped with the sound.

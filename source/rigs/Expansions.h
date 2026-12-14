@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 55> list
+    inline constexpr std::array<Expansion, 56> list
     {{
         { "OFFWORLD", "OW",   // (1.70.0: NEON RAIN renamed, the owner's ask; was code NR)
           "Four neo-noir presets of PR7-K's own (a big polysynth brass lead, a turning drone, string-machine strings and a "
@@ -392,6 +392,15 @@ namespace expansions
           "backwards, the crystal key). Built round ZERO G (1.74.0) and MACRO 3, ZERO G: the sound floats at the end of "
           "every cycle and lands on the bar line with a boom and a pump. Our own sounds. Then Zampler's Peaktime and "
           "Melodic, as sampled (your own copies)." },
+        { "AERIUM", "AE",
+          "Altered Carbon's world of minds stored on stacks and moved between bodies: Bay City's streets (an Envoy's "
+          "hunting lead, rain-dark air, a snarling neurachem bass, the Raven's old piano, a street chase, a sleeve's "
+          "snap), the Meths' towers above the clouds (cold regal brass, weightless glass, a smooth expensive sub, a "
+          "decadent electric piano, air-car pulses, a champagne glass) and the stack itself (the hotel AI's singing "
+          "voice, a mind needlecast across space, real death's drop, glitching interrogation keys, a stream of code, a "
+          "stack clicking home). Built round RESLEEVE (1.75.0) and MACRO 3, RESLEEVE: at each turn the same notes jump "
+          "into a new body. Our own sounds. Then the owner's picks of Zampler's Liquid DnB, Colours and Synth Massive, "
+          "as sampled (your own copies)." },
 
     }};
 }

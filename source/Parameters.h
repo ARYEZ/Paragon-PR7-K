@@ -786,6 +786,16 @@ namespace ParamIDs
     inline constexpr auto zerogAir    = "zerogAir";      // the shimmer
     inline constexpr auto zerogDrop   = "zerogDrop";     // the landing's boom and pump
     inline constexpr auto zerogWidth  = "zerogWidth";    // how wide the float spreads
+
+    // RESLEEVE (1.75.0, version hint 83, effects::Resleeve): AERIUM's signature: the same notes jump into a new
+    // "sleeve" at each turn, in time with the song; in presets.
+    inline constexpr auto resleeveOn      = "resleeveOn";
+    inline constexpr auto resleeveAmount  = "resleeveAmount";    // 0 to 1: how often and how far (the macro's)
+    inline constexpr auto resleeveSleeves = "resleeveSleeves";   // choice: effects::Resleeve::countNames
+    inline constexpr auto resleevePitch   = "resleevePitch";     // HEAVY and SYNTHETIC 0-12 semitones away
+    inline constexpr auto resleeveTone    = "resleeveTone";      // how dark HEAVY and how thin SYNTHETIC
+    inline constexpr auto resleeveGrit    = "resleeveGrit";      // SCARRED's damage
+    inline constexpr auto resleeveGlide   = "resleeveGlide";     // the swap's crossfade, 5-250 ms
     // ORNAMENT (1.6.0, version hint 68, synth::ornament): NIGHT REIGN's signature: trills, mordents and turns in key on
     // the notes played, in time with the song. In presets.
     inline constexpr auto ornOn     = "ornOn";

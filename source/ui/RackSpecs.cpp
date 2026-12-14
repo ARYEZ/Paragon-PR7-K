@@ -636,19 +636,19 @@ namespace
 
 const juce::StringArray& signatureNames()
 {
-    static const juce::StringArray names { "ECHOES", "CRACKLE", "DOWNPOUR", "SIROCCO", "INFERNAL", "AFTERGLOW", "LIGHTTRAIL", "BLACKHOLE", "DILATION", "REMNANT", "PROXIMITY", "HAZE", "SPECTRE", "LEVIATHAN", "NUCLEARSPRING", "BLOOM", "LEGION", "OVERCHARGE", "AFTERMATH", "SUBMERGE", "LOCKSTEP", "COLOSSUS", "CANYON", "JACK-IN", "SWEEP", "REDLINE", "FREEZE TAG", "CROSSROADS", "GEARWORKS", "RAGTIME", "SORT", "WOBBLE", "RUNNER", "PRESS", "POLYMETER", "ORNAMENT", "TRANCE GATE", "TALKBACK", "CARTRIDGE", "SCRATCH", "FLIP", "RELENTLESS", "CLOSING IN", "BLOODRUSH", "DUST", "SEVEN SEALS", "SIDEKICK", "WAR DRUMS", "ICE AND FIRE", "ZERO G" };   // never reorder (0.86.0: HYPERJUMP took LIGHTSPEED's place; 1.16.0: HYPERJUMP and NAVICOMPUTER removed; none of this is saved)
+    static const juce::StringArray names { "ECHOES", "CRACKLE", "DOWNPOUR", "SIROCCO", "INFERNAL", "AFTERGLOW", "LIGHTTRAIL", "BLACKHOLE", "DILATION", "REMNANT", "PROXIMITY", "HAZE", "SPECTRE", "LEVIATHAN", "NUCLEARSPRING", "BLOOM", "LEGION", "OVERCHARGE", "AFTERMATH", "SUBMERGE", "LOCKSTEP", "COLOSSUS", "CANYON", "JACK-IN", "SWEEP", "REDLINE", "FREEZE TAG", "CROSSROADS", "GEARWORKS", "RAGTIME", "SORT", "WOBBLE", "RUNNER", "PRESS", "POLYMETER", "ORNAMENT", "TRANCE GATE", "TALKBACK", "CARTRIDGE", "SCRATCH", "FLIP", "RELENTLESS", "CLOSING IN", "BLOODRUSH", "DUST", "SEVEN SEALS", "SIDEKICK", "WAR DRUMS", "ICE AND FIRE", "ZERO G", "RESLEEVE" };   // never reorder (0.86.0: HYPERJUMP took LIGHTSPEED's place; 1.16.0: HYPERJUMP and NAVICOMPUTER removed; none of this is saved)
     return names;
 }
 
 bool signatureOn (ParagonX1AudioProcessor& p, int signature)
 {
-    const char* ids[] = { ParamIDs::echoOn, ParamIDs::crackleOn, ParamIDs::downpourOn, ParamIDs::siroccoOn, ParamIDs::infernalOn, ParamIDs::afterglowOn, ParamIDs::trailOn, ParamIDs::blackholeOn, ParamIDs::dilationOn, ParamIDs::remnantOn, ParamIDs::proximityOn, ParamIDs::hazeOn, ParamIDs::spectreOn, ParamIDs::leviathanOn, ParamIDs::springOn, ParamIDs::bloomOn, ParamIDs::legionOn, ParamIDs::overchargeOn, ParamIDs::aftermathOn, ParamIDs::submergeOn, ParamIDs::lockstepOn, ParamIDs::colossusOn, ParamIDs::canyonOn, ParamIDs::jackinOn, ParamIDs::sweepOn, ParamIDs::redlineOn, ParamIDs::freezeOn, ParamIDs::crossOn, ParamIDs::gearOn, ParamIDs::ragtimeOn, ParamIDs::sortOn, ParamIDs::wobbleOn, ParamIDs::runnerOn, ParamIDs::pressOn, ParamIDs::polyOn, ParamIDs::ornOn, ParamIDs::tgOn, ParamIDs::talkOn, ParamIDs::cartOn, ParamIDs::scratchOn, ParamIDs::flipOn, ParamIDs::relentlessOn, ParamIDs::closeOn, ParamIDs::rushOn, ParamIDs::dustOn, ParamIDs::sealsOn, ParamIDs::kickOn, ParamIDs::warOn, ParamIDs::icefireOn, ParamIDs::zerogOn };
+    const char* ids[] = { ParamIDs::echoOn, ParamIDs::crackleOn, ParamIDs::downpourOn, ParamIDs::siroccoOn, ParamIDs::infernalOn, ParamIDs::afterglowOn, ParamIDs::trailOn, ParamIDs::blackholeOn, ParamIDs::dilationOn, ParamIDs::remnantOn, ParamIDs::proximityOn, ParamIDs::hazeOn, ParamIDs::spectreOn, ParamIDs::leviathanOn, ParamIDs::springOn, ParamIDs::bloomOn, ParamIDs::legionOn, ParamIDs::overchargeOn, ParamIDs::aftermathOn, ParamIDs::submergeOn, ParamIDs::lockstepOn, ParamIDs::colossusOn, ParamIDs::canyonOn, ParamIDs::jackinOn, ParamIDs::sweepOn, ParamIDs::redlineOn, ParamIDs::freezeOn, ParamIDs::crossOn, ParamIDs::gearOn, ParamIDs::ragtimeOn, ParamIDs::sortOn, ParamIDs::wobbleOn, ParamIDs::runnerOn, ParamIDs::pressOn, ParamIDs::polyOn, ParamIDs::ornOn, ParamIDs::tgOn, ParamIDs::talkOn, ParamIDs::cartOn, ParamIDs::scratchOn, ParamIDs::flipOn, ParamIDs::relentlessOn, ParamIDs::closeOn, ParamIDs::rushOn, ParamIDs::dustOn, ParamIDs::sealsOn, ParamIDs::kickOn, ParamIDs::warOn, ParamIDs::icefireOn, ParamIDs::zerogOn, ParamIDs::resleeveOn };
     return signature >= 0 && signature < (int) std::size (ids) && valueOf (p, ids[signature]) > 0.5f;
 }
 
-std::array<RackUnit::Spec, 53> makeModFxSpecs (ParagonX1AudioProcessor& p, std::function<void (int)> openPage, std::function<void()> chooseSignature)
+std::array<RackUnit::Spec, 54> makeModFxSpecs (ParagonX1AudioProcessor& p, std::function<void (int)> openPage, std::function<void()> chooseSignature)
 {
-    std::array<RackUnit::Spec, 53> specs;
+    std::array<RackUnit::Spec, 54> specs;
     for (int which = 0; which < 2; ++which)
         specs[(size_t) which] = makeModSpec (p, which == 0 ? ParamIDs::modIds : ParamIDs::mod2Ids, which + 1, which == 0 ? "MOD" : "MOD 2",
                                              "PR7-K SERIES  INSERT " + juce::String (which + 1),
@@ -2960,6 +2960,50 @@ std::array<RackUnit::Spec, 53> makeModFxSpecs (ParagonX1AudioProcessor& p, std::
                     content.getHeight() * 0.16f);
         };
         s.onEdit = [openPage] { openPage (52); };
+    }
+
+    // RESLEEVE (1.75.0, AERIUM): the sleeve now in big letters, the turn's bars and the swaps; the keys set AMOUNT
+    // (how often and how far).
+    {
+        auto& s = specs[53];
+        s.name = "RESLEEVE";
+        s.kind = "NEW  BODY  EACH  TURN";
+        s.onParameterIds = { ParamIDs::resleeveOn };
+        s.powerTooltip = "RESLEEVE on or off: the same notes jump into a new sleeve at each turn, in time with the song. Click POWER (the word) or EDIT for its page";
+        struct Stage { const char* name; float amount; const char* tip; };
+        static constexpr Stage stages[] = { { "STACK", 0.25f, "A new sleeve every 4 bars, gently" },
+                                            { "SLEEVE", 0.55f, "A new sleeve every 2 bars" },
+                                            { "ENVOY", 1.0f, "A new sleeve every bar, as far as they go" } };
+        for (int k = 0; k < 3; ++k)
+        {
+            const auto& t = stages[k];
+            s.keys[(size_t) k] = RackUnit::Key { t.name, t.tip,
+                                                 [&p, t] { return std::abs (valueOf (p, ParamIDs::resleeveAmount) - t.amount) < 0.01f; },
+                                                 [&p, t] { setValue (p, ParamIDs::resleeveAmount, t.amount); } };
+        }
+        s.knobs = { RackUnit::Knob { ParamIDs::resleeveAmount, "AMOUNT" }, RackUnit::Knob { ParamIDs::resleevePitch, "PITCH" } };
+        s.ladderTitle = "DEPTH";
+        s.ladderMarks = { 1.0f, 0.5f, 0.0f };
+        s.ladderLabels = { "FAR", "", "SELF" };
+        s.ladderReading = [&p] { return p.getResleeveSettings().on ? p.getResleeve().getDepth() : 0.0f; };
+        s.paintReadout = [&p] (juce::Graphics& g, juce::Rectangle<float> glass)
+        {
+            auto content = glass.reduced (glass.getWidth() * 0.045f, glass.getHeight() * 0.14f);
+            auto left = content.removeFromLeft (content.getWidth() * 0.5f);
+            const auto h = left.getHeight() * 0.56f;
+            const auto r = p.getResleeveSettings();
+            using R = effects::Resleeve;
+            const auto& fx = p.getResleeve();
+            const auto end = drawNumber (g, r.on ? juce::String (fx.getSwaps()) : juce::String ("--"), left.getTopLeft(), h);
+            line (g, "SWAPS", { end + 6.0f, left.getY(), left.getRight() - end, h * 0.5f }, h * 0.24f);
+            line (g, ! r.on ? juce::String ("OFF") : R::sleeveNames[juce::jlimit (0, R::numSleeves - 1, fx.getSleeve())],
+                  left.withTop (left.getY() + h * 1.1f).withHeight (h * 0.4f), h * 0.22f);
+            column (g, content, { R::countNames[juce::jlimit (0, 2, r.sleeves)], "AMOUNT " + textOf (p, ParamIDs::resleeveAmount),
+                                  "EVERY " + juce::String (fx.getBarsEvery()) + (fx.getBarsEvery() == 1 ? " BAR" : " BARS"),
+                                  "PITCH " + textOf (p, ParamIDs::resleevePitch) },
+                    content.getHeight() * 0.16f);
+        };
+        s.onEdit = [openPage] { openPage (53); };
     }
 
     // The SIGNATURE slot (0.58.0, the owner's design): ECHOES, CRACKLE, DOWNPOUR and SIROCCO take turns in the fourth

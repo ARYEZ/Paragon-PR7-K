@@ -1,3 +1,38 @@
+## 1.75.0
+
+### AERIUM, a new expansion (AE01-AE71)
+
+Your theme (Altered Carbon: minds stored on stacks and moved between bodies, Bay City's streets, the Meths' towers
+above the clouds) and name. 18 presets of our own in three columns: Bay City (Envoy Lead, a hard, focused lead swept
+on the Hard Sync wavetable; Bay City Rain, a dark digital pad; Neurachem Bass, a snarling drum-and-bass reese; Raven
+Hotel Keys, an old-world FM piano; Street Chase, a rolling arp; Sleeve Snap), the Aerium (Bancroft's Fanfare, cold
+FM brass; Above The Clouds, a glassy, weightless pad; Meth Money, a smooth sub; Head In The Clouds, a decadent
+electric piano; Sky Traffic, smooth air-car pulses; Champagne Glass) and the stack (Poe's Voice, a synthetic singing
+lead; Needlecast, a flickering data pad; Real Death, a crushing drop; Virtual Interrogation, glitching keys; Stack
+Data, a ticking stream of code; Spinal Click). Kept clear of OFFWORLD: no warm 1980s polysynth brass or misty pads.
+Then your picks of Zampler's Liquid DnB (9), Colours (13) and Synth Massive (31), as sampled, named for the series'
+world (Envoy Fury Bass, Psychasec Operator, Miriam's Pearls, Kawahara Uberkiller...). They need the folders
+"Zampler Liquid DnB", "Zampler Colours" and "Zampler Synth Massive" in your Libraries folder.
+
+The patches you didn't star (13 Liquid DnB, 11 Colours, 11 Synth Massive) and all 71 of Deep Horizons (every one
+the same recordings other banks already play) are on the rejected list. Pictures: night above a sea of cloud lit
+from below by Bay City, the Meths' towers rising out of it, an air-car's light trail between them, and a cortical
+stack hung in the sky like a second moon.
+
+### RESLEEVE, a new signature effect (MACRO 3 on every AERIUM preset)
+
+The same notes jump into a new body at each turn, in time with the song.
+
+- AMOUNT sets how often (every 4 bars, then every 2, then every bar as it rises) and how far each sleeve goes from
+  your sound.
+- The sleeves, in turn: ORIGINAL (your sound: every turn comes home), HEAVY (PITCH down to an octave, darkened by
+  TONE), SYNTHETIC (up to an octave higher, thinned), SCARRED (driven and held: GRIT). SLEEVES chooses 2, 3 or 4 of
+  them; GLIDE crosses each swap over 5 to 250 ms.
+- The level is kept; silence stays silent; it follows the song while it plays and keeps its own count while it's
+  stopped; at 0 it rests and passes the sound untouched, bit for bit.
+- AMOUNT, PITCH and GRIT are matrix destinations; its page shows the four bodies in a row with the stack moving
+  into the one wearing your sound, and the turn's bars.
+
 ## 1.74.0
 
 ### OASIS, a new expansion (OA01-OA86)
