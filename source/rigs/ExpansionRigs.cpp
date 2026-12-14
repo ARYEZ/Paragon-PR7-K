@@ -22929,13 +22929,14 @@ namespace
         x.add (neurachem);
 
         auto money = x.make ("Meth Money", 8, { "Bass", "Aerium", "Sub", "Smooth" },
-            "Old money, three centuries of it: a smooth, expensive bass, a sine underneath and a soft square beside it "
+            "Old money, three centuries of it: a smooth, expensive bass, a sine underneath and a narrow, softly detuned pulse "
             "through a warm filter that opens a little on each note, sliding between notes without a hair out of place. "
-            "MACRO 3: RESLEEVE, the money changing hands. MOD WHEEL: more of the square. MACROS: BRIGHT, SPACE, RESLEEVE.");
+            "MACRO 3: RESLEEVE, the money changing hands. MOD WHEEL: more of the pulse. MACROS: BRIGHT, SPACE, RESLEEVE.");
         money.osc (0, "Wave", sine).osc (0, "Volume", 0.42f).osc (0, "PhaseRand", 0.0f).osc (0, "Filter", 0.0f);
-        on (money, 1, pulse, 0.3f);
-        money.osc (1, "Width", 0.5f);
-        money.filter (FilterType::lp12, 450.0f, 0.2f, 0.3f).filterEnvelope (5.0f, 350.0f, 0.4f, 200.0f)
+        on (money, 1, pulse, 0.26f);
+        money.osc (1, "Width", 0.2f);
+        unison (money, 1, 3, 0.7f, 0.08f, 0.6f);
+        money.filter (FilterType::lp12, 650.0f, 0.25f, 0.3f).filterEnvelope (5.0f, 350.0f, 0.4f, 200.0f)
              .set (ParamIDs::fltKey, 0.6f)
              .ampEnvelope (5.0f, 400.0f, 0.95f, 200.0f)
              .mono (70.0f);
