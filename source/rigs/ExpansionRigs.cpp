@@ -22943,7 +22943,7 @@ namespace
         route (money, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (money, RT::room, 0.4f, 0.04f);
         resleeve (money, { 1, 0.5f, 0.5f, 0.3f, 0.2f });
-        money.set (ParamIDs::patchLevel, 0.7f);
+        money.set (ParamIDs::patchLevel, -0.9f);
         x.add (money);
 
         auto death = x.make ("Real Death", 9, { "Bass", "Stack", "Drop", "Crushing" },
@@ -23100,7 +23100,7 @@ namespace
         delay (snap, "1/8 dotted", 0.3f, 0.12f, true, 4.0f);
         finish (snap, RT::room, 0.5f, 0.1f);
         resleeve (snap, { 2, 1.0f, 0.5f, 0.6f, 0.05f });
-        snap.set (ParamIDs::patchLevel, 3.3f);
+        snap.set (ParamIDs::patchLevel, 0.8f);
         x.add (snap);
 
         auto glass = x.make ("Champagne Glass", 17, { "Pluck", "Aerium", "Crystal", "Bright" },
