@@ -13852,7 +13852,8 @@ namespace
 
     }
 
-    // DROWNED DECO's atmospheres (1.76.0, the owner's ask: "10 atmosphere presets for drowned deco"): DD94-DD103, our
+    // DROWNED DECO's atmospheres (1.76.0, the owner's ask: "10 atmosphere presets for drowned deco"; nine kept, Dying Neon
+    // dropped at the owner's word): DD94-DD102, our
     // own, each built a different way, held for 10-30 s rather than played. MACRO 3 SUBMERGE as the rest of the bank.
     void drownedAtmospheres (Expansion x)
     {
@@ -13948,32 +13949,7 @@ namespace
         finish (depth, "PRESSURE", -11.4f, { 0.7f, 0.35f, 0.5f, 0.7f, 0.6f });
         x.add (depth);
 
-        // 4. An empty arcade's signs failing: a buzz on the chord, flickering, sparks crackling, the mains humming.
-        auto neon = x.make ("Dying Neon", n++, { "Atmos", "Buzz", "Fall", "Electric" },
-            "An empty arcade's signs failing in the dark: the chord as an electric buzz that flickers and drops out, "
-            "sparks crackling off it, the mains humming under the room. Hold a chord. MOD WHEEL: the flicker "
-            "worsens. MACROS: FLICKER, SPACE, SUBMERGE.");
-        neon.osc (0, "Wave", pulse).osc (0, "Width", 0.08f).osc (0, "Volume", 0.5f)
-            .osc (1, "On", 1.0f).osc (1, "Wave", saw).osc (1, "Transpose", 12.0f).osc (1, "Fine", 4.0f).osc (1, "Volume", 0.2f)
-            .filter (FilterType::bp12, 2200.0f, 0.35f, 0.15f).set (ParamIDs::fltKey, 0.2f)
-            .ampEnvelope (40.0f, 1000.0f, 1.0f, 600.0f);
-        lfo (neon, 0, synth::mod::LfoWave::sampleHold, 7.0f);
-        route (neon, "lfo1", ParamIDs::ampVolume, 0.18f);
-        lfo (neon, 1, synth::mod::LfoWave::smoothRandom, 0.4f);
-        route (neon, "lfo2", ParamIDs::osc (0, "Volume"), 0.25f);
-        route (neon, "modWheel", ParamIDs::ampVolume, 0.15f);
-        route (neon, "macro1", ParamIDs::crackleRate, 0.4f);
-        route (neon, "macro1", ParamIDs::ampVolume, 0.12f);
-        neon.set (ParamIDs::crackleOn, 1.0f).set (ParamIDs::crackleRate, 14.0f).set (ParamIDs::crackleCluster, 0.85f)
-            .set (ParamIDs::crackleTone, 4800.0f).set (ParamIDs::crackleWidth, 0.6f).set (ParamIDs::crackleFollow, 1.0f)
-            .set (ParamIDs::crackleLevel, -18.0f)
-            .set (ParamIDs::proximityOn, 1.0f).set (ParamIDs::proximityNoise, 0.0f).set (ParamIDs::proximityRoom, 0.45f)
-            .set (ParamIDs::proximityHum, 2.0f).set (ParamIDs::proximityClose, 0.0f).set (ParamIDs::proximityWidth, 0.5f);
-        reverb (neon, RT::room, 0.5f, 0.25f, 10.0f, 5.0f);
-        finish (neon, "FLICKER", 0.5f, { 0.05f, 0.3f, 0.3f, 0.4f, 0.6f });   // little murk: the water would swallow the buzz
-        x.add (neon);
-
-        // 5. Something vast calling across the deep: a hollow voice gliding up and down, the deep voice under it.
+        // 4. Something vast calling across the deep: a hollow voice gliding up and down, the deep voice under it.
         auto call = x.make ("Leviathan Call", n++, { "Atmos", "Voice", "Sea", "Vast" },
             "Something vast calling across the deep: a hollow, moaning voice that glides slowly up and back down, its "
             "mouth opening and closing, a deeper voice answering far under it. Hold one note. MOD WHEEL: the call "
@@ -14002,7 +13978,7 @@ namespace
         finish (call, "CALL", -17.4f, { 0.55f, 0.5f, 0.5f, 0.8f, 0.9f });
         x.add (call);
 
-        // 6. Voices in the dark: breath through a moving vowel, a ghost of it trailing, some of it backwards.
+        // 5. Voices in the dark: breath through a moving vowel, a ghost of it trailing, some of it backwards.
         auto whispers = x.make ("Splicer Whispers", n++, { "Atmos", "Breath", "Fall", "Haunted" },
             "Voices whispering in the flooded dark: breath shaped into vowels that come and go in gusts, wandering "
             "from side to side, a ghost of every word trailing after it and some of them coming back reversed. Hold a "
@@ -14030,7 +14006,7 @@ namespace
         finish (whispers, "VOICES", -1.7f, { 0.5f, 0.5f, 0.5f, 0.6f, 0.9f });
         x.add (whispers);
 
-        // 7. A gramophone in a flooded parlour, stuck: a sweet old chord, warped and crackling, a fragment repeating.
+        // 6. A gramophone in a flooded parlour, stuck: a sweet old chord, warped and crackling, a fragment repeating.
         auto gramophone = x.make ("Broken Gramophone", n++, { "Atmos", "Record", "Party", "Loop" },
             "A gramophone in a flooded parlour, its record stuck: a sweet old chord heard through the horn, warped "
             "and crackling, a fragment of it catching and repeating over and over. Hold a chord. MOD WHEEL: the "
@@ -14056,7 +14032,7 @@ namespace
         finish (gramophone, "WEAR", 2.6f, { 0.5f, 0.4f, 0.4f, 0.5f, 0.5f });
         x.add (gramophone);
 
-        // 8. Going down: the chord sinking a whole octave over twelve seconds, darkening, sonar pinging every two.
+        // 7. Going down: the chord sinking a whole octave over twelve seconds, darkening, sonar pinging every two.
         auto descent = x.make ("Bathysphere Descent", n++, { "Atmos", "Sinking", "Sea", "Sonar" },
             "Going down in the sphere: hold a chord and it sinks a whole octave over twelve seconds, darkening as "
             "the light goes, while a sonar ping sounds every two seconds and echoes back from the dark. MOD WHEEL: "
@@ -14082,7 +14058,7 @@ namespace
         finish (descent, "LIGHT", -9.9f, { 0.6f, 0.4f, 0.6f, 0.7f, 0.8f });
         x.add (descent);
 
-        // 9. Seawater coming through the dome: a glassy chord, water pouring, drops falling on its notes.
+        // 8. Seawater coming through the dome: a glassy chord, water pouring, drops falling on its notes.
         auto atrium = x.make ("Atrium Leak", n++, { "Atmos", "Water", "Fall", "Glass" },
             "Seawater coming through a crack in the great glass dome: a glassy chord ringing in the atrium, water "
             "pouring and gusting behind it, and drops falling and ringing on the notes you hold. Hold a chord. MOD "
@@ -14108,7 +14084,7 @@ namespace
         finish (atrium, "LEAK", -10.5f, { 0.5f, 0.45f, 0.5f, 0.6f, 0.9f });
         x.add (atrium);
 
-        // 10. The way in: a tall bell over open water, wind sweeping past, the light's slow turn in a haze.
+        // 9. The way in: a tall bell over open water, wind sweeping past, the light's slow turn in a haze.
         auto beacon = x.make ("Lighthouse Beacon", n++, { "Atmos", "Bell", "Sea", "Storm" },
             "The lighthouse at the way in, alone on the open sea: a tall bell rings out over the water when you "
             "strike the keys, wind sweeping round the tower in long gusts, the light's slow turn felt as a swell, all "

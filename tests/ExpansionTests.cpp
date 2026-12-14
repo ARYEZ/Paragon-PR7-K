@@ -217,7 +217,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 30)
         {
             // DROWNED DECO (1.24.0): the five kept presets, then the 21 Neurobass basses the owner chose (1.51.0: and Bass Thrill's 67).
-            REQUIRE (rigs.size() == 26 + 67 + 10);   // (1.76.0: and our ten atmospheres)
+            REQUIRE (rigs.size() == 26 + 67 + 9);   // (1.76.0: and our nine atmospheres)
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -229,7 +229,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Pad"] == 3);
             CHECK (perType["Bass"] == 22 + 67);
             CHECK (perType["Arp"] == 1);
-            CHECK (perType["Atmos"] == 10);
+            CHECK (perType["Atmos"] == 9);
             continue;
         }
         if (x == 47)
@@ -2120,7 +2120,7 @@ TEST_CASE ("DROWNED DECO: five kept presets, then the owner's Neurobass basses a
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 26 + 67);   // (1.51.0) and Bass Thrill's 67
+    CHECK (count == 26 + 67 + 9);   // (1.51.0) and Bass Thrill's 67 (1.76.0: and our nine atmospheres)
     CHECK (sampled == 2);   // Chandelier Strings and Abyssal Choir on the orchestra
 }
 

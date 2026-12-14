@@ -1,3 +1,28 @@
+## 1.76.0
+
+### DROWNED DECO: nine atmospheres of our own (DD94-DD102)
+
+Your ask ("10 atmosphere presets for drowned deco"; nine kept after hearing them, Dying Neon dropped). Synthesized,
+no library needed, each built a different way, to hold for 10-30 seconds rather than play:
+
+- **Ballroom Through The Walls:** a 1940s swing chord muffled behind steel, pulsing on a slow triplet bounce, the
+  tape wowing (AFTERGLOW).
+- **Hull Groan:** low FM metal at a struck plate's ratio, its pitch dragged slowly round, rivets ticking (CRACKLE).
+- **Crushing Depth:** a sub and a dark rumble swelling and falling like a slow breath.
+- **Leviathan Call:** a hollow, sung moan gliding up and back down on a looping pitch envelope, a deeper voice
+  under it (LEVIATHAN).
+- **Splicer Whispers:** breath shaped into vowels in gusts, wandering side to side, a ghost trailing (SPECTRE) and
+  some coming back reversed (ECHOES).
+- **Broken Gramophone:** a sweet old chord through a horn (LO-FI's AM radio), warped and crackling, a fragment
+  caught and repeating (ECHOES' LOOP).
+- **Bathysphere Descent:** the chord sinking a whole octave over twelve seconds and darkening, a sonar ping every two.
+- **Atrium Leak:** a glassy chord, water gusting behind it, drops ringing on the notes held (DOWNPOUR).
+- **Lighthouse Beacon:** a tall bell struck over wind, the light's slow turn as a swell, drawn into a haze
+  (BLACKHOLE).
+
+MACRO 3 SUBMERGE on every one, as the rest of the bank; levelled from renders (within about 1 dB at full SUBMERGE).
+DROWNED DECO now has 102 presets.
+
 ## 1.75.0
 
 ### AERIUM, a new expansion (AE01-AE71)
