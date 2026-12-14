@@ -7017,7 +7017,7 @@ TEST_CASE ("Expansions are listed A-Z by name, after banks A-E, in the browser a
         CHECK (byPlace[i - 1].first < byPlace[i].first);
         CHECK (byPlace[i - 1].second.compareNatural (byPlace[i].second) < 0);
     }
-    CHECK (byPlace.front().second == "ARCHETYPE");   // (1.67.0: before ASCENSION)
+    CHECK (byPlace.front().second == "AERIUM");   // (1.75.0: before ARCHETYPE)
 
     // The library: A to E, then every expansion in name order, each bank's presets together.
     juce::StringArray banks;
@@ -7026,7 +7026,7 @@ TEST_CASE ("Expansions are listed A-Z by name, after banks A-E, in the browser a
             banks.add (Rig::bankName (entry.rig.bank));
     // (1.60.0) none of the user's banks holds presets in a fresh library: bank A's factory ones are ORIGIN's now
     REQUIRE (banks.size() == count);
-    CHECK (banks[0] == "ARCHETYPE");
+    CHECK (banks[0] == "AERIUM");
     for (int i = 1; i < banks.size(); ++i)
     {
         INFO (banks[i - 1] << " then " << banks[i]);

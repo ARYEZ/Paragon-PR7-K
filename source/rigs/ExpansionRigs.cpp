@@ -22886,7 +22886,7 @@ namespace
         auto needlecast = x.make ("Needlecast", 6, { "Pad", "Stack", "Shimmer", "Data" },
             "A mind sent across light-years as data: a shimmering pad, the FM Sweep wavetable running quickly back and forth "
             "so it flickers, lightly crushed, a high triangle shimmering over it. MACRO 3: RESLEEVE, arriving in a new body. "
-            "MOD WHEEL: a faster flicker. MACROS: BRIGHT, SPACE, RESLEEVE.");
+            "MOD WHEEL: more crush. MACROS: BRIGHT, SPACE, RESLEEVE.");
         wt (needlecast, 0, "FM Sweep", 0.5f, 0.42f);
         needlecast.osc (0, "Crush", 0.15f).osc (0, "CrushMode", 0.0f);
         unison (needlecast, 0, 3, 0.6f, 0.1f, 0.9f);
@@ -22896,7 +22896,7 @@ namespace
         needlecast.osc (1, "Transpose", 19.0f).osc (1, "VibAmount", 12.0f).osc (1, "VibRate", 7.0f);
         needlecast.filter (FilterType::lp24, 3500.0f, 0.15f, 0.1f)
                   .ampEnvelope (700.0f, 1000.0f, 0.9f, 2200.0f);
-        route (needlecast, "modWheel", ParamIDs::lfo (0, "Rate"), 0.2f);
+        route (needlecast, "modWheel", ParamIDs::osc (0, "Crush"), 0.25f);
         route (needlecast, "macro1", ParamIDs::fltCutoff, 0.2f);
         delay (needlecast, "1/8 dotted", 0.5f, 0.16f, true, 6.0f);
         finish (needlecast, RT::digital, 0.8f, 0.24f);
@@ -22908,7 +22908,7 @@ namespace
         auto neurachem = x.make ("Neurachem Bass", 7, { "Bass", "Bay City", "Reese", "Snarl" },
             "The street drug and the implant that make a fighter faster than thought: a snarling drum-and-bass reese, two "
             "saws a few cents apart beating against each other through a band that sweeps, a sine under it. MACRO 3: "
-            "RESLEEVE, the fighter in a new body every turn. MOD WHEEL: a faster sweep. MACROS: BRIGHT, SPACE, RESLEEVE.");
+            "RESLEEVE, the fighter in a new body every turn. MOD WHEEL: a wider beat. MACROS: BRIGHT, SPACE, RESLEEVE.");
         neurachem.osc (0, "Wave", saw).osc (0, "Volume", 0.36f);
         unison (neurachem, 0, 2, 1.0f, 0.18f, 0.3f);
         on (neurachem, 1, saw, 0.3f);
@@ -22921,7 +22921,7 @@ namespace
                  .mono (15.0f);
         lfo (neurachem, 0, LW::sine, 0.6f);
         route (neurachem, "lfo1", ParamIDs::fltCutoff, 0.15f);
-        route (neurachem, "modWheel", ParamIDs::lfo (0, "Rate"), 0.3f);
+        route (neurachem, "modWheel", ParamIDs::osc (1, "Fine"), -0.15f);
         route (neurachem, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (neurachem, RT::room, 0.4f, 0.05f);
         resleeve (neurachem, { 2, 1.0f, 0.4f, 0.7f, 0.08f });
@@ -22944,7 +22944,7 @@ namespace
         route (money, "macro1", ParamIDs::fltCutoff, 0.2f);
         finish (money, RT::room, 0.4f, 0.04f);
         resleeve (money, { 1, 0.5f, 0.5f, 0.3f, 0.2f });
-        money.set (ParamIDs::patchLevel, -0.9f);
+        money.set (ParamIDs::patchLevel, 2.1f);
         x.add (money);
 
         auto death = x.make ("Real Death", 9, { "Bass", "Stack", "Drop", "Crushing" },
@@ -23053,14 +23053,14 @@ namespace
         auto traffic = x.make ("Sky Traffic", 14, { "Arp", "Aerium", "Smooth", "Pulse" },
             "Air-cars gliding between the towers: smooth pulses, a soft sine and triangle stepping up your chord in eighths, "
             "each step rounded, a long echo trailing behind like lights in the dark. MACRO 3: RESLEEVE, the traffic in "
-            "different bodies. MOD WHEEL: longer steps. MACROS: BRIGHT, SPACE, RESLEEVE.");
+            "different bodies. MOD WHEEL: brighter. MACROS: BRIGHT, SPACE, RESLEEVE.");
         traffic.osc (0, "Wave", sine).osc (0, "Volume", 0.45f).osc (0, "PhaseRand", 0.0f);
         on (traffic, 1, triangle, 0.2f);
         traffic.osc (1, "Transpose", 12.0f);
         arpOn (traffic, { 0, 1 }, AM::up, "1/8", 2.0f, 0.7f);
         traffic.filter (FilterType::lp12, 3500.0f, 0.0f, 0.0f)
                .ampEnvelope (20.0f, 400.0f, 0.6f, 300.0f);
-        route (traffic, "modWheel", ParamIDs::arp (0, "Gate"), 0.25f);
+        route (traffic, "modWheel", ParamIDs::fltCutoff, 0.2f);
         route (traffic, "macro1", ParamIDs::fltCutoff, 0.2f);
         delay (traffic, "1/4 dotted", 0.5f, 0.2f, true, 5.0f);
         finish (traffic, RT::hall, 0.7f, 0.18f);

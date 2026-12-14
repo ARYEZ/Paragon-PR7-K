@@ -464,8 +464,8 @@ TEST_CASE ("< and > step through the presets in order", "[rigs]")
     r.processor.loadRig (r.entryNamed ("Second"));
     r.processor.stepRig (1);
     CHECK (r.processor.getCurrentRig().name == "Third");
-    r.processor.stepRig (1);   // on into the expansions' banks (1.42.0: A-Z by name; 1.67.0: ARCHETYPE first)
-    CHECK (r.processor.getCurrentRig().name == RigLibrary::themedNames().at ("Energy Blast"));
+    r.processor.stepRig (1);   // on into the expansions' banks (1.42.0: A-Z by name; 1.75.0: AERIUM first)
+    CHECK (r.processor.getCurrentRig().name == RigLibrary::themedNames().at ("Envoy Lead"));
     r.processor.loadRig (r.entryNamed ("Second"));
     r.processor.stepRig (-1);   // and from the first back round to the last
     CHECK (r.processor.getCurrentRig().name == r.processor.getRigLibrary().getEntries().back().rig.name);   // the last expansion's last
