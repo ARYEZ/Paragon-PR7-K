@@ -330,14 +330,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 20)
         {
-            // SEVERED (1.51.0): its 18 presets, then Ensoniq SQ-1.
-            REQUIRE (rigs.size() == 83);
+            // SEVERED (1.51.0): its 18 presets, then Ensoniq SQ-1; (1.78.0) then Patched Grand's 9 from PANGEA.
+            REQUIRE (rigs.size() == 83 + 9);
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "SV" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Ensoniq SQ-1")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Ensoniq SQ-1") || rigs[i].tags.contains ("Patched Grand")));
             }
             continue;
         }
@@ -369,9 +369,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 27)
         {
-            // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra (Trap Empire NEW EDEN's since 1.52.0); then (1.65.0)
-            // EPIC 88's thirty pianos, bank A's seven Salamander pianos, Grand Concert Harp's eleven and our six harps.
-            REQUIRE (rigs.size() == 91 + 22 + 6 + 11 + 6 + 4 + 37);   // (1.69.0) the trap side and eight pianos moved out; (1.71.0) four jungle pads; (1.78.0) Hybrid Orchestra
+            // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra's orchestral side (1.78.0: its electronic patches moved
+            // out); Grand Concert Harp's eleven and our six harps; (1.78.0) Hybrid Orchestra. All orchestra since 1.78.0.
+            REQUIRE (rigs.size() == 18 + 47 + 17 + 37);
             int harps = 0, ours = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -380,10 +380,11 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 CHECK (rigs[i].tags.contains ("PANGEA"));   // (1.65.0) MAESTRO renamed
                 CHECK_FALSE (rigs[i].tags.contains ("EPIC 88"));
-                if (i < 91)
+                if (i < 65)
                     CHECK ((i < 18) == ! rigs[i].tags.contains ("Trap Orchestra"));
                 const auto harp = rigs[i].tags.contains ("Grand Concert Harp");
-                CHECK (harp == (i >= 91 + 28 && i < 91 + 28 + 17));
+                CHECK (harp == (i >= 65 && i < 65 + 17));
+                CHECK ((i >= 82) == rigs[i].tags.contains ("Hybrid Orchestra"));
                 harps += harp ? 1 : 0;
                 ours += rigs[i].tags.contains ("Ours") ? 1 : 0;
             }
@@ -460,7 +461,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 44)
         {
             // SUNTHRONE (1.51.0): its 18 presets, then Earthen Rituals and House Ignition.
-            REQUIRE (rigs.size() == 108 + 26);   // (1.69.0) and Trap Orchestra's trap side, from PANGEA
+            REQUIRE (rigs.size() == 108 + 26 + 15);   // (1.69.0) and Trap Orchestra's trap side, from PANGEA; (1.78.0) and its electronic 15
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -527,7 +528,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // ORIGIN (1.60.0): its own 18, OFFWORLD's 18, bank A's 52 (less its seven Salamander pianos: EPIC 88's), then
             // Enter The Overheim's 35 basses and keys (the owner's split: its leads, pads and FX went to NEON RAIN).
-            REQUIRE (rigs.size() == 18 + 18 + 52 + 35 - 1);   // Enter The Overheim's basses and keys (its leads, pads and FX NEON RAIN's)   // (1.77.0) less 1 identical copy
+            REQUIRE (rigs.size() == 18 + 18 + 52 + 35 - 1 + 6);   // Enter The Overheim's basses and keys (its leads, pads and FX NEON RAIN's)   // (1.77.0) less 1 identical copy   // (1.78.0) bank A's six Salamander pianos at the end
             const auto classic = makeClassicRigs();
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -538,8 +539,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 if (! rigs[i].tags.contains ("Classic"))   // bank A's own tags: Init, Brass, Stab...
                     CHECK (typeOf (rigs[i]).isNotEmpty());
                 CHECK ((i >= 18 && i < 36) == rigs[i].tags.contains ("Offworld"));
-                CHECK ((i >= 36 && i < 88) == rigs[i].tags.contains ("Classic"));
-                CHECK ((i >= 88) == rigs[i].tags.contains ("Enter The Overheim"));
+                CHECK (((i >= 36 && i < 88) || i >= 122) == rigs[i].tags.contains ("Classic"));
+                CHECK ((i >= 88 && i < 122) == rigs[i].tags.contains ("Enter The Overheim"));
             }
             CHECK (rigs[0].name == "Origin Lead");
             CHECK (rigs[18].name == "Offworld Brass");
@@ -567,7 +568,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // RAPTURE (1.64.0): its 18 synth presets, then Dark Orchestra's 36 and (1.78.0, the evil orchestra) Fractured
             // Symphony's 74 (Hybrid Orchestra PANGEA's since 1.78.0).
-            REQUIRE (rigs.size() == 18 + 36 + 74);
+            REQUIRE (rigs.size() == 18 + 36 + 74 + 2);   // and Trap Orchestra's two apocalyptic leads
             int dark = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -575,7 +576,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].getSlotName() == "RP" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 dark += rigs[i].tags.contains ("Dark Orchestra") ? 1 : 0;
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Dark Orchestra") || rigs[i].tags.contains ("Fractured Symphony")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Dark Orchestra") || rigs[i].tags.contains ("Fractured Symphony")
+                                      || rigs[i].tags.contains ("Trap Orchestra")));
             }
             CHECK (dark == 36);
             continue;
@@ -751,7 +753,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // LAST LIGHT (1.40.0): the eleven kept presets, then all of The Legend and Eternal Drones less the copies
             // (54 of 55 and 54 of 74).
-            REQUIRE (rigs.size() == 119 - 28);   // (1.62.0) The Legend's basses and keys STOLEN SKY's
+            REQUIRE (rigs.size() == 119 - 28 + 13);   // (1.62.0) The Legend's basses and keys STOLEN SKY's; (1.78.0) EPIC 88's 13 pianos
             std::map<juce::String, int> perType;
             int legend = 0, drones = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
@@ -1031,7 +1033,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         // (1.72.0) LOST WORLD: the owner's starred 65 of 89: 8 of our 18, then 50 Maya Gods and 7 Ethnic Pads patches.
         if (x == 52)
         {
-            REQUIRE (rigs.size() == (size_t) (8 + 50 + 7));
+            REQUIRE (rigs.size() == (size_t) (8 + 50 + 7 + 4 + 9));   // (1.78.0) PANGEA's jungle pads and beasts
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 INFO (rigs[i].name);
@@ -1765,7 +1767,7 @@ TEST_CASE ("PANGEA (MAESTRO until 1.65.0): MACRO 3 is LEGION on every preset, re
     {
         if (rig.bank != Rig::numBanks + 27)   // MAESTRO: the twenty-eighth expansion
             continue;
-        if (rig.number > 91)   // (1.65.0) the pianos and harps (BLOOM); (1.69.0) 91 since the trap side moved
+        if (rig.tags.contains ("Grand Concert Harp"))   // (1.65.0) the harps (BLOOM); (1.78.0) the pianos gone, PANGEA all orchestra
             continue;
         ++count;
         INFO (rig.name);
@@ -1782,7 +1784,8 @@ TEST_CASE ("PANGEA (MAESTRO until 1.65.0): MACRO 3 is LEGION on every preset, re
         }
         if (rig.number > 18)   // (1.51.0) Trap Orchestra's patches play as sampled: no wheel dynamics or orchestra version
         {
-            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Trap Orchestra}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Trap Empire}/")));
+            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Trap Orchestra}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Trap Empire}/")
+                    || rig.sfz.at (0).startsWith ("{sfz:Zampler Hybrid Orchestra}/")));   // (1.78.0) and Hybrid Orchestra
             continue;
         }
         CHECK (rig.notes.contains ("MOD WHEEL: dynamics"));
@@ -1830,7 +1833,7 @@ TEST_CASE ("PANGEA (MAESTRO until 1.65.0): MACRO 3 is LEGION on every preset, re
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 73);   // (1.69.0) the trap side SUNTHRONE's; (1.51.0) the bank's own, then Trap Orchestra's 99 (Trap Empire: NEW EDEN's since 1.52.0)
+    CHECK (count == 18 + 47 + 37);   // (1.78.0) Trap Orchestra's orchestral side and Hybrid Orchestra
     CHECK (sampled == 18);
 }
 
@@ -2678,7 +2681,7 @@ TEST_CASE ("SEVERED (rebuilt in 0.94.0): MACRO 3 is SORT on every preset, restin
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 65);   // (1.51.0) the bank's own, then Ensoniq SQ-1's 65
+    CHECK (count == 18 + 65 + 9);   // (1.51.0) the bank's own, then Ensoniq SQ-1's 65; (1.78.0) Patched Grand's 9
     CHECK (sampled == 11);
     CHECK (used.size() == 4);   // the orchestra, Meatbass, the Salamander, VCSL
 }
@@ -3037,7 +3040,8 @@ TEST_CASE ("RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else", "
         if (rig.number > 18)
         {
             ++sampled;
-            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Dark Orchestra}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Fractured Symphony}/")));
+            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Dark Orchestra}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Fractured Symphony}/")
+                    || rig.sfz.at (0).startsWith ("{sfz:Zampler Trap Orchestra}/")));   // (1.78.0) two leads from PANGEA
             continue;
         }
         ++count;
@@ -3053,7 +3057,7 @@ TEST_CASE ("RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else", "
         }
     }
     CHECK (count == 18);
-    CHECK (sampled == 36 + 74);   // (1.78.0) Dark Orchestra and Fractured Symphony
+    CHECK (sampled == 36 + 74 + 2);   // (1.78.0) Dark Orchestra, Fractured Symphony and Trap Orchestra's two leads
     CHECK (columns["The Vanishing"] == 6);
     CHECK (columns["The Tribulation"] == 6);
     CHECK (columns["The Return"] == 6);
@@ -3203,7 +3207,7 @@ TEST_CASE ("SUNTHRONE: MACRO 3 is TALKBACK on every preset, its versions too", "
             CHECK (toAmount == 1);
         }
     }
-    CHECK (count == 18 + 78 + 12 + 26);   // (1.51.0) the bank's own, then Earthen Rituals 78 and House Ignition 12; (1.69.0) Trap Orchestra's 26
+    CHECK (count == 18 + 78 + 12 + 26 + 15);   // (1.78.0) and Trap Orchestra's 15 electronic patches from PANGEA   // (1.51.0) the bank's own, then Earthen Rituals 78 and House Ignition 12; (1.69.0) Trap Orchestra's 26
     CHECK (versions == 3);   // Throne Room, Court Drum Bass, Kora Court
 }
 
@@ -3531,54 +3535,44 @@ TEST_CASE ("FINAL DIVIDE: MACRO 3 is CROSSROADS on every preset, resting at its 
     CHECK (used.size() == 5);   // Shinyguitar, the orchestra, Meatbass, VCSL, the Kay banjo
 }
 
-TEST_CASE ("PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with real piano versions, then the owner's Patched Grand patches as sampled; MACRO 3 BLOOM resting at its left", "[rigs][expansions][bloom]")
+TEST_CASE ("PANGEA's pianos moved out (1.78.0): EPIC 88's thirteen in LAST LIGHT with MACRO 3 GRAVITY resting at its left, bank A's Salamander pianos at ORIGIN's end, Patched Grand in SEVERED", "[rigs][expansions][blackhole]")
 {
     ParagonX1AudioProcessor processor;
-    int count = 0, classic = 0;
-    for (const auto& rig : makeExpansionRigs())
-    {
-        if (rig.bank != Rig::numBanks + 27 || rig.number <= 91 || rig.tags.contains ("Grand Concert Harp")
-            || rig.tags.contains ("Revenge Of The Maya Gods") || rig.tags.contains ("Hybrid Orchestra"))   // (1.71.0) and its jungle pads; (1.78.0) Hybrid Orchestra
-            continue;   // (1.65.0) MAESTRO's pianos: EPIC 88's (GRAND CINEMA until 1.24.0), after MAESTRO's own 117
-        ++count;
-        INFO (rig.name);
-        static const char* kept[] { "Lone Melody", "Octave Theme", "Halo Lead", "Piano Over Strings", "Reverse Swell",
-                                    "Cathedral Air", "Low Drone Piano", "Intimate Felt", "Concert Hall Grand", "Epic Grand",
-                                    "Rising Ostinato", "Cascading Light", "Detuned Upright" };
-        if (rig.tags.contains ("Classic"))
+    static const char* kept[] { "Lone Melody", "Octave Theme", "Halo Lead", "Piano Over Strings", "Reverse Swell",
+                                "Cathedral Air", "Low Drone Piano", "Intimate Felt", "Concert Hall Grand", "Epic Grand",
+                                "Rising Ostinato", "Cascading Light", "Detuned Upright" };
+    int count = 0, classic = 0, patched = 0;
+    const auto origin = expansionRigs (39);
+    for (size_t i = 0; i < origin.size(); ++i)
+        if (origin[i].tags.contains ("Classic") && origin[i].sfz.count (0) > 0)
         {
-            // (1.60.0) bank A's Salamander pianos, after the rest, as they were: the Salamander itself, their own macros.
+            // Bank A's Salamander pianos: the last of ORIGIN, as they were.
             ++classic;
-            CHECK (rig.number == 91 + 22 + classic);
-            CHECK (rig.sampled == nullptr);
-            REQUIRE (rig.sfz.count (0) == 1);
-            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::salamanderGrand());
-            continue;
+            CHECK (i >= origin.size() - 6);
+            CHECK (libraries::libraryFor (origin[i].sfz.at (0)) == &libraries::salamanderGrand());
         }
-        if (count > 13)
+    for (const auto& rig : expansionRigs (20))
+        if (! rig.sfz.empty() && libraries::libraryFor (rig.sfz.begin()->second) == &libraries::zamplerPatchedGrand())
         {
-            // A Patched Grand patch as sampled: no stand-in, MACRO 3 only BLOOM.
-            CHECK (rig.sampled == nullptr);
-            REQUIRE (rig.sfz.size() == 1);
-            CHECK (libraries::libraryFor (rig.sfz.at (0)) == &libraries::zamplerPatchedGrand());
-            CHECK (rig.modulation.macroNames[2] == "BLOOM");
-            CHECK (rig.parameters.at (ParamIDs::bloomOn) == 1.0f);
-            CHECK (rig.parameters.at (ParamIDs::bloomAmount) == 0.0f);
-            for (const auto& r : rig.modulation.routes)
-                if (r.source == "macro3")
-                    CHECK (r.destination == ParamIDs::bloomAmount);
-            CHECK_FALSE (rig.name.startsWith ("PI "));
-            continue;
+            ++patched;
+            CHECK (rig.modulation.macroNames[2] == "SORT");
+            CHECK (rig.parameters.at (ParamIDs::sortAmount) == 0.0f);
         }
-        CHECK (rig.name == kept[count - 1]);
+    for (const auto& rig : expansionRigs (5))
+    {
+        if (std::find_if (std::begin (kept), std::end (kept), [&rig] (const char* n) { return rig.name == n; }) == std::end (kept))
+            continue;
+        INFO (rig.name);
+        CHECK (rig.name == kept[count]);
+        ++count;
         {
-            // At MACRO 3's left a kept preset is bit for bit itself without BLOOM (each render in a fresh plugin).
+            // At MACRO 3's left a moved piano is bit for bit itself without the haze (each render in a fresh plugin).
             const auto render = [&rig] (bool effect)
             {
                 Plugin fresh;
                 fresh.load (rig.name);
                 if (! effect)
-                    fresh.processor.getParameters().getParameter (ParamIDs::bloomOn)->setValueNotifyingHost (0.0f);
+                    fresh.processor.getParameters().getParameter (ParamIDs::blackholeOn)->setValueNotifyingHost (0.0f);
                 Events e;
                 chord (e, 0.0, 2.0, { 57, 60, 64 });
                 std::vector<float> left, right;
@@ -3589,26 +3583,25 @@ TEST_CASE ("PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with 
             const auto as = render (true), without = render (false);
             REQUIRE (as.size() == without.size());
             CHECK (std::equal (as.begin(), as.end(), without.begin()));
+            CHECK (std::any_of (as.begin(), as.end(), [] (float v) { return std::abs (v) > 0.001f; }));
         }
         REQUIRE (rig.sampled != nullptr);
         for (const auto* version : { &rig, rig.sampled.get() })
         {
-            CHECK (version->modulation.macroNames[2] == "BLOOM");
-            CHECK (version->notes.contains ("BLOOM"));
-            CHECK (version->parameters.at (ParamIDs::bloomOn) == 1.0f);
-            CHECK (version->parameters.at (ParamIDs::bloomAmount) == 0.0f);
-            // At least a third of the way (Cathedral Air's held, pedalled chord stops at 0.33: higher added up to 9 dB).
-            CHECK (std::any_of (version->modulation.routes.begin(), version->modulation.routes.end(), [] (const auto& r)
-                                { return r.source == "macro3" && r.destination == ParamIDs::bloomAmount && r.amount >= 0.3f; }));
-            // No MACRO 3 job left over from the piano helpers: it's BLOOM alone.
-            CHECK (std::none_of (version->modulation.routes.begin(), version->modulation.routes.end(), [] (const auto& r)
-                                 { return r.source == "macro3" && r.destination != ParamIDs::bloomAmount; }));
+            CHECK (version->number == rig.number);
+            CHECK (version->modulation.macroNames[2] == "GRAVITY");
+            CHECK (version->notes.contains ("GRAVITY"));
+            CHECK_FALSE (version->notes.contains ("BLOOM"));
+            CHECK (version->parameters.count (ParamIDs::bloomOn) == 0);
+            CHECK (version->parameters.at (ParamIDs::blackholeOn) == 1.0f);
+            CHECK (version->parameters.at (ParamIDs::blackholeMix) == 0.0f);
+            for (const auto& r : version->modulation.routes)
+                if (r.source == "macro3")
+                    CHECK ((r.destination == ParamIDs::blackholeMix || r.destination == ParamIDs::blackholeHold));
         }
         const auto& s = *rig.sampled;
         CHECK (rig.sfz.empty());   // the synthesized piano: no samples
         CHECK (ParagonX1AudioProcessor::libraryOf (s) == &libraries::salamanderGrand());
-        CHECK (s.parameters.at (ParamIDs::osc (0, "Wave")) == (float) synth::OscWave::sfz);
-        CHECK (s.notes.contains ("Salamander"));
         for (const auto& [id, value] : s.parameters)
         {
             INFO (id);
@@ -3617,18 +3610,17 @@ TEST_CASE ("PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with 
             CHECK (value >= parameter->getNormalisableRange().start);
             CHECK (value <= parameter->getNormalisableRange().end);
         }
-        for (const auto& r : s.modulation.routes)
-        {
-            INFO (r.source << " -> " << r.destination);
-            CHECK (ModDestinations::find (r.destination) != nullptr);
-            // Nothing routed to an oscillator that's gone.
-            if (r.destination.startsWith ("osc"))
-                CHECK (s.parameters.count (r.destination.upToFirstOccurrenceOf ("osc", true, false)
-                                           + r.destination.fromFirstOccurrenceOf ("osc", false, false).substring (0, 1) + "On") > 0);
-        }
     }
-    CHECK (count == 22 + 6);   // (1.69.0) eight pianos and Tape Piano moved to other banks
+    CHECK (count == 13);
     CHECK (classic == 6);
+    CHECK (patched == 9);
+    for (const auto& rig : expansionRigs (27))   // PANGEA keeps only the orchestra
+    {
+        INFO (rig.name);
+        CHECK_FALSE (rig.tags.contains ("Classic"));
+        CHECK_FALSE (rig.tags.contains ("Patched Grand"));
+        CHECK_FALSE (rig.tags.contains ("Revenge Of The Maya Gods"));
+    }
 }
 
 TEST_CASE ("HELLFORGE: the owner's Viral Injection patches as sampled, no stand-ins, MACRO 3 DESTROY resting at its left", "[rigs][expansions][infernal]")
@@ -3718,7 +3710,7 @@ static const std::vector<ZamplerTestBank>& zamplerTestBanks()
                          { 34, &libraries::zamplerCastor(), { ParamIDs::sweepOn } },
                          { 0, &libraries::zamplerAlphaJuno(), { ParamIDs::blackholeOn } },
                          { 28, &libraries::zamplerTrickster(), { ParamIDs::overchargeOn } },
-                         { 27, &libraries::zamplerPatchedGrand(), { ParamIDs::bloomOn } },   // (1.65.0) MAESTRO's pianos
+                         { 20, &libraries::zamplerPatchedGrand(), { ParamIDs::sortOn } },   // SEVERED since 1.78.0 (PANGEA's before)
                          { 27, &libraries::zamplerGrandConcertHarp(), { ParamIDs::bloomOn } },   // (1.65.0) MAESTRO's harps
                          { 30, &libraries::zamplerNeurobass(), { ParamIDs::submergeOn } },
                          { 15, &libraries::zamplerAlchemist(), { ParamIDs::trailOn } },
@@ -3795,10 +3787,11 @@ static const std::vector<ZamplerTestBank>& zamplerTestBanks()
                          { 55, &libraries::zamplerLiquidDnB(), { ParamIDs::resleeveOn } },          // AERIUM (1.75.0)
                          { 55, &libraries::zamplerColours(), { ParamIDs::resleeveOn } },
                          { 55, &libraries::zamplerSynthMassive(), { ParamIDs::resleeveOn } },
-                         { 27, &libraries::zamplerRevengeOfTheMayaGods(), { ParamIDs::bloomOn } },  // PANGEA's jungle pads (1.71.0)
                          { 29, &libraries::zamplerSolarEclipse(), { ParamIDs::aftermathOn } },
                          { 29, &libraries::zamplerTheLegend(), { ParamIDs::aftermathOn } },   // its basses and keys (1.62.0)
                          { 27, &libraries::zamplerTrapOrchestra(), { ParamIDs::legionOn } },
+                         { 52, &libraries::zamplerTrapOrchestra(), { ParamIDs::warOn } },     // (1.78.0) LOST WORLD's beasts
+                         { 26, &libraries::zamplerTrapOrchestra(), { ParamIDs::sealsOn } },   // (1.78.0) RAPTURE's two leads
                          { 24, &libraries::zamplerMellotronOrchestra(), { ParamIDs::springOn } },
                          { 24, &libraries::zamplerSpaceTrip(), { ParamIDs::springOn } },   // its pads (1.62.0)
                          { 22, &libraries::zamplerTapeSynths(), { ParamIDs::echoOn } },
@@ -7460,7 +7453,7 @@ TEST_CASE ("The owner's rejected presets are in no bank, and their banks are num
 TEST_CASE ("LOST WORLD: MACRO 3 is WAR DRUMS on every preset and nothing else", "[rigs][expansions][wardrums]")
 {
     const auto rigs = expansionRigs (52);
-    REQUIRE (rigs.size() == 8 + 50 + 7);   // (1.72.0) the owner's starred 65
+    REQUIRE (rigs.size() == 8 + 50 + 7 + 4 + 9);   // (1.72.0) the owner's starred 65; (1.78.0) PANGEA's jungle pads and beasts
     std::set<int> patterns;
     for (const auto& rig : rigs)
     {

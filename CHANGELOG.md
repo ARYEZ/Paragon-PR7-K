@@ -11,6 +11,20 @@ Your word: one bank for the "evil" orchestra, and the blockbuster-trailer orches
 - **NIGHT REIGN: 18 presets**, its own (the gothic choir, strings and harpsichord), MACRO 3 ORNAMENT.
 - The moved presets still sound as sampled at MACRO 3's left; favourites and projects find them by their built-in names.
 
+### PANGEA keeps only the orchestra
+
+Your word: PANGEA's 58 non-orchestral presets go where they fit. PANGEA is now **119 presets**: our own 18, Trap
+Orchestra's orchestral side, the harps and Hybrid Orchestra.
+
+- **LAST LIGHT (104):** EPIC 88's 13 cinematic pianos (Lone Melody, Epic Grand, Reverse Swell...), their Salamander
+  versions too, MACRO 3 GRAVITY in place of BLOOM.
+- **ORIGIN (128):** bank A's six Salamander pianos, back with bank A's other sounds at the end of the bank.
+- **SEVERED (92):** Patched Grand's nine prepared and odd pianos, MACRO 3 SORT.
+- **LOST WORLD (78):** the four jungle pads, and Trap Orchestra's roars, hits, FX and congas, MACRO 3 WAR DRUMS.
+- **SUNTHRONE (149):** Trap Orchestra's electronic basses, keys and a lead, beside its trap side, MACRO 3 TALKBACK.
+- **RAPTURE (130):** Trap Orchestra's two apocalyptic leads, MACRO 3 SEVEN SEALS.
+- Each takes a themed name for its new bank. At MACRO 3's left each sounds as it did.
+
 ## 1.77.0
 
 ### ORCHESTRA: PR7-O in PR7-K

@@ -296,191 +296,256 @@ PA15	Rising Tension	Clever Girl Countdown
 PA16	War Pizzicato	Kitchen Raptors Pizz
 PA17	Harp Fall	Waterfall Harp
 PA18	Clock Strings	Mr. DNA Tick Tock
-PA19	Apocalypta	Isla Sorna Apocalypse
-PA20	Digi Flute	Dino DNA Flute
-PA21	Fluto Lead	Sauropod Flute Lead
-PA22	Freakin Reel Lead	Amber Reel Lead
-PA23	Pandemonium	Main Road Pandemonium
-PA24	Dem Nice String	Hammond's Kind Strings
-PA25	Harmless Strings	Herbivore Strings
-PA26	Heavy Stringz	Tyrannosaur Strings
-PA27	In Your Face	Objects In Mirror
-PA28	Oldstrinz	Cretaceous Strings
-PA29	String Ensemble	Lost World Ensemble
-PA30	Tremolator	Water Cup Tremor
-PA31	Unika	Life Finds A Way
-PA32	One Shotta FX	Electric Fence Zap
-PA33	Yaaarrrg	T. Rex Roar
-PA34	Amberstar	Mosquito In Amber
-PA35	Contra Bass	Ankylosaur Contra
-PA36	Contra Tremolo Bass	Stegosaur Tremolo
-PA37	Deep Base Nine	Site B Deep Bass
-PA38	Holy Molly	Must Go Faster
-PA39	In Effect Bass	Barbasol Can Bass
-PA40	Static Triangle	Pteranodon Static
-PA41	Static Triangle Wide	Pteranodon Static Wide
-PA42	Thats One Bottom	That Is One Big Pile
-PA43	Thunder Rumble	Tropical Storm Rumble
-PA44	Bella Bell Keys	Hatchery Bells
-PA45	Crystallin Keys	Amber Crystal Keys
-PA46	Axe Keys	Jungle Machete Keys
-PA47	Kyoto Keys	InGen Lab Keys
-PA48	Peace Mallet	Gentle Giant Mallet
-PA49	Perception	Dr. Grant's Instinct
-PA50	AggressOTT	Raptor Aggression
-PA51	Artificial Violin	Cloned Violin
-PA52	Bottom Trumpet	Swamp Trumpet Low
-PA53	Flute Stab	Hadrosaur Flute Stab
-PA54	Fluto Stab	Parasaur Call Stab
-PA55	Frontal Pizzi	Pachy Headbutt Pizz
-PA56	Generator X	Park Generator Shed
-PA57	Hammer Stringz	Gate Hammer Strings
-PA58	Harp Bass Attack	Mosasaur Harp Strike
-PA59	Horn Stab	Gate Horn Stab
-PA60	Hot Viola	Volcano Viola
-PA61	Lowender Stab	Lowland Herd Stab
-PA62	Neon Pizz	Night Vision Pizz
-PA63	Nioliv	Reverse Fossil Violin
-PA64	Noisemaster	Raptor Shriek
-PA65	One Shotta Hit	Fence Breach Hit
-PA66	Panic Flutey	Panicked Flock Flute
-PA67	Picked Cello	Fossil Brush Cello
-PA68	Picky Pizz	Eggshell Pizz
-PA69	Pizza Viola	Hatchling Viola Pizz
-PA70	Pleasant Tuba	Grazing Herd Tuba
-PA71	Static Head	Walkie-Talkie Static
-PA72	Regular Trumpet	Park Ranger Trumpet
-PA73	Serious Trombone	Hold On To Your Butts
-PA74	Solid Cello	Bedrock Cello
-PA75	Spicy Violin	Volcanic Vent Violin
-PA76	Stabberwocky	Raptor Claw Stab
-PA77	Stabinette	Gallimimus Stab
-PA78	Staccator	Sauropod Footfall
-PA79	Strictly Harp	Lagoon Harp
-PA80	String Splash	Mosasaur Splash
-PA81	Sub Horn	Brachio Bellow
-PA82	Superheavy Stringz	Titanosaur Strings
-PA83	Tenor Trombone	Ian Malcolm Trombone
-PA84	This Hurts	Gennaro's Bad Day
-PA85	Trumpet Stab	Visitor Fanfare Stab
-PA86	Unserious Trombone	Dino Toy Trombone
-PA87	Viola Ensemble	Herd Viola Ensemble
-PA88	Viola Tremola	Rain Forest Tremolo
-PA89	Weighty Pizz	Stomping Herd Pizz
-PA90	Magic Congas	Isla Nublar Congas
-PA91	Vibrating Timpani	Rex Footfall Timpani
-PA92	Lone Melody	Malcolm's Lone Melody
-PA93	Octave Theme	Island Theme Octaves
-PA94	Halo Lead	Dawn Over Nublar
-PA95	Piano Over Strings	Brachiosaur Reveal
-PA96	Reverse Swell	Amber Reverse Swell
-PA97	Cathedral Air	Visitor Hall Night
-PA98	Low Drone Piano	Paddock Dread Piano
-PA99	Intimate Felt	Hammond's Flea Circus
-PA100	Concert Hall Grand	Rotunda Grand
-PA101	Epic Grand	When Dinosaurs Ruled
-PA102	Rising Ostinato	Helicopter Approach
-PA103	Cascading Light	Sunlight Through Ferns
-PA104	Detuned Upright	Abandoned Lodge Upright
-PA105	Bells Attached	Dino Egg Chimes
-PA106	Enhanced	Gene-Spliced Piano
-PA107	Far Away	Distant Sorna Piano
-PA108	Plucky Piano	Hatchling Piano
-PA109	Prepared Piano	Frog DNA Piano
-PA110	Reversed	Extinction Reversed
-PA111	Uptown	San Diego Uptown
-PA112	Vintage Piano	Fossil Dig Piano
-PA113	Wood Piano	Tree Line Piano
-PA114	Salamander Grand	Hammond's Grand
-PA115	Felt Grand	Sattler's Felt Grand
-PA116	Pop Grand	Gift Shop Grand
-PA117	Ambient Piano	Misty Isle Piano
-PA118	Piano And Pad	Grand Over The Valley
-PA119	Starlight Piano	Tropic Starlight Grand
-PA120	Concert Harp	Nublar Concert Harp
-PA121	Plucked Harp	Fern Glade Harp
-PA122	Reversed Harp	Amber Harp Reversed
-PA123	Looped Harp	River Cruise Harp
-PA124	Celtic Harp	Highland Herd Harp
-PA125	Harp Choir Male	Harp Choir Of Giants
-PA126	Harp Choir Mixed	Harp Choir Of Herds
-PA127	Harp Duet Three	Nesting Duet Three
-PA128	Harp Duet Five	Nesting Duet Five
-PA129	Harp Duet Seven	Nesting Duet Seven
-PA130	Harp Strings	Valley Harp Strings
-PA131	Folk Harp	Islander Folk Harp
-PA132	Cosmic Harp	Extinction Comet Harp
-PA133	Strummed Harp	Treetop Strummed Harp
-PA134	Glissando Harp	Waterfall Glissando
-PA135	Dream Harp	Ellie's Dream Harp
-PA136	Echo Harp	Canyon Echo Harp
-PA137	Foggy Island	Isla Nublar Fog
-PA138	New Day In The Bush	Gallimimus Morning
-PA139	Primeval Forest	Primeval Isla Sorna
-PA140	Swamp	Dilophosaurus Swamp
-PA141	Airy Baritone	Isla Nublar Baritone
-PA142	Assault Trumpets	Raptor Assault Trumpets
-PA143	Brass No. 5	Site B Brass
-PA144	Drumaphon	Stampede Drumaphon
-PA145	EDM Hook Lead	Jurassic World Hook
-PA146	Foghorn	Ferry Foghorn
-PA147	French Ethics	Hammond's Ethics
-PA148	Grand Swarm	Compy Swarm
-PA149	Growling Brass	Indominus Growl Brass
-PA150	Neurobrass	InGen Neuro Brass
-PA151	Hunter's Horn	Muldoon's Hunting Horn
-PA152	Rainy Cellos	Storm Night Cellos
-PA153	Tromdrone	Volcano Tromdrone
-PA154	Violent Viola	Carnotaur Viola
-PA155	Wave Horns	Mosasaur Wave Horns
-PA156	Big Bell Strings	Visitor Centre Bell Strings
-PA157	Blinkstringz	Night Vision Strings
-PA158	Cicadas	Jungle Cicadas
-PA159	East Coast Ensemble	Costa Rica Coast Ensemble
-PA160	Elementals	Cretaceous Elementals
-PA161	Enhanced Stringz	Genetically Enhanced Strings
-PA162	Female Bells	All Female Herd Bells
-PA163	Fully Analog Choir	Amber Age Choir
-PA164	Majestic Choir	Majestic Brachio Choir
-PA165	Moving Brass	Herd On The Move Brass
-PA166	Visionary Strings	Hammond's Vision Strings
-PA167	Bass Box	Control Room Bass
-PA168	Brain Tines	Raptor Brain Tines
-PA169	Contra Collage	Fossil Collage Contra
-PA170	Digital Pizz	Park Systems Pizz
-PA171	Enhanced Contra	Hybrid Dino Contra
-PA172	Sweet Brute Bass	Gentle Brute Bass
-PA173	Analog Trumpet	Gyrosphere Trumpet
-PA174	Picky Pizzy	Dig Site Pizz
-PA175	Pizzy Bells	Egg Hatch Bells
-PA176	Rumble Mallet	Ground Tremor Mallet
-PA177	Wooden Chest I	Embryo Cooler Chest
-SU109	808 Basics	808 Vibranium Floor
-SU110	808 Droppa	808 Warrior Falls Drop
-SU111	808 Instability	808 Killmonger Chaos
-SU112	808 Juggernaut	808 M'Baku Charge
-SU113	808 Kickboxer	808 Dora Milaje Kick
-SU114	808 Kicker	808 Black Panther Kick
-SU115	808 Little Sister	808 Shuri's Lab
-SU116	808 Lowrider	808 Oakland Lowrider
-SU117	808 Meditation	808 Ancestral Plane
-SU118	808 Pure Joy	808 Golden City Joy
-SU119	808 Sub Sub	808 Great Mound Sub
-SU120	808 Sub Support	808 Jabari Support
-SU121	Aphix Keys	Griot Lab Keys
-SU122	Belly Beast	White Gorilla Keys
-SU123	Bellyman	Border Tribe Keys
-SU124	Cpt Spooky	Ancestral Spirit Keys
-SU125	Trap Marimba	Wakandan Marimba
-SU126	Ninja Keys	Dora Milaje Keys
-SU127	Plump Keys	Rhino Rider Keys
-SU128	Shorty Keys	Kimoyo Bead Keys
-SU129	Sweeties	Heart Shaped Herb Keys
-SU130	Singing Snare 1	Talon Fighter Snare One
-SU131	Singing Snare 2	Talon Fighter Snare Two
-SU132	Trap Bassoon	Klaue's Bassoon
-SU133	Cowbell Groove	River Tribe Cowbell
-SU134	Pumped Triangle	Sonic Spear Triangle
+PA19	Digi Flute	Dino DNA Flute
+PA20	Fluto Lead	Sauropod Flute Lead
+PA21	Dem Nice String	Hammond's Kind Strings
+PA22	Harmless Strings	Herbivore Strings
+PA23	Heavy Stringz	Tyrannosaur Strings
+PA24	In Your Face	Objects In Mirror
+PA25	Oldstrinz	Cretaceous Strings
+PA26	String Ensemble	Lost World Ensemble
+PA27	Tremolator	Water Cup Tremor
+PA28	Unika	Life Finds A Way
+PA29	Contra Bass	Ankylosaur Contra
+PA30	Contra Tremolo Bass	Stegosaur Tremolo
+PA31	Artificial Violin	Cloned Violin
+PA32	Bottom Trumpet	Swamp Trumpet Low
+PA33	Flute Stab	Hadrosaur Flute Stab
+PA34	Fluto Stab	Parasaur Call Stab
+PA35	Frontal Pizzi	Pachy Headbutt Pizz
+PA36	Hammer Stringz	Gate Hammer Strings
+PA37	Harp Bass Attack	Mosasaur Harp Strike
+PA38	Horn Stab	Gate Horn Stab
+PA39	Hot Viola	Volcano Viola
+PA40	Lowender Stab	Lowland Herd Stab
+PA41	Neon Pizz	Night Vision Pizz
+PA42	Nioliv	Reverse Fossil Violin
+PA43	Panic Flutey	Panicked Flock Flute
+PA44	Picked Cello	Fossil Brush Cello
+PA45	Picky Pizz	Eggshell Pizz
+PA46	Pizza Viola	Hatchling Viola Pizz
+PA47	Pleasant Tuba	Grazing Herd Tuba
+PA48	Regular Trumpet	Park Ranger Trumpet
+PA49	Serious Trombone	Hold On To Your Butts
+PA50	Solid Cello	Bedrock Cello
+PA51	Spicy Violin	Volcanic Vent Violin
+PA52	Stabberwocky	Raptor Claw Stab
+PA53	Stabinette	Gallimimus Stab
+PA54	Staccator	Sauropod Footfall
+PA55	Strictly Harp	Lagoon Harp
+PA56	String Splash	Mosasaur Splash
+PA57	Sub Horn	Brachio Bellow
+PA58	Superheavy Stringz	Titanosaur Strings
+PA59	Tenor Trombone	Ian Malcolm Trombone
+PA60	Trumpet Stab	Visitor Fanfare Stab
+PA61	Unserious Trombone	Dino Toy Trombone
+PA62	Viola Ensemble	Herd Viola Ensemble
+PA63	Viola Tremola	Rain Forest Tremolo
+PA64	Weighty Pizz	Stomping Herd Pizz
+PA65	Vibrating Timpani	Rex Footfall Timpani
+PA66	Concert Harp	Nublar Concert Harp
+PA67	Plucked Harp	Fern Glade Harp
+PA68	Reversed Harp	Amber Harp Reversed
+PA69	Looped Harp	River Cruise Harp
+PA70	Celtic Harp	Highland Herd Harp
+PA71	Harp Choir Male	Harp Choir Of Giants
+PA72	Harp Choir Mixed	Harp Choir Of Herds
+PA73	Harp Duet Three	Nesting Duet Three
+PA74	Harp Duet Five	Nesting Duet Five
+PA75	Harp Duet Seven	Nesting Duet Seven
+PA76	Harp Strings	Valley Harp Strings
+PA77	Folk Harp	Islander Folk Harp
+PA78	Cosmic Harp	Extinction Comet Harp
+PA79	Strummed Harp	Treetop Strummed Harp
+PA80	Glissando Harp	Waterfall Glissando
+PA81	Dream Harp	Ellie's Dream Harp
+PA82	Echo Harp	Canyon Echo Harp
+PA83	Airy Baritone	Isla Nublar Baritone
+PA84	Assault Trumpets	Raptor Assault Trumpets
+PA85	Brass No. 5	Site B Brass
+PA86	Drumaphon	Stampede Drumaphon
+PA87	EDM Hook Lead	Jurassic World Hook
+PA88	Foghorn	Ferry Foghorn
+PA89	French Ethics	Hammond's Ethics
+PA90	Grand Swarm	Compy Swarm
+PA91	Growling Brass	Indominus Growl Brass
+PA92	Neurobrass	InGen Neuro Brass
+PA93	Hunter's Horn	Muldoon's Hunting Horn
+PA94	Rainy Cellos	Storm Night Cellos
+PA95	Tromdrone	Volcano Tromdrone
+PA96	Violent Viola	Carnotaur Viola
+PA97	Wave Horns	Mosasaur Wave Horns
+PA98	Big Bell Strings	Visitor Centre Bell Strings
+PA99	Blinkstringz	Night Vision Strings
+PA100	Cicadas	Jungle Cicadas
+PA101	East Coast Ensemble	Costa Rica Coast Ensemble
+PA102	Elementals	Cretaceous Elementals
+PA103	Enhanced Stringz	Genetically Enhanced Strings
+PA104	Female Bells	All Female Herd Bells
+PA105	Fully Analog Choir	Amber Age Choir
+PA106	Majestic Choir	Majestic Brachio Choir
+PA107	Moving Brass	Herd On The Move Brass
+PA108	Visionary Strings	Hammond's Vision Strings
+PA109	Bass Box	Control Room Bass
+PA110	Brain Tines	Raptor Brain Tines
+PA111	Contra Collage	Fossil Collage Contra
+PA112	Digital Pizz	Park Systems Pizz
+PA113	Enhanced Contra	Hybrid Dino Contra
+PA114	Sweet Brute Bass	Gentle Brute Bass
+PA115	Analog Trumpet	Gyrosphere Trumpet
+PA116	Picky Pizzy	Dig Site Pizz
+PA117	Pizzy Bells	Egg Hatch Bells
+PA118	Rumble Mallet	Ground Tremor Mallet
+PA119	Wooden Chest I	Embryo Cooler Chest
+SU01	Griot Voice	Birnin Zana Storyteller
+SU02	Sonic Spear	Okoye's Vibranium Spear
+SU03	Spirit Flute	Ancestral Plane Flute
+SU04	Throne Room	T'Challa's Coronation
+SU05	Glowstone Haze	Vibranium Glow Haze
+SU06	Night Savanna	Border Tribe Night
+SU07	Court Drum Bass	Warrior Falls Drum Bass
+SU08	Throne 808	Killmonger 808
+SU09	Heartbeat Bass	Heart-Shaped Herb Pulse
+SU10	Kora Court	Ramonda's Kora
+SU11	Kinetic Keys	Kinetic Suit Keys
+SU12	Elder Bells	Elders Council Bells
+SU13	Balafon Run	Golden City Balafon
+SU14	Maglev Arp	Vibranium Maglev Run
+SU15	Fire Circle	Challenge Day Circle
+SU16	Kora Pluck	Nakia's Kora Pluck
+SU17	Circuit Mbira	Shuri Lab Mbira
+SU18	Thumb Piano	Jabari Fireside Mbira
+SU19	Asia Snack Layers	River Tribe Layers
+SU20	Billow Layers	Lake Nyanza Layers
+SU21	Brooklyn Layers	Oakland Rooftop Layers
+SU22	Chilled Creatures Layers	Rhino Herd Layers
+SU23	Clouds Of Glass Layers	Hidden Skyline Layers
+SU24	Computerized Bells Layers	Kimoyo Bells Layers
+SU25	Dark Clouds Layers	Jabari Storm Layers
+SU26	Darkraiser Layers	Killmonger Rising Layers
+SU27	Daylight Tribe Layers	Merchant Tribe Layers
+SU28	Dry Drops Layers	Mining Tribe Dust Layers
+SU29	Earthened Cello Layers	Great Mound Cello Layers
+SU30	Flying Harp Layers	Talon Fighter Harp Layers
+SU31	Funny Little Things Layers	Shuri's Gadgets Layers
+SU32	Hollow Crystals Layers	Raw Vibranium Layers
+SU33	Kaleidon Layers	Bast's Visions Layers
+SU34	Mantis Layers	Midnight Angels Layers
+SU35	Meet At The Sea Layers	Talokan Shore Layers
+SU36	Mood Chords Layers	Ramonda's Mood Layers
+SU37	Poly Drama Layers	Throne Challenge Layers
+SU38	Prism Layers	Purple Herb Glow Layers
+SU39	Rhythm Inside Layers	Wakandan Rhythm Layers
+SU40	Sub Level Operation Layers	Vibranium Mine Layers
+SU41	Tension On Line Layers	W'Kabi's Betrayal Layers
+SU42	Wooden Nature Layers	Bashenga's Forest Layers
+SU43	Junglistic Layers	Wakanda Jungle Layers
+SU44	Tribe Gone Wild Layers	Dora Milaje Charge Layers
+SU45	Asia Snack Pad	River Tribe Pad
+SU46	Billow Pad	Lake Nyanza Pad
+SU47	Brooklyn Pad	Oakland Rooftop Pad
+SU48	Chilled Creatures Pad	Rhino Herd Pad
+SU49	Clouds Of Glass Pad	Hidden Skyline Pad
+SU50	Computerized Bells Pad	Kimoyo Bells Pad
+SU51	Dark Clouds Pad	Jabari Storm Pad
+SU52	Darkraiser Pad	Killmonger Rising Pad
+SU53	Daylight Tribe Pad	Merchant Tribe Pad
+SU54	Dry Drops Pad	Mining Tribe Dust Pad
+SU55	Earthened Cello Pad	Great Mound Cello Pad
+SU56	Flying Harp Pad	Talon Fighter Harp Pad
+SU57	Funny Little Things Pad	Shuri's Gadgets Pad
+SU58	Hollow Crystals Pad	Raw Vibranium Pad
+SU59	Junglistic Pad	Wakanda Jungle Pad
+SU60	Kaleidon Pad	Bast's Visions Pad
+SU61	Mantis Pad	Midnight Angels Pad
+SU62	Meet At The Sea Pad	Talokan Shore Pad
+SU63	Mood Chords Pad	Ramonda's Mood Pad
+SU64	Poly Drama Pad	Throne Challenge Pad
+SU65	Prism Pad	Purple Herb Glow Pad
+SU66	Rhythm Inside Pad	Wakandan Rhythm Pad
+SU67	Sub Level Operation Pad	Vibranium Mine Pad
+SU68	Tension On Line Pad	W'Kabi's Betrayal Pad
+SU69	Tribe Gone Wild Pad	Dora Milaje Charge Pad
+SU70	Wooden Nature Pad	Bashenga's Forest Pad
+SU71	Asia Snack Keys	River Tribe Keys
+SU72	Billow Keys	Lake Nyanza Keys
+SU73	Brooklyn Keys	Oakland Rooftop Keys
+SU74	Chilled Creatures Keys	Rhino Herd Keys
+SU75	Clouds Of Glass Keys	Hidden Skyline Keys
+SU76	Computerized Bells Keys	Kimoyo Bells Keys
+SU77	Dark Clouds Keys	Jabari Storm Keys
+SU78	Darkraiser Keys	Killmonger Rising Keys
+SU79	Daylight Tribe Keys	Merchant Tribe Keys
+SU80	Dry Drops Keys	Mining Tribe Dust Keys
+SU81	Earthened Cello Keys	Great Mound Cello Keys
+SU82	Flying Harp Keys	Talon Fighter Harp Keys
+SU83	Funny Little Things Keys	Shuri's Gadgets Keys
+SU84	Hollow Crystals Keys	Raw Vibranium Keys
+SU85	Junglistic Keys	Wakanda Jungle Keys
+SU86	Kaleidon Keys	Bast's Visions Keys
+SU87	Mantis Keys	Midnight Angels Keys
+SU88	Meet At The Sea Keys	Talokan Shore Keys
+SU89	Mood Chords Keys	Ramonda's Mood Keys
+SU90	Poly Drama Keys	Throne Challenge Keys
+SU91	Prism Keys	Purple Herb Glow Keys
+SU92	Rhythm Inside Keys	Wakandan Rhythm Keys
+SU93	Sub Level Operation Keys	Vibranium Mine Keys
+SU94	Tension On Line Keys	W'Kabi's Betrayal Keys
+SU95	Tribe Gone Wild Keys	Dora Milaje Charge Keys
+SU96	Wooden Nature Keys	Bashenga's Forest Keys
+SU97	Poweruser Lead	Black Panther Power Lead
+SU98	All Bass	Every Tribe Bass
+SU99	Bad Boy Bass	Ulysses Klaue Bass
+SU100	Loomination Bass	Bast's Light Bass
+SU101	Heimer Loom Bass	M'Baku Roar Bass
+SU102	Noize Bass	Sonic Disruptor Bass
+SU103	Sixpack Bass	Royal Guard Bass
+SU104	Hard Chord	Vibranium Hard Chord
+SU105	Massive Masses Chords	Wakanda Forever Chords
+SU106	Summer Vibe Chords	Golden City Summer
+SU107	Winter Vibe Chords	Jabari Snow Chords
+SU108	Loominescence Drums	Talokan Glow Drums
+SU109	Freakin Reel Lead	Killmonger Reel Lead
+SU110	808 Basics	808 Vibranium Floor
+SU111	808 Droppa	808 Warrior Falls Drop
+SU112	808 Instability	808 Killmonger Chaos
+SU113	808 Juggernaut	808 M'Baku Charge
+SU114	808 Kickboxer	808 Dora Milaje Kick
+SU115	808 Kicker	808 Black Panther Kick
+SU116	808 Little Sister	808 Shuri's Lab
+SU117	808 Lowrider	808 Oakland Lowrider
+SU118	808 Meditation	808 Ancestral Plane
+SU119	808 Pure Joy	808 Golden City Joy
+SU120	808 Sub Sub	808 Great Mound Sub
+SU121	808 Sub Support	808 Jabari Support
+SU122	Amberstar	Vibranium Star Bass
+SU123	Deep Base Nine	Necropolis Deep Bass
+SU124	Holy Molly	Heart Shaped Herb Bass
+SU125	In Effect Bass	Kimoyo Effect Bass
+SU126	Static Triangle	Sonic Spear Static
+SU127	Static Triangle Wide	Sonic Spear Static Wide
+SU128	Thats One Bottom	Mount Bashenga Bottom
+SU129	Thunder Rumble	Warrior Falls Rumble
+SU130	Aphix Keys	Griot Lab Keys
+SU131	Bella Bell Keys	Golden City Bells
+SU132	Belly Beast	White Gorilla Keys
+SU133	Bellyman	Border Tribe Keys
+SU134	Cpt Spooky	Ancestral Spirit Keys
+SU135	Crystallin Keys	Vibranium Crystal Keys
+SU136	Axe Keys	Jabari Axe Keys
+SU137	Kyoto Keys	Talokan Keys
+SU138	Trap Marimba	Wakandan Marimba
+SU139	Ninja Keys	Dora Milaje Keys
+SU140	Peace Mallet	Ancestral Plane Mallet
+SU141	Perception	Bast's Perception
+SU142	Plump Keys	Rhino Rider Keys
+SU143	Shorty Keys	Kimoyo Bead Keys
+SU144	Sweeties	Heart Shaped Herb Keys
+SU145	Singing Snare 1	Talon Fighter Snare One
+SU146	Singing Snare 2	Talon Fighter Snare Two
+SU147	Trap Bassoon	Klaue's Bassoon
+SU148	Cowbell Groove	River Tribe Cowbell
+SU149	Pumped Triangle	Sonic Spear Triangle
 SP90	Alienated	Other Jason Piano
 SP91	Multimode	Many Worlds Piano
 GS01	Lonesome Whistle	Man With No Name Whistle
@@ -645,6 +710,15 @@ SV80	Synth Brass Section	Board Fanfare Brass
 SV81	Eternity Winds	Kier's Eternity Winds
 SV82	Fife Octave	Marching Band Fife
 SV83	Explorer Brass	Outie Explorer Brass
+SV84	Bells Attached	Lumon Bells Attached
+SV85	Enhanced	Macrodata Piano
+SV86	Far Away	Outie Far Away Piano
+SV87	Plucky Piano	Music Dance Experience Piano
+SV88	Prepared Piano	Optics And Design Piano
+SV89	Reversed	Break Room Reversed
+SV90	Uptown	Lumon Lobby Uptown
+SV91	Vintage Piano	Kier Era Piano
+SV92	Wood Piano	Perpetuity Wing Piano
 UN01	Glass Voice	Heptapod Glass Voice
 UN02	Distant Call	Abbott's Distant Call
 UN03	Signal Tone	Shell Signal Tone
@@ -2386,114 +2460,6 @@ SS124	Lyric Desert Phrases	Chani Desert Phrases
 SS125	Sands Of Time Phrases	Golden Path Phrases
 SS126	Vocal Extras Phrases	Sietch Vocal Extras
 SS127	Vocal Whisper Phrases	The Voice Whispers
-SU01	Griot Voice	Birnin Zana Storyteller
-SU02	Sonic Spear	Okoye's Vibranium Spear
-SU03	Spirit Flute	Ancestral Plane Flute
-SU04	Throne Room	T'Challa's Coronation
-SU05	Glowstone Haze	Vibranium Glow Haze
-SU06	Night Savanna	Border Tribe Night
-SU07	Court Drum Bass	Warrior Falls Drum Bass
-SU08	Throne 808	Killmonger 808
-SU09	Heartbeat Bass	Heart-Shaped Herb Pulse
-SU10	Kora Court	Ramonda's Kora
-SU11	Kinetic Keys	Kinetic Suit Keys
-SU12	Elder Bells	Elders Council Bells
-SU13	Balafon Run	Golden City Balafon
-SU14	Maglev Arp	Vibranium Maglev Run
-SU15	Fire Circle	Challenge Day Circle
-SU16	Kora Pluck	Nakia's Kora Pluck
-SU17	Circuit Mbira	Shuri Lab Mbira
-SU18	Thumb Piano	Jabari Fireside Mbira
-SU19	Asia Snack Layers	River Tribe Layers
-SU20	Billow Layers	Lake Nyanza Layers
-SU21	Brooklyn Layers	Oakland Rooftop Layers
-SU22	Chilled Creatures Layers	Rhino Herd Layers
-SU23	Clouds Of Glass Layers	Hidden Skyline Layers
-SU24	Computerized Bells Layers	Kimoyo Bells Layers
-SU25	Dark Clouds Layers	Jabari Storm Layers
-SU26	Darkraiser Layers	Killmonger Rising Layers
-SU27	Daylight Tribe Layers	Merchant Tribe Layers
-SU28	Dry Drops Layers	Mining Tribe Dust Layers
-SU29	Earthened Cello Layers	Great Mound Cello Layers
-SU30	Flying Harp Layers	Talon Fighter Harp Layers
-SU31	Funny Little Things Layers	Shuri's Gadgets Layers
-SU32	Hollow Crystals Layers	Raw Vibranium Layers
-SU33	Kaleidon Layers	Bast's Visions Layers
-SU34	Mantis Layers	Midnight Angels Layers
-SU35	Meet At The Sea Layers	Talokan Shore Layers
-SU36	Mood Chords Layers	Ramonda's Mood Layers
-SU37	Poly Drama Layers	Throne Challenge Layers
-SU38	Prism Layers	Purple Herb Glow Layers
-SU39	Rhythm Inside Layers	Wakandan Rhythm Layers
-SU40	Sub Level Operation Layers	Vibranium Mine Layers
-SU41	Tension On Line Layers	W'Kabi's Betrayal Layers
-SU42	Wooden Nature Layers	Bashenga's Forest Layers
-SU43	Junglistic Layers	Wakanda Jungle Layers
-SU44	Tribe Gone Wild Layers	Dora Milaje Charge Layers
-SU45	Asia Snack Pad	River Tribe Pad
-SU46	Billow Pad	Lake Nyanza Pad
-SU47	Brooklyn Pad	Oakland Rooftop Pad
-SU48	Chilled Creatures Pad	Rhino Herd Pad
-SU49	Clouds Of Glass Pad	Hidden Skyline Pad
-SU50	Computerized Bells Pad	Kimoyo Bells Pad
-SU51	Dark Clouds Pad	Jabari Storm Pad
-SU52	Darkraiser Pad	Killmonger Rising Pad
-SU53	Daylight Tribe Pad	Merchant Tribe Pad
-SU54	Dry Drops Pad	Mining Tribe Dust Pad
-SU55	Earthened Cello Pad	Great Mound Cello Pad
-SU56	Flying Harp Pad	Talon Fighter Harp Pad
-SU57	Funny Little Things Pad	Shuri's Gadgets Pad
-SU58	Hollow Crystals Pad	Raw Vibranium Pad
-SU59	Junglistic Pad	Wakanda Jungle Pad
-SU60	Kaleidon Pad	Bast's Visions Pad
-SU61	Mantis Pad	Midnight Angels Pad
-SU62	Meet At The Sea Pad	Talokan Shore Pad
-SU63	Mood Chords Pad	Ramonda's Mood Pad
-SU64	Poly Drama Pad	Throne Challenge Pad
-SU65	Prism Pad	Purple Herb Glow Pad
-SU66	Rhythm Inside Pad	Wakandan Rhythm Pad
-SU67	Sub Level Operation Pad	Vibranium Mine Pad
-SU68	Tension On Line Pad	W'Kabi's Betrayal Pad
-SU69	Tribe Gone Wild Pad	Dora Milaje Charge Pad
-SU70	Wooden Nature Pad	Bashenga's Forest Pad
-SU71	Asia Snack Keys	River Tribe Keys
-SU72	Billow Keys	Lake Nyanza Keys
-SU73	Brooklyn Keys	Oakland Rooftop Keys
-SU74	Chilled Creatures Keys	Rhino Herd Keys
-SU75	Clouds Of Glass Keys	Hidden Skyline Keys
-SU76	Computerized Bells Keys	Kimoyo Bells Keys
-SU77	Dark Clouds Keys	Jabari Storm Keys
-SU78	Darkraiser Keys	Killmonger Rising Keys
-SU79	Daylight Tribe Keys	Merchant Tribe Keys
-SU80	Dry Drops Keys	Mining Tribe Dust Keys
-SU81	Earthened Cello Keys	Great Mound Cello Keys
-SU82	Flying Harp Keys	Talon Fighter Harp Keys
-SU83	Funny Little Things Keys	Shuri's Gadgets Keys
-SU84	Hollow Crystals Keys	Raw Vibranium Keys
-SU85	Junglistic Keys	Wakanda Jungle Keys
-SU86	Kaleidon Keys	Bast's Visions Keys
-SU87	Mantis Keys	Midnight Angels Keys
-SU88	Meet At The Sea Keys	Talokan Shore Keys
-SU89	Mood Chords Keys	Ramonda's Mood Keys
-SU90	Poly Drama Keys	Throne Challenge Keys
-SU91	Prism Keys	Purple Herb Glow Keys
-SU92	Rhythm Inside Keys	Wakandan Rhythm Keys
-SU93	Sub Level Operation Keys	Vibranium Mine Keys
-SU94	Tension On Line Keys	W'Kabi's Betrayal Keys
-SU95	Tribe Gone Wild Keys	Dora Milaje Charge Keys
-SU96	Wooden Nature Keys	Bashenga's Forest Keys
-SU97	Poweruser Lead	Black Panther Power Lead
-SU98	All Bass	Every Tribe Bass
-SU99	Bad Boy Bass	Ulysses Klaue Bass
-SU100	Loomination Bass	Bast's Light Bass
-SU101	Heimer Loom Bass	M'Baku Roar Bass
-SU102	Noize Bass	Sonic Disruptor Bass
-SU103	Sixpack Bass	Royal Guard Bass
-SU104	Hard Chord	Vibranium Hard Chord
-SU105	Massive Masses Chords	Wakanda Forever Chords
-SU106	Summer Vibe Chords	Golden City Summer
-SU107	Winter Vibe Chords	Jabari Snow Chords
-SU108	Loominescence Drums	Talokan Glow Drums
 BW01	Neon Blade	Jacket's Cleaver
 BW02	Fever Lead	Overdose Dream
 BW03	Siren Scream	Police Siren Dive
@@ -2923,6 +2889,8 @@ RP125	Underwater Picco	Sea Turned Blood Piccolo
 RP126	Xylo Cowbell	Plague Bell Xylo
 RP127	Analog Timpani	Armageddon Timpani
 RP128	Sitar Crash	Great Earthquake Crash
+RP129	Apocalypta	Abomination Of Desolation
+RP130	Pandemonium	Pandemonium In Jerusalem
 SW01	Echo Flute	Hypersleep Flute
 SW02	Bone Horn	Space Jockey Horn
 SW03	Cold Whistle	Cryo Tube Whistle
@@ -3435,6 +3403,12 @@ OG119	Reso Voice	SEM Resonant Voice
 OG120	Roma Keys	OB-8 Roma Keys
 OG121	Synthz Stringz	OB-Xa Stringz
 OG122	Thick Click	Matrix-6 Click Keys
+OG123	Salamander Grand	Yamaha C5 Concert Grand
+OG124	Felt Grand	Felted C5 Grand
+OG125	Pop Grand	Yamaha C5 Pop Grand
+OG126	Ambient Piano	C5 Ambient Grand
+OG127	Piano And Pad	C5 Grand And Jupiter Pad
+OG128	Starlight Piano	C5 Starlight Grand
 RN01	Bamboo Flute	Toranaga's Shakuhachi
 RN02	Shamisen Fury	Yabushige's Fury
 RN03	Foreign Viol	Anjin's Viol
@@ -3912,6 +3886,19 @@ LL88	Etchy	Dust Binary Lines
 LL89	Them Talking	They Saved Us
 LL90	Water Element	Waves Of Miller
 LL91	Your Inner Self	Murph Eureka
+LL92	Lone Melody	Cooper's Lone Melody
+LL93	Octave Theme	Day One Octaves
+LL94	Halo Lead	Gargantua Halo
+LL95	Piano Over Strings	Endurance Over Strings
+LL96	Reverse Swell	Tesseract Reverse Swell
+LL97	Cathedral Air	Miller's Planet Air
+LL98	Low Drone Piano	Mann's Planet Drone
+LL99	Intimate Felt	Murph's Bedroom Felt
+LL100	Concert Hall Grand	Cooper Station Grand
+LL101	Epic Grand	Endurance Epic Grand
+LL102	Rising Ostinato	Spinning Dock Ostinato
+LL103	Cascading Light	Wormhole Light Cascade
+LL104	Detuned Upright	Farmhouse Upright
 MN01	Strobe Lead	Death Dealer Strobe
 MN02	Velvet Lead	Selene's Velvet Voice
 MN03	Howl Lead	Lucian's Howl
@@ -4960,6 +4947,19 @@ LW62	Tape Choir Strings	Old Reel Strings
 LW63	Magic Strings	Enchanted Jungle Strings
 LW64	Sitaria	Far East Sitar
 LW65	World Chimes	Wind Chimes Of The Wall
+LW66	Foggy Island	Skull Island Fog
+LW67	New Day In The Bush	Dawn On The Island
+LW68	Primeval Forest	Primeval Jungle
+LW69	Swamp	Brontosaurus Swamp
+LW70	One Shotta FX	Gas Bomb Blast
+LW71	Yaaarrrg	Kong's Roar
+LW72	AggressOTT	Beast Aggression
+LW73	Generator X	Steamer Engine Room
+LW74	Noisemaster	V-Rex Shriek
+LW75	One Shotta Hit	Gate Slam Hit
+LW76	Static Head	Ship's Radio Static
+LW77	This Hurts	Log Bridge Fall
+LW78	Magic Congas	Islander Congas
 KG01	Beyond The Wall	Beyond The Wall
 KG02	Doom Of Valyria	Doom Of Valyria
 KG03	Eyrie Bells	Eyrie Bells

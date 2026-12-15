@@ -983,6 +983,27 @@ namespace
                             "Pumped Triangle" });
     }
 
+    // (1.78.0, the owner's word) Trap Orchestra's electronic patches left PANGEA, which keeps only the orchestra: the
+    // basses, keys and a lead to SUNTHRONE (beside the trap side), the hits, FX and congas to LOST WORLD (the island's
+    // beasts and drums), two leads to RAPTURE.
+    std::function<bool (const juce::String&)> trapToSunthrone()
+    {
+        return onlyNames ({ "Amberstar", "Deep Base Nine", "Holy Molly", "In Effect Bass", "Static Triangle", "Static Triangle Wide",
+                            "Thats One Bottom", "Thunder Rumble", "Bella Bell Keys", "Crystallin Keys", "Axe Keys", "Kyoto Keys",
+                            "Peace Mallet", "Perception", "Freakin Reel Lead" });
+    }
+
+    std::function<bool (const juce::String&)> trapToLostWorld()
+    {
+        return onlyNames ({ "One Shotta FX", "Yaaarrrg", "One Shotta Hit", "Noisemaster", "AggressOTT", "Generator X",
+                            "Static Head", "This Hurts", "Magic Congas" });
+    }
+
+    std::function<bool (const juce::String&)> trapToRapture()
+    {
+        return onlyNames ({ "Apocalypta", "Pandemonium" });
+    }
+
     std::function<bool (const juce::String&)> pianosMoved()
     {
         return onlyNames ({ "Tonky", "Slick", "Toy Ensemble", "Taped", "Vinylized", "Synthesized Piano", "Alienated", "Multimode" });
@@ -2728,6 +2749,9 @@ namespace
     // "Up To The Sky" is its own "Instant Tech" again. MACRO 3 GRAVITY on the Zampler patches as on the kept ones:
     // BLACKHOLE at MIX 0 (untouched at the macro's left), the macro bringing the haze in and lengthening it.
     // Over 99 presets: an expansion's numbers aren't limited to Rig::maxNumber (that's the user banks' files).
+    void epic88Kept (Expansion x);   // (1.78.0) EPIC 88's cinematic pianos, LAST LIGHT's since
+    void dropMacro3 (Builder& b);
+
     void lastLight (Expansion x)
     {
         std::vector<Rig> old;
@@ -2827,7 +2851,43 @@ namespace
             { "Atmos", "Water Element", "AT Water Element", -1.13f },
             { "Atmos", "Your Inner Self", "AT Your Inner Self", 0.52f },
         };
-        zamplerBank (x, libraries::zamplerEternalDrones(), drones, "Eternal Drones", gravityText, finish, afterLegend);
+        const auto afterDrones = zamplerBank (x, libraries::zamplerEternalDrones(), drones, "Eternal Drones", gravityText, finish, afterLegend);
+
+        // (1.78.0, the owner's word) EPIC 88's thirteen cinematic pianos (GRAND CINEMA's), from PANGEA: as they were, their
+        // Salamander versions too, MACRO 3 GRAVITY (a keys haze) in place of BLOOM.
+        std::vector<Rig> pianos;
+        epic88Kept ({ x.bank, pianos });
+        const auto toGravity = [&] (Rig rig, int number)
+        {
+            Builder b ("", 0, {}, {});
+            *b.storage = std::move (rig);
+            for (const char* id : { ParamIDs::bloomOn, ParamIDs::bloomAmount, ParamIDs::bloomResonance, ParamIDs::bloomRing,
+                                    ParamIDs::bloomSize, ParamIDs::bloomSwell, ParamIDs::bloomTone, ParamIDs::bloomWidth })
+                b.rig.parameters.erase (id);
+            dropMacro3 (b);
+            finish (b, "Keys");
+            b.rig.notes = b.rig.notes.replace ("BLOOM (the strings ringing along, the room opening out)", gravityText)
+                                     .replace ("BLOOM", gravityText);
+            b.rig.number = number;
+            return Rig (b.rig);
+        };
+        int slots = afterDrones;
+        for (auto& rig : pianos)
+        {
+            const auto slot = ++slots;
+            const auto sampled = rig.sampled;
+            const auto macro1 = rig.modulation.macroNames[0];
+            auto moved = toGravity (rig, slot);
+            moved.modulation.macroNames[0] = macro1;
+            if (sampled != nullptr)
+            {
+                auto version = toGravity (*sampled, slot);
+                version.modulation.macroNames[0] = sampled->modulation.macroNames[0];
+                version.sampled = nullptr;
+                moved.sampled = std::make_shared<const Rig> (std::move (version));
+            }
+            x.rigs.push_back (std::move (moved));
+        }
     }
 
 
@@ -12019,19 +12079,6 @@ namespace
     // stand-ins, NEEDS PATCHED GRAND without it). MACRO 3 stays BLOOM: on the Patched Grand presets on at AMOUNT 0,
     // which rests and adds exactly nothing (tested bit for bit). Names lose the file's "PI " prefix; four names were
     // taken and gain "Piano" (Plucky, Prepared, Synthesized, Vintage). The files keep their names.
-    void epic88 (Expansion x)
-    {
-        epic88Kept (x);
-        const auto moved = pianosMoved();
-        zamplerBank (x, libraries::zamplerPatchedGrand(), patchedGrand, "Patched Grand",
-                     "BLOOM (the piano's strings ringing along and a hall opening out; none at all at the left).",
-                     [] (Builder& b, const juce::String&)
-        {
-            bloom (b, { 0.6f, 0.5f, 0.5f, 0.3f, 0.4f, 0.8f, 0.6f });
-            macros (b, "ECHO", "SPACE", "BLOOM");
-        }, 13, {}, [moved] (const juce::String& n) { return ! moved (n); });
-    }
-
     // MAESTRO (0.76.0, the owner's name and theme: the epic film-trailer orchestra). Our own sounds and phrases, no
     // trailer, film, composer or library names on the plugin. Every preset is an orchestral part first: PR7-K's own
     // synthesized section, and a version on the Sonatina Symphonic Orchestra's "Performance" patches (`maestroOrchestra`,
@@ -12692,9 +12739,9 @@ namespace
             macros (b, "ECHO", "SPACE", "LEGION");
         };
         const juce::String zText ("LEGION (one player to a whole section round it; none at all at the left).");
-        const auto trap = trapSide();
+        const auto trap = trapSide(), sun = trapToSunthrone(), lost = trapToLostWorld(), rapture = trapToRapture();
         zamplerBank (x, libraries::zamplerTrapOrchestra(), trapOrchestra, "Trap Orchestra", zText, zFinish, 18, {},
-                     [trap] (const juce::String& n) { return ! trap (n); });
+                     [=] (const juce::String& n) { return ! trap (n) && ! sun (n) && ! lost (n) && ! rapture (n); });
         // (1.52.0) Trap Empire (here in 1.51.0) moved to NEW EDEN (the balancing).
     }
     // TWIN SPIRES (0.77.0, the owner's name and theme: an animated series about two sister cities, a gilded one above
@@ -19123,7 +19170,9 @@ namespace
                 seals (b, ret);
         };
         auto last = zamplerBank (x, libraries::zamplerDarkOrchestra(), darkOrchestra, "Dark Orchestra", bankText, bankFinish, 18);
-        zamplerBank (x, libraries::zamplerFracturedSymphony(), fracturedSymphony, "Fractured Symphony", bankText, bankFinish, last);
+        last = zamplerBank (x, libraries::zamplerFracturedSymphony(), fracturedSymphony, "Fractured Symphony", bankText, bankFinish, last);
+        // (1.78.0) Trap Orchestra's two apocalyptic leads, from PANGEA.
+        zamplerBank (x, libraries::zamplerTrapOrchestra(), trapOrchestra, "Trap Orchestra", bankText, bankFinish, last, {}, trapToRapture());
     }
 
     // NIGHT REIGN (1.6.0, the owner's theme and name: a vampire's castle, played as symphonic metal, a huge gothic
@@ -19723,7 +19772,10 @@ namespace
         zamplerBank (x, libraries::zamplerEarthenRituals(), earthenRituals, "Earthen Rituals", zText, zFinish, 18);
         const auto afterHouse = zamplerBank (x, libraries::zamplerHouseIgnition(), houseIgnition, "House Ignition", zText, zFinish, 96);
         // (1.69.0) Trap Orchestra's 808s, trap keys and trap percussion, moved from PANGEA.
-        zamplerBank (x, libraries::zamplerTrapOrchestra(), trapOrchestra, "Trap Orchestra", zText, zFinish, afterHouse, {}, trapSide());
+        // (1.78.0) and its electronic basses, keys and a lead, from PANGEA.
+        const auto trap = trapSide(), more = trapToSunthrone();
+        zamplerBank (x, libraries::zamplerTrapOrchestra(), trapOrchestra, "Trap Orchestra", zText, zFinish, afterHouse, {},
+                     [=] (const juce::String& n) { return trap (n) || more (n); });
     }
 
     // HARDWIRED (the owner's theme and name, replacing SIMULACRUM: "it never really worked... keep it cyberpunk but base
@@ -22041,7 +22093,11 @@ namespace
                 warDrums (b, { gallop, 0.5f, 0.5f, 0.65f, 0.5f });
         };
         auto last = zamplerBank (x, libraries::zamplerRevengeOfTheMayaGods(), lostMaya, "Revenge Of The Maya Gods", bankText, bankFinish, 18);
-        zamplerBank (x, libraries::zamplerEthnicPads(), lostEthnicPads, "Ethnic Pads", bankText, bankFinish, last);
+        last = zamplerBank (x, libraries::zamplerEthnicPads(), lostEthnicPads, "Ethnic Pads", bankText, bankFinish, last);
+        // (1.78.0) back from PANGEA (which keeps only the orchestra): the four jungle pads, and Trap Orchestra's beasts'
+        // roars, hits and congas.
+        last = zamplerBank (x, libraries::zamplerRevengeOfTheMayaGods(), pangeaJungle, "Revenge Of The Maya Gods", bankText, bankFinish, last);
+        zamplerBank (x, libraries::zamplerTrapOrchestra(), trapOrchestra, "Trap Orchestra", bankText, bankFinish, last, {}, trapToLostWorld());
     }
 
     // ---- SEVEN KINGDOMS (1.73.0, the owner's theme (the world of A Song Of Ice And Fire and its television series:
@@ -28452,7 +28508,11 @@ namespace
             macros (b, "ECHO", "SPACE", "SORT");
         };
         const juce::String zText ("SORT (each bar re-filed in rising order, a bar late; none at all at the left).");
-        zamplerBank (x, libraries::zamplerEnsoniqSq1(), ensoniqSq1, "Ensoniq SQ-1", zText, zFinish, 18);
+        const auto afterSq1 = zamplerBank (x, libraries::zamplerEnsoniqSq1(), ensoniqSq1, "Ensoniq SQ-1", zText, zFinish, 18);
+        // (1.78.0) Patched Grand's prepared and odd pianos, from PANGEA (which keeps only the orchestra).
+        const auto moved = pianosMoved();
+        zamplerBank (x, libraries::zamplerPatchedGrand(), patchedGrand, "Patched Grand", zText, zFinish, afterSq1, {},
+                     [moved] (const juce::String& n) { return ! moved (n); });
     }
 
     // ---- HIGHNOON (0.92.0, the owner's theme (a series about a frontier theme park run by machines, its hosts made
@@ -29814,6 +29874,8 @@ namespace
     // moved down one: nothing saved keeps an expansion's number).
     bool isClassicPiano (const Rig& rig) { return rig.sfz.count (0) > 0 && rig.sfz.at (0).isNotEmpty(); }
 
+    void classicPianos (Expansion x);
+
     void originCombined (Expansion x)
     {
         const auto start = x.rigs.size();
@@ -29837,6 +29899,7 @@ namespace
         int number = 0;
         for (auto i = start; i < x.rigs.size(); ++i)
             x.rigs[i].number = ++number;
+        classicPianos (x);   // (1.78.0) bank A's Salamander pianos back with bank A's sounds, after the rest (PANGEA's until 1.77.0)
     }
 
     // (1.60.0) bank A's seven Salamander pianos (A41-A47), after EPIC 88's own, as they were.
@@ -29876,21 +29939,8 @@ namespace
                     number = juce::jmax (number, rig.number);
             return number;
         };
-        const auto base = lastSlot();
-        std::vector<Rig> pianos;
-        epic88 ({ x.bank, pianos });
-        for (auto& rig : pianos)
-        {
-            rig.number += base;
-            if (rig.sampled != nullptr)
-            {
-                auto sampled = *rig.sampled;
-                sampled.number = rig.number;
-                rig.sampled = std::make_shared<const Rig> (std::move (sampled));
-            }
-            x.rigs.push_back (std::move (rig));
-        }
-        classicPianos (x);
+        // (1.78.0, the owner's word: PANGEA keeps only the orchestra) EPIC 88's cinematic pianos went to LAST LIGHT, its
+        // Patched Grand to SEVERED, bank A's Salamander pianos to ORIGIN, the jungle pads to LOST WORLD.
 
         static const Patch harps[] {
             { "Instrument", "Concert Harp", "Concert Harp 01 Yenera", -1.90f },
@@ -29972,13 +30022,6 @@ namespace
             }
         }, lastSlot());
 
-        // (1.71.0, the owner's ask) the island's jungle: four pads from Revenge Of The Maya Gods, as sampled, BLOOM at 0.
-        zamplerBank (x, libraries::zamplerRevengeOfTheMayaGods(), pangeaJungle, "Revenge Of The Maya Gods", bloomText,
-                     [] (Builder& b, const juce::String&)
-        {
-            bloom (b, { 0.6f, 0.5f, 0.5f, 0.3f, 0.45f, 0.8f, 0.5f });
-            macros (b, "ECHO", "SPACE", "BLOOM");
-        }, lastSlot());
 
         // (1.78.0) Zampler's Hybrid Orchestra (RAPTURE's until 1.77.0): the blockbuster-trailer orchestra, each patch as sampled,
         // MACRO 3 LEGION resting at SIZE 0 as the bank's Trap Orchestra.
