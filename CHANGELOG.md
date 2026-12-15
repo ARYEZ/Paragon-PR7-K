@@ -1,3 +1,16 @@
+## Unreleased
+
+### RAPTURE becomes the evil orchestra; Hybrid Orchestra goes to PANGEA
+
+Your word: one bank for the "evil" orchestra, and the blockbuster-trailer orchestra with the heroic one.
+
+- **RAPTURE: 128 presets** (was 91). Zampler's Fractured Symphony (74, NIGHT REIGN's until now) joins Dark Orchestra
+  beside RAPTURE's own 18, each with MACRO 3 SEVEN SEALS at 0 and a new end-times name.
+- **PANGEA: 177 presets** (was 140). Zampler's Hybrid Orchestra (37, RAPTURE's until now) comes after the jungle pads,
+  each with MACRO 3 LEGION at 0 and a new Jurassic Park name.
+- **NIGHT REIGN: 18 presets**, its own (the gothic choir, strings and harpsichord), MACRO 3 ORNAMENT.
+- The moved presets still sound as sampled at MACRO 3's left; favourites and projects find them by their built-in names.
+
 ## 1.77.0
 
 ### ORCHESTRA: PR7-O in PR7-K

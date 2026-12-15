@@ -18517,6 +18517,84 @@ namespace
     // (its atmospheres and FX: REFRACTION's Game Of Drones and MELTDOWN's FXplosion II; its C-bass legato, acoustic
     // guitar, bells, English horn, French horns and harp: NEW EDEN's Trap Empire; its congas and timpani: SANDSEA's
     // Oasis Of Percussion). Renamed: Female Hum, Dark Bassoon, Dark Concert Piano, Dark Grand II.
+    // (1.78.0) Zampler's Fractured Symphony (in NIGHT REIGN until 1.77.0; RAPTURE's since).
+    static const Patch fracturedSymphony[] {
+        { "Pad", "Angelique I", "PD Angelique I", -1.94f },
+        { "Pad", "Angelique II", "PD Angelique II", -0.75f },
+        { "Pad", "Chemical Cello", "PD Chemical Cello", -1.52f },
+        { "Pad", "Choreography", "PD Choreography", -3.95f },
+        { "Pad", "Dreamcatcher Choir", "PD Dreamcatcher Choir", -1.37f },
+        { "Pad", "Flute Strings", "PD Flute Strings", 0.57f },
+        { "Pad", "Happynezz", "PD Happynezz", -4.96f },
+        { "Pad", "Horror Strings", "PD Horror Strings", -3.31f },
+        { "Pad", "Imperial Pad", "PD Imperial", -3.18f },
+        { "Pad", "Majestic Pad", "PD Majestic", -2.97f },
+        { "Pad", "Neuro Strings", "PD Neuro Strings", -2.55f },
+        { "FX", "Artefacted Sarangi", "FX Artefacted Sarangi", 0.64f },
+        { "FX", "Asian Duck Flute", "FX Asian Duck Flute", 2.25f },
+        { "FX", "Bow Tank", "FX Bowy Tank", 12.00f },
+        { "FX", "Cat Lamentation", "FX Cat Lamentation", 4.23f },
+        { "FX", "Damaged Strings", "FX Damaged Strings", 9.16f },
+        { "FX", "Factor Fear", "FX Factor Fear", 10.92f },
+        { "FX", "Hells Strings", "FX Hells Strings", 1.74f },
+        { "FX", "Metal Clarinet", "FX Metal Clarinet", 1.44f },
+        { "FX", "Your Cats Cello", "FX Your Cats Cello", -0.84f },
+        { "Keys", "Cloud Nine", "CH Cloud Nine", 3.45f },
+        { "Keys", "Eighties TV", "CH Eighties TV", 0.03f },
+        { "Keys", "Final Warning", "CH Final Warning", 12.00f },
+        { "Keys", "Initial Impact", "CH Initial Impact", 8.34f },
+        { "Keys", "Pimped Trombone", "CH Pimped Trombone", 4.79f },
+        { "Keys", "Prodigious Chords", "CH Prodigious", 3.98f },
+        { "Keys", "Reached The Top", "CH Reached The Top", 1.59f },
+        { "Keys", "Remarkable Chords", "CH Remarkable", 1.96f },
+        { "Keys", "We Call That Peace", "CH We Call That Peace", 1.79f },
+        { "Keys", "Crystal Voices", "SY Crystal Voices", 1.71f },
+        { "Keys", "Dried Flute", "SY Dried Flute", -5.87f },
+        { "Keys", "E-Oboe", "SY E-Oboe", -5.44f },
+        { "Keys", "Flutina Keys", "SY Flutina", -1.50f },
+        { "Keys", "Intronette Keys", "SY Intronette", -7.00f },
+        { "Keys", "Looped Chikari", "SY Looped Chikari", 0.53f },
+        { "Keys", "Pizzi Vox", "SY Pizzi Vox", -3.73f },
+        { "Keys", "Saturated Sebille", "SY Saturated Sebille", -2.84f },
+        { "Keys", "Synthesized Sitar", "SY Synthesized Sitar", 1.44f },
+        { "Keys", "Synthetic Timpani", "SY Synthetic Timpani", -0.90f },
+        { "Keys", "Synthetic Trombone", "SY Synthetic Trombone", -3.59f },
+        { "Keys", "Trap Timpani", "SY Trap Timpani", 0.47f },
+        { "Keys", "Vox in a Musicbox", "SY Vox in a Musicbox", 1.47f },
+        { "Instrument", "Almost Strings", "IN Almost Strings", -7.45f },
+        { "Instrument", "Ballado Beau", "IN Ballado Beau", -2.59f },
+        { "Instrument", "Fractured Bassoon", "IN Bassoon", -4.75f },
+        { "Instrument", "Bowed Sitar", "IN Bowed Sitar", 3.05f },
+        { "Instrument", "Brass Xylo", "IN Brass Xylo", 3.51f },
+        { "Instrument", "Broken Horn", "IN Broken Horn", -4.01f },
+        { "Instrument", "Chikari", "IN Chikari", -2.67f },
+        { "Instrument", "Cloned Harp", "IN Cloned Harp", 0.27f },
+        { "Instrument", "Glitter Hit", "IN Glitter", 8.59f },
+        { "Instrument", "Hammer Blow", "IN Hammer Blow", -0.34f },
+        { "Instrument", "Horn-Y", "IN Horn-Y", 5.55f },
+        { "Instrument", "Kotomio", "IN Kotomio", 4.94f },
+        { "Instrument", "Panorama Flute", "IN Panorama Flute", 0.86f },
+        { "Instrument", "Fractured Piccolo", "IN Piccolo", -1.77f },
+        { "Instrument", "Picked Tsugaru", "IN Picked Tsugaru", 12.00f },
+        { "Instrument", "Picky Pluck", "IN Picky", 6.96f },
+        { "Instrument", "Quduc", "IN Quduc", -3.81f },
+        { "Instrument", "Resonant Trombone", "IN Resonant Trombone", -2.30f },
+        { "Instrument", "Sarod I", "IN Sarod I", 3.33f },
+        { "Instrument", "Sarod II", "IN Sarod II", 1.52f },
+        { "Instrument", "Satur Hit", "IN Satur", 1.25f },
+        { "Instrument", "Space Harp", "IN Space Harp", 5.22f },
+        { "Instrument", "Stonehenge", "IN Stonehenge", -1.34f },
+        { "Instrument", "Straciacelli", "IN Straciacelli", 5.87f },
+        { "Instrument", "Sus Horn", "IN Sus Horn", -5.37f },
+        { "Instrument", "Tinwood", "IN Tinwood", -5.52f },
+        { "Instrument", "Tremolord", "IN Tremolord", 1.12f },
+        { "Instrument", "Fractured Trombone", "IN Trombone", -4.14f },
+        { "Instrument", "Underwater Picco", "IN Underwater Picco", 5.65f },
+        { "Instrument", "Xylo Cowbell", "IN Xylo Cowbell", 7.80f },
+        { "Drums", "Analog Timpani", "DR Analog Timpani", 1.50f },
+        { "Drums", "Sitar Crash", "DR Sitar Crash", 4.79f },
+    };
+
     static const Patch darkOrchestra[] {
             { "Pad", "Choir Ahs I", "PD Choir Ahs I", -2.92f },
             { "Pad", "Choir Ahs II", "PD Choir Ahs II", -4.04f },
@@ -19030,7 +19108,7 @@ namespace
         harp.set (ParamIDs::patchLevel, -1.1f);
         x.add (harp);
 
-        // Zampler's Dark Orchestra and Hybrid Orchestra, each patch as sampled (less those whose recordings a built bank
+        // Zampler's Dark Orchestra and (1.78.0) Fractured Symphony, the evil orchestra (Hybrid Orchestra moved to PANGEA), each patch as sampled (less those whose recordings a built bank
         // already plays), SEVEN SEALS at 0 for MACRO 3.
         const auto bankText = juce::String ("SEVEN SEALS (seven stages of the end of the world opened one at a time: "
                                             "rumble, darkness, quake, trumpets, choir, storm, judgment).");
@@ -19045,7 +19123,7 @@ namespace
                 seals (b, ret);
         };
         auto last = zamplerBank (x, libraries::zamplerDarkOrchestra(), darkOrchestra, "Dark Orchestra", bankText, bankFinish, 18);
-        zamplerBank (x, libraries::zamplerHybridOrchestra(), hybridOrchestra, "Hybrid Orchestra", bankText, bankFinish, last);
+        zamplerBank (x, libraries::zamplerFracturedSymphony(), fracturedSymphony, "Fractured Symphony", bankText, bankFinish, last);
     }
 
     // NIGHT REIGN (1.6.0, the owner's theme and name: a vampire's castle, played as symphonic metal, a huge gothic
@@ -21531,91 +21609,7 @@ namespace
                             0.0f, 3000.0f, 1.0f, 800.0f, -1.0f, {} });
         pkAdd (x, raven);
 
-        // (1.51.0) Zampler's Fractured Symphony after the bank's own, every patch as sampled. MACRO 3 is ORNAMENT here, resting at
-        // AMOUNT 0 (untouched): turning it up gives more notes a baroque trill, mordent or turn in D harmonic minor.
-        static const Patch fracturedSymphony[] {
-            { "Pad", "Angelique I", "PD Angelique I", -1.94f },
-            { "Pad", "Angelique II", "PD Angelique II", -0.75f },
-            { "Pad", "Chemical Cello", "PD Chemical Cello", -1.52f },
-            { "Pad", "Choreography", "PD Choreography", -3.95f },
-            { "Pad", "Dreamcatcher Choir", "PD Dreamcatcher Choir", -1.37f },
-            { "Pad", "Flute Strings", "PD Flute Strings", 0.57f },
-            { "Pad", "Happynezz", "PD Happynezz", -4.96f },
-            { "Pad", "Horror Strings", "PD Horror Strings", -3.31f },
-            { "Pad", "Imperial Pad", "PD Imperial", -3.18f },
-            { "Pad", "Majestic Pad", "PD Majestic", -2.97f },
-            { "Pad", "Neuro Strings", "PD Neuro Strings", -2.55f },
-            { "FX", "Artefacted Sarangi", "FX Artefacted Sarangi", 0.64f },
-            { "FX", "Asian Duck Flute", "FX Asian Duck Flute", 2.25f },
-            { "FX", "Bow Tank", "FX Bowy Tank", 12.00f },
-            { "FX", "Cat Lamentation", "FX Cat Lamentation", 4.23f },
-            { "FX", "Damaged Strings", "FX Damaged Strings", 9.16f },
-            { "FX", "Factor Fear", "FX Factor Fear", 10.92f },
-            { "FX", "Hells Strings", "FX Hells Strings", 1.74f },
-            { "FX", "Metal Clarinet", "FX Metal Clarinet", 1.44f },
-            { "FX", "Your Cats Cello", "FX Your Cats Cello", -0.84f },
-            { "Keys", "Cloud Nine", "CH Cloud Nine", 3.45f },
-            { "Keys", "Eighties TV", "CH Eighties TV", 0.03f },
-            { "Keys", "Final Warning", "CH Final Warning", 12.00f },
-            { "Keys", "Initial Impact", "CH Initial Impact", 8.34f },
-            { "Keys", "Pimped Trombone", "CH Pimped Trombone", 4.79f },
-            { "Keys", "Prodigious Chords", "CH Prodigious", 3.98f },
-            { "Keys", "Reached The Top", "CH Reached The Top", 1.59f },
-            { "Keys", "Remarkable Chords", "CH Remarkable", 1.96f },
-            { "Keys", "We Call That Peace", "CH We Call That Peace", 1.79f },
-            { "Keys", "Crystal Voices", "SY Crystal Voices", 1.71f },
-            { "Keys", "Dried Flute", "SY Dried Flute", -5.87f },
-            { "Keys", "E-Oboe", "SY E-Oboe", -5.44f },
-            { "Keys", "Flutina Keys", "SY Flutina", -1.50f },
-            { "Keys", "Intronette Keys", "SY Intronette", -7.00f },
-            { "Keys", "Looped Chikari", "SY Looped Chikari", 0.53f },
-            { "Keys", "Pizzi Vox", "SY Pizzi Vox", -3.73f },
-            { "Keys", "Saturated Sebille", "SY Saturated Sebille", -2.84f },
-            { "Keys", "Synthesized Sitar", "SY Synthesized Sitar", 1.44f },
-            { "Keys", "Synthetic Timpani", "SY Synthetic Timpani", -0.90f },
-            { "Keys", "Synthetic Trombone", "SY Synthetic Trombone", -3.59f },
-            { "Keys", "Trap Timpani", "SY Trap Timpani", 0.47f },
-            { "Keys", "Vox in a Musicbox", "SY Vox in a Musicbox", 1.47f },
-            { "Instrument", "Almost Strings", "IN Almost Strings", -7.45f },
-            { "Instrument", "Ballado Beau", "IN Ballado Beau", -2.59f },
-            { "Instrument", "Fractured Bassoon", "IN Bassoon", -4.75f },
-            { "Instrument", "Bowed Sitar", "IN Bowed Sitar", 3.05f },
-            { "Instrument", "Brass Xylo", "IN Brass Xylo", 3.51f },
-            { "Instrument", "Broken Horn", "IN Broken Horn", -4.01f },
-            { "Instrument", "Chikari", "IN Chikari", -2.67f },
-            { "Instrument", "Cloned Harp", "IN Cloned Harp", 0.27f },
-            { "Instrument", "Glitter Hit", "IN Glitter", 8.59f },
-            { "Instrument", "Hammer Blow", "IN Hammer Blow", -0.34f },
-            { "Instrument", "Horn-Y", "IN Horn-Y", 5.55f },
-            { "Instrument", "Kotomio", "IN Kotomio", 4.94f },
-            { "Instrument", "Panorama Flute", "IN Panorama Flute", 0.86f },
-            { "Instrument", "Fractured Piccolo", "IN Piccolo", -1.77f },
-            { "Instrument", "Picked Tsugaru", "IN Picked Tsugaru", 12.00f },
-            { "Instrument", "Picky Pluck", "IN Picky", 6.96f },
-            { "Instrument", "Quduc", "IN Quduc", -3.81f },
-            { "Instrument", "Resonant Trombone", "IN Resonant Trombone", -2.30f },
-            { "Instrument", "Sarod I", "IN Sarod I", 3.33f },
-            { "Instrument", "Sarod II", "IN Sarod II", 1.52f },
-            { "Instrument", "Satur Hit", "IN Satur", 1.25f },
-            { "Instrument", "Space Harp", "IN Space Harp", 5.22f },
-            { "Instrument", "Stonehenge", "IN Stonehenge", -1.34f },
-            { "Instrument", "Straciacelli", "IN Straciacelli", 5.87f },
-            { "Instrument", "Sus Horn", "IN Sus Horn", -5.37f },
-            { "Instrument", "Tinwood", "IN Tinwood", -5.52f },
-            { "Instrument", "Tremolord", "IN Tremolord", 1.12f },
-            { "Instrument", "Fractured Trombone", "IN Trombone", -4.14f },
-            { "Instrument", "Underwater Picco", "IN Underwater Picco", 5.65f },
-            { "Instrument", "Xylo Cowbell", "IN Xylo Cowbell", 7.80f },
-            { "Drums", "Analog Timpani", "DR Analog Timpani", 1.50f },
-            { "Drums", "Sitar Crash", "DR Sitar Crash", 4.79f },
-        };
-        const auto zFinish = [] (Builder& b, const juce::String& type)
-        {
-            ornament (b, {});
-            macros (b, "ECHO", "SPACE", "ORNAMENT");
-        };
-        const juce::String zText ("ORNAMENT (more notes trilled, mordented or turned, in D harmonic minor and in time; none at all at the left).");
-        zamplerBank (x, libraries::zamplerFracturedSymphony(), fracturedSymphony, "Fractured Symphony", zText, zFinish, 18);
+        // (1.78.0) Zampler's Fractured Symphony moved to RAPTURE (the owner's word: the evil orchestra).
     }
 
     // ---- LOST WORLD (1.71.0, the owner's theme (the 1930s pulp adventure of an uncharted island: an expedition by
@@ -29984,6 +29978,19 @@ namespace
         {
             bloom (b, { 0.6f, 0.5f, 0.5f, 0.3f, 0.45f, 0.8f, 0.5f });
             macros (b, "ECHO", "SPACE", "BLOOM");
+        }, lastSlot());
+
+        // (1.78.0) Zampler's Hybrid Orchestra (RAPTURE's until 1.77.0): the blockbuster-trailer orchestra, each patch as sampled,
+        // MACRO 3 LEGION resting at SIZE 0 as the bank's Trap Orchestra.
+        zamplerBank (x, libraries::zamplerHybridOrchestra(), hybridOrchestra, "Hybrid Orchestra",
+                     "LEGION (one player to a whole section round it; none at all at the left).",
+                     [] (Builder& b, const juce::String& type)
+        {
+            const auto bass = type == "Bass" || type == "Drums";
+            b.set (ParamIDs::legionOn, 1.0f).set (ParamIDs::legionSize, 0.0f).set (ParamIDs::legionSpread, 0.8f)
+             .set (ParamIDs::legionLoose, 0.4f).set (ParamIDs::legionDetune, bass ? 0.2f : 0.4f).set (ParamIDs::legionTone, 0.6f);
+            route (b, "macro3", ParamIDs::legionSize, bass ? 0.6f : 0.9f);
+            macros (b, "ECHO", "SPACE", "LEGION");
         }, lastSlot());
     }
 

@@ -371,7 +371,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // MAESTRO (1.51.0): its 18 presets, then Trap Orchestra (Trap Empire NEW EDEN's since 1.52.0); then (1.65.0)
             // EPIC 88's thirty pianos, bank A's seven Salamander pianos, Grand Concert Harp's eleven and our six harps.
-            REQUIRE (rigs.size() == 91 + 22 + 6 + 11 + 6 + 4);   // (1.69.0) the trap side and eight pianos moved out; (1.71.0) four jungle pads
+            REQUIRE (rigs.size() == 91 + 22 + 6 + 11 + 6 + 4 + 37);   // (1.69.0) the trap side and eight pianos moved out; (1.71.0) four jungle pads; (1.78.0) Hybrid Orchestra
             int harps = 0, ours = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -446,14 +446,14 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 43)
         {
-            // NIGHT REIGN (1.51.0): its 18 presets, then Fractured Symphony.
-            REQUIRE (rigs.size() == 92);
+            // NIGHT REIGN (1.51.0): its 18 presets (Fractured Symphony RAPTURE's since 1.78.0).
+            REQUIRE (rigs.size() == 18);
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "NG" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Fractured Symphony")));
+                CHECK_FALSE (rigs[i].tags.contains ("Fractured Symphony"));
             }
             continue;
         }
@@ -565,8 +565,9 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         }
         if (x == 26)   // (1.65.0) in EPIC 88's place
         {
-            // RAPTURE (1.64.0): its 18 synth presets, then Dark Orchestra's 36 and Hybrid Orchestra's 37.
-            REQUIRE (rigs.size() == 18 + 36 + 37);
+            // RAPTURE (1.64.0): its 18 synth presets, then Dark Orchestra's 36 and (1.78.0, the evil orchestra) Fractured
+            // Symphony's 74 (Hybrid Orchestra PANGEA's since 1.78.0).
+            REQUIRE (rigs.size() == 18 + 36 + 74);
             int dark = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -574,7 +575,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].getSlotName() == "RP" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 dark += rigs[i].tags.contains ("Dark Orchestra") ? 1 : 0;
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Dark Orchestra") || rigs[i].tags.contains ("Hybrid Orchestra")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Dark Orchestra") || rigs[i].tags.contains ("Fractured Symphony")));
             }
             CHECK (dark == 36);
             continue;
@@ -3036,7 +3037,7 @@ TEST_CASE ("RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else", "
         if (rig.number > 18)
         {
             ++sampled;
-            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Dark Orchestra}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Hybrid Orchestra}/")));
+            CHECK ((rig.sfz.at (0).startsWith ("{sfz:Zampler Dark Orchestra}/") || rig.sfz.at (0).startsWith ("{sfz:Zampler Fractured Symphony}/")));
             continue;
         }
         ++count;
@@ -3052,7 +3053,7 @@ TEST_CASE ("RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else", "
         }
     }
     CHECK (count == 18);
-    CHECK (sampled == 36 + 37);
+    CHECK (sampled == 36 + 74);   // (1.78.0) Dark Orchestra and Fractured Symphony
     CHECK (columns["The Vanishing"] == 6);
     CHECK (columns["The Tribulation"] == 6);
     CHECK (columns["The Return"] == 6);
@@ -3161,7 +3162,7 @@ TEST_CASE ("NIGHT REIGN: MACRO 3 is ORNAMENT on every preset, in D harmonic mino
                 }
         }
     }
-    CHECK (count == 18 + 74);   // (1.51.0) the bank's own, then Fractured Symphony's 74
+    CHECK (count == 18);   // (1.51.0) the bank's own (Fractured Symphony's 74 RAPTURE's since 1.78.0)
     CHECK (choir == 10);   // Cathedral Choir 4, Crypt Requiem 2, Basso Profondo 1, Choir Ostinato 3
     CHECK (held == 7);     // all but the ostinato's short notes
 }
@@ -3537,7 +3538,7 @@ TEST_CASE ("PANGEA's pianos (EPIC 88's until 1.65.0): thirteen kept pianos with 
     for (const auto& rig : makeExpansionRigs())
     {
         if (rig.bank != Rig::numBanks + 27 || rig.number <= 91 || rig.tags.contains ("Grand Concert Harp")
-            || rig.tags.contains ("Revenge Of The Maya Gods"))   // (1.71.0) and its jungle pads
+            || rig.tags.contains ("Revenge Of The Maya Gods") || rig.tags.contains ("Hybrid Orchestra"))   // (1.71.0) and its jungle pads; (1.78.0) Hybrid Orchestra
             continue;   // (1.65.0) MAESTRO's pianos: EPIC 88's (GRAND CINEMA until 1.24.0), after MAESTRO's own 117
         ++count;
         INFO (rig.name);
@@ -3741,7 +3742,7 @@ static const std::vector<ZamplerTestBank>& zamplerTestBanks()
                          { 50, &libraries::zamplerTheIcon(), { ParamIDs::dustOn } },   // BALANCE (1.63.0)
                          { 50, &libraries::zamplerMaxifreak(), { ParamIDs::dustOn } },
                          { 26, &libraries::zamplerDarkOrchestra(), { ParamIDs::sealsOn } },   // RAPTURE (1.64.0; 26 since 1.65.0)
-                         { 26, &libraries::zamplerHybridOrchestra(), { ParamIDs::sealsOn } },
+                         { 27, &libraries::zamplerHybridOrchestra(), { ParamIDs::legionOn } },   // PANGEA since 1.78.0
                          { 23, &libraries::zamplerSynthMonsters(), { ParamIDs::infernalOn } },   // its FX: MELTDOWN (1.52.0)
                          { 18, &libraries::zamplerBlackHole(), { ParamIDs::colossusOn } },      // DUSTFALL (1.51.0)
                          { 33, &libraries::zamplerElectroTitan(), { ParamIDs::jackinOn } },     // MACHINE SUPREMACY (1.51.0)
@@ -3777,7 +3778,7 @@ static const std::vector<ZamplerTestBank>& zamplerTestBanks()
                          { 14, &libraries::zamplerHyperVox(), { ParamIDs::legionOn } },
                          { 44, &libraries::zamplerEarthenRituals(), { ParamIDs::talkOn } },
                          { 44, &libraries::zamplerHouseIgnition(), { ParamIDs::talkOn } },
-                         { 43, &libraries::zamplerFracturedSymphony(), { ParamIDs::ornOn } },
+                         { 26, &libraries::zamplerFracturedSymphony(), { ParamIDs::sealsOn } },   // RAPTURE since 1.78.0
                          { 41, &libraries::zamplerLayerz(), { ParamIDs::runnerOn } },
                          { 38, &libraries::zamplerElectricProphet(), { ParamIDs::ragtimeOn } },
                          { 36, &libraries::zamplerGlamour(), { ParamIDs::crossOn } },

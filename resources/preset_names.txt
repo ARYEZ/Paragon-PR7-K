@@ -311,18 +311,6 @@ PA30	Tremolator	Water Cup Tremor
 PA31	Unika	Life Finds A Way
 PA32	One Shotta FX	Electric Fence Zap
 PA33	Yaaarrrg	T. Rex Roar
-SU109	808 Basics	808 Vibranium Floor
-SU110	808 Droppa	808 Warrior Falls Drop
-SU111	808 Instability	808 Killmonger Chaos
-SU112	808 Juggernaut	808 M'Baku Charge
-SU113	808 Kickboxer	808 Dora Milaje Kick
-SU114	808 Kicker	808 Black Panther Kick
-SU115	808 Little Sister	808 Shuri's Lab
-SU116	808 Lowrider	808 Oakland Lowrider
-SU117	808 Meditation	808 Ancestral Plane
-SU118	808 Pure Joy	808 Golden City Joy
-SU119	808 Sub Sub	808 Great Mound Sub
-SU120	808 Sub Support	808 Jabari Support
 PA34	Amberstar	Mosquito In Amber
 PA35	Contra Bass	Ankylosaur Contra
 PA36	Contra Tremolo Bass	Stegosaur Tremolo
@@ -333,21 +321,12 @@ PA40	Static Triangle	Pteranodon Static
 PA41	Static Triangle Wide	Pteranodon Static Wide
 PA42	Thats One Bottom	That Is One Big Pile
 PA43	Thunder Rumble	Tropical Storm Rumble
-SU121	Aphix Keys	Griot Lab Keys
 PA44	Bella Bell Keys	Hatchery Bells
-SU122	Belly Beast	White Gorilla Keys
-SU123	Bellyman	Border Tribe Keys
-SU124	Cpt Spooky	Ancestral Spirit Keys
 PA45	Crystallin Keys	Amber Crystal Keys
 PA46	Axe Keys	Jungle Machete Keys
 PA47	Kyoto Keys	InGen Lab Keys
-SU125	Trap Marimba	Wakandan Marimba
-SU126	Ninja Keys	Dora Milaje Keys
 PA48	Peace Mallet	Gentle Giant Mallet
 PA49	Perception	Dr. Grant's Instinct
-SU127	Plump Keys	Rhino Rider Keys
-SU128	Shorty Keys	Kimoyo Bead Keys
-SU129	Sweeties	Heart Shaped Herb Keys
 PA50	AggressOTT	Raptor Aggression
 PA51	Artificial Violin	Cloned Violin
 PA52	Bottom Trumpet	Swamp Trumpet Low
@@ -372,8 +351,6 @@ PA70	Pleasant Tuba	Grazing Herd Tuba
 PA71	Static Head	Walkie-Talkie Static
 PA72	Regular Trumpet	Park Ranger Trumpet
 PA73	Serious Trombone	Hold On To Your Butts
-SU130	Singing Snare 1	Talon Fighter Snare One
-SU131	Singing Snare 2	Talon Fighter Snare Two
 PA74	Solid Cello	Bedrock Cello
 PA75	Spicy Violin	Volcanic Vent Violin
 PA76	Stabberwocky	Raptor Claw Stab
@@ -385,15 +362,12 @@ PA81	Sub Horn	Brachio Bellow
 PA82	Superheavy Stringz	Titanosaur Strings
 PA83	Tenor Trombone	Ian Malcolm Trombone
 PA84	This Hurts	Gennaro's Bad Day
-SU132	Trap Bassoon	Klaue's Bassoon
 PA85	Trumpet Stab	Visitor Fanfare Stab
 PA86	Unserious Trombone	Dino Toy Trombone
 PA87	Viola Ensemble	Herd Viola Ensemble
 PA88	Viola Tremola	Rain Forest Tremolo
 PA89	Weighty Pizz	Stomping Herd Pizz
 PA90	Magic Congas	Isla Nublar Congas
-SU133	Cowbell Groove	River Tribe Cowbell
-SU134	Pumped Triangle	Sonic Spear Triangle
 PA91	Vibrating Timpani	Rex Footfall Timpani
 PA92	Lone Melody	Malcolm's Lone Melody
 PA93	Octave Theme	Island Theme Octaves
@@ -408,14 +382,107 @@ PA101	Epic Grand	When Dinosaurs Ruled
 PA102	Rising Ostinato	Helicopter Approach
 PA103	Cascading Light	Sunlight Through Ferns
 PA104	Detuned Upright	Abandoned Lodge Upright
-SP90	Alienated	Other Jason Piano
 PA105	Bells Attached	Dino Egg Chimes
 PA106	Enhanced	Gene-Spliced Piano
 PA107	Far Away	Distant Sorna Piano
-SP91	Multimode	Many Worlds Piano
 PA108	Plucky Piano	Hatchling Piano
 PA109	Prepared Piano	Frog DNA Piano
 PA110	Reversed	Extinction Reversed
+PA111	Uptown	San Diego Uptown
+PA112	Vintage Piano	Fossil Dig Piano
+PA113	Wood Piano	Tree Line Piano
+PA114	Salamander Grand	Hammond's Grand
+PA115	Felt Grand	Sattler's Felt Grand
+PA116	Pop Grand	Gift Shop Grand
+PA117	Ambient Piano	Misty Isle Piano
+PA118	Piano And Pad	Grand Over The Valley
+PA119	Starlight Piano	Tropic Starlight Grand
+PA120	Concert Harp	Nublar Concert Harp
+PA121	Plucked Harp	Fern Glade Harp
+PA122	Reversed Harp	Amber Harp Reversed
+PA123	Looped Harp	River Cruise Harp
+PA124	Celtic Harp	Highland Herd Harp
+PA125	Harp Choir Male	Harp Choir Of Giants
+PA126	Harp Choir Mixed	Harp Choir Of Herds
+PA127	Harp Duet Three	Nesting Duet Three
+PA128	Harp Duet Five	Nesting Duet Five
+PA129	Harp Duet Seven	Nesting Duet Seven
+PA130	Harp Strings	Valley Harp Strings
+PA131	Folk Harp	Islander Folk Harp
+PA132	Cosmic Harp	Extinction Comet Harp
+PA133	Strummed Harp	Treetop Strummed Harp
+PA134	Glissando Harp	Waterfall Glissando
+PA135	Dream Harp	Ellie's Dream Harp
+PA136	Echo Harp	Canyon Echo Harp
+PA137	Foggy Island	Isla Nublar Fog
+PA138	New Day In The Bush	Gallimimus Morning
+PA139	Primeval Forest	Primeval Isla Sorna
+PA140	Swamp	Dilophosaurus Swamp
+PA141	Airy Baritone	Isla Nublar Baritone
+PA142	Assault Trumpets	Raptor Assault Trumpets
+PA143	Brass No. 5	Site B Brass
+PA144	Drumaphon	Stampede Drumaphon
+PA145	EDM Hook Lead	Jurassic World Hook
+PA146	Foghorn	Ferry Foghorn
+PA147	French Ethics	Hammond's Ethics
+PA148	Grand Swarm	Compy Swarm
+PA149	Growling Brass	Indominus Growl Brass
+PA150	Neurobrass	InGen Neuro Brass
+PA151	Hunter's Horn	Muldoon's Hunting Horn
+PA152	Rainy Cellos	Storm Night Cellos
+PA153	Tromdrone	Volcano Tromdrone
+PA154	Violent Viola	Carnotaur Viola
+PA155	Wave Horns	Mosasaur Wave Horns
+PA156	Big Bell Strings	Visitor Centre Bell Strings
+PA157	Blinkstringz	Night Vision Strings
+PA158	Cicadas	Jungle Cicadas
+PA159	East Coast Ensemble	Costa Rica Coast Ensemble
+PA160	Elementals	Cretaceous Elementals
+PA161	Enhanced Stringz	Genetically Enhanced Strings
+PA162	Female Bells	All Female Herd Bells
+PA163	Fully Analog Choir	Amber Age Choir
+PA164	Majestic Choir	Majestic Brachio Choir
+PA165	Moving Brass	Herd On The Move Brass
+PA166	Visionary Strings	Hammond's Vision Strings
+PA167	Bass Box	Control Room Bass
+PA168	Brain Tines	Raptor Brain Tines
+PA169	Contra Collage	Fossil Collage Contra
+PA170	Digital Pizz	Park Systems Pizz
+PA171	Enhanced Contra	Hybrid Dino Contra
+PA172	Sweet Brute Bass	Gentle Brute Bass
+PA173	Analog Trumpet	Gyrosphere Trumpet
+PA174	Picky Pizzy	Dig Site Pizz
+PA175	Pizzy Bells	Egg Hatch Bells
+PA176	Rumble Mallet	Ground Tremor Mallet
+PA177	Wooden Chest I	Embryo Cooler Chest
+SU109	808 Basics	808 Vibranium Floor
+SU110	808 Droppa	808 Warrior Falls Drop
+SU111	808 Instability	808 Killmonger Chaos
+SU112	808 Juggernaut	808 M'Baku Charge
+SU113	808 Kickboxer	808 Dora Milaje Kick
+SU114	808 Kicker	808 Black Panther Kick
+SU115	808 Little Sister	808 Shuri's Lab
+SU116	808 Lowrider	808 Oakland Lowrider
+SU117	808 Meditation	808 Ancestral Plane
+SU118	808 Pure Joy	808 Golden City Joy
+SU119	808 Sub Sub	808 Great Mound Sub
+SU120	808 Sub Support	808 Jabari Support
+SU121	Aphix Keys	Griot Lab Keys
+SU122	Belly Beast	White Gorilla Keys
+SU123	Bellyman	Border Tribe Keys
+SU124	Cpt Spooky	Ancestral Spirit Keys
+SU125	Trap Marimba	Wakandan Marimba
+SU126	Ninja Keys	Dora Milaje Keys
+SU127	Plump Keys	Rhino Rider Keys
+SU128	Shorty Keys	Kimoyo Bead Keys
+SU129	Sweeties	Heart Shaped Herb Keys
+SU130	Singing Snare 1	Talon Fighter Snare One
+SU131	Singing Snare 2	Talon Fighter Snare Two
+SU132	Trap Bassoon	Klaue's Bassoon
+SU133	Cowbell Groove	River Tribe Cowbell
+SU134	Pumped Triangle	Sonic Spear Triangle
+SP90	Alienated	Other Jason Piano
+SP91	Multimode	Many Worlds Piano
 GS01	Lonesome Whistle	Man With No Name Whistle
 GS02	Duel Trumpet	High Noon Trumpet
 GS03	Harmonica Wind	Harmonica's Revenge
@@ -495,32 +562,6 @@ FD45	Taped	Captain Trips Tape
 FD46	Vinylized	Boulder Jukebox Record
 FD47	Tape Piano	Flagg's Cassette Piano
 PG81	Toy Ensemble	Dalgona Toy Piano
-PA111	Uptown	San Diego Uptown
-PA112	Vintage Piano	Fossil Dig Piano
-PA113	Wood Piano	Tree Line Piano
-PA114	Salamander Grand	Hammond's Grand
-PA115	Felt Grand	Sattler's Felt Grand
-PA116	Pop Grand	Gift Shop Grand
-PA117	Ambient Piano	Misty Isle Piano
-PA118	Piano And Pad	Grand Over The Valley
-PA119	Starlight Piano	Tropic Starlight Grand
-PA120	Concert Harp	Nublar Concert Harp
-PA121	Plucked Harp	Fern Glade Harp
-PA122	Reversed Harp	Amber Harp Reversed
-PA123	Looped Harp	River Cruise Harp
-PA124	Celtic Harp	Highland Herd Harp
-PA125	Harp Choir Male	Harp Choir Of Giants
-PA126	Harp Choir Mixed	Harp Choir Of Herds
-PA127	Harp Duet Three	Nesting Duet Three
-PA128	Harp Duet Five	Nesting Duet Five
-PA129	Harp Duet Seven	Nesting Duet Seven
-PA130	Harp Strings	Valley Harp Strings
-PA131	Folk Harp	Islander Folk Harp
-PA132	Cosmic Harp	Extinction Comet Harp
-PA133	Strummed Harp	Treetop Strummed Harp
-PA134	Glissando Harp	Waterfall Glissando
-PA135	Dream Harp	Ellie's Dream Harp
-PA136	Echo Harp	Canyon Echo Harp
 SV01	Desk Whistle	Dylan's Desk Whistle
 SV02	Winter Cello	Outie Winter Cello
 SV03	Founding Brass	Kier Eagan Fanfare
@@ -2808,43 +2849,80 @@ RP51	Strings Marcato	Megiddo Marcato
 RP52	Viola Tremolo	Darkened Sun Tremolo
 RP53	Violin Pizzicato	Hailstone Pizzicato
 RP54	Violin Tremolo	Sea Of Blood Tremolo
-RP55	Airy Baritone	Two Witnesses Sermon
-RP56	Assault Trumpets	Trumpets Of Judgment
-RP57	Brass No. 5	Fifth Trumpet Blast
-RP58	Drumaphon	Euphrates War Drum
-RP59	EDM Hook Lead	Global Community Anthem
-RP60	Foghorn	Sixth Trumpet Horn
-RP61	French Ethics	Potentate's Decree
-RP62	Grand Swarm	Scorpion Swarm
-RP63	Growling Brass	Beast's Roar Brass
-RP64	Neurobrass	Chip Implant Brass
-RP65	Hunter's Horn	Horsemen Of Euphrates
-RP66	Rainy Cellos	Rain Of Fire Cellos
-RP67	Tromdrone	Shofar Drone
-RP68	Violent Viola	Martyr's Viola
-RP69	Wave Horns	Waters Turned Horns
-RP70	Big Bell Strings	Tolling Bell Strings
-RP71	Blinkstringz	Falling Stars Strings
-RP72	Cicadas	Desert Cicadas
-RP73	East Coast Ensemble	Chicago Ensemble
-RP74	Elementals	Fire And Hail
-RP75	Enhanced Stringz	Tribulation Strings
-RP76	Female Bells	Angel Voices Bells
-RP77	Fully Analog Choir	Heavenly Host Choir
-RP78	Majestic Choir	King Of Kings Choir
-RP79	Moving Brass	Antichrist Parade
-RP80	Visionary Strings	Prophecy Strings
-RP81	Bass Box	Safe House Bass
-RP82	Brain Tines	Mind Control Tines
-RP83	Contra Collage	Babylon Collage
-RP84	Digital Pizz	Loyalty Chip Pizz
-RP85	Enhanced Contra	Abyss Contra
-RP86	Sweet Brute Bass	Lion And Lamb Bass
-RP87	Analog Trumpet	Herald Trumpet Keys
-RP88	Picky Pizzy	Sealed Scroll Pizz
-RP89	Pizzy Bells	Seventh Seal Bells
-RP90	Rumble Mallet	Earthquake Mallet
-RP91	Wooden Chest I	Ark Of Covenant I
+RP55	Angelique I	Fallen Angel I
+RP56	Angelique II	Fallen Angel II
+RP57	Chemical Cello	Wormwood Waters Cello
+RP58	Choreography	Dance Of The Beast
+RP59	Dreamcatcher Choir	Choir Of The Damned
+RP60	Flute Strings	Ashen Sky Strings
+RP61	Happynezz	False Peace Pad
+RP62	Horror Strings	Great Tribulation Strings
+RP63	Imperial Pad	Potentate's Throne
+RP64	Majestic Pad	Majesty Of Babylon
+RP65	Neuro Strings	Mark Of The Beast Strings
+RP66	Artefacted Sarangi	Euphrates Sarangi
+RP67	Asian Duck Flute	Plague Bird Flute
+RP68	Bow Tank	Armageddon Tank Bow
+RP69	Cat Lamentation	Lamentation Of The Lost
+RP70	Damaged Strings	Scorched Earth Strings
+RP71	Factor Fear	Fear Of The Antichrist
+RP72	Hells Strings	Lake Of Fire Strings
+RP73	Metal Clarinet	Iron Rod Clarinet
+RP74	Your Cats Cello	Left Behind Cello
+RP75	Cloud Nine	False Prophet's Cloud
+RP76	Eighties TV	Global Network Broadcast
+RP77	Final Warning	Final Warning Of Tsion
+RP78	Initial Impact	Wrath Of The Lamb Impact
+RP79	Pimped Trombone	Gilded Babylon Trombone
+RP80	Prodigious Chords	Lying Wonders Chords
+RP81	Reached The Top	Tower Of Babel Keys
+RP82	Remarkable Chords	Image Of The Beast Chords
+RP83	We Call That Peace	Peace And Safety Chords
+RP84	Crystal Voices	Sea Of Glass Voices
+RP85	Dried Flute	Dried River Flute
+RP86	E-Oboe	Enigma Babylon Oboe
+RP87	Flutina Keys	One World Faith Keys
+RP88	Intronette Keys	Opening Seal Keys
+RP89	Looped Chikari	Looped Plague Chime
+RP90	Pizzi Vox	Whispering Martyrs Pizzi
+RP91	Saturated Sebille	Blood Waters Keys
+RP92	Synthesized Sitar	Desert Of Babylon Sitar
+RP93	Synthetic Timpani	Judgment Timpani
+RP94	Synthetic Trombone	Dragon's Trombone
+RP95	Trap Timpani	Bottomless Pit Timpani
+RP96	Vox in a Musicbox	Vanished Child's Music Box
+RP97	Almost Strings	Almost Raptured Strings
+RP98	Ballado Beau	Rayford's Ballad
+RP99	Fractured Bassoon	Fractured World Bassoon
+RP100	Bowed Sitar	Bowed Scroll Sitar
+RP101	Brass Xylo	Dry Bones Xylophone
+RP102	Broken Horn	Broken Shofar
+RP103	Chikari	Chime Of The Seventh Hour
+RP104	Cloned Harp	Counterfeit Harp
+RP105	Glitter Hit	Falling Star Hit
+RP106	Hammer Blow	Hammer Of Judgment
+RP107	Horn-Y	Beast's Horn
+RP108	Kotomio	Far East Koto
+RP109	Panorama Flute	Mount Of Olives Flute
+RP110	Fractured Piccolo	Locust Wing Piccolo
+RP111	Picked Tsugaru	Kings Of The East Shamisen
+RP112	Picky Pluck	Scorpion Sting Pluck
+RP113	Quduc	Babylon Lute
+RP114	Resonant Trombone	Abyss Echo Trombone
+RP115	Sarod I	Valley Of Megiddo Sarod I
+RP116	Sarod II	Valley Of Megiddo Sarod II
+RP117	Satur Hit	Hailstorm Hit
+RP118	Space Harp	Heavenly Sign Harp
+RP119	Stonehenge	Altar Of Sacrifice
+RP120	Straciacelli	Torn Veil Cellos
+RP121	Sus Horn	Sounding Horn
+RP122	Tinwood	Ashen Timber
+RP123	Tremolord	Day Of The Lord Tremolo
+RP124	Fractured Trombone	Seventh Bowl Trombone
+RP125	Underwater Picco	Sea Turned Blood Piccolo
+RP126	Xylo Cowbell	Plague Bell Xylo
+RP127	Analog Timpani	Armageddon Timpani
+RP128	Sitar Crash	Great Earthquake Crash
 SW01	Echo Flute	Hypersleep Flute
 SW02	Bone Horn	Space Jockey Horn
 SW03	Cold Whistle	Cryo Tube Whistle
@@ -3235,80 +3313,6 @@ NG15	Blast Beat	Bat Swarm Blast Beat
 NG16	Bell Tower	Clock Tower Midnight
 NG17	Pizzicato Masque	Masquerade Of Mina
 NG18	Raven Pluck	Raven Over Borgo Pass
-NG19	Angelique I	Mina's Lament I
-NG20	Angelique II	Mina's Lament II
-NG21	Chemical Cello	Van Helsing's Cello
-NG22	Choreography	Danse Macabre
-NG23	Dreamcatcher Choir	Brides Of Dracula Choir
-NG24	Flute Strings	Moonlit Gallery Strings
-NG25	Happynezz	False Dawn Pad
-NG26	Horror Strings	Nosferatu Shadow Strings
-NG27	Imperial Pad	Impaler's Throne
-NG28	Majestic Pad	Blood Moon Majesty
-NG29	Neuro Strings	Bitten Nerve Strings
-NG30	Artefacted Sarangi	Szgany Camp Sarangi
-NG31	Asian Duck Flute	Gargoyle Flute
-NG32	Bow Tank	Torture Rack Bow
-NG33	Cat Lamentation	Black Cat Lament
-NG34	Damaged Strings	Cursed Castle Strings
-NG35	Factor Fear	Fear Of The Count
-NG36	Hells Strings	Death's Scythe Strings
-NG37	Metal Clarinet	Armor Knight Clarinet
-NG38	Your Cats Cello	Familiar's Cello
-NG39	Cloud Nine	Floating Castle Keys
-NG40	Eighties TV	Midnight Horror Show
-NG41	Final Warning	Van Helsing Warning
-NG42	Initial Impact	Stake Through Heart
-NG43	Pimped Trombone	Gilded Coffin Trombone
-NG44	Prodigious Chords	Dark Lord Chords
-NG45	Reached The Top	Top Of The Clock Tower
-NG46	Remarkable Chords	Crimson Throne Chords
-NG47	We Call That Peace	Eternal Rest Chords
-NG48	Crystal Voices	Glass Coffin Voices
-NG49	Dried Flute	Withered Rose Flute
-NG50	E-Oboe	Undead Oboe
-NG51	Flutina Keys	Chapel Flutina
-NG52	Intronette Keys	Castle Gate Prologue
-NG53	Looped Chikari	Looped Graveyard Chime
-NG54	Pizzi Vox	Whispering Bride Pizzi
-NG55	Saturated Sebille	Bathory Blood Keys
-NG56	Synthesized Sitar	Moorish Tower Sitar
-NG57	Synthetic Timpani	Death Knell Timpani
-NG58	Synthetic Trombone	Grave Trombone
-NG59	Trap Timpani	Trapdoor Timpani
-NG60	Vox in a Musicbox	Haunted Music Box
-NG61	Almost Strings	Ghostly Strings
-NG62	Ballado Beau	Jonathan Harker's Ballad
-NG63	Fractured Bassoon	Renfield Bassoon
-NG64	Bowed Sitar	Bowed Bone Sitar
-NG65	Brass Xylo	Skeleton Xylophone
-NG66	Broken Horn	Broken Hunter's Horn
-NG67	Chikari	Chime Of The Dead
-NG68	Cloned Harp	Phantom Harp
-NG69	Glitter Hit	Silver Bullet Hit
-NG70	Hammer Blow	Morning Star Blow
-NG71	Horn-Y	Werewolf Horn
-NG72	Kotomio	Eastern Tower Koto
-NG73	Panorama Flute	Battlement Flute
-NG74	Fractured Piccolo	Bat Wing Piccolo
-NG75	Picked Tsugaru	Shamisen Of Shadows
-NG76	Picky Pluck	Spider Web Pluck
-NG77	Quduc	Vlad's Lute
-NG78	Resonant Trombone	Tomb Echo Trombone
-NG79	Sarod I	Night Sarod I
-NG80	Sarod II	Night Sarod II
-NG81	Satur Hit	Blood Moon Hit
-NG82	Space Harp	Astral Bride Harp
-NG83	Stonehenge	Standing Stones Ritual
-NG84	Straciacelli	Tattered Cellos
-NG85	Sus Horn	Hellhound Horn
-NG86	Tinwood	Rusty Gate Wood
-NG87	Tremolord	Trembling Lord
-NG88	Fractured Trombone	Crypt Trombone
-NG89	Underwater Picco	Drowned Moat Piccolo
-NG90	Xylo Cowbell	Bone Bell Xylo
-NG91	Analog Timpani	Thunder Over Castle
-NG92	Sitar Crash	Stained Glass Crash
 OG01	Origin Lead	Jupiter Supersaw Lead
 OG02	Singing Pulse	Prophet Reed Pulse
 OG03	Glass Flute	SH-101 Soft Flute
@@ -4956,10 +4960,6 @@ LW62	Tape Choir Strings	Old Reel Strings
 LW63	Magic Strings	Enchanted Jungle Strings
 LW64	Sitaria	Far East Sitar
 LW65	World Chimes	Wind Chimes Of The Wall
-PA137	Foggy Island	Isla Nublar Fog
-PA138	New Day In The Bush	Gallimimus Morning
-PA139	Primeval Forest	Primeval Isla Sorna
-PA140	Swamp	Dilophosaurus Swamp
 KG01	Beyond The Wall	Beyond The Wall
 KG02	Doom Of Valyria	Doom Of Valyria
 KG03	Eyrie Bells	Eyrie Bells
