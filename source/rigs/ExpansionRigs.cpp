@@ -23082,29 +23082,29 @@ namespace
         // VSCO 2 CE (Versilian Studios)
         add (preset ("VSCO String Section", "Pad", vsco, "",
                      { { "Contrabass-KS.sfz", 24, 35 }, { "CelloEns-KS.sfz", 36, 47 }, { "ViolaEns-KS.sfz", 48, 54 }, { "ViolinEns-KS.sfz", 55, 86 } },
-                     { "basses", "cellos", "violas", "violins" }, vscoKeys, Hall::concertHall, -6.0f));
+                     { "basses", "cellos", "violas", "violins" }, vscoKeys, Hall::concertHall, 3.9f));
         add (preset ("VSCO String Section Wide", "Pad", vsco, "",
                      { { "Contrabass-KS.sfz", 24, 35 }, { "CelloEns-KS.sfz", 36, 47 }, { "ViolaEns-KS.sfz", 48, 54 }, { "ViolinEns-KS.sfz", 55, 86 } },
-                     { "basses", "cellos", "violas", "violins" }, vscoKeys + " LEGION up spreads more players wide.", Hall::concertHall, -6.0f));
+                     { "basses", "cellos", "violas", "violins" }, vscoKeys + " LEGION up spreads more players wide.", Hall::concertHall, 3.9f));
         add (preset ("VSCO Pizzicato Strings", "Pluck", vsco, "",
                      { { "ContrabassPizz.sfz", 24, 35 }, { "CelloEnsPizz.sfz", 36, 47 }, { "ViolaEnsPizz.sfz", 48, 54 }, { "ViolinEnsPizz.sfz", 55, 86 } },
-                     { "basses", "cellos", "violas", "violins" }, "Plucked, played by velocity.", Hall::scoringStage, -6.0f));
+                     { "basses", "cellos", "violas", "violins" }, "Plucked, played by velocity.", Hall::scoringStage, 2.0f));
         add (preset ("VSCO Tremolo Strings", "Pad", vsco, "",
                      { { "ContrabassTrem.sfz", 24, 35 }, { "CelloEnsTrem.sfz", 36, 47 }, { "ViolaEnsTrem.sfz", 48, 54 }, { "ViolinEnsTrem.sfz", 55, 86 } },
-                     { "basses", "cellos", "violas", "violins" }, "Tremolo bowing. " + wheel, Hall::concertHall, -6.0f));
+                     { "basses", "cellos", "violas", "violins" }, "Tremolo bowing. " + wheel, Hall::concertHall, 5.3f));
         add (preset ("VSCO Brass Section", "Lead", vsco, "",
                      { { "TubaSus.sfz", 29, 47 }, { "TromboneSus.sfz", 48, 56 }, { "FHornSus.sfz", 57, 67 }, { "TrumpetSus.sfz", 68, 84 } },
-                     { "tuba", "trombones", "horns", "trumpets" }, wheel, Hall::concertHall, -6.0f));
+                     { "tuba", "trombones", "horns", "trumpets" }, wheel, Hall::concertHall, -1.3f));
         add (preset ("VSCO Epic Brass", "Lead", vsco, "",
                      { { "TubaSus.sfz", 29, 47 }, { "TromboneSus.sfz", 48, 56 }, { "FHornSus.sfz", 57, 67 }, { "TrumpetSus.sfz", 68, 84 } },
-                     { "tuba", "trombones", "horns", "trumpets" }, "Every note doubled an octave down. " + wheel, Hall::scoringStage, -6.0f, true));
+                     { "tuba", "trombones", "horns", "trumpets" }, "Every note doubled an octave down. " + wheel, Hall::scoringStage, -0.7f, true));
         add (preset ("VSCO Woodwind Section", "Lead", vsco, "",
                      { { "BassoonSus.sfz", 34, 49 }, { "ClarinetSus.sfz", 50, 57 }, { "OboeSusVib.sfz", 58, 74 },
                        { "FluteSusVib.sfz", 75, 83 }, { "PiccoloSus.sfz", 84, 91 } },
-                     { "bassoon", "clarinet", "oboe", "flute", "piccolo" }, wheel, Hall::concertHall, -6.0f));
+                     { "bassoon", "clarinet", "oboe", "flute", "piccolo" }, wheel, Hall::concertHall, 12.0f));
         add (preset ("VSCO Chamber Woodwinds", "Lead", vsco, "",
                      { { "BassoonSus.sfz", 34, 49 }, { "ClarinetSus.sfz", 50, 57 }, { "OboeSusVib.sfz", 58, 74 }, { "FluteSusVib.sfz", 75, 96 } },
-                     { "bassoon", "clarinet", "oboe", "flute" }, "Four players. " + wheel, Hall::studio, -6.0f));
+                     { "bassoon", "clarinet", "oboe", "flute" }, "Four players. " + wheel, Hall::studio, 12.0f));
 
         // SONATINA (Mattias Westlund and Peter Eastman)
         const juce::String sstr = "Sonatina Symphonic Orchestra/Strings - Performance/";
@@ -23114,26 +23114,26 @@ namespace
         add (preset ("Sonatina Strings", "Pad", sso, sstr,
                      { { "Basses KS.sfz", 24, 35 }, { "Celli KS.sfz", 36, 47 }, { "Violas KS.sfz", 48, 54 },
                        { "2nd Violins KS.sfz", 55, 75 }, { "1st Violins KS.sfz", 76, 96 } },
-                     { "basses", "cellos", "violas", "2nd violins", "1st violins" }, "Five parts. " + switches, Hall::concertHall, -6.0f));
+                     { "basses", "cellos", "violas", "2nd violins", "1st violins" }, "Five parts. " + switches, Hall::concertHall, 0.1f));
         add (preset ("Sonatina Pizzicato", "Pluck", sso, sstr,
                      { { "Basses Pizzicato.sfz", 24, 35 }, { "Celli Pizzicato.sfz", 36, 47 }, { "Violas Pizzicato.sfz", 48, 54 },
                        { "2nd Violins Pizzicato.sfz", 55, 75 }, { "1st Violins Pizzicato.sfz", 76, 96 } },
-                     { "basses", "cellos", "violas", "2nd violins", "1st violins" }, "Plucked, five parts, played by velocity.", Hall::scoringStage, -6.0f));
+                     { "basses", "cellos", "violas", "2nd violins", "1st violins" }, "Plucked, five parts, played by velocity.", Hall::scoringStage, 3.1f));
         add (preset ("Sonatina Brass", "Lead", sso, sbr,
                      { { "Tuba KS.sfz", 28, 39 }, { "Trombones KS.sfz", 40, 58 }, { "Horns KS.sfz", 59, 68 }, { "Trumpets KS.sfz", 69, 88 } },
-                     { "tuba", "trombones", "horns", "trumpets" }, switches, Hall::concertHall, -6.0f));
+                     { "tuba", "trombones", "horns", "trumpets" }, switches, Hall::concertHall, 3.0f));
         add (preset ("Sonatina Woodwinds", "Lead", sso, sww,
                      { { "Bassoons KS.sfz", 34, 49 }, { "Clarinets KS.sfz", 50, 57 }, { "Oboes KS.sfz", 58, 75 },
                        { "Flutes KS.sfz", 76, 86 }, { "Piccolo Solo KS.sfz", 87, 103 } },
-                     { "bassoons", "clarinets", "oboes", "flutes", "piccolo" }, switches, Hall::concertHall, -6.0f));
+                     { "bassoons", "clarinets", "oboes", "flutes", "piccolo" }, switches, Hall::concertHall, 7.6f));
         add (preset ("Sonatina Full Woodwinds", "Lead", sso, sww,
                      { { "Contrabassoon Solo KS.sfz", 22, 33 }, { "Bassoons KS.sfz", 34, 45 }, { "Bass Clarinet Solo KS.sfz", 46, 52 },
                        { "Clarinets KS.sfz", 53, 62 }, { "Cor Anglais Solo KS.sfz", 63, 67 }, { "Oboes KS.sfz", 68, 77 },
                        { "Flutes KS.sfz", 78, 89 }, { "Piccolo Solo KS.sfz", 90, 103 } },
                      { "contrabassoon", "bassoons", "bass clarinet", "clarinets", "English horn", "oboes", "flutes", "piccolo" },
-                     "All eight, low to high. " + switches, Hall::concertHall, -6.0f));
+                     "All eight, low to high. " + switches, Hall::concertHall, 4.3f));
         add (preset ("Sonatina Choir", "Vox", sso, "Sonatina Symphonic Orchestra/Chorus - Performance/",
-                     { { "Mixed Chorus.sfz", 0, 127 } }, { "choir" }, "The mixed choir over the whole keyboard.", Hall::cathedral, -6.0f));
+                     { { "Mixed Chorus.sfz", 0, 127 } }, { "choir" }, "The mixed choir over the whole keyboard.", Hall::cathedral, 5.8f));
 
         // VIRTUAL PLAYING ORCHESTRA 3 (Paul Battersby): its "performance" files (the harder a note's played, the quicker its
         // attack; the mod wheel sets the level by the files' own gain_cc1).
@@ -23143,36 +23143,40 @@ namespace
                      { { "bass-SEC-PERF-KS-C6.sfz", 24, 35 }, { "cello-SEC-PERF-KS-C6.sfz", 36, 47 }, { "viola-SEC-PERF-KS-C2.sfz", 48, 54 },
                        { "2nd-violin-SEC-PERF-KS-C2.sfz", 55, 75 }, { "1st-violin-SEC-PERF-KS-C2.sfz", 76, 95 } },
                      { "basses", "cellos", "violas", "2nd violins", "1st violins" },
-                     "Five parts: sustain, tremolo, staccato, pizzicato. " + vpoSwitches + perf, Hall::concertHall, 0.0f));
-        add (preset ("VPO Pizzicato Strings", "Pluck", vpo, "Strings/",
+                     "Five parts: sustain, tremolo, staccato, pizzicato. " + vpoSwitches + perf, Hall::concertHall, 12.0f));
+        {
+            auto pizz = preset ("VPO Pizzicato Strings", "Pluck", vpo, "Strings/",
                      { { "bass-SEC-PERF-pizzicato.sfz", 24, 35 }, { "cello-SEC-PERF-pizzicato.sfz", 36, 47 }, { "viola-SEC-PERF-pizzicato.sfz", 48, 54 },
                        { "2nd-violin-SEC-PERF-pizzicato.sfz", 55, 75 }, { "1st-violin-SEC-PERF-pizzicato.sfz", 76, 95 } },
-                     { "basses", "cellos", "violas", "2nd violins", "1st violins" }, "Plucked, five parts, played by velocity.", Hall::scoringStage, 0.0f));
+                     { "basses", "cellos", "violas", "2nd violins", "1st violins" }, "Plucked, five parts, played by velocity.", Hall::scoringStage, 12.0f);
+            pizz.osc (0, "Volume", 2.0f);   // (soft recordings: +6 dB past LEVEL's top)
+            add (pizz);
+        }
         add (preset ("VPO Brass Section", "Lead", vpo, "Brass/",
                      { { "tuba-SOLO-PERF-KS-C6.sfz", 26, 45 }, { "trombone-SEC-PERF-KS-C6.sfz", 46, 56 },
                        { "french-horn-SEC-PERF-KS-C6.sfz", 57, 67 }, { "trumpet-SEC-PERF-KS-C2.sfz", 68, 84 } },
-                     { "tuba", "trombones", "horns", "trumpets" }, "Sustain and staccato. " + vpoSwitches + perf, Hall::concertHall, 0.0f));
+                     { "tuba", "trombones", "horns", "trumpets" }, "Sustain and staccato. " + vpoSwitches + perf, Hall::concertHall, 9.4f));
         add (preset ("VPO Woodwind Section", "Lead", vpo, "Woodwinds/",
                      { { "bassoon-SEC-PERF-KS-C6.sfz", 34, 49 }, { "clarinet-SEC-PERF-KS-C2.sfz", 50, 57 }, { "oboe-SEC-PERF-KS-C2.sfz", 58, 74 },
                        { "flute-SEC-PERF-KS-C2.sfz", 75, 86 }, { "piccolo-SOLO-PERF-KS-C2.sfz", 87, 95 } },
-                     { "bassoons", "clarinets", "oboes", "flutes", "piccolo" }, "Sustain and staccato. " + vpoSwitches + perf, Hall::concertHall, 0.0f));
+                     { "bassoons", "clarinets", "oboes", "flutes", "piccolo" }, "Sustain and staccato. " + vpoSwitches + perf, Hall::concertHall, 8.6f));
         add (preset ("VPO Woodwind Colours", "Lead", vpo, "Woodwinds/",
                      { { "contrabassoon-SOLO-PERF-KS-C6.sfz", 22, 33 }, { "bass-clarinet-SOLO-PERF-KS-C6.sfz", 34, 51 },
                        { "english-horn-SOLO-PERF-KS-C2.sfz", 52, 68 }, { "alto-flute-SOLO-PERF-KS-C2.sfz", 69, 82 },
                        { "piccolo-SOLO-PERF-KS-C2.sfz", 83, 95 } },
                      { "contrabassoon", "bass clarinet", "English horn", "alto flute", "piccolo" },
-                     "The woodwinds' relatives, one player each, low to high. " + vpoSwitches + perf, Hall::studio, 0.0f));
+                     "The woodwinds' relatives, one player each, low to high. " + vpoSwitches + perf, Hall::studio, 12.0f));
         add (preset ("VPO Staccato Strings", "Arp", vpo, "Strings/", { { "all-strings-SEC-PERF-staccato.sfz", 0, 127 } }, { "strings" },
-                     "The whole string section in one, short notes for driving ostinatos.", Hall::scoringStage, 6.0f));
+                     "The whole string section in one, short notes for driving ostinatos.", Hall::scoringStage, 12.0f));
         add (preset ("VPO Brass Stabs", "Pluck", vpo, "Brass/", { { "all-brass-SEC-PERF-staccato.sfz", 0, 127 } }, { "brass" },
-                     "The whole brass section in one, short, every note doubled an octave down: hits for heavy riffs.", Hall::scoringStage, 0.0f, true));
+                     "The whole brass section in one, short, every note doubled an octave down: hits for heavy riffs.", Hall::scoringStage, 4.7f, true));
         add (preset ("VPO Choir", "Vox", vpo, "Vocals/", { { "choir-MIXED-PERF.sfz", 0, 127 } }, { "choir" },
-                     "The mixed choir." + perf, Hall::cathedral, 0.0f));
+                     "The mixed choir." + perf, Hall::cathedral, 12.0f));
         add (preset ("VPO Timpani", "Drums", vpo, "Percussion/", { { "timpani-KS-C6.sfz", 0, 127 } }, { "timpani" },
                      "Hits and rolls on switch keys (" + juce::MidiMessage::getMidiNoteName (84, true, true, 4) + " hit, "
-                     + juce::MidiMessage::getMidiNoteName (86, true, true, 4) + " roll).", Hall::concertHall, 0.0f));
+                     + juce::MidiMessage::getMidiNoteName (86, true, true, 4) + " roll).", Hall::concertHall, 3.4f));
         add (preset ("VPO Harp", "Pluck", vpo, "Strings/", { { "harp-sustain.sfz", 0, 127 } }, { "harp" },
-                     "The concert harp, let ring.", Hall::concertHall, 0.0f));
+                     "The concert harp, let ring.", Hall::concertHall, -1.9f));
 
         // The owner's own copy of Decent Samples' violin.
         auto violin = preset ("Pyle Solo Violin", "Lead", libraries::pyleViolin(), "", { { "Lewis E Pyle Violin (Lite).sfz", 0, 127 } },

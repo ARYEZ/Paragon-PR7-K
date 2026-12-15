@@ -181,6 +181,11 @@ namespace synth::sfz
                     for (const auto* level : { &global, &master, &group, &current })
                         for (const auto& [k, v] : *level)
                             r[k] = v;
+                    // (1.78.0) DEFAULT_PATH as it stands at this region: a file can change it between its groups (VSCO 2's
+                    // keyswitch files put each playing style's samples in a folder of their own); the last one alone sent
+                    // every sample to the last style's folder.
+                    if (const auto it = control.find ("default_path"); it != control.end())
+                        r[" default_path"] = it->second;
                     regions.push_back (std::move (r));
                 }
                 else if (header == "control")
@@ -729,7 +734,7 @@ namespace synth::sfz
 
             // LOOP_MODE (0.73.0): what the region asks for; without it, the file's own loop if it has one.
             const auto loopMode = get (op, "loop_mode", get (op, "loopmode")).trim().toLowerCase();
-            const auto relative = (defaultPath + samplePath).replaceCharacter ('\\', '/');
+            const auto relative = (get (op, " default_path", defaultPath) + samplePath).replaceCharacter ('\\', '/');
             const auto file = findFile (folder, relative);
             const auto path = file.getFullPathName();
             int index = -1;

@@ -1575,6 +1575,27 @@ TEST_CASE ("SFZ: key switches (SW_LOKEY / SW_HIKEY / SW_LAST / SW_DEFAULT / SW_L
     CHECK_THAT (stac, WithinAbs (1.0, 0.02));
 }
 
+TEST_CASE ("SFZ: DEFAULT_PATH changed between groups applies to the regions after it (1.78.0)", "[sfz]")
+{
+    // As VSCO 2's keyswitch files: each playing style's samples in a folder of its own, a <control> before each.
+    Folder f;
+    f.dir.getChildFile ("sus").createDirectory();
+    f.dir.getChildFile ("pizz").createDirectory();
+    writeSine (f.dir.getChildFile ("sus").getChildFile ("a.wav"), 480.0, 1.0);
+    writeSine (f.dir.getChildFile ("pizz").getChildFile ("a.wav"), 720.0, 1.0);
+    const auto inst = synth::sfz::load (writeSfz (f.dir,
+        "<control> default_path=sus\\\n<group> sw_lokey=c1 sw_hikey=d1 sw_default=c1 sw_last=c1 sw_label=Sustain amp_veltrack=0\n"
+        "<region> sample=a.wav lokey=50 hikey=70 pitch_keycenter=60\n"
+        "<control> default_path=pizz\\\n<group> sw_lokey=c1 sw_hikey=d1 sw_last=d1 sw_label=Pizzicato amp_veltrack=0\n"
+        "<region> sample=a.wav lokey=50 hikey=70 pitch_keycenter=60\n", "ks.sfz"));
+    REQUIRE (inst != nullptr);
+    REQUIRE (inst->samples.size() == 2);   // two files, not one read twice from the last folder
+    CHECK (inst->samples[0]->file.getParentDirectory().getFileName() == "sus");
+    CHECK (inst->samples[1]->file.getParentDirectory().getFileName() == "pizz");
+    CHECK (inst->switchLabel (24) == "Sustain");
+    CHECK (inst->switchLabel (26) == "Pizzicato");
+}
+
 TEST_CASE ("SFZ: a SECTION plays each part on its own keys, their articulations on shared switch keys (1.78.0)", "[sfz]")
 {
     // Two parts, as PR7-O's sections: a low one (keys 40-59) with SUSTAIN and STACCATO, a high one (60-80) with ARCO (a
@@ -2639,4 +2660,36 @@ TEST_CASE ("SFZ: bouncing never runs out of streams waiting for the disk thread 
         CHECK (streamer.claim (source, true) == -1);   // all in use: none taken from a note still playing
         streamer.release (none);                       // all let go at once: the disk thread may not have cleared any
     }
+}
+
+// (1.78.0) A section of real files, reported: PARAGON_SECTION="<file>|low|high;<file>|low|high;..."
+TEST_CASE ("SFZ: a section of real files (report)", "[.sectionprobe]")
+{
+    if (juce::SystemStats::getEnvironmentVariable ("PARAGON_SECTION", {}).isEmpty())
+        return;
+    std::vector<synth::sfz::SectionPart> parts;
+    for (const auto& item : juce::StringArray::fromTokens (juce::SystemStats::getEnvironmentVariable ("PARAGON_SECTION", {}), ";", ""))
+    {
+        const auto cells = juce::StringArray::fromTokens (item, "|", "");
+        parts.push_back ({ juce::File (cells[0]), cells[1].getIntValue(), cells[2].getIntValue() });
+        const auto one = synth::sfz::load (juce::File (cells[0]));
+        if (one == nullptr) { std::printf ("%s: null\n", cells[0].toRawUTF8()); continue; }
+        std::printf ("%s: %d regions, keys %d-%d, switches %d-%d default %d\n", one->name.toRawUTF8(), (int) one->regions.size(),
+                     one->loKey, one->hiKey, one->switchLo, one->switchHi, one->switchDefault);
+        for (const auto& [k, l] : one->switchLabels)
+            std::printf ("   %d %s -> %s\n", k, l.toRawUTF8(), synth::sfz::articulationKind (l).toRawUTF8());
+    }
+    const auto inst = synth::sfz::loadSection (parts);
+    REQUIRE (inst != nullptr);
+    std::printf ("section: %d regions, keys %d-%d, switches %d-%d default %d\n", (int) inst->regions.size(), inst->loKey, inst->hiKey,
+                 inst->switchLo, inst->switchHi, inst->switchDefault);
+    for (const auto& [k, l] : inst->switchLabels)
+    {
+        int n = 0;
+        for (const auto& r : inst->regions)
+            n += r.switchKey == k ? 1 : 0;
+        std::printf ("   %d %s: %d regions\n", k, l.toRawUTF8(), n);
+    }
+    for (const auto& p : inst->problems)
+        std::printf ("   problem: %s\n", p.toRawUTF8());
 }
