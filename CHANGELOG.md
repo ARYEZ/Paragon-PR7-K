@@ -1,5 +1,14 @@
 ## Unreleased
 
+### 38 near-identical presets removed (your picks from the audit)
+
+- **DARK DESCENT:** the 29 dry ("raw") takes of Dark Modular's patches. Their FX takes stay, now shown without "FX" in their names (Judicial Enforcer, Founders' Organ, Martha's Lullaby...).
+- **MACHINE SUPREMACY:** Ashes Of Angels, Playground Dream, Orbital Satellite and Resistance Fanfare (each the same sound as a lead beside it).
+- **Four plain tones close to many presets:** Referee's Whistle (PRIME TIME), Secret Project Keys (PSI STORM), Calm Before Retirement (OFFWORLD), UAC Protocol 880088 (HELLFORGE).
+- **The One Bass** (HARDWIRED): the same sound as HELLFORGE's Wraith Magic Bass, which stays.
+
+All are on the rejected list; the banks are renumbered.
+
 ### 61 identical copies removed
 
 The new sound-alike audit played every expansion preset on the same test notes and found 61 pairs that measure
