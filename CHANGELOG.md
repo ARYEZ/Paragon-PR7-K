@@ -1,5 +1,14 @@
 ## Unreleased
 
+### 61 identical copies removed
+
+The new sound-alike audit played every expansion preset on the same test notes and found 61 pairs that measure
+exactly the same: one recording that Zampler filed in two packs, so two banks played it under different names. Of
+each pair the copy in the larger bank was taken out (onto the rejected list, so it won't come back) and the smaller
+bank keeps it: ARCHETYPE 16, PRIME TIME 17, UNSPOKEN 11, HARDWIRED 7, HYPERDRIVE 2, and one each from STARCOURT,
+LIGHTCYCLE, ORIGIN, GAME OVER, PSI STORM, MIDNIGHT SUN, ATOMIC AGE and SANDSEA. Those banks are renumbered without
+gaps; a favourite or project that used a removed copy won't find it (the other copy plays the same sound).
+
 ### BALANCE: your 71 starred presets
 
 BALANCE keeps the 71 presets you starred (BL01-BL71, renumbered without gaps): six of our own synth presets (Fury's
