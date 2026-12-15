@@ -103,6 +103,7 @@ add_executable(ParagonX1Tests
     RunnerTests.cpp
     RelentlessTests.cpp
     ClosingInTests.cpp
+    ProtectedBankTests.cpp
     BloodrushTests.cpp
     DustTests.cpp
     SevenSealsTests.cpp

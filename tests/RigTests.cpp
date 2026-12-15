@@ -150,6 +150,10 @@ TEST_CASE ("Every factory preset plays: a note sounds, stays clean, and fades aw
     for (const auto& rig : makeClassicRigs())
     {
         INFO (rig.name);
+        // (1.79.0) bank A's presets on the rejected list (ORIGIN's near-identical pairs) aren't in the library.
+        if (std::any_of (rejectedPresets().begin(), rejectedPresets().end(),
+                         [&] (const RejectedPreset& x) { return juce::String (x.bank) == "OG" && rig.name == x.name; }))
+            continue;
         r.processor.loadRig (r.entryNamed (rig.name));
         r.processor.waitForSfz (60000);
         if (! rig.sfz.empty() && ! haveLibrary)
@@ -291,12 +295,12 @@ TEST_CASE ("1.40.0: a factory preset can be renamed; it keeps its built-in name 
     TempRigFolder temp;
     {
         RigLibrary library (temp.folder);
-        library.setFavourite (*library.findFactory ("Supersaw Lead"), true);
-        REQUIRE (library.renameFactory ("Supersaw Lead", "My Big Lead"));
-        const auto* renamed = library.findFactory ("Supersaw Lead");
+        library.setFavourite (*library.findFactory ("Saw Brass"), true);
+        REQUIRE (library.renameFactory ("Saw Brass", "My Big Lead"));
+        const auto* renamed = library.findFactory ("Saw Brass");
         REQUIRE (renamed != nullptr);
         CHECK (renamed->rig.name == "My Big Lead");
-        CHECK (renamed->factoryKey == "Supersaw Lead");
+        CHECK (renamed->factoryKey == "Saw Brass");
         CHECK (renamed->rig.favourite);                               // (kept by its built-in name)
         CHECK (library.findFactory ("My Big Lead") == renamed);       // (found by the shown name too)
         CHECK_FALSE (library.renameFactory ("No Such Preset", "x"));
@@ -308,13 +312,13 @@ TEST_CASE ("1.40.0: a factory preset can be renamed; it keeps its built-in name 
     }
     {
         RigLibrary reopened (temp.folder);                            // remembered in the folder
-        CHECK (reopened.findFactory ("Supersaw Lead")->rig.name == "My Big Lead");
-        REQUIRE (reopened.renameFactory ("Supersaw Lead", "   "));    // empty: its themed name back (1.68.0)
-        CHECK (reopened.findFactory ("Supersaw Lead")->rig.name == RigLibrary::themedNames().at ("Supersaw Lead"));
+        CHECK (reopened.findFactory ("Saw Brass")->rig.name == "My Big Lead");
+        REQUIRE (reopened.renameFactory ("Saw Brass", "   "));    // empty: its themed name back (1.68.0)
+        CHECK (reopened.findFactory ("Saw Brass")->rig.name == RigLibrary::themedNames().at ("Saw Brass"));
     }
     RigLibrary again (temp.folder);
-    CHECK (again.findFactory ("Supersaw Lead")->rig.name == RigLibrary::themedNames().at ("Supersaw Lead"));
-    CHECK (again.findFactory ("Supersaw Lead")->rig.favourite);
+    CHECK (again.findFactory ("Saw Brass")->rig.name == RigLibrary::themedNames().at ("Saw Brass"));
+    CHECK (again.findFactory ("Saw Brass")->rig.favourite);
 }
 
 TEST_CASE ("1.40.0: renaming the factory preset playing shows its new name, in a saved project too", "[rigs]")

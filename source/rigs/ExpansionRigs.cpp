@@ -32244,6 +32244,19 @@ const std::vector<RejectedPreset>& rejectedPresets()
         { "BL", "Sullivan", "Maxifreak", "BS Sullivan" },
         { "BL", "Vary Hoof", "Maxifreak", "BS Vary Hoof" },
         { "BL", "Drom", "Maxifreak", "DR Drom" },
+        // (1.79.0) the second of each near-identical pair in the 1.78.0 audit, at the owner's word
+        { "DK", "Metalhead Pad", "Dark Modular", "PD Metalhead Pad - FX" },
+        { "CF", "Brute Sticks Pad", "Brute Factor", "PD Bonus - Brute Sticks" },
+        { "SV", "Heretic Keys", "Ensoniq SQ-1", "KY Heretic Keys" },
+        { "SU", "Static Triangle Wide", "Trap Orchestra", "BS Static Triangle - wide" },
+        { "OG", "Supersaw Lead", "ours (bank A)", "-" },   // the owner kept Mastered Supersaw, its twin
+        { "OG", "Bit Bass", "ours (bank A)", "-" },
+        { "OG", "Sub Bass", "ours (bank A)", "-" },
+        { "DD", "Bass Piano", "Bass Thrill", "BS Vintage - Bass Piano" },
+        { "DD", "Jazztime Bass", "Bass Thrill", "BS Acoustic - Jazztime" },
+        { "RP", "Dark Bass", "Dark Orchestra", "BS Dark Bass" },
+        { "SK", "Retro Tape", "Solar Eclipse", "PD Retro Tape" },
+        { "TL", "Filmscore", "Wave Runner", "AT XT Filmscore" },
     };
     return list;
 }

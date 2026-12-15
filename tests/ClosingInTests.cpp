@@ -263,7 +263,7 @@ TEST_CASE ("CLOSING IN demo clips", "[.closingindemo]")
     for (const auto& n : line)
         note (lead, n[0] * beat, n[1] * beat - 0.04, (int) n[2], 0.85f);
 
-    for (const auto& [preset, events] : { std::pair<juce::String, Events> { "Unison Strings", chords }, { "Supersaw Lead", lead } })
+    for (const auto& [preset, events] : { std::pair<juce::String, Events> { "Unison Strings", chords }, { "Mastered Supersaw", lead } })
         for (const auto& [label, amount] : { std::pair<const char*, float> { "off", 0.0f }, { "hunt", 0.6f }, { "kill", 1.0f } })
         {
             ParagonX1AudioProcessor processor;

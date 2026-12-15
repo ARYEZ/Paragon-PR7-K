@@ -218,7 +218,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 30)
         {
             // DROWNED DECO (1.24.0): the five kept presets, then the 21 Neurobass basses the owner chose (1.51.0: and Bass Thrill's 67).
-            REQUIRE (rigs.size() == 26 + 67 + 9);   // (1.76.0: and our nine atmospheres)
+            REQUIRE (rigs.size() == 26 + 67 + 9 - 2);   // (1.76.0: and our nine atmospheres)   // (1.79.0) less Bass Piano and Jazztime Bass
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -228,7 +228,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 ++perType[typeOf (rigs[i])];
             }
             CHECK (perType["Pad"] == 3);
-            CHECK (perType["Bass"] == 22 + 67);
+            CHECK (perType["Bass"] == 22 + 67 - 2);
             CHECK (perType["Arp"] == 1);
             CHECK (perType["Atmos"] == 9);
             continue;
@@ -253,7 +253,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // DARK DESCENT (1.51.0): its 18 presets, then all 70 of Dark Modular and Matriark's 21 basses (its leads
             // and keys went to HEXTECH in 1.52.0).
-            REQUIRE (rigs.size() == 18 + 70 + 21 - 29);   // (1.77.0) less the 29 dry takes
+            REQUIRE (rigs.size() == 18 + 70 + 21 - 29 - 1);   // (1.77.0) less the 29 dry takes   // (1.79.0) less Metalhead Pad
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -266,7 +266,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 13)
         {
             // CHROMEFURY (1.51.0): its 18 presets, then 35 of Brute Factor and 30 of Tremorrr.
-            REQUIRE (rigs.size() == 18 + 35 + 30);
+            REQUIRE (rigs.size() == 18 + 35 + 30 - 1);   // (1.79.0) less Brute Sticks Pad
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -331,7 +331,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 20)
         {
             // SEVERED (1.51.0): its 18 presets, then Ensoniq SQ-1; (1.78.0) then Patched Grand's 9 from PANGEA.
-            REQUIRE (rigs.size() == 83 + 9);
+            REQUIRE (rigs.size() == 83 + 9 - 1);   // (1.79.0) less Heretic Keys
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -395,7 +395,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 29)
         {
             // STOLEN SKY (1.51.0): its 18 presets, then Solar Eclipse.
-            REQUIRE (rigs.size() == 69 + 28);   // (1.62.0) and The Legend's basses and keys
+            REQUIRE (rigs.size() == 69 + 28 - 1);   // (1.62.0) and The Legend's basses and keys   // (1.79.0) less Retro Tape
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -461,7 +461,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 44)
         {
             // SUNTHRONE (1.51.0): its 18 presets, then Earthen Rituals and House Ignition.
-            REQUIRE (rigs.size() == 108 + 26 + 15);   // (1.69.0) and Trap Orchestra's trap side, from PANGEA; (1.78.0) and its electronic 15
+            REQUIRE (rigs.size() == 108 + 26 + 15 - 1);   // (1.69.0) and Trap Orchestra's trap side, from PANGEA; (1.78.0) and its electronic 15   // (1.79.0) less Static Triangle Wide
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -528,7 +528,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // ORIGIN (1.60.0): its own 18, OFFWORLD's 18, bank A's 52 (less its seven Salamander pianos: EPIC 88's), then
             // Enter The Overheim's 35 basses and keys (the owner's split: its leads, pads and FX went to NEON RAIN).
-            REQUIRE (rigs.size() == 18 + 18 + 52 + 35 - 1 + 6);   // Enter The Overheim's basses and keys (its leads, pads and FX NEON RAIN's)   // (1.77.0) less 1 identical copy   // (1.78.0) bank A's six Salamander pianos at the end
+            REQUIRE (rigs.size() == 18 + 18 + 52 - 3 + 35 - 1 + 6);   // (1.79.0) less Sub Bass, Bit Bass and Supersaw Lead   // Enter The Overheim's basses and keys (its leads, pads and FX NEON RAIN's)   // (1.77.0) less 1 identical copy   // (1.78.0) bank A's six Salamander pianos at the end
             const auto classic = makeClassicRigs();
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -539,8 +539,8 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 if (! rigs[i].tags.contains ("Classic"))   // bank A's own tags: Init, Brass, Stab...
                     CHECK (typeOf (rigs[i]).isNotEmpty());
                 CHECK ((i >= 18 && i < 36) == rigs[i].tags.contains ("Offworld"));
-                CHECK (((i >= 36 && i < 88) || i >= 122) == rigs[i].tags.contains ("Classic"));
-                CHECK ((i >= 88 && i < 122) == rigs[i].tags.contains ("Enter The Overheim"));
+                CHECK (((i >= 36 && i < 85) || i >= 119) == rigs[i].tags.contains ("Classic"));
+                CHECK ((i >= 85 && i < 119) == rigs[i].tags.contains ("Enter The Overheim"));
             }
             CHECK (rigs[0].name == "Origin Lead");
             CHECK (rigs[18].name == "Offworld Brass");
@@ -568,7 +568,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // RAPTURE (1.64.0): its 18 synth presets, then Dark Orchestra's 36 and (1.78.0, the evil orchestra) Fractured
             // Symphony's 74 (Hybrid Orchestra PANGEA's since 1.78.0).
-            REQUIRE (rigs.size() == 18 + 36 + 74 + 2 - 29);   // and Trap Orchestra's two apocalyptic leads; less the 29 not orchestral
+            REQUIRE (rigs.size() == 18 + 36 + 74 + 2 - 29 - 1);   // and Trap Orchestra's two apocalyptic leads; less the 29 not orchestral   // (1.79.0) less Dark Bass
             int dark = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -579,7 +579,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK ((i < 18) == ! (rigs[i].tags.contains ("Dark Orchestra") || rigs[i].tags.contains ("Fractured Symphony")
                                       || rigs[i].tags.contains ("Trap Orchestra")));
             }
-            CHECK (dark == 36 - 3);   // (1.78.0) the twelve-string and two dark pianos moved out
+            CHECK (dark == 36 - 3 - 1);   // (1.78.0) the twelve-string and two dark pianos moved out
             continue;
         }
         if (x == 51)
@@ -1105,7 +1105,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             continue;
         }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
-        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 - 1 : x == 31 ? 34 + 42 - 1 : x == 32 ? 10 + 2 + 1 : x == 51 ? 43 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two; 1.78.0: NEW EDEN's gamelan out, GUNSLINGER's twelve-string in)
+        const auto packs = x == 9 ? 72 - 1 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 - 1 : x == 31 ? 34 + 42 - 1 : x == 32 ? 10 + 2 + 1 : x == 51 ? 43 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two; 1.78.0: NEW EDEN's gamelan out, GUNSLINGER's twelve-string in)
         REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -1486,7 +1486,7 @@ TEST_CASE ("TOMORROWLAND (was NIGHTDRIVE): MACRO 3 is HAZE on every preset, no m
                                          { return r.source == "macro3" && r.destination == ParamIDs::hazeDepth && r.amount >= 0.25f; });
         CHECK (routed);
     }
-    CHECK (count == 18 + 72);   // (1.45.0) the 18, then Wave Runner less its 10 copies (Wave Runner II: BLOODWAVE's since 1.52.0)
+    CHECK (count == 18 + 72 - 1);   // (1.79.0) less Filmscore   // (1.45.0) the 18, then Wave Runner less its 10 copies (Wave Runner II: BLOODWAVE's since 1.52.0)
 }
 
 TEST_CASE ("UNSPOKEN: MACRO 3 is LEVIATHAN on every preset, no voice at its left", "[rigs][expansions][leviathan]")
@@ -2036,7 +2036,7 @@ TEST_CASE ("STOLEN SKY: MACRO 3 is AFTERMATH on every preset, resting at its lef
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 51 + 28);   // (1.51.0) the bank's own, then Solar Eclipse's 51; (1.62.0) The Legend's basses and keys
+    CHECK (count == 18 + 51 + 28 - 1);   // (1.79.0) less Retro Tape   // (1.51.0) the bank's own, then Solar Eclipse's 51; (1.62.0) The Legend's basses and keys
     CHECK (sampled == 9);   // five pianos on the Salamander, four on the orchestra
 }
 
@@ -2072,7 +2072,7 @@ TEST_CASE ("DROWNED DECO: five kept presets, then the owner's Neurobass basses a
             REQUIRE (as.size() == without.size());
             CHECK (std::equal (as.begin(), as.end(), without.begin()));
         }
-        else if (count > 93)
+        else if (count > 91)   // (1.79.0) two Bass Thrill basses less
         {
             // Our own atmospheres (1.76.0): synthesized, no library, MACRO 3 only SUBMERGE.
             CHECK (rig.tags[0] == "Atmos");
@@ -2142,7 +2142,7 @@ TEST_CASE ("DROWNED DECO: five kept presets, then the owner's Neurobass basses a
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 26 + 67 + 9);   // (1.51.0) and Bass Thrill's 67 (1.76.0: and our nine atmospheres)
+    CHECK (count == 26 + 67 + 9 - 2);   // (1.79.0) less Bass Piano and Jazztime Bass   // (1.51.0) and Bass Thrill's 67 (1.76.0: and our nine atmospheres)
     CHECK (sampled == 2);   // Chandelier Strings and Abyssal Choir on the orchestra
 }
 
@@ -2484,7 +2484,7 @@ TEST_CASE ("CHROMEFURY: MACRO 3 is REDLINE on every preset, resting at its left;
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 35 + 30);   // (1.51.0: then Brute Factor and Tremorrr)
+    CHECK (count == 18 + 35 + 30 - 1);   // (1.79.0) less Brute Sticks Pad   // (1.51.0: then Brute Factor and Tremorrr)
     CHECK (sampled == 11);
     CHECK (used.size() == 4);   // the guitars, the orchestra, the organ (VCSL), the drums
 }
@@ -2682,7 +2682,7 @@ TEST_CASE ("SEVERED (rebuilt in 0.94.0): MACRO 3 is SORT on every preset, restin
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 65 + 9);   // (1.51.0) the bank's own, then Ensoniq SQ-1's 65; (1.78.0) Patched Grand's 9
+    CHECK (count == 18 + 65 + 9 - 1);   // (1.79.0) less Heretic Keys   // (1.51.0) the bank's own, then Ensoniq SQ-1's 65; (1.78.0) Patched Grand's 9
     CHECK (sampled == 11);
     CHECK (used.size() == 4);   // the orchestra, Meatbass, the Salamander, VCSL
 }
@@ -3058,7 +3058,7 @@ TEST_CASE ("RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else", "
         }
     }
     CHECK (count == 18);
-    CHECK (sampled == 36 + 74 + 2 - 29);   // (1.78.0) less the 29 moved where they fit   // (1.78.0) Dark Orchestra, Fractured Symphony and Trap Orchestra's two leads
+    CHECK (sampled == 36 + 74 + 2 - 29 - 1);   // (1.79.0) less Dark Bass   // (1.78.0) less the 29 moved where they fit   // (1.78.0) Dark Orchestra, Fractured Symphony and Trap Orchestra's two leads
     CHECK (columns["The Vanishing"] == 6);
     CHECK (columns["The Tribulation"] == 6);
     CHECK (columns["The Return"] == 6);
@@ -3208,7 +3208,7 @@ TEST_CASE ("SUNTHRONE: MACRO 3 is TALKBACK on every preset, its versions too", "
             CHECK (toAmount == 1);
         }
     }
-    CHECK (count == 18 + 78 + 12 + 26 + 15);   // (1.78.0) and Trap Orchestra's 15 electronic patches from PANGEA   // (1.51.0) the bank's own, then Earthen Rituals 78 and House Ignition 12; (1.69.0) Trap Orchestra's 26
+    CHECK (count == 18 + 78 + 12 + 26 + 15 - 1);   // (1.79.0) less Static Triangle Wide   // (1.78.0) and Trap Orchestra's 15 electronic patches from PANGEA   // (1.51.0) the bank's own, then Earthen Rituals 78 and House Ignition 12; (1.69.0) Trap Orchestra's 26
     CHECK (versions == 3);   // Throne Room, Court Drum Bass, Kora Court
 }
 
@@ -3464,7 +3464,7 @@ TEST_CASE ("DARK DESCENT: MACRO 3 is GEARWORKS on every preset, resting at its l
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 70 + 21 - 29);   // (1.51.0: then all of Zampler's Dark Modular, and Matriark's basses: 1.52.0)   // (1.77.0) less the 29 dry takes
+    CHECK (count == 18 + 70 + 21 - 29 - 1);   // (1.79.0) less Metalhead Pad   // (1.51.0: then all of Zampler's Dark Modular, and Matriark's basses: 1.52.0)   // (1.77.0) less the 29 dry takes
     CHECK (sampled == 5);
     CHECK (used.size() == 5);   // the orchestra, Meatbass, VCSL, the Salamander, Black And Green Guitars
 }

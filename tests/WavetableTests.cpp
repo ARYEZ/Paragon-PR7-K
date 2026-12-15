@@ -493,7 +493,7 @@ TEST_CASE ("Wavetable presets: the factory's play their tables", "[wavetable][pr
     ParagonX1AudioProcessor processor;
     processor.setPlayConfigDetails (0, 2, sampleRate, blockSize);
     processor.prepareToPlay (sampleRate, blockSize);
-    for (const auto* name : { "Vowel Pad", "Sync Lead", "Bit Bass" })
+    for (const auto* name : { "Vowel Pad", "Sync Lead" })
     {
         const auto* entry = processor.getRigLibrary().findFactory (name);
         REQUIRE (entry != nullptr);
