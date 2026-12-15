@@ -1,4 +1,4 @@
-## Unreleased
+## 1.78.0
 
 ### RAPTURE becomes the evil orchestra; Hybrid Orchestra goes to PANGEA
 
@@ -24,6 +24,26 @@ Orchestra's orchestral side, the harps and Hybrid Orchestra.
 - **SUNTHRONE (149):** Trap Orchestra's electronic basses, keys and a lead, beside its trap side, MACRO 3 TALKBACK.
 - **RAPTURE (130):** Trap Orchestra's two apocalyptic leads, MACRO 3 SEVEN SEALS.
 - Each takes a themed name for its new bank. At MACRO 3's left each sounds as it did.
+
+### RAPTURE keeps the dark orchestra; world instruments gathered in SEVEN KINGDOMS
+
+Your word: RAPTURE's 29 non-orchestral presets moved where they fit, and the world instruments that didn't quite fit
+their banks went to SEVEN KINGDOMS.
+
+- **RAPTURE: 101 presets**: our own 18 and the dark, fractured orchestra.
+- **SEVEN KINGDOMS: 92 presets** (was 68):
+  - RAPTURE's 12 world instruments: sarangi, sitars, sarods, a lute, chimes, a flute, a koto, a shamisen, the sitar
+    crash.
+  - 12 scattered ones: LIGHTCYCLE's Digital Koto, NEW EDEN's Gamelan Prism, WETWARE's Djembe and Electric Tabla,
+    HIGHNOON's Synth Bagpipe, STEEL TITANS' Da Gong and Koto Strings, and WICKED GAME's Koto Hammer, Floating Dulcimer,
+    Gongbass, Marimbass and Bellsngongs.
+  - All 24 burn under ICE AND FIRE.
+- **Other moves from RAPTURE:**
+  - NOWHERE gets two dark pianos.
+  - GUNSLINGER gets the twelve-string.
+  - PLAYGROUND gets the music box.
+  - DUSTFALL gets 13 synth chords, keys and hits.
+- Each takes its new bank's MACRO 3 (at 0) and a themed name.
 
 ## 1.77.0
 

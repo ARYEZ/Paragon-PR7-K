@@ -422,7 +422,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 38)
         {
             // HIGHNOON (1.51.0): its 18 presets, then Electric Prophet.
-            REQUIRE (rigs.size() == 98);
+            REQUIRE (rigs.size() == 98 - 1);   // (1.78.0) Synth Bagpipe to SEVEN KINGDOMS
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -435,7 +435,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 41)
         {
             // WICKED GAME (1.51.0): its 18 presets, then Layerz.
-            REQUIRE (rigs.size() == 87);
+            REQUIRE (rigs.size() == 87 - 5);   // (1.78.0) five world instruments to SEVEN KINGDOMS
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -488,13 +488,13 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 35)
         {
             // PLAYGROUND (1.51.0): its 18 presets, then ZA2600.
-            REQUIRE (rigs.size() == 81);   // (1.69.0) and the toy piano from PANGEA
+            REQUIRE (rigs.size() == 81 + 1);   // (1.78.0) and the music box from RAPTURE   // (1.69.0) and the toy piano from PANGEA
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
                 CHECK (rigs[i].getSlotName() == "PG" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("ZA2600") || rigs[i].tags.contains ("Patched Grand")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("ZA2600") || rigs[i].tags.contains ("Patched Grand") || rigs[i].tags.contains ("Fractured Symphony")));
             }
             continue;
         }
@@ -514,7 +514,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 40)
         {
             // STEEL TITANS (1.51.0): its 18 presets, then 92 of Big Room Synths and 49 of EDM Blaster.
-            REQUIRE (rigs.size() == 18 + 92);   // (1.52.0) EDM Blaster PSI STORM's
+            REQUIRE (rigs.size() == 18 + 92 - 2);   // (1.78.0) Da Gong and Koto Strings to SEVEN KINGDOMS   // (1.52.0) EDM Blaster PSI STORM's
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -568,7 +568,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // RAPTURE (1.64.0): its 18 synth presets, then Dark Orchestra's 36 and (1.78.0, the evil orchestra) Fractured
             // Symphony's 74 (Hybrid Orchestra PANGEA's since 1.78.0).
-            REQUIRE (rigs.size() == 18 + 36 + 74 + 2);   // and Trap Orchestra's two apocalyptic leads
+            REQUIRE (rigs.size() == 18 + 36 + 74 + 2 - 29);   // and Trap Orchestra's two apocalyptic leads; less the 29 not orchestral
             int dark = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -579,7 +579,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK ((i < 18) == ! (rigs[i].tags.contains ("Dark Orchestra") || rigs[i].tags.contains ("Fractured Symphony")
                                       || rigs[i].tags.contains ("Trap Orchestra")));
             }
-            CHECK (dark == 36);
+            CHECK (dark == 36 - 3);   // (1.78.0) the twelve-string and two dark pianos moved out
             continue;
         }
         if (x == 51)
@@ -637,7 +637,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 33)
         {
             // WETWARE (MACHINE SUPREMACY until 1.59.0; 1.51.0): its 18 presets, then 120 of Electro Titan and 99 of Bass Bvrst.
-            REQUIRE (rigs.size() == 18 + 120 - 26);   // (1.52.0) Electro Titan less its keys and instruments; Bass Bvrst moved
+            REQUIRE (rigs.size() == 18 + 120 - 26 - 2);   // (1.78.0) Djembe and Electric Tabla to SEVEN KINGDOMS   // (1.52.0) Electro Titan less its keys and instruments; Bass Bvrst moved
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 CHECK (rigs[i].number == (int) i + 1);
@@ -650,7 +650,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 18)
         {
             // DUSTFALL (1.51.0): its 18 presets, then 80 of Black Hole (14 left out: built banks play them already).
-            REQUIRE (rigs.size() == 18 + 80);   // (Game Of Drones REFRACTION's since 1.52.0)
+            REQUIRE (rigs.size() == 18 + 80 + 13);   // (1.78.0) and RAPTURE's 13 synth chords, keys and hits   // (Game Of Drones REFRACTION's since 1.52.0)
             int blackHole = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -658,10 +658,11 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].getSlotName() == "DF" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (typeOf (rigs[i]).isNotEmpty());
                 blackHole += rigs[i].tags.contains ("Black Hole") ? 1 : 0;
-                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Black Hole") || rigs[i].tags.contains ("Game Of Drones")));
+                CHECK ((i < 18) == ! (rigs[i].tags.contains ("Black Hole") || rigs[i].tags.contains ("Game Of Drones") || rigs[i].tags.contains ("Fractured Symphony")));
                 if (i >= 18)
                 {
-                    CHECK ((rigs[i].sfz.at (0).startsWith ("{sfz:Zampler Black Hole}/") || rigs[i].sfz.at (0).startsWith ("{sfz:Zampler Game Of Drones}/")));
+                    CHECK ((rigs[i].sfz.at (0).startsWith ("{sfz:Zampler Black Hole}/") || rigs[i].sfz.at (0).startsWith ("{sfz:Zampler Game Of Drones}/")
+                            || rigs[i].sfz.at (0).startsWith ("{sfz:Zampler Fractured Symphony}/")));   // (1.78.0) RAPTURE's synth chords
                     CHECK (rigs[i].modulation.macroNames[2] == "WEIGHT");
                     for (const auto& r : rigs[i].modulation.routes)
                         if (r.source == "macro3")
@@ -675,7 +676,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         {
             // NOWHERE (NEGATIVE SPACE until 1.66.0): the 7 presets the owner kept, (1.66.0) its own 18, the 38 of
             // Model 1978 the owner kept, (1.52.0) Explorer, (1.66.0) Revenge Of The Maya Gods' 16 and Synth Massive's 5.
-            REQUIRE (rigs.size() == 7 + 18 + 38 + 28 + 16 + 5);
+            REQUIRE (rigs.size() == 7 + 18 + 38 + 28 + 16 + 5 + 2);   // (1.78.0) and two dark pianos from RAPTURE
             int model = 0;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -1015,7 +1016,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         if (x == 4)
         {
             // LIGHTCYCLE (1.12.0): the 34 Starwave patches the owner chose, not the 18-preset shape.
-            REQUIRE (rigs.size() == 34 + 60 - 1);   // (1.52.0) and Magnificent Seven's leads and basses   // (1.77.0) less 1 identical copy
+            REQUIRE (rigs.size() == 34 + 60 - 1 - 1);   // (1.78.0) Digital Koto to SEVEN KINGDOMS   // (1.52.0) and Magnificent Seven's leads and basses   // (1.77.0) less 1 identical copy
             std::map<juce::String, int> perType;
             for (size_t i = 0; i < rigs.size(); ++i)
             {
@@ -1027,7 +1028,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             CHECK (perType["Lead"] == 16 + 30 - 1);   // (1.77.0) less the identical copies
             CHECK (perType["Pad"] == 8);
             CHECK (perType["Bass"] == 7 + 30);
-            CHECK (perType["Keys"] == 3);
+            CHECK (perType["Keys"] == 3 - 1);   // (1.78.0) Digital Koto to SEVEN KINGDOMS
             continue;
         }
         // (1.72.0) LOST WORLD: the owner's starred 65 of 89: 8 of our 18, then 50 Maya Gods and 7 Ethnic Pads patches.
@@ -1048,7 +1049,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
         // (1.74.0) the 68 the owner starred of 99 (6 of ours, 62 sampled; rejectedPresets() has the rest).
         if (x == 53)
         {
-            REQUIRE (rigs.size() == (size_t) (6 + 62));
+            REQUIRE (rigs.size() == (size_t) (6 + 62 + 24));   // (1.78.0) RAPTURE's 12 world instruments and 12 scattered ones
             for (size_t i = 0; i < rigs.size(); ++i)
             {
                 INFO (rigs[i].name);
@@ -1104,7 +1105,7 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
             continue;
         }
         // (1.45.0) NIGHTDRIVE, CYBERSHRINE and GAME OVER: the 18, then their Zampler packs, every patch as sampled.
-        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 - 1 : x == 31 ? 34 + 42 : x == 32 ? 10 + 2 : x == 51 ? 43 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two)
+        const auto packs = x == 9 ? 72 : x == 11 ? 34 + 44 : x == 45 ? 66 + 42 - 1 : x == 31 ? 34 + 42 - 1 : x == 32 ? 10 + 2 + 1 : x == 51 ? 43 + 44 : 0;   // (1.52.0: NEW EDEN's two; 1.67.0: GUNSLINGER's Analog Pressure, ARCHETYPE's two; 1.78.0: NEW EDEN's gamelan out, GUNSLINGER's twelve-string in)
         REQUIRE (rigs.size() == (size_t) (18 + packs));
         std::map<juce::String, int> perType;
         for (size_t i = 0; i < rigs.size(); ++i)
@@ -1452,7 +1453,7 @@ TEST_CASE ("NOWHERE (NEGATIVE SPACE until 1.66.0): MACRO 3 is CLOSER on every pr
             CHECK (rig.notes.contains ("CLOSER"));   // (1.66.0) NOWHERE's own 18
         else
             CHECK (fromAny (rig.sfz.at (0), { &libraries::zamplerModel1978(), &libraries::zamplerExplorer(),
-                                              &libraries::zamplerRevengeOfTheMayaGods(), &libraries::zamplerSynthMassive() }));
+                                              &libraries::zamplerRevengeOfTheMayaGods(), &libraries::zamplerSynthMassive(), &libraries::zamplerDarkOrchestra() }));
         CHECK (rig.parameters.at (ParamIDs::proximityOn) == 1.0f);
         for (const auto* id : { ParamIDs::proximityNoise, ParamIDs::proximityRoom, ParamIDs::proximityClose })
         {
@@ -1462,7 +1463,7 @@ TEST_CASE ("NOWHERE (NEGATIVE SPACE until 1.66.0): MACRO 3 is CLOSER on every pr
             CHECK (routed);
         }
     }
-    CHECK (count == 7 + 18 + 38 + 28 + 16 + 5);   // (1.66.0) NOWHERE's own 18, Maya Gods' 16, Synth Massive's 5
+    CHECK (count == 7 + 18 + 38 + 28 + 16 + 5 + 2);   // (1.78.0) and two dark pianos from RAPTURE   // (1.66.0) NOWHERE's own 18, Maya Gods' 16, Synth Massive's 5
 }
 
 TEST_CASE ("TOMORROWLAND (was NIGHTDRIVE): MACRO 3 is HAZE on every preset, no movement at its left", "[rigs][expansions][haze]")
@@ -2206,7 +2207,7 @@ TEST_CASE ("NEW EDEN: MACRO 3 is LOCKSTEP on every preset, resting at its left; 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 34 + 42);   // (1.52.0) and Trap Empire, and Mystic Voices' pads and FX
+    CHECK (count == 18 + 34 + 42 - 1);   // (1.78.0) Gamelan Prism to SEVEN KINGDOMS   // (1.52.0) and Trap Empire, and Mystic Voices' pads and FX
     CHECK (sampled == 13);   // (Glass Prayer has none: VCSL's glasses start at D5, under it a chord found nothing)
     CHECK (used.size() == 4);   // VCSL, Sam's Sonor, the orchestra and the Salamander
 }
@@ -2272,7 +2273,7 @@ TEST_CASE ("GUNSLINGER: MACRO 3 is CANYON on every preset, resting at its left; 
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 10 + 2);   // (1.70.0) Analog Pressure's Wet takes only   // (1.67.0) and Analog Pressure's lonesome side; (1.69.0) Patched Grand's honky-tonks
+    CHECK (count == 18 + 10 + 2 + 1);   // (1.78.0) and the twelve-string from RAPTURE   // (1.70.0) Analog Pressure's Wet takes only   // (1.67.0) and Analog Pressure's lonesome side; (1.69.0) Patched Grand's honky-tonks
     CHECK (sampled == 14);   // (the whistle, the heat shimmer, the gallop and the jaw harp are synthesized only)
     CHECK (used.size() == 8);   // the guitars, the archtop, the bass, both banjos, VCSL, the orchestra and the Salamander
 }
@@ -2351,7 +2352,7 @@ TEST_CASE ("WETWARE: MACRO 3 is JACK-IN on every preset, resting at its left; th
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
     CHECK (count == 18);
-    CHECK (zampler == 120 - 26);   // (1.52.0) Electro Titan less its keys and instruments (PSI STORM's); Bass Bvrst moved too
+    CHECK (zampler == 120 - 26 - 2);   // (1.78.0) Djembe and Electric Tabla to SEVEN KINGDOMS   // (1.52.0) Electro Titan less its keys and instruments (PSI STORM's); Bass Bvrst moved too
     CHECK (sampled == 3);   // the choir, the guitar and the beat
     CHECK (used.size() == 3);   // the orchestra, the guitars and the drums
 }
@@ -2549,7 +2550,7 @@ TEST_CASE ("PLAYGROUND: MACRO 3 is FREEZE TAG on every preset, resting at its le
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 62 + 1);   // (1.51.0) and ZA2600's 62; (1.69.0) the toy piano
+    CHECK (count == 18 + 62 + 1 + 1);   // (1.78.0) and the music box from RAPTURE   // (1.51.0) and ZA2600's 62; (1.69.0) the toy piano
     CHECK (sampled == 11);
     CHECK (used.size() == 3);   // VCSL, the orchestra, the Salamander
 }
@@ -2615,7 +2616,7 @@ TEST_CASE ("HIGHNOON: MACRO 3 is RAGTIME on every preset, resting at its left; t
             CHECK (std::any_of (s.modulation.routes.begin(), s.modulation.routes.end(),
                                 [&] (const ModRouteData& r) { return r.source == "macro" + juce::String (m + 1); }));
     }
-    CHECK (count == 18 + 80);   // (1.51.0) the bank's own, then Electric Prophet's 80
+    CHECK (count == 18 + 80 - 1);   // (1.78.0) Synth Bagpipe to SEVEN KINGDOMS   // (1.51.0) the bank's own, then Electric Prophet's 80
     CHECK (sampled == 10);
     CHECK (used.size() == 6);   // the orchestra, Meatbass, the Salamander, the Kay banjo, Shinyguitar, VCSL
 }
@@ -2751,7 +2752,7 @@ TEST_CASE ("STEEL TITANS: MACRO 3 is WOBBLE on every preset, resting at its left
             }
         CHECK (toAmount);
     }
-    CHECK (count == 18 + 92);   // (1.51.0: then Big Room Synths; EDM Blaster PSI STORM's since 1.52.0)
+    CHECK (count == 18 + 92 - 2);   // (1.78.0) Da Gong and Koto Strings to SEVEN KINGDOMS   // (1.51.0: then Big Room Synths; EDM Blaster PSI STORM's since 1.52.0)
 }
 
 TEST_CASE ("WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to be struck again", "[rigs][expansions][runner]")
@@ -2798,7 +2799,7 @@ TEST_CASE ("WICKED GAME: MACRO 3 is RUNNER on every preset, every note able to b
             }
         }
     }
-    CHECK (count == 18 + 69);   // (1.51.0) the bank's own, then Layerz's 69
+    CHECK (count == 18 + 69 - 5);   // (1.78.0) five world instruments to SEVEN KINGDOMS   // (1.51.0) the bank's own, then Layerz's 69
 }
 
 TEST_CASE ("PRIME TIME: MACRO 3 is CLOSING IN on every preset and nothing else", "[rigs][expansions][closingin]")
@@ -3057,7 +3058,7 @@ TEST_CASE ("RAPTURE: MACRO 3 is SEVEN SEALS on every preset and nothing else", "
         }
     }
     CHECK (count == 18);
-    CHECK (sampled == 36 + 74 + 2);   // (1.78.0) Dark Orchestra, Fractured Symphony and Trap Orchestra's two leads
+    CHECK (sampled == 36 + 74 + 2 - 29);   // (1.78.0) less the 29 moved where they fit   // (1.78.0) Dark Orchestra, Fractured Symphony and Trap Orchestra's two leads
     CHECK (columns["The Vanishing"] == 6);
     CHECK (columns["The Tribulation"] == 6);
     CHECK (columns["The Return"] == 6);
@@ -3955,7 +3956,7 @@ TEST_CASE ("LIGHTCYCLE: the owner's Starwave patches as sampled, no stand-ins, M
     const juce::File libraries (juce::SystemStats::getEnvironmentVariable ("PARAGON_LIBRARIES", {}));
     const auto bank = libraries.getChildFile (libraries::zamplerStarwave().folder);
     const auto rigs = expansionRigs (4);
-    REQUIRE (rigs.size() == 34 + 60 - 1);   // (1.52.0) and Magnificent Seven's leads and basses   // (1.77.0) less 1 identical copy
+    REQUIRE (rigs.size() == 34 + 60 - 1 - 1);   // (1.78.0) Digital Koto to SEVEN KINGDOMS   // (1.52.0) and Magnificent Seven's leads and basses   // (1.77.0) less 1 identical copy
     for (const auto& rig : rigs)
     {
         INFO (rig.name);
@@ -7480,7 +7481,7 @@ TEST_CASE ("LOST WORLD: MACRO 3 is WAR DRUMS on every preset and nothing else", 
 TEST_CASE ("SEVEN KINGDOMS: MACRO 3 is ICE AND FIRE on every preset and nothing else, each taking its place's side", "[rigs][expansions][icefire]")
 {
     const auto rigs = expansionRigs (53);
-    REQUIRE (rigs.size() == 6 + 62);   // (1.74.0) the owner's 68
+    REQUIRE (rigs.size() == 6 + 62 + 12 + 12);   // (1.78.0) RAPTURE's 12 world instruments and 12 scattered ones   // (1.74.0) the owner's 68
     int frozen = 0, burning = 0, ourFrozen = 0;
     for (size_t i = 0; i < rigs.size(); ++i)
     {
@@ -7506,7 +7507,7 @@ TEST_CASE ("SEVEN KINGDOMS: MACRO 3 is ICE AND FIRE on every preset and nothing 
     }
     CHECK (ourFrozen == 5);   // beyond the Wall, the Vale, the Iron Islands, the Trident, Braavos (Valyria burns)
     CHECK (frozen == 5 + 23);
-    CHECK (burning == 1 + 39);
+    CHECK (burning == 1 + 39 + 24);   // (1.78.0) the 24 moved in burn (Essos and the east)
 }
 
 TEST_CASE ("OASIS: MACRO 3 is ZERO G on every preset and nothing else", "[rigs][expansions][zerog]")

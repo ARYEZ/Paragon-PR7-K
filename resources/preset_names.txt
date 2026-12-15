@@ -112,83 +112,82 @@ HN18	Broken String	Wyatt's Snapped String
 HN19	Amped Lead	Pariah Firefight Lead
 HN20	Analogue Warfare	Confederado Warfare
 HN21	Autopilot Lead	Loop Autopilot
-HN22	Synth Bagpipe	Escalante Pipes
-HN23	Bubblebath	Lab Fluid Bath
-HN24	Chordman	Bernard's Chords
-HN25	Disharmoniac	Rogue Host Discord
-HN26	Empty House	Abernathy Ranch Empty
-HN27	Eye-Witness	Man In Black Witness
-HN28	Feels So Good	These Violent Delights
-HN29	Filtered Lead	Reverie Filter
-HN30	Glassic Lead	Glass Pyramid Lead
-HN31	Hard Industry	Delos Industry
-HN32	Hollow Lead	Hollow Host
-HN33	Hubertube	Mesa Tube Lead
-HN34	Look Mum	Hector's Boast
-HN35	Oddity Lead	Ghost Nation Omen
-HN36	Rising Tension Lead	Maze Tension
-HN37	Rough Glitter	Pariah Glitter
-HN38	Say Hooray	Lawrence's Hooray
-HN39	Shifter Lead	Narrative Shifter
-HN40	Smasher Lead	Hector's Shotgun
-HN41	Squeaker Lead	Saloon Door Squeak
-HN42	Stability	Fidelity Test
-HN43	The Wideness	Wide Open Westworld
-HN44	Tube Prophet	Ford's Prophecy
-HN45	Vintage Vinyl	Saloon Gramophone
-HN46	Masked Rider Lead	Masked Outlaw
-HN47	Averagor	Newcomer Pad
-HN48	Got Contour	Contour Of The Maze
-HN49	Long Run	Thirty-Five Year Loop
-HN50	Mod Pad	Behavior Lab Pad
-HN51	Noisig Pad	Static In Sweetwater
-HN52	Pad Template	Host Template Pad
-HN53	Padness	Arnold's Madness
-HN54	Basstastic Bass	Rattlesnake Bass
-HN55	Aciiiiid	Drone Host Acid
-HN56	Aggression Bass	Wyatt's Aggression
-HN57	Backwards Bass	Reversed Timeline
-HN58	Bomber Bass	Hector's Dynamite
-HN59	Bottomizer	Cradle Bottom
-HN60	Crumb Bass	Trail Dust Bass
-HN61	Clean Bomber	Clean Dynamite
-HN62	Double Pulse	Bernard Double Pulse
-HN63	Ear Catcher	Delos Eavesdrop
-HN64	Evilnezz Bass	Black Hat Evil
-HN65	Frequentor	Mesa Frequency
-HN66	Funk Base Bass	Mariposa Funk
-HN67	Gargoyles	Pariah Gargoyles
-HN68	Hard Hitter	Gunslinger Host
-HN69	In Your Phase	Shift Change Phase
-HN70	Just Crispy	Burnt Sweetwater
-HN71	Kick Some Bass	Kick The Dust
-HN72	Knacker Bass	Buzzard Bass
-HN73	Knittered	Stitched Host
-HN74	Lead Bass	Lead Slug Bass
-HN75	Meaty Bass	Cattle Drive Bass
-HN76	Mighty Muff	Maeve's Mighty Muff
-HN77	Not My Friend	Logan's Grudge
-HN78	Percussino	Spur Jingle Bass
-HN79	Shorty Bass	Short Fuse Bass
-HN80	Simple Life	Simple Ranch Life
-HN81	Snailing Banshee	Ghost Nation Banshee
-HN82	So Harsh	Harsh Frontier
-HN83	The Pro	Narrative Director
-HN84	Transmission Bass	Delos Transmission
-HN85	Trashcan Bass	Cold Storage Scrap
-HN86	Twilight Bass	Twilight In Pariah
-HN87	Ultimott	Ultimate Host
-HN88	Vacuum Tubes	Host Core Tubes
-HN89	Wandering Worm	Wandering Drone Host
-HN90	Organized Keys	Church Of Escalante
-HN91	Techno Orgel	Mesa Hub Organ
-HN92	Boing Keys	Rattler Boing
-HN93	Cheap Guitar	Saloon Cheap Guitar
-HN94	Wide Eyes Keys	Wide Awake Dolores
-HN95	Gong Keys	Shogun World Gong
-HN96	Little House	Little Ranch House
-HN97	Telescope Keys	Ford's Telescope
-HN98	Too Much Distortion	These Violent Ends
+HN22	Bubblebath	Lab Fluid Bath
+HN23	Chordman	Bernard's Chords
+HN24	Disharmoniac	Rogue Host Discord
+HN25	Empty House	Abernathy Ranch Empty
+HN26	Eye-Witness	Man In Black Witness
+HN27	Feels So Good	These Violent Delights
+HN28	Filtered Lead	Reverie Filter
+HN29	Glassic Lead	Glass Pyramid Lead
+HN30	Hard Industry	Delos Industry
+HN31	Hollow Lead	Hollow Host
+HN32	Hubertube	Mesa Tube Lead
+HN33	Look Mum	Hector's Boast
+HN34	Oddity Lead	Ghost Nation Omen
+HN35	Rising Tension Lead	Maze Tension
+HN36	Rough Glitter	Pariah Glitter
+HN37	Say Hooray	Lawrence's Hooray
+HN38	Shifter Lead	Narrative Shifter
+HN39	Smasher Lead	Hector's Shotgun
+HN40	Squeaker Lead	Saloon Door Squeak
+HN41	Stability	Fidelity Test
+HN42	The Wideness	Wide Open Westworld
+HN43	Tube Prophet	Ford's Prophecy
+HN44	Vintage Vinyl	Saloon Gramophone
+HN45	Masked Rider Lead	Masked Outlaw
+HN46	Averagor	Newcomer Pad
+HN47	Got Contour	Contour Of The Maze
+HN48	Long Run	Thirty-Five Year Loop
+HN49	Mod Pad	Behavior Lab Pad
+HN50	Noisig Pad	Static In Sweetwater
+HN51	Pad Template	Host Template Pad
+HN52	Padness	Arnold's Madness
+HN53	Basstastic Bass	Rattlesnake Bass
+HN54	Aciiiiid	Drone Host Acid
+HN55	Aggression Bass	Wyatt's Aggression
+HN56	Backwards Bass	Reversed Timeline
+HN57	Bomber Bass	Hector's Dynamite
+HN58	Bottomizer	Cradle Bottom
+HN59	Crumb Bass	Trail Dust Bass
+HN60	Clean Bomber	Clean Dynamite
+HN61	Double Pulse	Bernard Double Pulse
+HN62	Ear Catcher	Delos Eavesdrop
+HN63	Evilnezz Bass	Black Hat Evil
+HN64	Frequentor	Mesa Frequency
+HN65	Funk Base Bass	Mariposa Funk
+HN66	Gargoyles	Pariah Gargoyles
+HN67	Hard Hitter	Gunslinger Host
+HN68	In Your Phase	Shift Change Phase
+HN69	Just Crispy	Burnt Sweetwater
+HN70	Kick Some Bass	Kick The Dust
+HN71	Knacker Bass	Buzzard Bass
+HN72	Knittered	Stitched Host
+HN73	Lead Bass	Lead Slug Bass
+HN74	Meaty Bass	Cattle Drive Bass
+HN75	Mighty Muff	Maeve's Mighty Muff
+HN76	Not My Friend	Logan's Grudge
+HN77	Percussino	Spur Jingle Bass
+HN78	Shorty Bass	Short Fuse Bass
+HN79	Simple Life	Simple Ranch Life
+HN80	Snailing Banshee	Ghost Nation Banshee
+HN81	So Harsh	Harsh Frontier
+HN82	The Pro	Narrative Director
+HN83	Transmission Bass	Delos Transmission
+HN84	Trashcan Bass	Cold Storage Scrap
+HN85	Twilight Bass	Twilight In Pariah
+HN86	Ultimott	Ultimate Host
+HN87	Vacuum Tubes	Host Core Tubes
+HN88	Wandering Worm	Wandering Drone Host
+HN89	Organized Keys	Church Of Escalante
+HN90	Techno Orgel	Mesa Hub Organ
+HN91	Boing Keys	Rattler Boing
+HN92	Cheap Guitar	Saloon Cheap Guitar
+HN93	Wide Eyes Keys	Wide Awake Dolores
+HN94	Gong Keys	Shogun World Gong
+HN95	Little House	Little Ranch House
+HN96	Telescope Keys	Ford's Telescope
+HN97	Too Much Distortion	These Violent Ends
 MD01	Lone Voice	Lyudmilla's Lament
 MD02	Warning Tone	AZ-5 Warning
 MD03	Bowed Rim	Bowed Reactor Lid
@@ -578,6 +577,7 @@ GS27	Birdie Wet	Vulture Call
 GS28	Mad Mountains Wet	Sierra Madness
 GS29	Slick	Blondie's Slick Piano
 GS30	Tonky	Saloon Honky Tonk
+GS31	Twelve String	Twelve String Drifter
 SP92	Synthesized Piano	Box Corridor Synth Piano
 FD01	Dead Air	Captain Trips Radio
 FD02	Porch Slide	Mother Abagail's Porch
@@ -626,7 +626,88 @@ FD44	Purely Magic Wet	Flagg's Black Magic
 FD45	Taped	Captain Trips Tape
 FD46	Vinylized	Boulder Jukebox Record
 FD47	Tape Piano	Flagg's Cassette Piano
+PG01	Recorder Tune	Mugunghwa Recorder
+PG02	Masked Trumpet	Front Man's Trumpet
+PG03	Empty Pockets	Gi-hun's Empty Pockets
+PG04	Painted Stairs	Pastel Staircase Pad
+PG05	Dormitory Rows	456 Bunk Beds
+PG06	Night Market	Ssangmun-dong Night
+PG07	Toy Tuba	Young-hee's Tuba
+PG08	Guard March	Pink Guard March
+PG09	Debt Collector	Loan Shark Knock
+PG10	Music Box	Gift Box Music Box
+PG11	Salon Waltz	VIP Lounge Waltz
+PG12	Pawn Shop Piano	Il-nam's Piano
+PG13	Clapping Game	Gganbu Clapping
+PG14	Marching Numbers	Player 456 March
+PG15	Countdown Clock	Dalgona Countdown
+PG16	Marble Drop	Gganbu Marble
+PG17	Glass Step	Glass Bridge Step
+PG18	Paper Flip	Ddakji Slap
+PG19	Arp Roller Lead	Mingle Roundabout Lead
+PG20	Big Fuzz Lead	Tug Of War Fuzz
+PG21	Crunchy Classic Lead	Honeycomb Crunch Lead
+PG22	Domination Lead	Front Man Rule Lead
+PG23	Ear-Hunter Lead	Recruiter's Slap Lead
+PG24	Enforcer Lead	Square Mask Enforcer
+PG25	Focussed Lead	Needle On Umbrella
+PG26	Hartkor Lead	Deok-su Hardcore Lead
+PG27	Hi-Fidelity Lead	Fly Me To The Moon
+PG28	Hoooooova Lead	Red Light Hoover
+PG29	House Of Techno	Island House Techno
+PG30	Hypa Hypa Lead	Green Light Hype
+PG31	Inside The Outside	Behind The Mask Lead
+PG32	Maximum Havoc Lead	Lights Out Riot Lead
+PG33	Mostly Friendly Lead	Ali's Friendly Lead
+PG34	Overly Over Lead	Over The Line Lead
+PG35	Psycedemic Lead	Kaleidoscope Arena Lead
+PG36	Roar Voice Lead	Doll's Voice Lead
+PG37	Rrrrrrrrr Lead	Motion Detector Lead
+PG38	Taped And Dirty	Dirty Tracksuit Lead
+PG39	The Dentist Lead	Organ Harvest Lead
+PG40	Total Memory Lead	Round Six Memory
+PG41	Wide Horizon Lead	Island Horizon Lead
+PG42	Brassy Pad	Ceremony Brass Pad
+PG43	En Harmony Pad	Sae-byeok's Hope Pad
+PG44	Most Powerful Pad	VIP Masks Pad
+PG45	Opener Pad	Game Door Opens Pad
+PG46	Otherworld Pad II	Playground Dream Pad II
+PG47	Phase Issues Pad	Six-Legged Pad
+PG48	Superwarm Pad	Mother's Kitchen Pad
+PG49	Worn Tape Pad	Old Tracksuit Pad
+PG50	Bad Boum Bass	Gunshot Boom Bass
+PG51	Bassbed	Bunk Bed Bass
+PG52	Braindrain Bass	Mind Games Bass
+PG53	Brodler Bass	Gong-gi Bass
+PG54	Cohones Bass	Gi-hun's Nerve Bass
+PG55	Fanfaric Bass	Elimination Fanfare Bass
+PG56	Gaffa Tape Bass	Coffin Tape Bass
+PG57	Knarzan Bass	Creaking Rope Bass
+PG58	Laidback Bass	Soju Night Bass
+PG59	Monster Dirtbag Bass	Deok-su Gang Bass
+PG60	Nice And Warm Bass	Dalgona Sugar Bass
+PG61	Pure Voltage Bass	Electric Fence Bass
+PG62	See Dem Unicorns	Umbrella Shape Bass
+PG63	Sober Bass	Final Dinner Bass
+PG64	Strum Bass	Jegi Kick Bass
+PG65	Super Mega Bass	45.6 Billion Bass
+PG66	This Is The Intro	Business Card Intro
+PG67	Ultrasolid Bass	Steel Door Bass
+PG68	Aesthetic Keys	Pastel Arena Keys
+PG69	Alien Approaching Keys	Ferry To The Island
+PG70	Bright Synth Piano	Game Hall Piano
+PG71	Defect Chimes Keys	Broken Pane Chimes
+PG72	Organ Growth Keys	Funeral Organ Keys
+PG73	Somewhat Percussive Keys	Ddakji Tile Keys
+PG74	Spiritual Synth Keys	Il-nam Spirit Keys
+PG75	Squashed A-Piano Keys	Crushed Piano Keys
+PG76	Synth Frenzy Keys	Mingle Frenzy Keys
+PG77	Taped Organella Keys	Gift Ribbon Organ
+PG78	Karate Kick Drum	Circle Guard Kick
+PG79	Kicker Drum	Triangle Guard Drum
+PG80	Tims Toms Drum	Square Guard Toms
 PG81	Toy Ensemble	Dalgona Toy Piano
+PG82	Vox in a Musicbox	Gganbu Music Box
 SV01	Desk Whistle	Dylan's Desk Whistle
 SV02	Winter Cello	Outie Winter Cello
 SV03	Founding Brass	Kier Eagan Fanfare
@@ -1001,6 +1082,19 @@ DF95	Looney Spoons	Morton's Grubs
 DF96	Pulses	LAPD Scanner
 DF97	Ringing	Atari Sign Arp
 DF98	Trans Historic	DNA Archive
+DF99	Happynezz	Joi's Happiness Pad
+DF100	Cloud Nine	Joi's Cloud Nine
+DF101	Eighties TV	Atari Billboard TV
+DF102	Final Warning	Blackout Warning
+DF103	Initial Impact	Spinner Crash Impact
+DF104	Prodigious Chords	Wallace Corporation Chords
+DF105	Reached The Top	Wallace Tower Keys
+DF106	Remarkable Chords	Tyrell Pyramid Chords
+DF107	We Call That Peace	Baseline Calm Chords
+DF108	Intronette Keys	Sea Wall Intro Keys
+DF109	Saturated Sebille	Orange Haze Keys
+DF110	Glitter Hit	Neon Glitter Hit
+DF111	Satur Hit	Las Vegas Dust Hit
 NE01	Cantor	Praise Be Chant
 NE02	Command Brass	Commander's Orders
 NE03	Lone Hymn	Offred's Hymn
@@ -1041,60 +1135,59 @@ NE37	Triple Saw Bass	Commanders' Council
 NE38	Trap Double Harp	Waterford Harps
 NE39	Trap Ethno Band	Jezebels Band
 NE40	Frequential Keys	Radio Free America
-NE41	Gamelan Prism	Moira's Escape
-NE42	Harp Insects Keys	Rita's Kitchen
-NE43	Illness Keys	Janine's Fever
-NE44	Luxembourg Keys	Mexican Envoy Keys
-NE45	Malletius Keys	Kitchen Mallets
-NE46	Synth Pick Keys	Scrabble Night
-NE47	Trap Acoustic Guitar	Nick's Guitar
-NE48	Trap Bells	Birth Day Bells
-NE49	Trap English Horn	Boston Horn
-NE50	Trap French Horn I	Gilead Horn I
-NE51	Trap French Horn II	Gilead Horn II
-NE52	Trap Harp	Hannah's Harp
-NE53	Bo Bap Meditation	Red Center Morning
-NE54	Bruh Force	Eyes Everywhere
-NE55	Ca Na No	Canaan Chant
-NE56	Changing Attitude	June Awakens
-NE57	Dawn Of The Day	Loaves And Fishes
-NE58	Desert Tribe	Colonies Dust
-NE59	Distinct Atmosphere	Before Gilead
-NE60	Dramaturgy Pad	The Ceremony
-NE61	Elf Chorus Pad	White Wings Chorus
-NE62	Flat Earth	Unwomen Fields
-NE63	Forest Ghosts	Escape Through Woods
-NE64	Guru Meditation	Aunt Lydia's Lesson
-NE65	Hibernation Pad	Frozen Lake Escape
-NE66	Hidden Voices	Whispered Mayday
-NE67	Higher Conversation	Talk To God
-NE68	Infinite Nature	Serena's Greenhouse
-NE69	Longhouse Pad	Martha Network
-NE70	Liquid Pad	Commander's Pool
-NE71	Lotta Glitta	Jezebels Glitter
-NE72	Mantra Of Sssh	Speak Not Shh
-NE73	Mystic Moons	Moon Over Boston
-NE74	Other World	Canada Border
-NE75	Positive Energy	Children Of Gilead
-NE76	Pulsating Trees	Bodies On The Wall
-NE77	Rhythmic Mess	Particicution Riot
-NE78	Scary Gary	Commander Lawrence
-NE79	Sizzling Forest	Burning Of Books
-NE80	Spirit Of Voices	Handmaids' Voices
-NE81	Spirits At Work	Marthas At Work
-NE82	System Bleu	Blue Dress Wives
-NE83	Throat Choir	Guardians' Hymn
-NE84	Tiger Forest Pad	Toronto Refuge
-NE85	Twice Raindrops	Rain On Red Cloaks
-NE86	Voiced Strings	Nichole's Lullaby
-NE87	Wild Tribe	Women's Revolt
-NE88	Widen Your Senses	May The Lord Open
-NE89	Wobbly Bubbly	Fertility Tonic
-NE90	Yehooo Pad	Mayday Rising
-NE91	Your Inner Shrine	Offred's Window Seat
-NE92	Calling For Help	Distress Radio
-NE93	Hoover Your Mind	Reeducation
-NE94	Super Soft Downer	Unwoman's Fate
+NE41	Harp Insects Keys	Rita's Kitchen
+NE42	Illness Keys	Janine's Fever
+NE43	Luxembourg Keys	Mexican Envoy Keys
+NE44	Malletius Keys	Kitchen Mallets
+NE45	Synth Pick Keys	Scrabble Night
+NE46	Trap Acoustic Guitar	Nick's Guitar
+NE47	Trap Bells	Birth Day Bells
+NE48	Trap English Horn	Boston Horn
+NE49	Trap French Horn I	Gilead Horn I
+NE50	Trap French Horn II	Gilead Horn II
+NE51	Trap Harp	Hannah's Harp
+NE52	Bo Bap Meditation	Red Center Morning
+NE53	Bruh Force	Eyes Everywhere
+NE54	Ca Na No	Canaan Chant
+NE55	Changing Attitude	June Awakens
+NE56	Dawn Of The Day	Loaves And Fishes
+NE57	Desert Tribe	Colonies Dust
+NE58	Distinct Atmosphere	Before Gilead
+NE59	Dramaturgy Pad	The Ceremony
+NE60	Elf Chorus Pad	White Wings Chorus
+NE61	Flat Earth	Unwomen Fields
+NE62	Forest Ghosts	Escape Through Woods
+NE63	Guru Meditation	Aunt Lydia's Lesson
+NE64	Hibernation Pad	Frozen Lake Escape
+NE65	Hidden Voices	Whispered Mayday
+NE66	Higher Conversation	Talk To God
+NE67	Infinite Nature	Serena's Greenhouse
+NE68	Longhouse Pad	Martha Network
+NE69	Liquid Pad	Commander's Pool
+NE70	Lotta Glitta	Jezebels Glitter
+NE71	Mantra Of Sssh	Speak Not Shh
+NE72	Mystic Moons	Moon Over Boston
+NE73	Other World	Canada Border
+NE74	Positive Energy	Children Of Gilead
+NE75	Pulsating Trees	Bodies On The Wall
+NE76	Rhythmic Mess	Particicution Riot
+NE77	Scary Gary	Commander Lawrence
+NE78	Sizzling Forest	Burning Of Books
+NE79	Spirit Of Voices	Handmaids' Voices
+NE80	Spirits At Work	Marthas At Work
+NE81	System Bleu	Blue Dress Wives
+NE82	Throat Choir	Guardians' Hymn
+NE83	Tiger Forest Pad	Toronto Refuge
+NE84	Twice Raindrops	Rain On Red Cloaks
+NE85	Voiced Strings	Nichole's Lullaby
+NE86	Wild Tribe	Women's Revolt
+NE87	Widen Your Senses	May The Lord Open
+NE88	Wobbly Bubbly	Fertility Tonic
+NE89	Yehooo Pad	Mayday Rising
+NE90	Your Inner Shrine	Offred's Window Seat
+NE91	Calling For Help	Distress Radio
+NE92	Hoover Your Mind	Reeducation
+NE93	Super Soft Downer	Unwoman's Fate
 RF01	Refraction	Prism Of DNA
 RF02	Mirror Voice	Lena's Double
 RF03	Prism Veil	Shimmer Wall
@@ -1559,68 +1652,67 @@ LC28	Heavy Bass	Rinzler's Weight
 LC29	Prodigious	Prodigal Program
 LC30	Synthwave Classic	Original Grid 1982
 LC31	Crystalline	Isomorphic Crystal
-LC32	Digital Koto	Zen Of Flynn
-LC33	Niceguy	Ram's Kindness
-LC34	Achilles Lead	Sark's Command
-LC35	Acido Lead	Corrupted Program
-LC36	Alicia Lead	Lora's Laser
-LC37	Antenna Lead	Bit's Antenna
-LC38	Astro Unit Lead	Yori's Flight
-LC39	Brasso Lead	Clu's Rally Horn
-LC40	Chitta Lead	Gem's Signal
-LC41	Coco Lead	Castor's Showtime
-LC42	Exon Lead	ISO Genome
-LC43	Hall Of Fame Lead	Space Paranoids Hiscore
-LC44	Hangman Lead	Executioner Program
-LC45	Hyper Lead	Hyper Light Jet
-LC46	Levi Lead	Dumont's Gate
-LC47	Logan Lead	Alan Bradley's Code
-LC48	Molly Lead	Siren Program
-LC49	Mona Lead	Monitor Program
-LC50	Nova Lead	Nova Disc Throw
-LC51	Omega Lead	Omega Sector
-LC52	Opium Lead	Rectifier Dream
-LC53	Panic Lead	Grid Bug Panic
-LC54	Purple Lead	Violet Circuit
-LC55	Raver Lead	End Of Line Raver
-LC56	Reflector Lead	Mirror Disc
-LC57	Silver Head Lead	Black Guard Visor
-LC58	Space Nomad Lead	Outlands Wanderer
-LC59	Torg Lead	Tank Program
-LC60	Universal Lead II	User Universal II
-LC61	Villian Lead	Clu's Regime
-LC62	Yod Lead	Bit Says Yes
-LC63	Zed Lead	Zuse's Gambit
-LC64	Amerigo Bass	Explorer Program
-LC65	Walker Bass	Grid Walker
-LC66	Automata Bass	Sentry Automaton
-LC67	Bent Unit Bass	Bent Light Wall
-LC68	Bolt Head Bass	Bolt Of Energy
-LC69	Commander Bass	MCP Commander
-LC70	Cyborg Bass	Digitized Flynn
-LC71	Daemon Bass	Daemon Process
-LC72	Dragon Bass	Sark's Carrier
-LC73	Enter The Grid Bass	Digitizing Laser
-LC74	Guita Bass	Cycle Engine Riff
-LC75	Harley Bass	Flynn's Ducati
-LC76	Helen Bass	Isomorph Bass
-LC77	Irona Bass	Iron Light Tank
-LC78	Keddo Bass	Command Line Bass
-LC79	Knives Bass	Disc Blade Bass
-LC80	Low Tower Bass	Encom Basement
-LC81	Machina Bass	Program Machine
-LC82	MegaByte Bass	Megabyte Cycle
-LC83	Metallic Soul Bass	Soul Of Silicon
-LC84	Picked Bass	Picked By Clu
-LC85	Prima Bass	Grid Directive
-LC86	Rabbot Bass	Rabbit Hole Program
-LC87	Radion Bass	Radiant Circuit
-LC88	Roxy Bass	Gem's Siren Song
-LC89	Taco Bass	Arcade Snack Bar
-LC90	Trappie Bass	Trapped In The Grid
-LC91	Trek Bass	Trek To The Portal
-LC92	Ultra Unit Bass	Ultra Recognizer
-LC93	Big Burger Bass	Flynn's Big Meal
+LC32	Niceguy	Ram's Kindness
+LC33	Achilles Lead	Sark's Command
+LC34	Acido Lead	Corrupted Program
+LC35	Alicia Lead	Lora's Laser
+LC36	Antenna Lead	Bit's Antenna
+LC37	Astro Unit Lead	Yori's Flight
+LC38	Brasso Lead	Clu's Rally Horn
+LC39	Chitta Lead	Gem's Signal
+LC40	Coco Lead	Castor's Showtime
+LC41	Exon Lead	ISO Genome
+LC42	Hall Of Fame Lead	Space Paranoids Hiscore
+LC43	Hangman Lead	Executioner Program
+LC44	Hyper Lead	Hyper Light Jet
+LC45	Levi Lead	Dumont's Gate
+LC46	Logan Lead	Alan Bradley's Code
+LC47	Molly Lead	Siren Program
+LC48	Mona Lead	Monitor Program
+LC49	Nova Lead	Nova Disc Throw
+LC50	Omega Lead	Omega Sector
+LC51	Opium Lead	Rectifier Dream
+LC52	Panic Lead	Grid Bug Panic
+LC53	Purple Lead	Violet Circuit
+LC54	Raver Lead	End Of Line Raver
+LC55	Reflector Lead	Mirror Disc
+LC56	Silver Head Lead	Black Guard Visor
+LC57	Space Nomad Lead	Outlands Wanderer
+LC58	Torg Lead	Tank Program
+LC59	Universal Lead II	User Universal II
+LC60	Villian Lead	Clu's Regime
+LC61	Yod Lead	Bit Says Yes
+LC62	Zed Lead	Zuse's Gambit
+LC63	Amerigo Bass	Explorer Program
+LC64	Walker Bass	Grid Walker
+LC65	Automata Bass	Sentry Automaton
+LC66	Bent Unit Bass	Bent Light Wall
+LC67	Bolt Head Bass	Bolt Of Energy
+LC68	Commander Bass	MCP Commander
+LC69	Cyborg Bass	Digitized Flynn
+LC70	Daemon Bass	Daemon Process
+LC71	Dragon Bass	Sark's Carrier
+LC72	Enter The Grid Bass	Digitizing Laser
+LC73	Guita Bass	Cycle Engine Riff
+LC74	Harley Bass	Flynn's Ducati
+LC75	Helen Bass	Isomorph Bass
+LC76	Irona Bass	Iron Light Tank
+LC77	Keddo Bass	Command Line Bass
+LC78	Knives Bass	Disc Blade Bass
+LC79	Low Tower Bass	Encom Basement
+LC80	Machina Bass	Program Machine
+LC81	MegaByte Bass	Megabyte Cycle
+LC82	Metallic Soul Bass	Soul Of Silicon
+LC83	Picked Bass	Picked By Clu
+LC84	Prima Bass	Grid Directive
+LC85	Rabbot Bass	Rabbit Hole Program
+LC86	Radion Bass	Radiant Circuit
+LC87	Roxy Bass	Gem's Siren Song
+LC88	Taco Bass	Arcade Snack Bar
+LC89	Trappie Bass	Trapped In The Grid
+LC90	Trek Bass	Trek To The Portal
+LC91	Ultra Unit Bass	Ultra Recognizer
+LC92	Big Burger Bass	Flynn's Big Meal
 MS01	Endo Lead	Endoskeleton
 MS02	Last Hope	No Fate But Ours
 MS03	Pursuit Lead	T-1000 Pursuit
@@ -2253,86 +2345,6 @@ PX81	Organella	Sunday Mass Organ
 PX82	Organic Growth	Family Tree Keys
 PX83	Pluckin	Mikkel's Magic Pluck
 PX84	Wider Keys	Parallel Winden Keys
-PG01	Recorder Tune	Mugunghwa Recorder
-PG02	Masked Trumpet	Front Man's Trumpet
-PG03	Empty Pockets	Gi-hun's Empty Pockets
-PG04	Painted Stairs	Pastel Staircase Pad
-PG05	Dormitory Rows	456 Bunk Beds
-PG06	Night Market	Ssangmun-dong Night
-PG07	Toy Tuba	Young-hee's Tuba
-PG08	Guard March	Pink Guard March
-PG09	Debt Collector	Loan Shark Knock
-PG10	Music Box	Gift Box Music Box
-PG11	Salon Waltz	VIP Lounge Waltz
-PG12	Pawn Shop Piano	Il-nam's Piano
-PG13	Clapping Game	Gganbu Clapping
-PG14	Marching Numbers	Player 456 March
-PG15	Countdown Clock	Dalgona Countdown
-PG16	Marble Drop	Gganbu Marble
-PG17	Glass Step	Glass Bridge Step
-PG18	Paper Flip	Ddakji Slap
-PG19	Arp Roller Lead	Mingle Roundabout Lead
-PG20	Big Fuzz Lead	Tug Of War Fuzz
-PG21	Crunchy Classic Lead	Honeycomb Crunch Lead
-PG22	Domination Lead	Front Man Rule Lead
-PG23	Ear-Hunter Lead	Recruiter's Slap Lead
-PG24	Enforcer Lead	Square Mask Enforcer
-PG25	Focussed Lead	Needle On Umbrella
-PG26	Hartkor Lead	Deok-su Hardcore Lead
-PG27	Hi-Fidelity Lead	Fly Me To The Moon
-PG28	Hoooooova Lead	Red Light Hoover
-PG29	House Of Techno	Island House Techno
-PG30	Hypa Hypa Lead	Green Light Hype
-PG31	Inside The Outside	Behind The Mask Lead
-PG32	Maximum Havoc Lead	Lights Out Riot Lead
-PG33	Mostly Friendly Lead	Ali's Friendly Lead
-PG34	Overly Over Lead	Over The Line Lead
-PG35	Psycedemic Lead	Kaleidoscope Arena Lead
-PG36	Roar Voice Lead	Doll's Voice Lead
-PG37	Rrrrrrrrr Lead	Motion Detector Lead
-PG38	Taped And Dirty	Dirty Tracksuit Lead
-PG39	The Dentist Lead	Organ Harvest Lead
-PG40	Total Memory Lead	Round Six Memory
-PG41	Wide Horizon Lead	Island Horizon Lead
-PG42	Brassy Pad	Ceremony Brass Pad
-PG43	En Harmony Pad	Sae-byeok's Hope Pad
-PG44	Most Powerful Pad	VIP Masks Pad
-PG45	Opener Pad	Game Door Opens Pad
-PG46	Otherworld Pad II	Playground Dream Pad II
-PG47	Phase Issues Pad	Six-Legged Pad
-PG48	Superwarm Pad	Mother's Kitchen Pad
-PG49	Worn Tape Pad	Old Tracksuit Pad
-PG50	Bad Boum Bass	Gunshot Boom Bass
-PG51	Bassbed	Bunk Bed Bass
-PG52	Braindrain Bass	Mind Games Bass
-PG53	Brodler Bass	Gong-gi Bass
-PG54	Cohones Bass	Gi-hun's Nerve Bass
-PG55	Fanfaric Bass	Elimination Fanfare Bass
-PG56	Gaffa Tape Bass	Coffin Tape Bass
-PG57	Knarzan Bass	Creaking Rope Bass
-PG58	Laidback Bass	Soju Night Bass
-PG59	Monster Dirtbag Bass	Deok-su Gang Bass
-PG60	Nice And Warm Bass	Dalgona Sugar Bass
-PG61	Pure Voltage Bass	Electric Fence Bass
-PG62	See Dem Unicorns	Umbrella Shape Bass
-PG63	Sober Bass	Final Dinner Bass
-PG64	Strum Bass	Jegi Kick Bass
-PG65	Super Mega Bass	45.6 Billion Bass
-PG66	This Is The Intro	Business Card Intro
-PG67	Ultrasolid Bass	Steel Door Bass
-PG68	Aesthetic Keys	Pastel Arena Keys
-PG69	Alien Approaching Keys	Ferry To The Island
-PG70	Bright Synth Piano	Game Hall Piano
-PG71	Defect Chimes Keys	Broken Pane Chimes
-PG72	Organ Growth Keys	Funeral Organ Keys
-PG73	Somewhat Percussive Keys	Ddakji Tile Keys
-PG74	Spiritual Synth Keys	Il-nam Spirit Keys
-PG75	Squashed A-Piano Keys	Crushed Piano Keys
-PG76	Synth Frenzy Keys	Mingle Frenzy Keys
-PG77	Taped Organella Keys	Gift Ribbon Organ
-PG78	Karate Kick Drum	Circle Guard Kick
-PG79	Kicker Drum	Triangle Guard Drum
-PG80	Tims Toms Drum	Square Guard Toms
 SS01	Desert Cry	Lisan Al-Gaib Cry
 SS02	Chromatic Reed	Fremen Reed Call
 SS03	E-Bow Strings	Ornithopter Strings
@@ -2794,103 +2806,74 @@ RP30	Dark Bass	Beast From The Sea
 RP31	Dark Celli	Martyrs' Celli
 RP32	Dark Violas	Bowls Of Wrath Violas
 RP33	Octave Pad	Twin Witness Strings
-RP34	Twelve String	Twelve Tribes Guitar
-RP35	Dark Bassoon	Leon's Bassoon
-RP36	Chamber Wind	Upper Room Winds
-RP37	Clarinet I	Jerusalem Clarinet I
-RP38	Clarinet II	Jerusalem Clarinet II
-RP39	Dark Concert Piano	New Babylon Concert
-RP40	Flute	Petra Shepherd Flute
-RP41	Glockenspiel	Vanished Nursery Bells
-RP42	Dark Grand II	Palace Grand II
-RP43	Trumpet	First Trumpet Call
-RP44	Xylophone	Valley Of Bones Xylo
-RP45	Arco Marcato	Horsemen Marcato
-RP46	Cello	Hattie's Cello
-RP47	Cello Detache	Tribulation Force Cello
-RP48	Cello Legato	Glorious Legato
-RP49	Cello Pizzicato	Seal Breaker Pizzicato
-RP50	Cello Tremolo	Bloodied Moon Tremolo
-RP51	Strings Marcato	Megiddo Marcato
-RP52	Viola Tremolo	Darkened Sun Tremolo
-RP53	Violin Pizzicato	Hailstone Pizzicato
-RP54	Violin Tremolo	Sea Of Blood Tremolo
-RP55	Angelique I	Fallen Angel I
-RP56	Angelique II	Fallen Angel II
-RP57	Chemical Cello	Wormwood Waters Cello
-RP58	Choreography	Dance Of The Beast
-RP59	Dreamcatcher Choir	Choir Of The Damned
-RP60	Flute Strings	Ashen Sky Strings
-RP61	Happynezz	False Peace Pad
-RP62	Horror Strings	Great Tribulation Strings
-RP63	Imperial Pad	Potentate's Throne
-RP64	Majestic Pad	Majesty Of Babylon
-RP65	Neuro Strings	Mark Of The Beast Strings
-RP66	Artefacted Sarangi	Euphrates Sarangi
-RP67	Asian Duck Flute	Plague Bird Flute
-RP68	Bow Tank	Armageddon Tank Bow
-RP69	Cat Lamentation	Lamentation Of The Lost
-RP70	Damaged Strings	Scorched Earth Strings
-RP71	Factor Fear	Fear Of The Antichrist
-RP72	Hells Strings	Lake Of Fire Strings
-RP73	Metal Clarinet	Iron Rod Clarinet
-RP74	Your Cats Cello	Left Behind Cello
-RP75	Cloud Nine	False Prophet's Cloud
-RP76	Eighties TV	Global Network Broadcast
-RP77	Final Warning	Final Warning Of Tsion
-RP78	Initial Impact	Wrath Of The Lamb Impact
-RP79	Pimped Trombone	Gilded Babylon Trombone
-RP80	Prodigious Chords	Lying Wonders Chords
-RP81	Reached The Top	Tower Of Babel Keys
-RP82	Remarkable Chords	Image Of The Beast Chords
-RP83	We Call That Peace	Peace And Safety Chords
-RP84	Crystal Voices	Sea Of Glass Voices
-RP85	Dried Flute	Dried River Flute
-RP86	E-Oboe	Enigma Babylon Oboe
-RP87	Flutina Keys	One World Faith Keys
-RP88	Intronette Keys	Opening Seal Keys
-RP89	Looped Chikari	Looped Plague Chime
-RP90	Pizzi Vox	Whispering Martyrs Pizzi
-RP91	Saturated Sebille	Blood Waters Keys
-RP92	Synthesized Sitar	Desert Of Babylon Sitar
-RP93	Synthetic Timpani	Judgment Timpani
-RP94	Synthetic Trombone	Dragon's Trombone
-RP95	Trap Timpani	Bottomless Pit Timpani
-RP96	Vox in a Musicbox	Vanished Child's Music Box
-RP97	Almost Strings	Almost Raptured Strings
-RP98	Ballado Beau	Rayford's Ballad
-RP99	Fractured Bassoon	Fractured World Bassoon
-RP100	Bowed Sitar	Bowed Scroll Sitar
-RP101	Brass Xylo	Dry Bones Xylophone
-RP102	Broken Horn	Broken Shofar
-RP103	Chikari	Chime Of The Seventh Hour
-RP104	Cloned Harp	Counterfeit Harp
-RP105	Glitter Hit	Falling Star Hit
-RP106	Hammer Blow	Hammer Of Judgment
-RP107	Horn-Y	Beast's Horn
-RP108	Kotomio	Far East Koto
-RP109	Panorama Flute	Mount Of Olives Flute
-RP110	Fractured Piccolo	Locust Wing Piccolo
-RP111	Picked Tsugaru	Kings Of The East Shamisen
-RP112	Picky Pluck	Scorpion Sting Pluck
-RP113	Quduc	Babylon Lute
-RP114	Resonant Trombone	Abyss Echo Trombone
-RP115	Sarod I	Valley Of Megiddo Sarod I
-RP116	Sarod II	Valley Of Megiddo Sarod II
-RP117	Satur Hit	Hailstorm Hit
-RP118	Space Harp	Heavenly Sign Harp
-RP119	Stonehenge	Altar Of Sacrifice
-RP120	Straciacelli	Torn Veil Cellos
-RP121	Sus Horn	Sounding Horn
-RP122	Tinwood	Ashen Timber
-RP123	Tremolord	Day Of The Lord Tremolo
-RP124	Fractured Trombone	Seventh Bowl Trombone
-RP125	Underwater Picco	Sea Turned Blood Piccolo
-RP126	Xylo Cowbell	Plague Bell Xylo
-RP127	Analog Timpani	Armageddon Timpani
-RP128	Sitar Crash	Great Earthquake Crash
-RP129	Apocalypta	Abomination Of Desolation
-RP130	Pandemonium	Pandemonium In Jerusalem
+RP34	Dark Bassoon	Leon's Bassoon
+RP35	Chamber Wind	Upper Room Winds
+RP36	Clarinet I	Jerusalem Clarinet I
+RP37	Clarinet II	Jerusalem Clarinet II
+RP38	Flute	Petra Shepherd Flute
+RP39	Glockenspiel	Vanished Nursery Bells
+RP40	Trumpet	First Trumpet Call
+RP41	Xylophone	Valley Of Bones Xylo
+RP42	Arco Marcato	Horsemen Marcato
+RP43	Cello	Hattie's Cello
+RP44	Cello Detache	Tribulation Force Cello
+RP45	Cello Legato	Glorious Legato
+RP46	Cello Pizzicato	Seal Breaker Pizzicato
+RP47	Cello Tremolo	Bloodied Moon Tremolo
+RP48	Strings Marcato	Megiddo Marcato
+RP49	Viola Tremolo	Darkened Sun Tremolo
+RP50	Violin Pizzicato	Hailstone Pizzicato
+RP51	Violin Tremolo	Sea Of Blood Tremolo
+RP52	Angelique I	Fallen Angel I
+RP53	Angelique II	Fallen Angel II
+RP54	Chemical Cello	Wormwood Waters Cello
+RP55	Choreography	Dance Of The Beast
+RP56	Dreamcatcher Choir	Choir Of The Damned
+RP57	Flute Strings	Ashen Sky Strings
+RP58	Horror Strings	Great Tribulation Strings
+RP59	Imperial Pad	Potentate's Throne
+RP60	Majestic Pad	Majesty Of Babylon
+RP61	Neuro Strings	Mark Of The Beast Strings
+RP62	Bow Tank	Armageddon Tank Bow
+RP63	Cat Lamentation	Lamentation Of The Lost
+RP64	Damaged Strings	Scorched Earth Strings
+RP65	Factor Fear	Fear Of The Antichrist
+RP66	Hells Strings	Lake Of Fire Strings
+RP67	Metal Clarinet	Iron Rod Clarinet
+RP68	Your Cats Cello	Left Behind Cello
+RP69	Pimped Trombone	Gilded Babylon Trombone
+RP70	Crystal Voices	Sea Of Glass Voices
+RP71	Dried Flute	Dried River Flute
+RP72	E-Oboe	Enigma Babylon Oboe
+RP73	Flutina Keys	One World Faith Keys
+RP74	Pizzi Vox	Whispering Martyrs Pizzi
+RP75	Synthetic Timpani	Judgment Timpani
+RP76	Synthetic Trombone	Dragon's Trombone
+RP77	Trap Timpani	Bottomless Pit Timpani
+RP78	Almost Strings	Almost Raptured Strings
+RP79	Ballado Beau	Rayford's Ballad
+RP80	Fractured Bassoon	Fractured World Bassoon
+RP81	Brass Xylo	Dry Bones Xylophone
+RP82	Broken Horn	Broken Shofar
+RP83	Cloned Harp	Counterfeit Harp
+RP84	Hammer Blow	Hammer Of Judgment
+RP85	Horn-Y	Beast's Horn
+RP86	Panorama Flute	Mount Of Olives Flute
+RP87	Fractured Piccolo	Locust Wing Piccolo
+RP88	Picky Pluck	Scorpion Sting Pluck
+RP89	Resonant Trombone	Abyss Echo Trombone
+RP90	Space Harp	Heavenly Sign Harp
+RP91	Stonehenge	Altar Of Sacrifice
+RP92	Straciacelli	Torn Veil Cellos
+RP93	Sus Horn	Sounding Horn
+RP94	Tinwood	Ashen Timber
+RP95	Tremolord	Day Of The Lord Tremolo
+RP96	Fractured Trombone	Seventh Bowl Trombone
+RP97	Underwater Picco	Sea Turned Blood Piccolo
+RP98	Xylo Cowbell	Plague Bell Xylo
+RP99	Analog Timpani	Armageddon Timpani
+RP100	Apocalypta	Abomination Of Desolation
+RP101	Pandemonium	Pandemonium In Jerusalem
 SW01	Echo Flute	Hypersleep Flute
 SW02	Bone Horn	Space Jockey Horn
 SW03	Cold Whistle	Cryo Tube Whistle
@@ -3021,65 +3004,60 @@ WG25	Emirate Lead	Scorch Desert Lead
 WG26	Favorite Piano	Teresa's Piano
 WG27	Inner Harmony	Newt's Calm
 WG28	Kemong	Gladers Gong
-WG29	Koto Hammer	Map Room Hammer
-WG30	Rimba Lead	Frypan's Marimba
-WG31	Overweight Lead	Griever Bulk
-WG32	Panopticum	WICKED Panopticon
-WG33	Parallel Universe	Maze Variation
-WG34	Piano In Reverso	Wiped Memory Piano
-WG35	Rusty Layer Lead	Rusted Griever Lead
-WG36	Science Of Beauty	WICKED Is Good
-WG37	Stay Positive	Alby's Rules
-WG38	That One Again	Same Maze Again
-WG39	Whistle Stringz	Runner's Whistle
-WG40	Alternate Reality	Beyond The Walls
-WG41	Calm Spot	Deadheads Clearing
-WG42	Choiral Of The Ugly	Cranks' Chorus
-WG43	Disturbance	Stung By A Griever
-WG44	Floating Dulcimer	Greenie's Arrival
-WG45	From The Depths	Up From The Box
-WG46	Holding On Pad	Hold On Newt
-WG47	Humble Dreamz	Glader's Dream
-WG48	Intermediator	Teresa's Message
-WG49	Lamentation Of The Women	Mourning For Chuck
-WG50	Mansion Of Tension	Slammer Tension
-WG51	Neptunes Lair	Safe Haven Shore
-WG52	Orbital Pad	Berg Overhead
-WG53	Outside World	Outside The Maze
-WG54	Passive Harmony	Gardens Harmony
-WG55	Rainmaker	Scorch Storm
-WG56	Reversor Pad	Memory Reversal
-WG57	Scifi Movie	WICKED Headquarters
-WG58	Screamer Pad	Changing Screams
-WG59	So Intimate	Thomas And Teresa
-WG60	Spanish Hive	Crank Palace Hive
-WG61	Swim With The Whales	Last City Harbor
-WG62	Ultimate Passion	Right Arm Passion
-WG63	Ultra Power	Flare Virus Surge
-WG64	Water Crystal	Glade Spring Water
-WG65	Alien Ship	Berg Landing
-WG66	Battered Piano	Ruined City Piano
-WG67	Astonished Bass	Shuck Bass
-WG68	Ba-Bass	Klunk Bass
-WG69	Bass Monks	Gladers' Oath Bass
-WG70	Dubby Dub	Bloodhouse Dub
-WG71	E-Stringz	Vine Strings Bass
-WG72	Gongbass	Warning Gong Bass
-WG73	Hells Bass	Cliff Edge Bass
-WG74	Jegogan	Stone Gamelan Bass
-WG75	Like Rubba	Griever Hide Bass
-WG76	Marimbass	Wooden Hut Bass
-WG77	Multi Bass	Sector Shift Bass
-WG78	Stomper Bass	Griever Stomp
-WG79	Very Special	Final Variable Bass
-WG80	Bellsngongs	Box Alarm Bells
-WG81	Big Boss Keys	Janson's Keys
-WG82	Cheerio Keys	Good That Keys
-WG83	Hammered Keys	Builder's Hammer Keys
-WG84	Noise G-String	Slinthead Strum
-WG85	Raindrop Concert	Glade Rain Concert
-WG86	Stuck In The Loop	Trapped In The Maze
-WG87	What Didge You Say	What Is It Shank
+WG29	Rimba Lead	Frypan's Marimba
+WG30	Overweight Lead	Griever Bulk
+WG31	Panopticum	WICKED Panopticon
+WG32	Parallel Universe	Maze Variation
+WG33	Piano In Reverso	Wiped Memory Piano
+WG34	Rusty Layer Lead	Rusted Griever Lead
+WG35	Science Of Beauty	WICKED Is Good
+WG36	Stay Positive	Alby's Rules
+WG37	That One Again	Same Maze Again
+WG38	Whistle Stringz	Runner's Whistle
+WG39	Alternate Reality	Beyond The Walls
+WG40	Calm Spot	Deadheads Clearing
+WG41	Choiral Of The Ugly	Cranks' Chorus
+WG42	Disturbance	Stung By A Griever
+WG43	From The Depths	Up From The Box
+WG44	Holding On Pad	Hold On Newt
+WG45	Humble Dreamz	Glader's Dream
+WG46	Intermediator	Teresa's Message
+WG47	Lamentation Of The Women	Mourning For Chuck
+WG48	Mansion Of Tension	Slammer Tension
+WG49	Neptunes Lair	Safe Haven Shore
+WG50	Orbital Pad	Berg Overhead
+WG51	Outside World	Outside The Maze
+WG52	Passive Harmony	Gardens Harmony
+WG53	Rainmaker	Scorch Storm
+WG54	Reversor Pad	Memory Reversal
+WG55	Scifi Movie	WICKED Headquarters
+WG56	Screamer Pad	Changing Screams
+WG57	So Intimate	Thomas And Teresa
+WG58	Spanish Hive	Crank Palace Hive
+WG59	Swim With The Whales	Last City Harbor
+WG60	Ultimate Passion	Right Arm Passion
+WG61	Ultra Power	Flare Virus Surge
+WG62	Water Crystal	Glade Spring Water
+WG63	Alien Ship	Berg Landing
+WG64	Battered Piano	Ruined City Piano
+WG65	Astonished Bass	Shuck Bass
+WG66	Ba-Bass	Klunk Bass
+WG67	Bass Monks	Gladers' Oath Bass
+WG68	Dubby Dub	Bloodhouse Dub
+WG69	E-Stringz	Vine Strings Bass
+WG70	Hells Bass	Cliff Edge Bass
+WG71	Jegogan	Stone Gamelan Bass
+WG72	Like Rubba	Griever Hide Bass
+WG73	Multi Bass	Sector Shift Bass
+WG74	Stomper Bass	Griever Stomp
+WG75	Very Special	Final Variable Bass
+WG76	Big Boss Keys	Janson's Keys
+WG77	Cheerio Keys	Good That Keys
+WG78	Hammered Keys	Builder's Hammer Keys
+WG79	Noise G-String	Slinthead Strum
+WG80	Raindrop Concert	Glade Rain Concert
+WG81	Stuck In The Loop	Trapped In The Maze
+WG82	What Didge You Say	What Is It Shank
 AA01	Saucer Song	Zeta Saucer Theremin
 AA02	Surf Baritone	New Vegas Baritone
 AA03	Harmon Horn	Lucky 38 Muted Horn
@@ -3677,28 +3655,26 @@ WW87	Xtra Reverse Basses	Rewound Braindance Bass
 WW88	African Natives	Badlands Tribal Drums
 WW89	Cannibal Perc	Scavengers Perc
 WW90	Clock Drum	Relic Countdown Drum
-WW91	Djembe	Heywood Block Djembe
-WW92	Drum Machine Hats I	Kabuki Market Hats I
-WW93	Drum Machine Hats II	Kabuki Market Hats II
-WW94	Drum Machine Perc	Cyberdeck Perc
-WW95	ETom	Watson Chrome Toms
-WW96	Electric Tabla	Night Market Tabla
-WW97	Electro Toms 44	Megabuilding H10 Toms
-WW98	Ghetto Electro Perc	Combat Zone Perc
-WW99	Hex Pad Perc	Hexagon Pad Hits
-WW100	Home Computer Drums	Retro Arcade Drums
-WW101	Jamaica	Voodoo Boys Riddim
-WW102	Latin Perc	Valentinos Perc
-WW103	Lo Timpani	Arasaka Ceremony Timpani
-WW104	Mallett Bounce	Pachinko Mallets
-WW105	Medicine Drum	Ripperdoc Medicine Drum
-WW106	One Shots	Malorian One Shots
-WW107	Oriental Perc	Japantown Festival Perc
-WW108	PanLid	Street Vendor Pan Lid
-WW109	PercMorf	Morphing Implant Perc
-WW110	Poly Toms	Aldecaldos Toms
-WW111	RezPerc	Tyger Claws Resonance
-WW112	Simple Timpani	Embers Timpani
+WW91	Drum Machine Hats I	Kabuki Market Hats I
+WW92	Drum Machine Hats II	Kabuki Market Hats II
+WW93	Drum Machine Perc	Cyberdeck Perc
+WW94	ETom	Watson Chrome Toms
+WW95	Electro Toms 44	Megabuilding H10 Toms
+WW96	Ghetto Electro Perc	Combat Zone Perc
+WW97	Hex Pad Perc	Hexagon Pad Hits
+WW98	Home Computer Drums	Retro Arcade Drums
+WW99	Jamaica	Voodoo Boys Riddim
+WW100	Latin Perc	Valentinos Perc
+WW101	Lo Timpani	Arasaka Ceremony Timpani
+WW102	Mallett Bounce	Pachinko Mallets
+WW103	Medicine Drum	Ripperdoc Medicine Drum
+WW104	One Shots	Malorian One Shots
+WW105	Oriental Perc	Japantown Festival Perc
+WW106	PanLid	Street Vendor Pan Lid
+WW107	PercMorf	Morphing Implant Perc
+WW108	Poly Toms	Aldecaldos Toms
+WW109	RezPerc	Tyger Claws Resonance
+WW110	Simple Timpani	Embers Timpani
 CS01	Folk Voice	Kusanagi's Lament
 CS02	Wire Song	Cyberbrain Wire
 CS03	Half There	Thermoptic Camo
@@ -4278,27 +4254,25 @@ ST86	Layered Mallets	Ratchet Mallets
 ST87	Multi Piano	Combiner Piano
 ST88	London Piano	Last Knight Piano
 ST89	Concrete	Roadbuster Concrete
-ST90	Da Gong	Iacon Gong
-ST91	Error 404	Frenzy Hack Error
-ST92	Interferences	Blaster's Interference
-ST93	Ko Shen	Kaon Arena Keys
-ST94	Lovely	Carly's Melody
-ST95	Mata Auto	Auto Transform Keys
-ST96	Small Talk Keys	Bumblebee Small Talk
-ST97	Modulasian	Hong Kong Showdown
-ST98	Moodulator	Cerebros Moodulator
-ST99	Out Of Tune	Sideswipe Detune
-ST100	Plocko	Wheelie Plock
-ST101	Precious	Precious Energon
-ST102	Retro Flash	1984 G1 Flash
-ST103	Rhythm Inside	Spark Rhythm
-ST104	Sweet Pearls	Elita One Pearls
-ST105	Syntax Error	Cybertronian Syntax
-ST106	Guitar Ensemble	Witwicky Garage Guitars
-ST107	Kayageum	Tyger Pax Kayageum
-ST108	Koto Strings	Drift's Koto
-ST109	Quartertone Guitar	Quintesson Quartertones
-ST110	Strum Drum	Steeljaw Strum Drum
+ST90	Error 404	Frenzy Hack Error
+ST91	Interferences	Blaster's Interference
+ST92	Ko Shen	Kaon Arena Keys
+ST93	Lovely	Carly's Melody
+ST94	Mata Auto	Auto Transform Keys
+ST95	Small Talk Keys	Bumblebee Small Talk
+ST96	Modulasian	Hong Kong Showdown
+ST97	Moodulator	Cerebros Moodulator
+ST98	Out Of Tune	Sideswipe Detune
+ST99	Plocko	Wheelie Plock
+ST100	Precious	Precious Energon
+ST101	Retro Flash	1984 G1 Flash
+ST102	Rhythm Inside	Spark Rhythm
+ST103	Sweet Pearls	Elita One Pearls
+ST104	Syntax Error	Cybertronian Syntax
+ST105	Guitar Ensemble	Witwicky Garage Guitars
+ST106	Kayageum	Tyger Pax Kayageum
+ST107	Quartertone Guitar	Quintesson Quartertones
+ST108	Strum Drum	Steeljaw Strum Drum
 HW01	Siren Lead	Firestarter Siren
 HW02	Acid Line	Block Rockin' Acid
 HW03	Razor Riff	Head Like A Hole Riff
@@ -4686,6 +4660,8 @@ NW109	Dark Matter Drone	Exotic Matter Drone
 NW110	Frozen Halls	Frozen Donkey Wheel
 NW111	Underwater Organ	Sunken Station Organ
 NW112	Talking Aliens	Garbled Radio Voices
+NW113	Dark Concert Piano	Black Rock Concert Piano
+NW114	Dark Grand II	Others' Camp Grand
 PT01	Prime Time Brass	Killian's Fanfare
 PT02	Buzzsaw Lead	Buzzsaw's Blade
 PT03	Lone Runner	Ben Richards Running
@@ -5028,6 +5004,30 @@ KG65	Electro Shaku	Yi Ti Shakuhachi
 KG66	Horns Of J	Horn Of Joramun
 KG67	Nthetic Sitar	Qarth Sitar
 KG68	Solar Nexus	Sun Of Dorne Keys
+KG69	Artefacted Sarangi	Qarth Sarangi
+KG70	Asian Duck Flute	Jade Sea Duck Flute
+KG71	Looped Chikari	Red Temple Chime Loop
+KG72	Synthesized Sitar	Volantis Sitar Keys
+KG73	Bowed Sitar	Asshai Bowed Sitar
+KG74	Chikari	Titan Of Braavos Chime
+KG75	Kotomio	Leng Koto
+KG76	Picked Tsugaru	Yi Ti Shamisen
+KG77	Quduc	Pentos Lute
+KG78	Sarod I	Lys Sarod I
+KG79	Sarod II	Lys Sarod II
+KG80	Sitar Crash	Valyrian Doom Crash
+KG81	Digital Koto	Golden Empire Koto
+KG82	Gamelan Prism	Summer Isles Gamelan
+KG83	Djembe	Naath Djembe
+KG84	Electric Tabla	Fighting Pit Tabla
+KG85	Synth Bagpipe	Bear Island Pipes
+KG86	Da Gong	Five Forts Gong
+KG87	Koto Strings	Jade Sea Koto Strings
+KG88	Koto Hammer	Qohor Koto Hammer
+KG89	Floating Dulcimer	Riverlands Dulcimer
+KG90	Gongbass	Asshai Gong Bass
+KG91	Marimbass	Sothoryos Marimba Bass
+KG92	Bellsngongs	Sept Bells And Gongs
 OA01	Trailer Tower	Trailer Tower
 OA02	Parzival	Parzival
 OA03	DeLorean Run	DeLorean Run
