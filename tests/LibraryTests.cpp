@@ -512,7 +512,7 @@ TEST_CASE ("Libraries: GET THE ORCHESTRA: a second library, found by its presets
     CHECK (libraries::libraryFor (libraries::refFor (sso, horns)) == &sso);
     CHECK (libraries::libraryFor (libraries::refFor (piano)) == &piano);
     CHECK (libraries::libraryFor ("{sfz:some other folder}/x.sfz") == nullptr);
-    CHECK (libraries::all().size() == 14);   // 1.6.0: epic-choir; 0.81.0: the Versilian collection and Sam's Sonor too; 0.82.0: Karoryfer's three; 0.84.0: the western five; 1.2.0: the koto
+    CHECK (libraries::all().size() == 16);   // 1.77.0: VSCO 2 and Virtual Playing Orchestra 3; 1.6.0: epic-choir; 0.81.0: the Versilian collection and Sam's Sonor too; 0.82.0: Karoryfer's three; 0.84.0: the western five; 1.2.0: the koto
 
     TempFolder t;
     const auto presets = t.dir.getChildFile ("presets");

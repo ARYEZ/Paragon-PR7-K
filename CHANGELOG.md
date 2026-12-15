@@ -1,4 +1,19 @@
-## Unreleased
+## 1.77.0
+
+### ORCHESTRA: PR7-O in PR7-K
+
+Your ask: PR7-O, the family's orchestra instrument, folded into PR7-K so there's one instrument, and every orchestral instrument in one bank. This is the first step.
+
+- **ORCHESTRA** (OR01-OR25), a new expansion: PR7-O's presets. Whole string, brass and woodwind sections, choirs, timpani and harp from **VSCO 2 Community Edition**, the **Sonatina Symphonic Orchestra** and **Virtual Playing Orchestra 3**, and your own copy of Decent Samples' **Pyle violin**.
+- **Sections:** each instrument on its own stretch of the keyboard (basses at the bottom, up to the violins), as in PR7-O. Their playing styles (sustain, non-vibrato, tremolo, spiccato, staccato, pizzicato) are on shared switch keys over the section's top note; an instrument without a style is silent under it. The SFZ menu lists them.
+- **GET VSCO ORCHESTRA and GET VIRTUAL ORCHESTRA:** PR7-K offers to download them the first time an ORCHESTRA preset needs them, as it does the Sonatina orchestra. The Pyle violin isn't shared by its maker: put its "Lewis E Pyle Violin (Lite) [SFZ]" folder in the Libraries folder.
+- **For now:** PR7-O's stage rooms are the REVERB (studio, scoring stage, concert hall, cathedral); its octave doubling a second oscillator an octave down; its ENSEMBLE players MACRO 3 **LEGION** (more players join the section). PR7-O's own STAGE, ENSEMBLE and LEGATO come next, then its Decent Sampler presets and STRUM.
+- **MACROS:** HALL (a bigger room), SPACE (more of the room), LEGION.
+- Levels set from renders of the three libraries; I haven't heard them.
+
+### Fixed: an instrument file that changes DEFAULT_PATH between its styles
+
+PR7-K kept only a file's last DEFAULT_PATH (the folder its samples are in). VSCO 2's keyswitch files put each playing style's samples in a folder of its own, so every sample was looked for in the last style's folder and only pizzicato played. Each part of a file now uses the folder set above it. No other library PR7-K plays does this, so no other preset changes.
 
 ### 38 near-identical presets removed (your picks from the audit)
 
