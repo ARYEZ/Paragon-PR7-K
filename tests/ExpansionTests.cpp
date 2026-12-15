@@ -103,8 +103,9 @@ namespace
         // (1.12.0) A preset on a library of the owner's own (LIGHTCYCLE's Starwave) that isn't here: it can't be heard.
         bool waitsForOwnLibrary (const Rig& rig) const
         {
+            // (1.78.0: or a downloadable one: ORCHESTRA's presets play straight from the orchestra libraries, no stand-in)
             const auto* missing = processor.missingLibraryOf (rig);
-            return missing != nullptr && missing->personal;
+            return missing != nullptr && (missing->personal || rig.tags.contains ("Orchestra"));
         }
         // Plays `seconds` with MIDI events (seconds, message) into `out` (left, right), the song running.
         void play (double seconds, std::vector<std::pair<double, juce::MidiMessage>> events, std::vector<float>* left = nullptr,
@@ -1081,6 +1082,21 @@ TEST_CASE ("Each expansion is a bank of its own after E: named, with two-letter 
                 CHECK (rigs[i].getSlotName() == "AE" + juce::String (i + 1).paddedLeft ('0', 2));
                 CHECK (rigs[i].tags.contains ("AERIUM"));
                 CHECK ((i >= 18) == rigs[i].tags.contains ("Sampled"));
+            }
+            continue;
+        }
+        // (1.78.0) ORCHESTRA: PR7-O's 25 presets, each a section (or one instrument) on a library, MACRO 3 LEGION.
+        if (x == 56)
+        {
+            REQUIRE (rigs.size() == 25u);
+            for (size_t i = 0; i < rigs.size(); ++i)
+            {
+                INFO (rigs[i].name);
+                CHECK (rigs[i].number == (int) i + 1);
+                CHECK (rigs[i].getSlotName() == "OR" + juce::String (i + 1).paddedLeft ('0', 2));
+                CHECK (rigs[i].tags.contains ("Orchestra"));
+                CHECK (libraries::libraryFor (rigs[i].sfz.at (0)) != nullptr);
+                CHECK (rigs[i].modulation.macroNames[2] == "LEGION");
             }
             continue;
         }

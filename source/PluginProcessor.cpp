@@ -2862,6 +2862,15 @@ juce::File ParagonX1AudioProcessor::resolveSfz (const juce::String& ref) const
 juce::String ParagonX1AudioProcessor::getSfzName (int osc) const
 {
     osc = juce::jlimit (0, ParamIDs::numOscillators - 1, osc);
+    // (1.78.0) A section: its parts' names, low to high.
+    if (libraries::isSectionRef (sfzRefs[(size_t) osc]))
+    {
+        juce::StringArray names;
+        for (const auto& part : libraries::sectionParts (sfzRefs[(size_t) osc]))
+            names.add (part.ref.fromLastOccurrenceOf ("/", false, false).upToLastOccurrenceOf (".", false, false));
+        const auto* library = libraries::libraryFor (sfzRefs[(size_t) osc]);
+        return names.joinIntoString (" + ") + (library != nullptr ? " (" + library->name + ")" : juce::String());
+    }
     // A library PR7-K knows by its own name (not its file's).
     if (const auto* library = libraries::libraryFor (sfzRefs[(size_t) osc]))
     {
@@ -2927,7 +2936,22 @@ void ParagonX1AudioProcessor::startSfzLoad (int osc, const juce::String& ref)
         setSfzInstrument (osc, nullptr);
         return;
     }
-    const auto file = resolveSfz (ref);
+    // (1.78.0) A SECTION: every part's file, each on its own keys.
+    std::vector<synth::sfz::SectionPart> sectionFiles;
+    for (const auto& part : libraries::sectionParts (ref))
+    {
+        const auto partFile = resolveSfz (part.ref);
+        if (! partFile.existsAsFile())
+        {
+            sfzStates[index] = SfzState::failed;
+            sfzProblems[index] = "Not found: " + part.ref.fromLastOccurrenceOf ("/", false, false) + " (" + getSfzName (osc) + ")";
+            setSfzInstrument (osc, nullptr);
+            return;
+        }
+        sectionFiles.push_back ({ partFile, part.low, part.high });
+    }
+    const auto isSection = libraries::isSectionRef (ref);
+    const auto file = isSection ? (sectionFiles.empty() ? juce::File() : sectionFiles.front().file) : resolveSfz (ref);
     if (! file.existsAsFile())
     {
         sfzStates[index] = SfzState::failed;
@@ -2938,11 +2962,14 @@ void ParagonX1AudioProcessor::startSfzLoad (int osc, const juce::String& ref)
     sfzStates[index] = SfzState::loading;
     sfzProgress[index]->store (0.0f);
     ++sfzLoadsRunning;
-    sfzPool->addJob ([this, osc, generation, file, hold, progress = sfzProgress[index], cancel = sfzCancel, stop = sfzJobCancel[index]]
+    sfzPool->addJob ([this, osc, generation, file, hold, sectionFiles, progress = sfzProgress[index], cancel = sfzCancel, stop = sfzJobCancel[index]]
     {
         if (cancel->load())
             return;
-        auto instrument = stop->load() ? nullptr : synth::sfz::load (file, [progress] (float p) { progress->store (p); }, stop.get(), hold);
+        const auto report = [progress] (float p) { progress->store (p); };
+        auto instrument = stop->load() ? nullptr
+                        : ! sectionFiles.empty() ? synth::sfz::loadSection (sectionFiles, report, stop.get(), hold)
+                                                 : synth::sfz::load (file, report, stop.get(), hold);
         if (cancel->load())
             return;
         SfzLoaded loaded { osc, generation, stop->load() ? nullptr : instrument, {} };   // (a stopped one is dropped: an older generation)

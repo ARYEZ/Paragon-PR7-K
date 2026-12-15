@@ -1575,6 +1575,81 @@ TEST_CASE ("SFZ: key switches (SW_LOKEY / SW_HIKEY / SW_LAST / SW_DEFAULT / SW_L
     CHECK_THAT (stac, WithinAbs (1.0, 0.02));
 }
 
+TEST_CASE ("SFZ: a SECTION plays each part on its own keys, their articulations on shared switch keys (1.78.0)", "[sfz]")
+{
+    // Two parts, as PR7-O's sections: a low one (keys 40-59) with SUSTAIN and STACCATO, a high one (60-80) with ARCO (a
+    // sustain) and PIZZICATO, each with its own switch keys (which would sit inside the other's keys in a real section).
+    Folder f;
+    writeSine (f.dir.getChildFile ("lowSus.wav"), 300.0, 1.0);
+    writeSine (f.dir.getChildFile ("lowStac.wav"), 450.0, 1.0);
+    writeSine (f.dir.getChildFile ("highArco.wav"), 600.0, 1.0);
+    writeSine (f.dir.getChildFile ("highPizz.wav"), 900.0, 1.0);
+    const auto low = writeSfz (f.dir,
+        "<global> sw_default=c1 sw_lokey=c1 sw_hikey=d1 amp_veltrack=0 pitch_keytrack=0\n"
+        "<group> sw_last=c1 sw_label=Sustain\n<region> sample=lowSus.wav lokey=30 hikey=90 pitch_keycenter=60\n"
+        "<group> sw_last=d1 sw_label=Staccato\n<region> sample=lowStac.wav lokey=30 hikey=90 pitch_keycenter=60\n", "low.sfz");
+    const auto high = writeSfz (f.dir,
+        "<global> sw_default=c0 sw_lokey=c0 sw_hikey=d0 amp_veltrack=0 pitch_keytrack=0\n"
+        "<group> sw_last=c0 sw_label=C0 Arco\n<region> sample=highArco.wav lokey=30 hikey=100 pitch_keycenter=60\n"
+        "<group> sw_last=d0 sw_label=D0 Pizzicato\n<region> sample=highPizz.wav lokey=30 hikey=100 pitch_keycenter=60\n", "high.sfz");
+    const auto inst = synth::sfz::loadSection ({ { low, 40, 59 }, { high, 60, 80 } });
+    REQUIRE (inst != nullptr);
+    // The kinds in the usual order (sustain, staccato, pizzicato) from the first C over the top key (80): C6 = 84.
+    CHECK (inst->switchLo == 84);
+    CHECK (inst->switchHi == 86);
+    CHECK (inst->switchDefault == 84);
+    CHECK (inst->switchLabel (84) == "Sustain");
+    CHECK (inst->switchLabel (85) == "Staccato");
+    CHECK (inst->switchLabel (86) == "Pizzicato");
+    CHECK (inst->loKey == 40);
+    CHECK (inst->hiKey == 80);
+    CHECK (synth::sfz::articulationKind ("C#2 Tremolo") == "tremolo");
+    CHECK (synth::sfz::articulationKind ("Sus NV") == "sustain non-vibrato");
+
+    SfzPlayer p (inst.get());
+    const auto play = [&] (int note, double hz)
+    {
+        p.on (note);
+        const auto out = p.render (0.3);
+        p.off (note);
+        p.render (0.3);
+        return levelAt (out[0], hz, 960, 9600) / 0.5;
+    };
+    // Sustain (the default): the low part's sustain on its keys, the high part's arco (its sustain) on its own.
+    CHECK_THAT (play (50, 300.0), WithinAbs (1.0, 0.02));
+    CHECK_THAT (play (70, 600.0), WithinAbs (1.0, 0.02));
+    CHECK (play (70, 300.0) < 0.001);   // (the low part's samples cover 70 in its file, but not in the section)
+    CHECK (play (35, 300.0) < 0.001);   // under the section
+    // STACCATO: the low part's; the high part has none and is silent under it.
+    p.on (85);
+    p.render (0.05);
+    p.off (85);
+    CHECK_THAT (play (50, 450.0), WithinAbs (1.0, 0.02));
+    CHECK (play (70, 600.0) < 0.001);
+    CHECK (play (70, 900.0) < 0.001);
+    // PIZZICATO: the high part's; the low part is silent.
+    p.on (86);
+    p.render (0.05);
+    p.off (86);
+    CHECK_THAT (play (70, 900.0), WithinAbs (1.0, 0.02));
+    CHECK (play (50, 300.0) < 0.001);
+    CHECK (play (50, 450.0) < 0.001);
+}
+
+TEST_CASE ("SFZ: a SECTION's reference round-trips and names its library (1.78.0)", "[sfz]")
+{
+    const auto ref = libraries::sectionRef ({ { libraries::refFor (libraries::vsco(), "CelloEns-KS.sfz"), 36, 47 },
+                                              { libraries::refFor (libraries::vsco(), "ViolinEns-KS.sfz"), 55, 86 } });
+    CHECK (libraries::isSectionRef (ref));
+    CHECK (! libraries::isSectionRef (libraries::refFor (libraries::vsco())));
+    const auto parts = libraries::sectionParts (ref);
+    REQUIRE (parts.size() == 2);
+    CHECK (parts[0].ref == libraries::refFor (libraries::vsco(), "CelloEns-KS.sfz"));
+    CHECK (parts[0].low == 36);
+    CHECK (parts[1].high == 86);
+    CHECK (libraries::libraryFor (ref) == &libraries::vsco());
+}
+
 // The real orchestra (0.75.0): PARAGON_SSO=<the library's "Sonatina Symphonic Orchestra" folder>. Its performance
 // patches with the wheel low, middling and high: the level and the brightness (the share of power above 2 kHz).
 TEST_CASE ("SFZ: the orchestra's performance patches follow the wheel (report)", "[.ssocheck]")

@@ -216,6 +216,13 @@ namespace libraries
     // The library a preset's SFZ reference is in (null: none PR7-K knows; personal ones included, 1.12.0).
     const Library* libraryFor (const juce::String& ref);
 
+    // (1.78.0) A SECTION's reference: several instruments on their own keys, played as one (synth::sfz::loadSection):
+    // <Section><Part ref="{sfz:...}/..." low="24" high="35"/>...</Section>, kept where an instrument's reference goes.
+    struct SectionPartRef { juce::String ref; int low = 0, high = 127; };
+    bool isSectionRef (const juce::String& ref);
+    juce::String sectionRef (const std::vector<SectionPartRef>& parts);
+    std::vector<SectionPartRef> sectionParts (const juce::String& ref);
+
     // Unpacks a .tar.gz into `destination` (regular files and folders; links and anything naming a place outside it
     // are skipped). `progress` 0-1 by the compressed bytes read. False (and why, in `error`) if it isn't a readable
     // tar.gz or `cancel` was set.
@@ -244,6 +251,11 @@ namespace libraries
     // a section of 3-10 real singers, AH OH OO EE EH at p / mf / f on the mod wheel. Its v1.0 release: one zip per
     // section (about 700 MB in all), its files at the zips' top.
     const Library& epicChoir();
+    // (1.78.0, PR7-O's orchestra) VSCO 2 Community Edition and Virtual Playing Orchestra 3 (downloaded); the Lewis E. Pyle
+    // Violin (personal: the owner's own copy).
+    const Library& vsco();
+    const Library& virtualPlayingOrchestra();
+    const Library& pyleViolin();
 
     // Fetches and unpacks a library on a thread of its own: `destination` / library.folder once it's done.
     class Download final : private juce::Thread

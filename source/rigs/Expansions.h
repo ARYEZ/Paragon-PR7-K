@@ -15,7 +15,7 @@ namespace expansions
         const char* description;
     };
 
-    inline constexpr std::array<Expansion, 56> list
+    inline constexpr std::array<Expansion, 57> list
     {{
         { "OFFWORLD", "OW",   // (1.70.0: NEON RAIN renamed, the owner's ask; was code NR)
           "Four neo-noir presets of PR7-K's own (a big polysynth brass lead, a turning drone, string-machine strings and a "
@@ -401,6 +401,12 @@ namespace expansions
           "stack clicking home). Built round RESLEEVE (1.75.0) and MACRO 3, RESLEEVE: at each turn the same notes jump "
           "into a new body. Our own sounds. Then the owner's picks of Zampler's Liquid DnB, Colours and Synth Massive, "
           "as sampled (your own copies)." },
+        { "ORCHESTRA", "OR",
+          "The orchestra: whole sections and solo instruments from open sample libraries (VSCO 2 Community Edition, the "
+          "Sonatina Symphonic Orchestra, Virtual Playing Orchestra 3, which PR7-K offers to download, and your own copy of "
+          "Decent Samples' Pyle violin), each instrument on its own stretch of the keyboard with its articulations on "
+          "shared switch keys. PR7-O, the family's orchestra instrument, folded into PR7-K (1.78.0). MACRO 3, LEGION: "
+          "more players join the section." },
 
     }};
 }

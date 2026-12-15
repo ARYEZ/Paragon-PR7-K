@@ -1121,4 +1121,205 @@ namespace synth::sfz
             return nullptr;
         return inst;
     }
+    //==========================================================================
+    // SECTIONS (1.78.0, PR7-O's rule)
+    namespace
+    {
+        const juce::StringArray& usualKinds()
+        {
+            static const juce::StringArray kinds { "sustain", "sustain non-vibrato", "tremolo", "legato", "marcato",
+                                                   "spiccato", "staccato", "pizzicato" };
+            return kinds;
+        }
+
+        // The label without a leading key name ("C#2 Tremolo" -> "Tremolo").
+        juce::String withoutKeyName (const juce::String& label)
+        {
+            const auto trimmed = label.trim();
+            const auto first = trimmed.upToFirstOccurrenceOf (" ", false, false).toLowerCase();
+            auto isKeyName = first.length() >= 2 && first[0] >= 'a' && first[0] <= 'g';
+            for (int i = 1; isKeyName && i < first.length(); ++i)
+                isKeyName = (i == 1 && (first[i] == '#' || first[i] == 'b')) || first[i] == '-' || juce::CharacterFunctions::isDigit (first[i]);
+            isKeyName = isKeyName && juce::CharacterFunctions::isDigit (first.getLastCharacter());
+            return isKeyName ? trimmed.fromFirstOccurrenceOf (" ", false, false).trim() : trimmed;
+        }
+
+        juce::String nameOfKind (const juce::String& kind, const juce::String& label)
+        {
+            if (kind == "sustain non-vibrato")
+                return "Sustain Non-Vibrato";
+            if (usualKinds().contains (kind))
+                return kind.substring (0, 1).toUpperCase() + kind.substring (1);
+            return withoutKeyName (label);
+        }
+    }
+
+    juce::String articulationKind (const juce::String& label)
+    {
+        const auto l = withoutKeyName (label).toLowerCase();
+        if (l.contains ("pizz")) return "pizzicato";
+        if (l.contains ("spic")) return "spiccato";
+        if (l.contains ("stac")) return "staccato";
+        if (l.contains ("trem")) return "tremolo";
+        if (l.contains ("legato")) return "legato";
+        if (l.contains ("marc")) return "marcato";
+        // (Virtual Playing Orchestra's "Performance" is its sustain, its attack quicker the harder it's played)
+        if (l.contains ("sus") || l.contains ("arco") || l.contains ("vib") || l == "long" || l.startsWith ("perf"))
+        {
+            const auto plain = " " + l.replaceCharacter ('-', ' ').replaceCharacter ('_', ' ') + " ";
+            const auto nonVibrato = plain.contains ("non vib") || plain.contains ("nonvib") || plain.contains (" nv ")
+                                 || plain.contains ("no vib") || plain.contains ("senza vib");
+            return nonVibrato ? "sustain non-vibrato" : "sustain";
+        }
+        return l;
+    }
+
+    std::shared_ptr<const Instrument> loadSection (const std::vector<SectionPart>& parts, std::function<void (float)> progress,
+                                                   const std::atomic<bool>* cancel, bool hold)
+    {
+        std::vector<std::shared_ptr<const Instrument>> loaded;
+        for (size_t i = 0; i < parts.size(); ++i)
+        {
+            const auto done = (float) i, count = (float) parts.size();
+            auto part = load (parts[i].file, progress ? std::function<void (float)> ([&] (float p) { progress ((done + p) / count); })
+                                                      : std::function<void (float)> {}, cancel, hold);
+            if (cancel != nullptr && cancel->load())
+                return nullptr;
+            loaded.push_back (std::move (part));
+        }
+
+        auto section = std::make_shared<Instrument>();
+        section->file = parts.empty() ? juce::File() : parts.front().file;
+        juce::StringArray names;
+
+        // The articulations: every part's, matched by kind, in the usual order, the others after.
+        juce::StringArray kinds, labels;
+        for (const auto& p : loaded)
+            if (p != nullptr)
+                for (const auto& [key, label] : p->switchLabels)
+                    if (const auto kind = articulationKind (label); ! kinds.contains (kind))
+                    {
+                        kinds.add (kind);
+                        labels.add (label);
+                    }
+        std::vector<int> order ((size_t) kinds.size());
+        for (int i = 0; i < kinds.size(); ++i)
+            order[(size_t) i] = i;
+        std::stable_sort (order.begin(), order.end(), [&] (int a, int b)
+        {
+            const auto rank = [&] (int i) { const auto u = usualKinds().indexOf (kinds[i]); return u >= 0 ? u : 100; };
+            return rank (a) < rank (b);
+        });
+        // The keys the section plays (each part cut to its own).
+        auto lowest = 127, highest = 0;
+        for (size_t i = 0; i < loaded.size(); ++i)
+            if (loaded[i] != nullptr && loaded[i]->loKey <= loaded[i]->hiKey)
+            {
+                lowest = juce::jmin (lowest, juce::jmax (loaded[i]->loKey, parts[i].low));
+                highest = juce::jmax (highest, juce::jmin (loaded[i]->hiKey, parts[i].high));
+            }
+        const auto numSwitches = (int) order.size();
+        auto base = (highest / 12 + 1) * 12;
+        if (numSwitches > 0 && base + numSwitches - 1 > 108 && lowest - numSwitches >= 0)
+            base = ((lowest - numSwitches) / 12) * 12;
+        base = juce::jlimit (0, 128 - juce::jmax (1, numSwitches), base);
+        std::map<juce::String, int> keyOfKind;
+        for (int i = 0; i < numSwitches; ++i)
+        {
+            const auto k = base + i;
+            const auto& kind = kinds[order[(size_t) i]];
+            keyOfKind[kind] = k;
+            section->switchLabels.push_back ({ k, nameOfKind (kind, labels[order[(size_t) i]]) });
+        }
+        if (numSwitches > 0)
+        {
+            section->switchLo = base;
+            section->switchHi = base + numSwitches - 1;
+            section->switchDefault = keyOfKind.count ("sustain") > 0 ? keyOfKind["sustain"] : base;
+        }
+
+        for (size_t partIndex = 0; partIndex < loaded.size(); ++partIndex)
+        {
+            const auto& p = loaded[partIndex];
+            const auto& range = parts[partIndex];
+            if (p == nullptr)
+            {
+                section->problems.add (range.file.getFileNameWithoutExtension() + ": couldn't be read");
+                continue;
+            }
+            names.add (p->name);
+            for (const auto& problem : p->problems)
+                section->problems.add (p->name + ": " + problem);
+            section->unreadable += p->unreadable;
+            section->hasPedalSounds = section->hasPedalSounds || p->hasPedalSounds;
+            section->longestSeconds = juce::jmax (section->longestSeconds, p->longestSeconds);
+            if (section->setCc1 < 0)
+                section->setCc1 = p->setCc1;
+            section->wheelDynamics = section->wheelDynamics || p->wheelDynamics;
+            section->held += p->held;
+            // Which of the part's own switches plays under each of the section's (its own kind, else its nearest).
+            std::vector<std::pair<int, int>> switchFor;   // (the part's switch key, the section's)
+            for (const auto& [kind, key] : keyOfKind)
+            {
+                int chosen = -1;
+                for (const auto& [own, label] : p->switchLabels)
+                    if (chosen < 0 && articulationKind (label) == kind)
+                        chosen = own;
+                if (chosen < 0 && kind.startsWith ("sustain"))
+                    for (const auto& [own, label] : p->switchLabels)
+                        if (chosen < 0 && articulationKind (label).startsWith ("sustain"))
+                            chosen = own;
+                if (chosen >= 0)
+                    switchFor.push_back ({ chosen, key });
+            }
+            // Its samples move over (the regions' indices follow them).
+            const auto first = (int) section->samples.size();
+            auto& own = const_cast<Instrument&> (*p);   // (loaded here, ours alone: its samples move, not copied)
+            const auto add = [&] (Region r)
+            {
+                r.sample += first;
+                section->hasRelease = section->hasRelease || r.release;
+                if (! r.release && ! r.pedalTrigger)
+                {
+                    section->loKey = juce::jmin (section->loKey, r.loKey);
+                    section->hiKey = juce::jmax (section->hiKey, r.hiKey);
+                }
+                section->regions.push_back (std::move (r));
+            };
+            for (auto r : own.regions)
+            {
+                if (! r.pedalTrigger)
+                {
+                    r.loKey = juce::jmax (r.loKey, range.low);
+                    r.hiKey = juce::jmin (r.hiKey, range.high);
+                    if (r.loKey > r.hiKey)
+                        continue;
+                }
+                if (r.switchKey < 0 || own.switchLabels.empty())
+                {
+                    r.switchKey = r.switchKeyHi = -1;
+                    add (std::move (r));
+                    continue;
+                }
+                const auto top = r.switchKeyHi >= 0 ? r.switchKeyHi : r.switchKey;
+                for (const auto& [ownKey, key] : switchFor)
+                    if (ownKey >= r.switchKey && ownKey <= top)
+                    {
+                        auto copy = r;
+                        copy.switchKey = copy.switchKeyHi = key;
+                        add (std::move (copy));
+                    }
+            }
+            for (size_t i = 0; i < own.samples.size(); ++i)
+                section->samples.push_back (std::move (own.samples[i]));   // (unused ones too: indices stay in step)
+        }
+        section->name = names.joinIntoString (" + ");
+        section->streamed = std::any_of (section->samples.begin(), section->samples.end(), [] (const auto& s) { return s != nullptr && s->stream != nullptr; });
+        if (progress)
+            progress (1.0f);
+        if (section->regions.empty())
+            return nullptr;
+        return section;
+    }
+
 }

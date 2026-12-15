@@ -256,11 +256,74 @@ namespace libraries
         return library;
     }
 
+    // (1.78.0, PR7-O's orchestra in PR7-K) VSCO 2 Community Edition (Versilian Studios, CC0): its SFZ edition, the
+    // GitHub branch "SFZ" pinned to the commit PR7-O was built and checked on (it has no release of its own).
+    const Library& vsco()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "VSCO 2 Community Edition";
+            l.url = "https://github.com/sgossner/VSCO-2-CE/archive/6dd651d55dde97fd4028699be9d4481f26917891.tar.gz";
+            l.bytes = 2400000000;           // (about: its 16-bit WAVs, 2.5 GB unpacked, hardly compress)
+            l.folder = "VSCO-2-CE-6dd651d55dde97fd4028699be9d4481f26917891";
+            l.sfz = "ViolinEns-KS.sfz";
+            l.credit = "VSCO 2 Community Edition by Versilian Studios (CC0), github.com/sgossner/VSCO-2-CE";
+            l.what = "VSCO ORCHESTRA";
+            l.exactSize = false;
+            l.unpackedMb = 2600;
+            return l;
+        }();
+        return library;
+    }
+
+    // (1.78.0) Virtual Playing Orchestra 3.2.1.1 (Paul Battersby; free, its sources' licences: see its license.htm): a
+    // copy on GitHub (open-soundfonts), pinned to its commit (as PR7-O 0.17.0).
+    const Library& virtualPlayingOrchestra()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Virtual Playing Orchestra 3";
+            l.url = "https://github.com/open-soundfonts/Virtual_Playing_Orchestra_3/archive/b0afa0f570e0e33c83da9bc4e626a4a239714dff.tar.gz";
+            l.bytes = 690000000;            // (about: its 1637 WAVs, 700 MB unpacked, hardly compress)
+            l.folder = "Virtual_Playing_Orchestra_3-b0afa0f570e0e33c83da9bc4e626a4a239714dff";
+            l.sfz = "Strings/1st-violin-SEC-PERF-KS-C2.sfz";
+            l.credit = "Virtual Playing Orchestra 3 by Paul Battersby, virtualplaying.com (free; built from the Sonatina Symphonic "
+                       "Orchestra, VSCO 2 CE, No Budget Orchestra, the Philharmonia Orchestra's and Mattias Westlund's samples, the "
+                       "University of Iowa's and stamperadam's: each under its own licence, credited there)";
+            l.what = "VIRTUAL ORCHESTRA";
+            l.exactSize = false;
+            l.unpackedMb = 700;
+            return l;
+        }();
+        return library;
+    }
+
+    // (1.78.0) The Lewis E. Pyle Violin (Lite) by Decent Samples: free from its maker, its licence doesn't allow sharing the
+    // samples, so the owner's own copy (as PR7-O 0.22.0): its SFZ zip's folder in Libraries.
+    const Library& pyleViolin()
+    {
+        static const Library library = []
+        {
+            Library l;
+            l.name = "Lewis E. Pyle Violin (Lite)";
+            l.folder = "Lewis E Pyle Violin (Lite) [SFZ]";
+            l.sfz = "Lewis E Pyle Violin (Lite).sfz";
+            l.credit = "Lewis E. Pyle Violin by Decent Samples (Dave Hilowitz), decentsamples.com (your own copy: not shipped with PR7-K)";
+            l.what = "PYLE VIOLIN";
+            l.exactSize = false;
+            l.personal = true;
+            return l;
+        }();
+        return library;
+    }
+
     std::vector<const Library*> all()
     {
         return { &salamanderGrand(), &sonatinaOrchestra(), &versilianCollection(), &samsSonor(),
                  &bigRustyDrums(), &gogodzePhu(), &squidpipes(),
-                 &blackAndGreenGuitars(), &shinyguitar(), &meatbass(), &ganjo(), &kayBanjo(), &unrealKoto(), &epicChoir() };
+                 &blackAndGreenGuitars(), &shinyguitar(), &meatbass(), &ganjo(), &kayBanjo(), &unrealKoto(), &epicChoir(), &vsco(), &virtualPlayingOrchestra() };
     }
 
     const Library& zamplerStarwave()
@@ -1835,7 +1898,7 @@ namespace libraries
                  &zamplerAlchemist(), &zamplerTitanium(), &zamplerSynthia(), &zamplerTheLegend(), &zamplerEternalDrones(),
                  &zamplerHarmonyOfRealms(), &zamplerOasisOfPercussion(),
                  &zamplerAnalogWarrior(), &zamplerCorrosive(), &zamplerTrnstr(), &zamplerModel1978(), &zamplerBruteMatrix(),
-                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster(), &zamplerLofiEdm(), &zamplerNordicNature(), &zamplerVoicesFromTheDark(), &zamplerElectroEncounter(), &zamplerTheAnalogon(), &zamplerMysticVoices(), &zamplerSpaceTrip(), &zamplerMorphologies(), &zamplerEnsoniqSq1(), &zamplerTapeSynths(), &zamplerMellotronOrchestra(), &zamplerTrapOrchestra(), &zamplerSolarEclipse(), &zamplerGlamour(), &zamplerElectricProphet(), &zamplerLayerz(), &zamplerFracturedSymphony(), &zamplerEarthenRituals(), &zamplerHouseIgnition(), &zamplerHyperVox(), &zamplerBassThrill(), &zamplerGameOfDrones(), &zamplerExplorer(), &zamplerFxplosion2(), &zamplerMagnificentSeven(), &zamplerLocoVocoBass(), &zamplerPro8(), &zamplerProphet12(), &zamplerZa2600(), &zamplerSynthClassics2(), &zamplerSynthClassics(), &zamplerMatriark(), &zamplerTrapEmpire(), &zamplerDeluxeHouzeJunkie(), &zamplerDeephouseFactory(), &zamplerTheIcon(), &zamplerMaxifreak(), &zamplerDarkOrchestra(), &zamplerHybridOrchestra(), &zamplerGrandConcertHarp(), &zamplerRevengeOfTheMayaGods(), &zamplerSynthMassive(), &zamplerAnalogPressure(), &zamplerAnaLogue(), &zamplerEthnicPads(), &zamplerTraveller(), &zamplerEthnicSymphony(), &zamplerPeaktime(), &zamplerMelodic(), &zamplerLiquidDnB(), &zamplerColours(), &vikingSandDune() };
+                 &zamplerRoboTxtr(), &zamplerVoxifyr(), &zamplerWaveRunner(), &zamplerWaveRunner2(), &zamplerAmigaFlashback(), &zamplerFatFatty(), &zamplerBlackHole(), &zamplerElectroTitan(), &zamplerBassBvrst(), &zamplerSynthMonsters(), &zamplerDarkModular(), &zamplerEnterTheOverheim(), &zamplerBruteFactor(), &zamplerTremorrr(), &zamplerBigRoomSynths(), &zamplerEdmBlaster(), &zamplerLofiEdm(), &zamplerNordicNature(), &zamplerVoicesFromTheDark(), &zamplerElectroEncounter(), &zamplerTheAnalogon(), &zamplerMysticVoices(), &zamplerSpaceTrip(), &zamplerMorphologies(), &zamplerEnsoniqSq1(), &zamplerTapeSynths(), &zamplerMellotronOrchestra(), &zamplerTrapOrchestra(), &zamplerSolarEclipse(), &zamplerGlamour(), &zamplerElectricProphet(), &zamplerLayerz(), &zamplerFracturedSymphony(), &zamplerEarthenRituals(), &zamplerHouseIgnition(), &zamplerHyperVox(), &zamplerBassThrill(), &zamplerGameOfDrones(), &zamplerExplorer(), &zamplerFxplosion2(), &zamplerMagnificentSeven(), &zamplerLocoVocoBass(), &zamplerPro8(), &zamplerProphet12(), &zamplerZa2600(), &zamplerSynthClassics2(), &zamplerSynthClassics(), &zamplerMatriark(), &zamplerTrapEmpire(), &zamplerDeluxeHouzeJunkie(), &zamplerDeephouseFactory(), &zamplerTheIcon(), &zamplerMaxifreak(), &zamplerDarkOrchestra(), &zamplerHybridOrchestra(), &zamplerGrandConcertHarp(), &zamplerRevengeOfTheMayaGods(), &zamplerSynthMassive(), &zamplerAnalogPressure(), &zamplerAnaLogue(), &zamplerEthnicPads(), &zamplerTraveller(), &zamplerEthnicSymphony(), &zamplerPeaktime(), &zamplerMelodic(), &zamplerLiquidDnB(), &zamplerColours(), &vikingSandDune(), &pyleViolin() };
     }
 
     juce::String refFor (const Library& library)
@@ -1850,6 +1913,11 @@ namespace libraries
 
     const Library* libraryFor (const juce::String& ref)
     {
+        if (isSectionRef (ref))   // (1.78.0) a section: its first part's library
+        {
+            const auto parts = sectionParts (ref);
+            return parts.empty() ? nullptr : libraryFor (parts.front().ref);
+        }
         for (const auto* library : all())
             if (ref.startsWith ("{sfz:" + library->folder + "}/"))
                 return library;
@@ -2505,5 +2573,37 @@ namespace libraries
         }
         folder.getChildFile (exactMarker).replaceWithText ("The audio here was checked against the stored copies by Paragon PR7-K.\n");
         return true;
+    }
+
+    //==========================================================================
+    // SECTIONS (1.78.0)
+    bool isSectionRef (const juce::String& ref)
+    {
+        return ref.trimStart().startsWith ("<Section");
+    }
+
+    juce::String sectionRef (const std::vector<SectionPartRef>& parts)
+    {
+        juce::XmlElement xml ("Section");
+        for (const auto& p : parts)
+        {
+            auto* e = xml.createNewChildElement ("Part");
+            e->setAttribute ("ref", p.ref);
+            e->setAttribute ("low", p.low);
+            e->setAttribute ("high", p.high);
+        }
+        return xml.toString (juce::XmlElement::TextFormat().singleLine().withoutHeader());
+    }
+
+    std::vector<SectionPartRef> sectionParts (const juce::String& ref)
+    {
+        std::vector<SectionPartRef> parts;
+        if (! isSectionRef (ref))
+            return parts;
+        if (const auto xml = juce::XmlDocument::parse (ref))
+            for (const auto* e : xml->getChildWithTagNameIterator ("Part"))
+                parts.push_back ({ e->getStringAttribute ("ref"), juce::jlimit (0, 127, e->getIntAttribute ("low", 0)),
+                                   juce::jlimit (0, 127, e->getIntAttribute ("high", 127)) });
+        return parts;
     }
 }

@@ -5185,3 +5185,28 @@ AE68	Pearls	Miriam's Pearls
 AE69	Perfect Perv	Perfect Vice
 AE70	Smombie	Sleepwalker Sleeve
 AE71	Whooom	Needlecast Whoom
+OR01	VSCO String Section	VSCO String Section
+OR02	VSCO String Section Wide	VSCO String Section Wide
+OR03	VSCO Pizzicato Strings	VSCO Pizzicato Strings
+OR04	VSCO Tremolo Strings	VSCO Tremolo Strings
+OR05	VSCO Brass Section	VSCO Brass Section
+OR06	VSCO Epic Brass	VSCO Epic Brass
+OR07	VSCO Woodwind Section	VSCO Woodwind Section
+OR08	VSCO Chamber Woodwinds	VSCO Chamber Woodwinds
+OR09	Sonatina Strings	Sonatina Strings
+OR10	Sonatina Pizzicato	Sonatina Pizzicato
+OR11	Sonatina Brass	Sonatina Brass
+OR12	Sonatina Woodwinds	Sonatina Woodwinds
+OR13	Sonatina Full Woodwinds	Sonatina Full Woodwinds
+OR14	Sonatina Choir	Sonatina Choir
+OR15	VPO String Section	VPO String Section
+OR16	VPO Pizzicato Strings	VPO Pizzicato Strings
+OR17	VPO Brass Section	VPO Brass Section
+OR18	VPO Woodwind Section	VPO Woodwind Section
+OR19	VPO Woodwind Colours	VPO Woodwind Colours
+OR20	VPO Staccato Strings	VPO Staccato Strings
+OR21	VPO Brass Stabs	VPO Brass Stabs
+OR22	VPO Choir	VPO Choir
+OR23	VPO Timpani	VPO Timpani
+OR24	VPO Harp	VPO Harp
+OR25	Pyle Solo Violin	Pyle Solo Violin

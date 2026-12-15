@@ -254,6 +254,19 @@ namespace synth::sfz
     std::shared_ptr<const Instrument> load (const juce::File& sfzFile, std::function<void (float)> progress = {},
                                             const std::atomic<bool>* cancel = nullptr, bool hold = false);
 
+    // A SECTION (1.78.0, ported from PR7-O 0.4.0's, the owner's ask: PR7-O's orchestra in PR7-K): several SFZ
+    // instruments on one keyboard, each on its own keys (a split: basses, cellos, violas, violins), loaded as one
+    // instrument with one set of switches. Each part keeps only its regions on its keys (cut to them). ARTICULATIONS are
+    // matched by kind across the parts (`articulationKind`: sustain, sustain non-vibrato, tremolo, legato, marcato,
+    // spiccato, staccato, pizzicato, else the label itself), each on a key of its own from the first C over the
+    // section's highest note (under its lowest if they'd pass C8: every part's own switch keys sit inside another
+    // part's keys); a part without one plays its nearest (any sustain for a sustain), else it's silent under it; a part
+    // with no switches plays under every one. Starts on Sustain where there is one.
+    struct SectionPart { juce::File file; int low = 0, high = 127; };
+    std::shared_ptr<const Instrument> loadSection (const std::vector<SectionPart>& parts, std::function<void (float)> progress = {},
+                                                   const std::atomic<bool>* cancel = nullptr, bool hold = false);
+    juce::String articulationKind (const juce::String& label);
+
     // Where to loop a recording (two channels, `frames` long, `from` its first frame played): after the attack, in the
     // steady part (level within half to twice its middle), as long as that allows up to 3 s, the end moved within
     // 50 ms to where the sound lines up best with the start. Not found: shorter than 1.2 s, no steady part of 0.8 s, or
