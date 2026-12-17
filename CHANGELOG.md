@@ -1,3 +1,18 @@
+## 1.79.0
+
+### Twelve near-identical presets removed
+
+Your word, from the fresh sound-alike audit of 1.78.0 (5,154 presets measured, no identical copies left): of each near-identical pair, the second goes onto the rejected list, so it won't come back.
+
+- **Second takes in the same bank:** Rusted Hub Pad (DARK DESCENT), Polecat Haze (CHROMEFURY), Eagan Heresy Keys (SEVERED), Sonic Spear Static Wide (SUNTHRONE), and the plain JP-8000 Supersaw Lead (ORIGIN). You kept Mastered JP Supersaw, with its mastering rack, in its place.
+- **Basses:** PPG Bit Step Bass and 808 Sine Sub (ORIGIN), Cohen's Piano Bass and Fleet Hall Jazz Bass (DROWNED DECO), Beast From The Sea (RAPTURE).
+- **Across banks:** Home Video Of Before (STOLEN SKY) and Finale Of Tomorrow (TOMORROWLAND).
+- Their banks are renumbered with no gaps; every preset keeps its themed name. A favourite or project that used one of these won't find it.
+
+### Protected banks
+
+Your rule: ORIGIN, PANGEA, SLINGBLADE, HEXTECH, OFFWORLD, ARCHETYPE, SANCTUM, BALANCE, SEVEN KINGDOMS and DROWNED DECO lose no preset unless you name the bank and the presets, and confirm when asked. It's written in the project notes, and a test now holds every protected bank's presets by name: a change that removes or moves one fails and can't be released. Renames, level changes, fixes and new presets are still fine.
+
 ## 1.78.0
 
 ### RAPTURE becomes the evil orchestra; Hybrid Orchestra goes to PANGEA
