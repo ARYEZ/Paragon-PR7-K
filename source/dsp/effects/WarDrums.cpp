@@ -25,6 +25,26 @@ namespace effects
         constexpr float echoLeftSeconds = 0.113f, echoRightSeconds = 0.157f, echoFeedback = 0.42f;
         constexpr float smoothSeconds = 0.03f, levelSeconds = 0.3f, maxAgeSeconds = 2.0f;
 
+        // (1.81.0, for speed: the owner's yes to maths a hair different) sin (2 pi phase) for phase >= 0 by a
+        // polynomial (Taylor to x^15 on a quarter cycle: within about 1e-11), in place of the library's sin.
+        inline double sin2Pi (double phase) noexcept
+        {
+            auto x = phase - (double) (long long) (phase + 0.5);   // -0.5 .. 0.5 of a cycle
+            if (x > 0.25) x = 0.5 - x;
+            else if (x < -0.25) x = -0.5 - x;
+            const auto y = juce::MathConstants<double>::twoPi * x, y2 = y * y;
+            return y * (1.0 + y2 * (-1.0 / 6.0 + y2 * (1.0 / 120.0 + y2 * (-1.0 / 5040.0 + y2 * (1.0 / 362880.0
+                     + y2 * (-1.0 / 39916800.0 + y2 * (1.0 / 6227020800.0 + y2 * (-1.0 / 1307674368000.0))))))));
+        }
+
+        // Each drum's three decays (seconds to fall to 1/e), in the order voice() uses them; 0 = not used.
+        constexpr float decaySeconds[6][3] = { { 0.045f, 0.45f, 0.02f },    // WAR DRUM: pitch, tone, thump
+                                               { 0.03f, 0.24f, 0.012f },    // LOW TOM
+                                               { 0.03f, 0.17f, 0.012f },    // HIGH TOM
+                                               { 0.0f, 0.05f, 0.04f },      // SLAP
+                                               { 0.004f, 0.05f, 0.0f },     // SHAKER
+                                               { 0.0f, 0.06f, 0.03f } };    // LOG
+
         float onePoleCoef (float hz, float rate) noexcept
         {
             return 1.0f - std::exp (-juce::MathConstants<float>::twoPi * juce::jlimit (10.0f, 0.45f * rate, hz) / rate);
@@ -91,36 +111,38 @@ namespace effects
         const auto angle = (pan + 1.0f) * juce::MathConstants<float>::pi * 0.25f;
         h.panL = std::cos (angle);
         h.panR = std::sin (angle);
+        for (int k = 0; k < 3; ++k)
+            if (const auto tau = decaySeconds[juce::jlimit (0, 5, drum)][k]; tau > 0.0f)
+                h.fall[k] = std::exp (-1.0 / ((double) tau * sampleRate));
         *slot = h;
         strikes.fetch_add (1, std::memory_order_relaxed);
     }
 
     float WarDrums::voice (Hit& h, float baseHz) noexcept
     {
+        // (1.81.0) The decays come from h.env (each its exp (-t / tau), stepped on by h.fall below) and the sines
+        // from sin2Pi: the same sound as before within about -150 dB.
         const auto rate = (float) sampleRate;
-        const auto t = h.age / rate;
+        const auto e0 = (float) h.env[0], e1 = (float) h.env[1], e2 = (float) h.env[2];
         auto out = 0.0f;
         switch (h.drum)
         {
             case 0:   // WAR DRUM: a sine falling from twice its pitch, a felt thump
             {
-                const auto hz = baseHz * (1.0f + std::exp (-t / 0.045f));
+                const auto hz = baseHz * (1.0f + e0);
                 h.phase += hz / rate;
                 h.noiseA += (noise() - h.noiseA) * c220;
-                out = (float) std::sin (juce::MathConstants<double>::twoPi * h.phase) * std::exp (-t / 0.45f)
-                      + 1.6f * h.noiseA * std::exp (-t / 0.02f);
+                out = (float) sin2Pi (h.phase) * e1 + 1.6f * h.noiseA * e2;
                 break;
             }
             case 1:   // LOW TOM
             case 2:   // HIGH TOM
             {
                 const auto ratio = h.drum == 1 ? 2.4f : 3.4f;
-                const auto decay = h.drum == 1 ? 0.24f : 0.17f;
-                const auto hz = baseHz * ratio * (1.0f + 0.4f * std::exp (-t / 0.03f));
+                const auto hz = baseHz * ratio * (1.0f + 0.4f * e0);
                 h.phase += hz / rate;
                 h.noiseA += (noise() - h.noiseA) * c900;
-                out = (float) std::sin (juce::MathConstants<double>::twoPi * h.phase) * std::exp (-t / decay)
-                      + 0.5f * h.noiseA * std::exp (-t / 0.012f);
+                out = (float) sin2Pi (h.phase) * e1 + 0.5f * h.noiseA * e2;
                 break;
             }
             case 3:   // SLAP: a short skin tone and a band of noise round 1.2 kHz
@@ -129,15 +151,14 @@ namespace effects
                 const auto n = noise();
                 h.noiseA += (n - h.noiseA) * c2400;
                 h.noiseB += (h.noiseA - h.noiseB) * c600;
-                out = 0.5f * (float) std::sin (juce::MathConstants<double>::twoPi * h.phase) * std::exp (-t / 0.05f)
-                      + 2.2f * (h.noiseA - h.noiseB) * std::exp (-t / 0.04f);
+                out = 0.5f * (float) sin2Pi (h.phase) * e1 + 2.2f * (h.noiseA - h.noiseB) * e2;
                 break;
             }
             case 4:   // SHAKER: high noise, a quick rise and a quick fall
             {
                 const auto n = noise();
                 h.noiseA += (n - h.noiseA) * c5500;
-                const auto env = (1.0f - std::exp (-t / 0.004f)) * std::exp (-t / 0.05f);
+                const auto env = (1.0f - e0) * e1;
                 out = 1.8f * (n - h.noiseA) * env;
                 break;
             }
@@ -146,11 +167,12 @@ namespace effects
                 const auto hz = 1100.0f * baseHz / 56.0f;
                 h.phase += hz / rate;
                 h.phase2 += hz * 2.76f / rate;
-                out = (float) (std::sin (juce::MathConstants<double>::twoPi * h.phase) * std::exp (-t / 0.06f)
-                               + 0.5 * std::sin (juce::MathConstants<double>::twoPi * h.phase2) * std::exp (-t / 0.03f));
+                out = (float) (sin2Pi (h.phase) * h.env[1] + 0.5 * sin2Pi (h.phase2) * h.env[2]);
                 break;
             }
         }
+        for (int k = 0; k < 3; ++k)
+            h.env[k] *= h.fall[k];
         if (h.phase > 1.0) h.phase -= 1.0;
         if (h.phase2 > 1.0) h.phase2 -= 1.0;
         h.age += 1.0f;

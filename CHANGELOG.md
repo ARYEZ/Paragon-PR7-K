@@ -1,3 +1,18 @@
+## 1.81.0
+
+The approximate pass: lighter, with maths a hair different (your yes). Each change was measured against 1.80.0's renders: how loud the difference is compared to the sound, the overall level, and the level in each third-of-an-octave band.
+
+- **WAR DRUMS: 57% lighter** (instruction count, the drums' own work on a held chord with the circle at full).
+  - Each drum's decays are now a number multiplied by a fixed factor every sample, worked out when the drum is struck, instead of an `exp` of its age every sample.
+  - Its sines come from a short polynomial (within about 1e-11) instead of the library's `sin`.
+  - Measured: the difference is 148 dB under the sound, far below anything audible, and the level and spectrum are unchanged.
+- **AEON: 14% lighter.**
+  - Its four clip stages use the table version of their curve that the drives have used since 1.21.0 (within 2.2e-10).
+  - Its diode limiter's solve stops once a step moves under a nanovolt (most samples settle in one or two of its four steps), and reuses the last step's `exp` instead of computing a fifth.
+  - Measured: the level is within 0.002 dB and no third-of-an-octave band moves more than 0.64 dB on a loud saw chord.
+  - Sample by sample the output differs more (16 dB under the sound). That's AEON's own sensitivity on loud bright input: the clip table alone, a change of 2e-10, gives exactly the same figures. It's the same sound with its fine detail landing slightly differently, as HALO already does.
+- **Tried and left as it was:** stopping HALO's solve at 1 mV instead of 0.1 mV saved only 6%, not worth even a quarter-dB band change. The other drives' solves already take about two steps a sample, and most of their work is the circuit maths that makes their sound, so there was nothing worth taking there without changing them audibly.
+
 ## 1.80.0
 
 An optimization pass: lighter on the CPU, the sound exactly the same.

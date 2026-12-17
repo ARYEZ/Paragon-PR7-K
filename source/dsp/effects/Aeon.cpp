@@ -316,10 +316,10 @@ namespace effects
             const auto delaySamples = delayMsForConverter (clockControl) * 0.001 * sampleRate;
 
             // The wet signal: the BBD's output now, through the output filters.
-            const auto wet = opAmpClip (outputFilters.process (delayPathGain * readDelayed (bbd, bbdWrite, delaySamples)), opAmpRail);
+            const auto wet = opAmpClipFast (outputFilters.process (delayPathGain * readDelayed (bbd, bbdWrite, delaySamples)), opAmpRail);
 
             // The dry signal after the pre-emphasis.
-            const auto dry = opAmpClip (inputStage.process (samples[i] * voltsPerUnit), opAmpRail);
+            const auto dry = opAmpClipFast (inputStage.process (samples[i] * voltsPerUnit), opAmpRail);
 
             // IC2b: the dry signal and RES's feedback, as currents into its
             // summing node; its output is whatever voltage drives that
@@ -327,25 +327,39 @@ namespace effects
             // for the diodes' voltage (Newton's method, from last sample's).
             const auto current = -(mixerDry.process (dry) + mixerFeedback.process (wet)) / (1 * k);
             // (PR7-K: sinh and cosh from one exp, as they were most of AEON's cost.)
+            // (1.81.0, for speed: the owner's yes to maths a hair different) Done once a step moves under a
+            // nanovolt (most samples settle in one or two of the four), and the last step's exp carried on to the
+            // answer by its slope (exact to about 1e-17 at that size) instead of a fifth exp.
             auto vd = limiterVolts;
+            double e = 0.0;
+            bool settled = false;
             for (int iteration = 0; iteration < 4; ++iteration)
             {
-                const auto e = std::exp (juce::jlimit (-40.0, 40.0, vd / diodeNVt)), inverse = 1.0 / e;
+                e = std::exp (juce::jlimit (-40.0, 40.0, vd / diodeNVt));
+                const auto inverse = 1.0 / e;
                 const auto id = diodeIs * (e - inverse);                    // 2 Is sinh (x)
                 const auto slope = diodeIs * (e + inverse) / diodeNVt;      // 2 Is cosh (x) / nVt
                 const auto error = (vd + limiterR11 * id) / limiterR12 + id - current;
-                vd -= error / ((1.0 + limiterR11 * slope) / limiterR12 + slope);
+                const auto move = error / ((1.0 + limiterR11 * slope) / limiterR12 + slope);
+                vd -= move;
+                if (std::abs (move) < 1.0e-9 && std::abs (vd / diodeNVt) < 39.0)   // (both ends inside the clamp)
+                {
+                    e *= 1.0 - move / diodeNVt;
+                    settled = true;
+                    break;
+                }
             }
             limiterVolts = vd;
-            const auto e = std::exp (juce::jlimit (-40.0, 40.0, vd / diodeNVt));
+            if (! settled)
+                e = std::exp (juce::jlimit (-40.0, 40.0, vd / diodeNVt));
             const auto limited = -(vd + limiterR11 * diodeIs * (e - 1.0 / e));
 
             // Into the BBD through the anti-alias filter.
-            bbd[(size_t) bbdWrite] = (float) antiAlias.process (opAmpClip (limited, opAmpRail));
+            bbd[(size_t) bbdWrite] = (float) antiAlias.process (opAmpClipFast (limited, opAmpRail));
             bbdWrite = bbdWrite + 1 == (int) bbd.size() ? 0 : bbdWrite + 1;   // (PR7-K 1.20.0: no division a sample)
 
             // IC1b: dry and wet, de-emphasised.
-            const auto out = opAmpClip (outputDry.process (dry) + outputWet.process (wet), opAmpRail);
+            const auto out = opAmpClipFast (outputDry.process (dry) + outputWet.process (wet), opAmpRail);
             samples[i] = (float) (out / voltsPerUnit);
         }
 

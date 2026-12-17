@@ -72,6 +72,9 @@ namespace effects
             float level = 0.0f;     // its strength, the music's level then included
             float panL = 0.7071f, panR = 0.7071f;
             float noiseA = 0.0f, noiseB = 0.0f;   // its own noise filter's state
+            // (1.81.0) Its decays, each multiplied by its own factor every sample (`fall`, worked out once when
+            // struck) instead of an exp of its age every sample. 1 when struck.
+            double env[3] = { 1.0, 1.0, 1.0 }, fall[3] = { 1.0, 1.0, 1.0 };
         };
 
         float noise() noexcept

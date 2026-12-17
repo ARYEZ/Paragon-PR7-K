@@ -24,7 +24,7 @@ namespace effects
     // of r up to 8, between them a cubic through the points' values and slopes (within 2.2e-10 of the formula,
     // -193 dB), and past 8 its series (1 - u/5 + 3u^2/25) / r with u = r^-5 (within 1e-14). The same curve for a
     // third of the time: the library's pow was a fifth of ABYSS's work, called up to three times a sample at 8x.
-    // Below 6% of the rail it's opAmpClip's own series, exactly. (AEON keeps opAmpClip itself.)
+    // Below 6% of the rail it's opAmpClip's own series, exactly. (AEON took it too in 1.81.0.)
     namespace swingcurve
     {
         struct Table
