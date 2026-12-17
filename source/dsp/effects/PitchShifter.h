@@ -32,5 +32,8 @@ namespace effects
         int fadeRemaining = 0;
         int jumpSamples = 0, searchSamples = 0, fadeSamples = 0;
         float minDelay = 4.0f, maxDelay = 0.0f;
+        // (PR7-K 1.80.0) findSplice's working copies, sized in prepare (never on the audio thread): every other
+        // sample of the stretch the coarse search reads, in a straight line, and the same of the head's stretch.
+        mutable std::vector<float> spliceLine, headLine;
     };
 }

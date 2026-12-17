@@ -252,7 +252,13 @@ namespace effects
                 if (judgment > 0.0f)
                 {
                     const auto drive = 1.0f + maxDrive * judgment;
-                    const auto scale = driveRef / std::tanh (driveRef * drive);
+                    // (1.80.0, for speed, the same numbers) the scale worked out again only when the drive moves.
+                    if (drive != scaledDrive)
+                    {
+                        scaledDrive = drive;
+                        driveScale = driveRef / std::tanh (driveRef * drive);
+                    }
+                    const auto scale = driveScale;
                     xL = std::tanh (drive * xL) * scale;
                     xR = std::tanh (drive * xR) * scale;
                 }

@@ -1,3 +1,16 @@
+## 1.80.0
+
+An optimization pass: lighter on the CPU, the sound exactly the same.
+
+- **The pitch shifter is about 40% lighter.** Nine effects use it to move the sound up or down an octave: RESLEEVE, ZERO G, ICE AND FIRE, SEVEN SEALS, CROSSROADS, REDLINE, OVERCHARGE, COLOSSUS and LIGHTTRAIL. Each time its read head jumps, it searches about 600 places for the one where the waveform lines up. It now copies the samples it compares into a straight line first and scores sixteen places at once in the processor's wide registers. Every score is the same number as before, so it picks the same place.
+- **Measured by instruction count** (callgrind, a held chord with the effect on): RESLEEVE 25% lighter, ICE AND FIRE (fire) 18%, ZERO G 17%, SEVEN SEALS 14%.
+- **Smaller savings:**
+  - ICE AND FIRE works out FIRE's drive scale once per sample instead of once per side.
+  - ICE AND FIRE and SEVEN SEALS work the scale out again only when the drive moves.
+  - SCRATCH works out the logarithms of its fixed speeds once, not four times a sample.
+- **Checked:** 75 renders compared byte for byte against 1.79.0's, all identical. They cover every heavy effect, every signature effect added since 1.21.0, the sends, a sampled bank and three factory presets.
+- **Not done, because it would change the sound slightly:** WAR DRUMS' drum voices, AEON, and the circuit drives (HALO, CHIMERA, COSMONAUT, ABYSS, RABID) spend their time in maths-library calls (`sin`, `exp`, `pow`). Faster approximations would make them lighter, but the output would differ by tiny amounts.
+
 ## 1.79.0
 
 ### Twelve near-identical presets removed

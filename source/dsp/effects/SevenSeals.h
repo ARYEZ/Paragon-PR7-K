@@ -77,6 +77,7 @@ namespace effects
         }
         float readQuake (int side, float delaySamples) const noexcept;
 
+        float scaledDrive = -1.0f, driveScale = 1.0f;   // (1.80.0) the drive's scale, kept while it holds
         double sampleRate = 48000.0;
         std::uint32_t random = 0x9e3779b9u;
         bool resting = true;

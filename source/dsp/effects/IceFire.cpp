@@ -161,6 +161,14 @@ namespace effects
             if (std::abs (sideTarget - sideNow) < 1.0e-4f)
                 sideNow = sideTarget;
             const auto iceA = amountNow * (1.0f - sideNow), fireA = amountNow * sideNow;
+            // (1.80.0, for speed, the same numbers) FIRE's drive and its scale, worked out once a sample (it was once
+            // a side) and only when the drive has moved (the same drive gives the same tanh).
+            const auto drive = 1.0f + maxDrive * fireA;
+            if (fireA > 0.0f && drive != scaledDrive)
+            {
+                scaledDrive = drive;
+                driveScale = driveRef / std::tanh (driveRef * drive);
+            }
 
             const auto inL = left[i], inR = right != nullptr ? right[i] : inL;
             const auto level = juce::jmax (std::abs (inL), std::abs (inR));
@@ -184,8 +192,7 @@ namespace effects
                 v += fireA * darkShare * (darkLow[(size_t) c] - v);
                 if (fireA > 0.0f)
                 {
-                    const auto drive = 1.0f + maxDrive * fireA;
-                    const auto driven = std::tanh (drive * v) * (driveRef / std::tanh (driveRef * drive));
+                    const auto driven = std::tanh (drive * v) * driveScale;
                     v += fireA * (driven - v);
                 }
                 x[c] = v;

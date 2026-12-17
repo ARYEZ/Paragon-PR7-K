@@ -8,6 +8,15 @@ namespace effects
     {
         // The record's four copies: each low-passed for a faster stroke (the speed it's read at most).
         constexpr std::array<double, 4> levelSpeeds { 1.0, 2.5, 6.0, 15.0 };
+        // (1.80.0) Their logarithms, by the same std::log at run time (so the very same numbers as before).
+        const std::array<double, 4> logSpeeds = []
+        {
+            std::array<double, 4> logs {};
+            volatile const double* speeds = levelSpeeds.data();
+            for (size_t i = 0; i < logs.size(); ++i)
+                logs[i] = std::log (speeds[i]);
+            return logs;
+        }();
         constexpr std::array<double, 4> levelCutoffs { 0.0, 8000.0, 3300.0, 1330.0 };
 
         double eased (double u, double snap) noexcept   // a hand's stroke: quick through the middle
@@ -519,13 +528,15 @@ namespace effects
             gate += juce::jlimit (-gateStep, gateStep, (active ? 1.0f : 0.0f) - gate);
 
             // Which copy of the record (by speed), and the cartridge's fade as the hand slows.
+            // (1.80.0, for speed, the same numbers) the copies' speeds' logarithms worked out once (logSpeeds), not
+            // three or four times a sample.
             const auto ls = std::log (juce::jmax (1.0, speed));
             int lo = 0;
-            while (lo + 2 < levels && ls >= std::log (levelSpeeds[(size_t) lo + 1]))
+            while (lo + 2 < levels && ls >= logSpeeds[(size_t) lo + 1])
                 ++lo;
             const auto hi = juce::jmin (levels - 1, lo + 1);
-            const auto blend = (float) juce::jlimit (0.0, 1.0, (ls - std::log (levelSpeeds[(size_t) lo]))
-                                                              / (std::log (levelSpeeds[(size_t) hi]) - std::log (levelSpeeds[(size_t) lo])));
+            const auto blend = (float) juce::jlimit (0.0, 1.0, (ls - logSpeeds[(size_t) lo])
+                                                              / (logSpeeds[(size_t) hi] - logSpeeds[(size_t) lo]));
             const auto cartridge = (float) std::pow (juce::jmin (1.0, speed / 0.6), 0.6);
             const auto ref = juce::jmax (1.0e-3f, std::sqrt (inputPower));
             const auto hiss = 0.0069f * (float) juce::jmin (4.0, speed) * fader;

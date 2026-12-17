@@ -10,6 +10,8 @@ namespace effects
         // cycle of the lowest guitar notes), then cross-fades over 8 ms.
         constexpr double jumpSeconds = 0.025, searchSeconds = 0.0125, fadeSeconds = 0.008;
         constexpr int maxRatio = 4;   // two octaves up
+        // (1.80.0) How many coarse candidates are scored side by side.
+        constexpr int spliceBatch = 16;
     }
 
     void PitchShifter::prepare (double sampleRate)
@@ -21,6 +23,10 @@ namespace effects
         // plus the longest jump back.
         maxDelay = minDelay + (float) (fadeSamples * maxRatio + jumpSamples + searchSamples + 8);
         history.assign ((size_t) juce::nextPowerOfTwo ((int) maxDelay + fadeSamples * maxRatio + 16), 0.0f);
+        // (1.80.0) The coarse search's candidates (at most searchSamples + 2 of them, every other delay) and the
+        // samples each reads (at most (384 + 256) / 2), plus a batch of slack either side.
+        spliceLine.assign ((size_t) (searchSamples + 2 + 320 + 2 * spliceBatch + 8), 0.0f);
+        headLine.assign ((size_t) (320 + 8), 0.0f);
         historyMask = (int) history.size() - 1;
         reset();
     }
@@ -97,20 +103,56 @@ namespace effects
         // Coarse search in steps of 2, then refine either side of the best.
         auto best = juce::jlimit (lowest, highest, (int) centre);
         auto bestScore = -1.0e30f;
-        for (auto first = lowest; first <= highest; first += 2 * batch)
+        // (PR7-K 1.80.0, for speed, the same choice bit for bit) The coarse candidates are all two samples apart and
+        // each reads every other sample, so every sample they read has the same parity: those samples are copied
+        // once into a straight line (`spliceLine`, every other sample, the latest candidate's first), and the head's
+        // stretch likewise (`headLine`). Then sixteen candidates' sums sit side by side in memory and the compiler
+        // runs them in the processor's wide registers, where before each sample was fetched through the ring's
+        // mask, four candidates at a time. Each candidate's two sums still add the same products in the same order
+        // from the same starting values, so every score is the same number and the same splice is chosen.
+        if (highest >= lowest)
         {
-            int candidates[batch];
-            float scores[batch];
-            int count = 0;
-            for (auto candidate = first; candidate <= highest && count < batch; candidate += 2)
-                candidates[count++] = candidate;
-            scoreBatch (candidates, count, scores);
-            for (int j = 0; j < count; ++j)
-                if (scores[j] > bestScore)
+            const int count = (highest - lowest) / 2 + 1;          // candidates lowest, lowest + 2, ...
+            const int reads = (ahead + behind + 1) / 2;            // m = -behind, -behind + 2, ... < ahead
+            const auto latest = lowest + 2 * (count - 1);
+            // spliceLine[k + slack] = history[base + 2 k]; candidate q (lowest + 2 q) reads it from k = count - 1 - q.
+            const auto base = writeIndex - latest - behind;
+            const int slack = spliceBatch;
+            for (int k = 0; k < count - 1 + reads; ++k)
+                spliceLine[(size_t) (k + slack)] = history[(size_t) ((base + 2 * k) & historyMask)];
+            for (int i = 0; i < reads; ++i)
+                headLine[(size_t) i] = history[(size_t) ((from - behind + 2 * i) & historyMask)];
+
+            for (int first = 0; first < count; first += spliceBatch)
+            {
+                // Lane L holds candidate q = first + spliceBatch - 1 - L (lanes past the last candidate read
+                // slack and are ignored), whose reads start at count - 1 - q.
+                const auto* line = spliceLine.data() + slack + (count - first - spliceBatch);
+                float product[spliceBatch] = {}, energy[spliceBatch];
+                for (int L = 0; L < spliceBatch; ++L)
+                    energy[L] = 1.0e-9f;
+                for (int i = 0; i < reads; ++i)
                 {
-                    bestScore = scores[j];
-                    best = candidates[j];
+                    const auto a = headLine[(size_t) i];
+                    const auto* h = line + i;
+                    for (int L = 0; L < spliceBatch; ++L)
+                    {
+                        product[L] += a * h[L];
+                        energy[L] += h[L] * h[L];
+                    }
                 }
+                // In the old order: the earliest candidate first.
+                for (int q = first; q < juce::jmin (count, first + spliceBatch); ++q)
+                {
+                    const int L = first + spliceBatch - 1 - q;
+                    const auto score = product[L] / std::sqrt (energy[L]);
+                    if (score > bestScore)
+                    {
+                        bestScore = score;
+                        best = lowest + 2 * q;
+                    }
+                }
+            }
         }
         {
             int candidates[2];
