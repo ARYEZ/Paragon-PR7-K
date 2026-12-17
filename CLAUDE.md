@@ -220,7 +220,7 @@ Each change keeps every sum and its order (only independent work overlapped, or 
 
 ## Protected banks (1.79.0, the owner's rule)
 
-**ORIGIN, PANGEA, SLINGBLADE, HEXTECH, OFFWORLD, ARCHETYPE, SANCTUM, BALANCE, SEVEN KINGDOMS and DROWNED DECO**: never remove, reject, trim, merge away or move a preset out of these banks unless the owner names that bank and those presets in their own words, and even then ask the owner to confirm before doing it (a sound-alike cleanup, a "drop the second of each pair" or a bank move doesn't count as naming them: leave the protected bank's preset and keep the other, or ask). Renames, levels and fixes are fine, and new presets may be added. `tests/ProtectedBankTests.cpp` locks each bank's presets by built-in name; when the owner confirms a removal, update its list in the same change.
+**ORIGIN, PANGEA, SLINGBLADE, HEXTECH, OFFWORLD, ARCHETYPE, SANCTUM, BALANCE, SEVEN KINGDOMS, DROWNED DECO, SANDSEA, STARCOURT, NOWHERE, HARDWIRED and HYPERDRIVE** (the last five added in 1.80.0): never remove, reject, trim, merge away or move a preset out of these banks unless the owner names that bank and those presets in their own words, and even then ask the owner to confirm before doing it (a sound-alike cleanup, a "drop the second of each pair" or a bank move doesn't count as naming them: leave the protected bank's preset and keep the other, or ask). Renames, levels and fixes are fine, and new presets may be added. `tests/ProtectedBankTests.cpp` locks each bank's presets by built-in name; when the owner confirms a removal, update its list in the same change.
 
 ## How the owner likes to work
 
